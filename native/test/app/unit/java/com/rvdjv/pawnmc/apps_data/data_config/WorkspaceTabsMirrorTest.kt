@@ -47,7 +47,7 @@ class WorkspaceTabsMirrorTest {
     @Test
     fun `open and active tabs are written into the mirror`() {
         val prefs = InMemoryPrefs()
-        prefs.all[ContentConfig.KEY_WORKSPACE_OPEN_TABS] = "/proj|/proj/main.pwn|/proj/data.pwn"
+        prefs.all[ContentConfig.KEY_WORKSPACE_TABS] = "/proj|/proj/main.pwn|/proj/data.pwn"
         prefs.all[ContentConfig.KEY_WORKSPACE_ACTIVE] = "/proj|/proj/data.pwn"
         prefs.all[ContentConfig.KEY_WORKSPACE_FOLDERS] = "/proj"
 
@@ -67,7 +67,7 @@ class WorkspaceTabsMirrorTest {
     @Test
     fun `tabs survive a restore into an empty preferences store`() {
         val prefs = InMemoryPrefs()
-        prefs.all[ContentConfig.KEY_WORKSPACE_OPEN_TABS] = "/proj|/proj/main.pwn"
+        prefs.all[ContentConfig.KEY_WORKSPACE_TABS] = "/proj|/proj/main.pwn"
         prefs.all[ContentConfig.KEY_WORKSPACE_ACTIVE] = "/proj|/proj/main.pwn"
         ContentConfigFile.mirror(context(), prefs)
 

@@ -1,6 +1,10 @@
 package com.rvdjv.pawnmc.user_interface.editor
 
 import com.rvdjv.pawnmc.user_interface.editor.xedapi.EditorViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -21,6 +25,7 @@ import java.io.File
  *  - every back press threw the user back into the editor, because the host re-announced
  *    the current file each time it came back.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 class EditorClosedTabTest {
 
     @get:Rule
@@ -30,7 +35,7 @@ class EditorClosedTabTest {
 
     @Before
     fun setUp() {
-        kotlinx.coroutines.Dispatchers.setMain(kotlinx.coroutines.Dispatchers.Unconfined)
+        setMain(Dispatchers.Unconfined)
         // The editor view model itself is the unit under test; its workspace has no config,
         // so nothing reaches the real storage.
         viewModel = EditorViewModel("")
@@ -38,7 +43,7 @@ class EditorClosedTabTest {
 
     @After
     fun tearDown() {
-        runCatching { kotlinx.coroutines.Dispatchers.resetMain() }
+        runCatching { resetMain() }
         // `EditorScreen`'s tabs are not involved here, but a session created with a context
         // would bind the singleton; the suite keeps that possibility closed for later tests.
         runCatching { com.rvdjv.pawnmc.apps_data.data_config.ContentConfig.resetInstanceForTest() }

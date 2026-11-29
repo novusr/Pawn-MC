@@ -448,8 +448,17 @@ class MainViewModel(
         providerName: String?,
         lastPathSegment: String?
     ): String? = providerName
-        ?.substringAfterLast('/')
-        ?.substringAfterLast('\\')
+        ?.let { name ->
+            val slash = name.indexOf('/')
+            val backslash = name.indexOf('\\')
+            val cut = when {
+                slash >= 0 && backslash >= 0 -> minOf(slash, backslash)
+                slash >= 0 -> slash
+                backslash >= 0 -> backslash
+                else -> -1
+            }
+            if (cut >= 0) name.substring(cut + 1) else name
+        }
         ?.takeIf { it.isNotBlank() }
         ?: lastPathSegment
             ?.substringAfterLast('/')

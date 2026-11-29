@@ -122,9 +122,9 @@ class WorkspaceRestoreTest {
             session.openWorkspaces.map { it.root.absolutePath }
         )
         assertEquals(
+            "the cache entry is pruned from the store, the shared one is kept",
             listOf(download.absolutePath),
-            readStore(),
-            "the cache entry is pruned from the store, the shared one is kept"
+            readStore()
         )
     }
 
