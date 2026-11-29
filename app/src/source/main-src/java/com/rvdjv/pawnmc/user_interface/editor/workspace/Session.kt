@@ -244,10 +244,18 @@ data class WorkspaceSearchHit(
 /**
  * Holds the workspaces opened in the PawnMC editor and the search across them.
  */
-class WorkspaceSession(context: Context? = null) : ViewModel() {
+class WorkspaceSession(
+    context: Context? = null,
+    /**
+     * Config override for tests. Production always uses the process-wide instance; the
+     * singleton would otherwise bind the first test's temporary storage roots forever and
+     * make the restore tests order-dependent.
+     */
+    configOverride: ContentConfig? = null
+) : ViewModel() {
 
-    private val config: ContentConfig? =
-        context?.let { ContentConfig.getInstanceOrNull() ?: ContentConfig.getInstance(it) }
+    private val config: ContentConfig? = configOverride
+        ?: context?.let { ContentConfig.getInstanceOrNull() ?: ContentConfig.getInstance(it) }
 
     private val workspaces = mutableStateListOf<Workspace>()
     private val scanning = mutableStateListOf<Workspace>()
@@ -331,11 +339,7 @@ class WorkspaceSession(context: Context? = null) : ViewModel() {
         // [restoreFromStores] refills `n_workspace_folders` from it; read the store here
         // too so the tabs are not skipped when the prefs copy arrived later or through a
         // different path. Read only - the JSON is never created from here.
-        val folders = store.n_workspace_folders.ifEmpty {
-            val context = store.applicationContextHolder()
-            PathStore.readPaths(context, "workspace")
-                .filter { path -> isRestorableWorkspace(context, path) }
-        }
+        val folders = store.n_workspace_folders
         // After a reinstall, only the JSON survives: the tab lists are still in the JSON
         // mirror, so a folder that came back from `workspace.json` reopens its remembered
         // tabs instead of an empty editor.
@@ -345,11 +349,34 @@ class WorkspaceSession(context: Context? = null) : ViewModel() {
         val activeSource = store.n_workspace_active_tabs.ifEmpty {
             readJsonStringGroups(store.applicationContextHolder(), ContentConfig.KEY_WORKSPACE_ACTIVE)
         }
+        restoreRememberedTabs(folders, store.applicationContextHolder(), tabsSource, activeSource)
+    }
+
+    /**
+     * Queues the remembered tabs of every open workspace.
+     *
+     * @param rememberedFolders folders the prefs copy knows about (empty after a reinstall,
+     *   in which case the JSON store is consulted).
+     * @param tabsSource `folder|tab|tab` groups; empty falls back to the JSON mirror.
+     * @param activeSource `folder|tab` groups; empty falls back to the JSON mirror.
+     */
+    private fun restoreRememberedTabs(
+        rememberedFolders: List<String>,
+        context: Context,
+        tabsSource: List<List<String>> = emptyList(),
+        activeSource: List<List<String>> = emptyList()
+    ) {
+        val folders = rememberedFolders.ifEmpty {
+            PathStore.readPaths(context, "workspace")
+                .filter { path -> isRestorableWorkspace(context, path) }
+        }
+        val tabsByFolder = tabsSource.ifEmpty {
+            readJsonStringGroups(context, ContentConfig.KEY_WORKSPACE_TABS)
+        }.associateBy { group -> group.first() }
+        val activeByFolder = activeSource.ifEmpty {
+            readJsonStringGroups(context, ContentConfig.KEY_WORKSPACE_ACTIVE)
+        }.filter { it.size == 2 }.associate { group -> group[0] to group[1] }
         if (folders.isEmpty()) return
-        val tabsByFolder = tabsSource.associateBy { group -> group.first() }
-        val activeByFolder = activeSource
-            .filter { it.size == 2 }
-            .associate { group -> group[0] to group[1] }
 
         workspaces.forEach { workspace ->
             val folderKey = workspace.root.absolutePath
@@ -460,16 +487,27 @@ class WorkspaceSession(context: Context? = null) : ViewModel() {
     }
 
     private fun restoreFromStores(store: ContentConfig, storeContext: Context) {
+        restoreFromStores(store.n_workspace_folders, storeContext)
+        // A reinstall leaves the prefs empty while the JSON still knows the folders. Once
+        // they are open again they belong in the prefs copy too, so the next launch - and the
+        // "is a workspace remembered?" checks - see them without reading the JSON again.
+        val opened = workspaces.map { it.root.absolutePath }
+        if (opened.isNotEmpty() && opened != store.n_workspace_folders) {
+            store.n_workspace_folders = opened
+        }
+    }
+
+    private fun restoreFromStores(rememberedFolders: List<String>, storeContext: Context) {
         val fromJson = PathStore.readPaths(storeContext, "workspace")
             .filter { path -> isRestorableWorkspace(storeContext, path) }
             .filterNot(::isStorageFolder)
         val stored = when {
             // No prefs copy left (a reinstall wipes SharedPreferences but not Documents):
             // the JSON is the authority and is written back into the prefs below.
-            store.n_workspace_folders.isEmpty() -> fromJson
+            rememberedFolders.isEmpty() -> fromJson
             // A folder manually removed from the panel is gone from the prefs; JSON entries
             // that still exist are only revived when the panel has nothing at all to open.
-            else -> store.n_workspace_folders.filter { path ->
+            else -> rememberedFolders.filter { path ->
                 isRestorableWorkspace(storeContext, path)
             }.filterNot(::isStorageFolder).ifEmpty { fromJson }
         }
@@ -504,7 +542,6 @@ class WorkspaceSession(context: Context? = null) : ViewModel() {
             val notAttempted = surviving.drop(MAX_OPEN_WORKSPACES)
             val failedToOpen = surviving.take(MAX_OPEN_WORKSPACES).filterNot { it in opened }
             val keep = (opened.toList() + failedToOpen + notAttempted).distinct()
-            if (keep != store.n_workspace_folders) store.n_workspace_folders = keep
             val dead = requested.filterNot { it in keep }
             if (dead.isNotEmpty()) {
                 PathStore.removePaths(storeContext, "workspace", dead)
@@ -729,6 +766,35 @@ class WorkspaceSession(context: Context? = null) : ViewModel() {
             scan(target)
         }
     }
+
+    /**
+     * Runs the remembered-folder restore against explicit inputs.
+     *
+     * Production goes through [prepareRestore], which reads the same inputs from
+     * `ContentConfig` and the JSON store. This entry point exists so the restore rules -
+     * reinstall recovery, never opening the bookkeeping folder, never erasing a store
+     * because one launch only opened part of it - are checked by unit tests against real
+     * temporary folders instead of only by hand.
+     *
+     * @param rememberedFolders the prefs copy of the open folders (empty after a reinstall).
+     * @param storeContext context used to probe paths and the app cache.
+     */
+    internal fun restoreWorkspacesForTest(rememberedFolders: List<String>, storeContext: Context) {
+        restoreFromStores(rememberedFolders, storeContext)
+    }
+
+    /** Same as [restoreWorkspacesForTest], for the tab/active-document restore. */
+    internal fun restoreTabsForTest(
+        rememberedFolders: List<String>,
+        storeContext: Context,
+        tabsSource: List<List<String>> = emptyList(),
+        activeSource: List<List<String>> = emptyList()
+    ) {
+        restoreRememberedTabs(rememberedFolders, storeContext, tabsSource, activeSource)
+    }
+
+    /** Open tabs of [workspace], in queue order; used by the restore tests. */
+    internal fun queuedTabCountForTest(): Int = pendingTabLoads.size
 
     private fun scan(workspace: Workspace) {
         if (workspace in scanning) return

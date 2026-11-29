@@ -131,6 +131,24 @@ class MainViewModel(
 
         /** Where the starter script used to live, `files/TMP`. */
         const val LEGACY_TEMP_DIR_NAME = "TMP"
+
+        /**
+         * Extension for the cache copy of an outside document.
+         *
+         * A provider that reports no DISPLAY_NAME leaves only the raw document id
+         * (`content://provider/document/1234`); `lastPathSegment` is then `1234`, with no
+         * dot at all. Using it as the extension produced an extension-less copy that the
+         * editor then showed as a bare number (`249`). Anything that is not a plausible
+         * extension falls back to `pwn`.
+         */
+        internal fun stagedCopyExtension(nameOrSegment: String?): String {
+            val candidate = nameOrSegment
+                ?.substringAfterLast('.')
+                ?.lowercase()
+                ?.filter { it.isLetterOrDigit() }
+                .orEmpty()
+            return candidate.takeIf { it.isNotBlank() && it.length <= 8 } ?: "pwn"
+        }
     }
 
     var n_app_theme by mutableStateOf(config.n_app_theme)
@@ -381,14 +399,8 @@ class MainViewModel(
                         // not report DISPLAY_NAME handed `lastPathSegment` (`1234`, the
                         // document id) to `substringAfterLast('.')`, so the staged copy
                         // had no extension at all and read as a bare number in the editor.
-                        val nameSource = displayName ?: u.lastPathSegment
-                        val extension = nameSource
-                            ?.substringAfterLast('.')
-                            ?.lowercase()
-                            ?.filter { it.isLetterOrDigit() }
-                            ?.takeIf { ext -> ext.isNotBlank() && ext.length <= 8 }
-                            ?: "pwn"
-                        val n_fileName = "pawnmc-open-${System.nanoTime()}.${extension}"
+                        val extension = stagedCopyExtension(displayName ?: u.lastPathSegment)
+                        val n_fileName = "$EXTERNAL_STAGING_PREFIX${System.nanoTime()}.$extension"
                         val n_target = File(appContext.cacheDir, n_fileName)
                         val input = contentResolver.openInputStream(u)
                             ?: error("Cannot open input stream for content URI: $u")
@@ -425,6 +437,25 @@ class MainViewModel(
     }
 
     /**
+     * Display name from the provider's DISPLAY_NAME value and the URI's last segment.
+     *
+     * The provider string is authoritative - cut to a single path component so it can be
+     * used as a file name - and only when it is missing does the last segment stand in,
+     * and only when that segment still looks like a file name: a raw document id (`1234`)
+     * is a number, not the name of the document the user opened.
+     */
+    internal fun documentDisplayName(
+        providerName: String?,
+        lastPathSegment: String?
+    ): String? = providerName
+        ?.substringAfterLast('/')
+        ?.substringAfterLast('\\')
+        ?.takeIf { it.isNotBlank() }
+        ?: lastPathSegment
+            ?.substringAfterLast('/')
+            ?.takeIf { segment -> segment.contains('.') && segment.length > 2 }
+
+    /**
      * Name the SAF provider reports for [uri], or the last path segment as a fallback.
      * Returns `null` instead of a made-up name when neither is available.
      */
@@ -435,18 +466,7 @@ class MainViewModel(
                 val index = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
                 if (index >= 0 && cursor.moveToFirst()) cursor.getString(index) else null
             }
-            ?.takeIf { it.isNotBlank() }
-        providerName
-            // The provider's name is used as found: the staged copy takes its name from
-            // this string, so trimming it at a `/` would mangle a whole path reported as
-            // the display name.
-            ?.takeIf { it.isNotBlank() }
-            // Last path segment only when it still looks like a file name. For a plain
-            // `content://provider/1234` document id it is just the number, which is how
-            // a document opened from outside showed up as `249` in the editor.
-            ?: uri.lastPathSegment
-                ?.substringAfterLast('/')
-                ?.takeIf { segment -> segment.contains('.') && segment.length > 2 }
+        documentDisplayName(providerName, uri.lastPathSegment)
     }.getOrNull()
 
     fun ensureTemporaryFileSelected(): String {

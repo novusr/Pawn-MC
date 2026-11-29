@@ -38,6 +38,16 @@ object PathStore {
     }
 
     /**
+     * Roots the store is looked up in, public Documents first.
+     *
+     * Exposed for the unit tests that pin the preference order: the store that survives an
+     * uninstall is the public one, and it must win over the app-scoped copy of the same
+     * name even when both exist.
+     */
+    internal fun candidateRoots(context: Context, surface: String): List<File> =
+        candidateFiles(context, surface).mapNotNull { it.parentFile?.parentFile }
+
+    /**
      * The JSON file for [surface], or null when no folder that could hold it is there.
      *
      * Nothing is read *or written* unless the surface folder already exists: creating the

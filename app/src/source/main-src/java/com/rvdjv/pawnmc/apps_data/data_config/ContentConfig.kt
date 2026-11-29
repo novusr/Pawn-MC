@@ -965,6 +965,18 @@ class ContentConfig private constructor(context: Context) {
             return instance ?: ContentConfig(context).also { instance = it }
         }
 
+        /**
+         * Drops the process-wide instance, so the next [getInstance] rebuilds it.
+         *
+         * Test-only: the singleton binds the storage roots of whichever context created it
+         * first, and a JVM test suite runs many contexts in one process. Calling this from
+         * production code would lose the registered preference listener.
+         */
+        @Synchronized
+        internal fun resetInstanceForTest() {
+            instance = null
+        }
+
         /** Re-read the user-editable mirror file into the live preferences. */
         fun reloadFromFile(context: Context): Boolean {
             val current = getInstance(context)
