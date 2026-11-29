@@ -169,16 +169,21 @@ jobs:
       # Archive one mapping per flavor+build so any report can be matched to the
       # exact APK that produced it.
       #
-      # The file only exists when `mappingFileUploadEnabled = true` is set on the
-      # release build type (app/build.gradle.kts). Without it this step matched
-      # nothing and reported "No files were found"; it now fails the job instead of
-      # uploading an empty artifact, so a missing mapping cannot slip through.
+      # Where the file actually lands: AGP 8 writes `mapping.txt` under
+      # `app/build/outputs/mapping/<variantName>/`, i.e. the flavor and the build type
+      # joined as `newerRelease` / `nougatRelease` - NOT `newer/release`. That mismatch
+      # is why this step reported "No files were found" even though R8 ran
+      # (`isMinifyEnabled = true` in app/build.gradle.kts is all it needs; there is no
+      # `mappingFileUploadEnabled` switch in the AGP 8 DSL). Both layouts are accepted so
+      # a future AGP that changes the folder name again does not break the job.
       - name: Upload R8 mapping file
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: mapping-${{ matrix.label }}-release
-          path: app/build/outputs/mapping/${{ matrix.flavor }}/release/mapping.txt
+          path: |
+            app/build/outputs/mapping/${{ matrix.flavor }}Release/mapping.txt
+            app/build/outputs/mapping/${{ matrix.flavor }}/release/mapping.txt
           if-no-files-found: error
           retention-days: 90
 

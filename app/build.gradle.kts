@@ -118,10 +118,10 @@ android {
             }
             isMinifyEnabled = true
             isShrinkResources = true
-            // R8 only writes `outputs/mapping/<flavor>/<buildType>/mapping.txt` when this
-            // is on. Without it the CI "Upload R8 mapping file" step silently uploaded
-            // nothing and release crash reports could not be de-obfuscated.
-            mappingFileUploadEnabled = true
+            // R8 writes `outputs/mapping/<variantName>/mapping.txt` for this build type on
+            // its own once minification is on (e.g. `newerRelease/mapping.txt`), which is
+            // the path `Upload R8 mapping file` in CI archives. There is no extra DSL switch
+            // to enable for it.
             // CI release artifacts remain installable without a private signing secret.
             signingConfig = signingConfigs.getByName("debug")
             proguardFiles(
