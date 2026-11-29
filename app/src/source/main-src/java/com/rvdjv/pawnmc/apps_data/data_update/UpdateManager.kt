@@ -9,6 +9,7 @@ import android.os.Environment
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import com.rvdjv.pawnmc.BuildConfig
+import kotlinx.coroutines.CancellationException
 import com.rvdjv.pawnmc.apps_data.data_config.AppStorage
 import org.json.JSONObject
 import java.io.File
@@ -249,6 +250,9 @@ class UpdateManager(private val context: Context) {
         connection.connectTimeout = 15_000
         connection.readTimeout = 15_000
 
+        // `try` is the last expression of the function body, so its value (the
+        // parsed release, or null) is what the function returns; the non-local
+        // `return null` paths still leave through `finally`, closing the connection.
         return try {
             if (connection.responseCode != HttpURLConnection.HTTP_OK) {
                 return null
@@ -262,6 +266,11 @@ class UpdateManager(private val context: Context) {
             }
 
             parseGitHubRelease(releaseJson)
+        } catch (error: Throwable) {
+            // A failed probe (offline, rate limit, truncated body) is reported as
+            // "no release" by every caller, not as an exception out of the check.
+            if (error is CancellationException) throw error
+            null
         } finally {
             connection.disconnect()
         }

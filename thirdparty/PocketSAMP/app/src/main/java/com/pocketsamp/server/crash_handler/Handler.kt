@@ -109,7 +109,9 @@ class Handler private constructor(private val application: Application) : Thread
             }
             application.startActivity(intent)
 
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
+            // Throwable, not Exception: an OutOfMemoryError is one of the crashes this
+            // handler exists for, and it used to slip past a catch(Exception) here.
             Log.e(TAG, "Fatal failure inside Handler", e)
         } finally {
             /*

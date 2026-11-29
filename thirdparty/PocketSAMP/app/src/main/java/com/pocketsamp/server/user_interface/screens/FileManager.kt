@@ -1012,7 +1012,13 @@ private fun queryDisplayName(context: android.content.Context, uri: android.net.
     runCatching {
         context.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
             val index = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
-            if (index >= 0 && cursor.moveToFirst()) cursor.getString(index)?.takeIf { isSafeName(it) } else null
+            val raw = if (index >= 0 && cursor.moveToFirst()) cursor.getString(index) else null
+            // The provider's display name is user-controlled: sanitize it down to a
+            // single path component, then still refuse anything that would escape
+            // the destination folder (`..`, separators, empty).
+            raw?.let { name ->
+                name.substringAfterLast('/').substringAfterLast('\\').takeIf { isSafeName(it) }
+            }
         }
     }.getOrNull()
 

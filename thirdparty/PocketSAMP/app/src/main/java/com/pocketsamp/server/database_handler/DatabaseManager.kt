@@ -1,6 +1,7 @@
 package com.pocketsamp.server.database_handler
 
 import com.pocketsamp.server.Locales
+import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.BufferedReader
@@ -8,7 +9,6 @@ import java.io.InputStream
 import java.io.InputStreamReader
 import java.sql.Connection
 import java.sql.DriverManager
-import java.sql.ResultSet
 
 data class QueryResult(
     val columns: List<String> = emptyList(),
@@ -23,6 +23,7 @@ class DatabaseManager {
     private fun t(key: String): String = Locales.text(Locales.current, key)
 
     companion object {
+        private const val TAG = "DatabaseManager"
         private const val DB_URL_BASE = "jdbc:mariadb://127.0.0.1:3306"
         private const val DB_USER = "root"
         private const val DB_PASS = ""
@@ -31,7 +32,7 @@ class DatabaseManager {
             try {
                 Class.forName("org.mariadb.jdbc.Driver")
             } catch (e: Throwable) {
-                e.printStackTrace()
+                Log.w(TAG, "MariaDB driver unavailable: ${e.message}")
             }
         }
     }
@@ -40,10 +41,20 @@ class DatabaseManager {
         val url = if (database.isNullOrBlank()) {
             "$DB_URL_BASE?connectTimeout=10000&socketTimeout=10000"
         } else {
-            "$DB_URL_BASE/$database?connectTimeout=10000&socketTimeout=10000&allowMultiQueries=true"
+            "$DB_URL_BASE/${quoteIdentifier(database)}?connectTimeout=10000&socketTimeout=10000&allowMultiQueries=true"
         }
         return DriverManager.getConnection(url, DB_USER, DB_PASS)
     }
+
+    /**
+     * Backtick-quotes [name] for use as a database identifier.
+     *
+     * The name reaches here from `information_schema` (a database a user created
+     * on the server side) as well as from the in-app dialog, so it is not always a
+     * plain `[A-Za-z0-9_]` word; an unquoted name with a dash or a space made the
+     * connection URL invalid instead of opening that database.
+     */
+    private fun quoteIdentifier(name: String): String = "`" + name.replace("`", "``") + "`"
 
     suspend fun isServerAlive(): Boolean = withContext(Dispatchers.IO) {
         try {
@@ -59,16 +70,17 @@ class DatabaseManager {
         val dbs = mutableListOf<String>()
         try {
             getConnection().use { conn ->
-                val rs: ResultSet = conn.metaData.catalogs
-                while (rs.next()) {
-                    val dbName = rs.getString(1)
-                    if (dbName !in listOf("information_schema", "performance_schema", "mysql", "sys")) {
-                        dbs.add(dbName)
+                conn.metaData.catalogs.use { rs ->
+                    while (rs.next()) {
+                        val dbName = rs.getString(1)
+                        if (dbName !in listOf("information_schema", "performance_schema", "mysql", "sys")) {
+                            dbs.add(dbName)
+                        }
                     }
                 }
             }
         } catch (e: Throwable) {
-            e.printStackTrace()
+            Log.w(TAG, "Could not list databases: ${e.message}")
         }
         dbs
     }
@@ -85,7 +97,7 @@ class DatabaseManager {
                     stmt.execute("CREATE DATABASE IF NOT EXISTS `$cleanName`")
                 }
             }
-            Pair(true, t("db.create.ok".replace("{name}", cleanName)))
+            Pair(true, t("db.create.ok").replace("{name}", cleanName))
         } catch (e: Throwable) {
             Pair(false, e.message ?: t("db.error.create"))
         }
@@ -95,13 +107,14 @@ class DatabaseManager {
         val tables = mutableListOf<String>()
         try {
             getConnection(database).use { conn ->
-                val rs = conn.metaData.getTables(database, null, "%", arrayOf("TABLE"))
-                while (rs.next()) {
-                    tables.add(rs.getString("TABLE_NAME"))
+                conn.metaData.getTables(null, null, "%", arrayOf("TABLE")).use { rs ->
+                    while (rs.next()) {
+                        tables.add(rs.getString("TABLE_NAME"))
+                    }
                 }
             }
         } catch (e: Throwable) {
-            e.printStackTrace()
+            Log.w(TAG, "Could not list tables of $database: ${e.message}")
         }
         tables
     }
@@ -118,23 +131,25 @@ class DatabaseManager {
                     val isResultSet = stmt.execute(cleanSql)
                     if (isResultSet) {
                         val rs = stmt.resultSet
-                        val meta = rs.metaData
-                        val colCount = meta.columnCount
-                        val columns = (1..colCount).map { meta.getColumnLabel(it) }
-                        val rows = mutableListOf<List<String>>()
+                        rs.use {
+                            val meta = rs.metaData
+                            val colCount = meta.columnCount
+                            val columns = (1..colCount).map { meta.getColumnLabel(it) }
+                            val rows = mutableListOf<List<String>>()
 
-                        var count = 0
-                        while (rs.next() && count < 200) {
-                            val row = (1..colCount).map { rs.getString(it) ?: "NULL" }
-                            rows.add(row)
-                            count++
+                            var count = 0
+                            while (rs.next() && count < 200) {
+                                val row = (1..colCount).map { rs.getString(it) ?: "NULL" }
+                                rows.add(row)
+                                count++
+                            }
+
+                            QueryResult(
+                                columns = columns,
+                                rows = rows,
+                                isSelect = true
+                            )
                         }
-
-                        QueryResult(
-                            columns = columns,
-                            rows = rows,
-                            isSelect = true
-                        )
                     } else {
                         QueryResult(
                             affectedRows = stmt.updateCount,

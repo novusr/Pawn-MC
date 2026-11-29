@@ -16,6 +16,7 @@ class ThirdProcess(
 ) {
     private var process: Process? = null
     private var job: Job? = null
+    private val exitReported = java.util.concurrent.atomic.AtomicBoolean(false)
 
     private val _logs = MutableSharedFlow<String>(
         replay = 100,
@@ -39,6 +40,18 @@ class ThirdProcess(
     val isRunning: Boolean
         get() = process?.isAlive == true
 
+    /**
+     * True while the child is running *or* its exit is still being handled.
+     *
+     * [isRunning] starts reporting false the moment the child dies, but the
+     * collector that calls [onExit] is still in flight at that point. Recovery
+     * that launched on a bare [isRunning] check raced that collector, could call
+     * `start()` first, and then `stop()` from the exit path killed the brand-new
+     * run — the "restored server is dead again" report.
+     */
+    val isBusy: Boolean
+        get() = isRunning || job?.isActive == true
+
     fun start(
         command: List<String>,
         workingDir: File,
@@ -59,6 +72,7 @@ class ThirdProcess(
 
             val proc = processBuilder.start()
             process = proc
+            exitReported.set(false) // a (re)started child gets its own one-shot report
 
             job = scope.launch(Dispatchers.IO) {
                 try {
@@ -84,7 +98,13 @@ class ThirdProcess(
                 } finally {
                     val exitVal = proc.waitFor()
                     _logs.tryEmit("[$tag] Process exited with code $exitVal")
-                    onExit?.invoke(exitVal)
+                    // One exit, one report per launch: `stop()` right after a crash
+                    // used to run the exit handler a second time for the same process,
+                    // which re-triggered the crash-recovery notice for a stop the user
+                    // asked for.
+                    if (exitReported.compareAndSet(false, true)) {
+                        onExit?.invoke(exitVal)
+                    }
                 }
             }
             return true

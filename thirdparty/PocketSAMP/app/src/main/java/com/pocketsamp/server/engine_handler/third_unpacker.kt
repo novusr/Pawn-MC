@@ -24,6 +24,13 @@ internal object ThirdUnpacker {
 
     private fun t(key: String): String = Locales.text(Locales.current, key)
 
+    /** True when [candidate] really resolves to a path under [root]. */
+    private fun isInside(root: File, candidate: File): Boolean {
+        val rootPath = runCatching { root.canonicalPath }.getOrNull() ?: return false
+        val candidatePath = runCatching { candidate.canonicalPath }.getOrNull() ?: return false
+        return candidatePath == rootPath || candidatePath.startsWith(rootPath + File.separator)
+    }
+
     /** Logs safely: [android.util.Log] is unmocked in JVM unit tests. */
     private fun logWarning(message: String) {
         runCatching { Log.w(TAG, message) }.onFailure { println("WARN/$TAG: $message") }
@@ -96,16 +103,20 @@ internal object ThirdUnpacker {
                                  * and same-name lookups fill in the rest.
                                  */
                                 val linkName = entry.linkName
+                                // A link that does not point inside the output folder is
+                                // treated as dangling: `root` is the canonical tree the
+                                // extraction owns, and isInside() rejects both `../`
+                                // escapes and absolute targets outside it.
                                 val candidates = buildList {
                                     if (File(linkName).isAbsolute) {
                                         add(File(linkName))
                                     } else {
                                         add(File(target.parentFile, linkName))
-                                        add(File(outputDir.canonicalFile, linkName))
+                                        add(File(root, linkName))
                                     }
-                                    add(File(outputDir.canonicalFile, File(linkName).name))
+                                    add(File(root, File(linkName).name))
                                 }
-                                val resolved = candidates.firstOrNull { it.isFile }
+                                val resolved = candidates.firstOrNull { it.isFile && isInside(root, it) }
                                 if (resolved != null) {
                                     target.parentFile?.mkdirs()
                                     resolved.copyTo(target, overwrite = true)
@@ -174,7 +185,7 @@ internal object ThirdUnpacker {
                             }
                             add(File(linkRoot, File(linkTarget).name))
                         }
-                        val resolved = candidates.firstOrNull { it.isFile }
+                        val resolved = candidates.firstOrNull { it.isFile && isInside(linkRoot, it) }
                         if (resolved != null) {
                             linkFile.parentFile?.mkdirs()
                             resolved.copyTo(linkFile, overwrite = true)

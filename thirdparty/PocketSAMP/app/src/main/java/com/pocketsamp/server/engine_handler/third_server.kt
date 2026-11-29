@@ -26,6 +26,16 @@ class Server(private val context: Context) {
     }
     private var logPollingJob: Job? = null
 
+    /**
+     * Single relay from the engine process to [serverLogs].
+     *
+     * `processRunner.logs` is a SharedFlow that never completes, so the collector
+     * started here lives for the whole service scope. Launching one per [start]
+     * left every earlier collector running, and after N restarts every engine line
+     * reached the console N times — the duplicated-output report.
+     */
+    private var logRelayJob: Job? = null
+
     private val _serverLogs = MutableSharedFlow<String>(
         replay = 100,
         extraBufferCapacity = 1000,
@@ -420,11 +430,14 @@ class Server(private val context: Context) {
         if (!started) return false
 
         /*
-         * Relay stdout logs
+         * Relay stdout logs (one collector per Server instance, restarted only when
+         * the previous one is no longer alive).
          */
-        scope.launch(Dispatchers.IO) {
-            processRunner.logs.collect { line ->
-                _serverLogs.tryEmit(line)
+        if (logRelayJob?.isActive != true) {
+            logRelayJob = scope.launch(Dispatchers.IO) {
+                processRunner.logs.collect { line ->
+                    _serverLogs.tryEmit(line)
+                }
             }
         }
 
@@ -486,6 +499,8 @@ class Server(private val context: Context) {
 
     fun stop() {
         logPollingJob?.cancel()
+        logRelayJob?.cancel()
+        logRelayJob = null
         processRunner.stop()
     }
 }

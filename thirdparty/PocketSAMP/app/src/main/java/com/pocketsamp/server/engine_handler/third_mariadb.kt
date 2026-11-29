@@ -20,6 +20,14 @@ class ThirdMariaDb(private val context: Context) {
 
     private val processRunner = ThirdProcess("MariaDB")
 
+    /**
+     * Single relay from the daemon process to [dbLogs].
+     *
+     * `processRunner.logs` never completes, so a collector launched per [start]
+     * stayed alive forever and every restart duplicated each MariaDB line.
+     */
+    private var dbRelayJob: Job? = null
+
     private val _dbLogs = MutableSharedFlow<String>(
         replay = 50,
         extraBufferCapacity = 500,
@@ -164,7 +172,7 @@ class ThirdMariaDb(private val context: Context) {
                     _dbLogs.emit(t("log.mdb.nobin"))
                     _dbLogs.emit(t("log.mdb.nobin.note"))
                 } else {
-                    _dbLogs.emit(t("log.mdb.daemon.notfound".replace("{dir}", binDir.absolutePath)))
+                    _dbLogs.emit(t("log.mdb.daemon.notfound").replace("{dir}", binDir.absolutePath))
                 }
                 _dbLogs.emit(t("log.mdb.optional"))
                 return@withContext false
@@ -367,10 +375,10 @@ class ThirdMariaDb(private val context: Context) {
 
         if (mariadbdBinary == null) {
             scope.launch {
-                _dbLogs.emit(t("log.mdb.daemon.missing".replace("{dir}", installed.absolutePath)))
+                _dbLogs.emit(t("log.mdb.daemon.missing").replace("{dir}", installed.absolutePath))
                 val blocked = File(installed, "bin/mariadbd").takeIf { it.isFile && it.length() > 0 }
                 if (blocked != null) {
-                    _dbLogs.emit(t("log.mdb.notexecutable".replace("{path}", blocked.absolutePath)))
+                    _dbLogs.emit(t("log.mdb.notexecutable").replace("{path}", blocked.absolutePath))
                 }
             }
             return
@@ -464,14 +472,18 @@ class ThirdMariaDb(private val context: Context) {
             scope = scope
         )
 
-        scope.launch(Dispatchers.IO) {
-            processRunner.logs.collect { line ->
-                _dbLogs.tryEmit(line)
+        if (dbRelayJob?.isActive != true) {
+            dbRelayJob = scope.launch(Dispatchers.IO) {
+                processRunner.logs.collect { line ->
+                    _dbLogs.tryEmit(line)
+                }
             }
         }
     }
 
     fun stop() {
+        dbRelayJob?.cancel()
+        dbRelayJob = null
         processRunner.stop()
     }
 }

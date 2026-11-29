@@ -973,6 +973,25 @@ class WorkspaceSession(context: Context? = null) : ViewModel() {
     ): Int = withContext(Dispatchers.IO) {
         if (find.isEmpty() || !file.isFile) return@withContext 0
         try {
+            val document = workspace?.documentFor(file)
+            // A document with unsaved edits must not be overwritten from disk: writing
+            // only the on-disk text back to the buffer silently threw the user's
+            // edits away (and the tab still looked clean afterwards). Replace inside
+            // the buffer instead and save the result, which is exactly what the user
+            // is looking at.
+            if (document != null && document.isLoaded && document.isDirty) {
+                val original = document.content
+                val updated = if (replaceAll) {
+                    original.replace(find, replace)
+                } else {
+                    val index = original.indexOf(find)
+                    if (index < 0) original
+                    else original.replaceRange(index, index + find.length, replace)
+                }
+                if (updated == original) return@withContext 0
+                document.updateContent(updated)
+                return@withContext if (saveDocument(document)) 1 else 0
+            }
             val original = file.readText()
             val updated = if (replaceAll) {
                 original.replace(find, replace)
@@ -983,9 +1002,9 @@ class WorkspaceSession(context: Context? = null) : ViewModel() {
             }
             if (updated != original) {
                 file.writeText(updated)
-                workspace?.documentFor(file)?.let { document ->
-                    document.updateContent(updated)
-                    document.markSaved()
+                document?.let { open ->
+                    open.updateContent(updated)
+                    open.markSaved()
                 }
                 1
             } else {
@@ -1022,8 +1041,20 @@ class WorkspaceSession(context: Context? = null) : ViewModel() {
         if (touched > 0) {
             target.documents.forEach { document ->
                 try {
-                    document.updateContent(document.file.readText())
-                    document.markSaved()
+                    // Same rule as replaceInFile: replacing text on disk for a file
+                    // with unsaved edits would drop those edits. Apply the replacement
+                    // to the buffer and save it instead (the disk text and the buffer
+                    // then hold the same result).
+                    if (document.isDirty && document.isLoaded) {
+                        val updated = document.content.replace(find, replace)
+                        if (updated != document.content) {
+                            document.updateContent(updated)
+                            saveDocument(document)
+                        }
+                    } else {
+                        document.updateContent(document.file.readText())
+                        document.markSaved()
+                    }
                 } catch (_: Exception) {
                 }
             }

@@ -71,7 +71,10 @@ object Manager {
                         message = parts[4].trim().takeIf { it != "No message provided" },
                         threadName = parts[5].trim(),
                         deviceInfo = parts[6].trim(),
-                        stackTrace = parts[7].trim()
+                        // Everything after the seventh delimiter is the stack trace.
+                        // Only `parts[7]` kept the top frame and dropped the rest
+                        // whenever the trace itself contained the delimiter text.
+                        stackTrace = parts.drop(7).joinToString("\n$DELIMITER\n").trim()
                     )
                 } else null
             } catch (e: Exception) {
@@ -88,8 +91,13 @@ object Manager {
     }
 
     fun deleteCrash(context: Context, id: String): Boolean {
+        // The id is the short random prefix of the file name. A plain `contains`
+        // also matched files whose *timestamp* happened to contain the same digits
+        // ("1234" hits "crash_1712345678901_..."), deleting unrelated reports.
+        if (id.isBlank()) return false
         val dir = getCrashDir(context)
-        val files = dir.listFiles { f -> f.name.contains(id) } ?: return false
+        val files = dir.listFiles { f -> f.isFile && f.name.startsWith("crash_") && f.name.endsWith("_$id.txt") }
+            ?: return false
         var deleted = false
         files.forEach {
             if (it.delete()) deleted = true
