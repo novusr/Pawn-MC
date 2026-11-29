@@ -19,13 +19,29 @@ import java.io.File
  */
 object PathStore {
 
-    /** Directory of the JSON file for [surface], created on write. */
-    fun fileFor(context: Context, surface: String): File =
-        File(File(AppStorage.dataRoot(context), surface), "$surface.json")
+    /**
+     * The JSON file for [surface], or null when the folder that must hold it is not
+     * actually there.
+     *
+     * The paths only survive an uninstall because they sit in `Documents/PawnMC`, but
+     * `AppStorage.dataRoot()` silently falls back to app-private storage while the
+     * shared-storage grant is missing. Creating the file at such a fallback location is
+     * exactly what made a reinstall open the wrong folder: the real `workspace.json` in
+     * `Documents/PawnMC/workspace` stays untouched while a second, empty store appears
+     * somewhere else. So nothing is read *or written* unless the folder already exists.
+     */
+    fun fileFor(context: Context, surface: String): File? {
+        val dir = File(AppStorage.dataRoot(context), surface)
+        return if (dir.isDirectory) File(dir, "$surface.json") else null
+    }
+
+    /** True when the folder of [surface] exists (and a write can land there). */
+    fun isAvailable(context: Context, surface: String = "workspace"): Boolean =
+        fileFor(context, surface) != null
 
     /** Reads the saved string list for [surface]. */
     fun readPaths(context: Context, surface: String): List<String> {
-        val file = fileFor(context, surface)
+        val file = fileFor(context, surface) ?: return emptyList()
         if (!file.isFile) return emptyList()
         return runCatching {
             val root = JSONObject(file.readText())
@@ -46,7 +62,9 @@ object PathStore {
             .distinct()
             .filter { File(it).exists() }
 
-        val file = fileFor(context, surface)
+        // No folder, no write: see [fileFor]. Returns the survivors so callers keep the
+        // same contract when the write was skipped.
+        val file = fileFor(context, surface) ?: return survivors
         runCatching {
             file.parentFile?.mkdirs()
             val root = JSONObject()
@@ -66,6 +84,7 @@ object PathStore {
 
     /** Deletes the stored list for [surface], e.g. when the user closed every workspace. */
     fun clearPaths(context: Context, surface: String) {
-        runCatching { fileFor(context, surface).delete() }
+        val file = fileFor(context, surface) ?: return
+        runCatching { file.delete() }
     }
 }

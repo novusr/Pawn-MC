@@ -57,6 +57,23 @@ class MainActivity : ComponentActivity() {
     /** True when PocketSAMP opened this activity directly into Xed. */
     private var launchedForXed = false
 
+    /**
+     * Runs the editor's deferred remembered-workspace restore on resume.
+     *
+     * Registered once in [onCreate]. The first resume happens after the storage gate has
+     * been reviewed, so the JSON store is read where it really lives; while the grant is
+     * still missing the session keeps the restore pending and this observer simply asks
+     * again on the next resume.
+     */
+    private val workspaceRestoreObserver = androidx.lifecycle.LifecycleEventObserver { _, event ->
+        if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+            if (editorViewModel.workspace.prepareRestore()) {
+                viewModel.refreshWorkspaceAvailable(editorViewModel.workspace.isWorkspaceOpen)
+                editorViewModel.invalidateWorkspaceObservation()
+            }
+        }
+    }
+
     private data class XedRequest(
         val path: String,
         val workspace: Boolean,
@@ -172,6 +189,13 @@ class MainActivity : ComponentActivity() {
         }
 
         val config = ContentConfig.getInstance(applicationContext)
+        // The editor's remembered workspaces are restored only when shared storage is
+        // readable. The session constructor runs during onCreate, before the "All files
+        // access" check, and `AppStorage.dataRoot()` answers with a private fallback in
+        // that window - the JSON was then read from (and rewritten to) the wrong folder,
+        // which is why a reinstall either showed no workspace or opened
+        // Documents/PawnMC/workspace itself.
+        lifecycle.addObserver(workspaceRestoreObserver)
         enableEdgeToEdge()
         // PocketSAMP is embedded in this process on the modern flavor; its global crash
         // handler is installed before the runtime UI can be opened, and its console is

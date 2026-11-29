@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
+import com.rvdjv.pawnmc.apps_data.data_config.ContentConfigFile
 import com.rvdjv.pawnmc.apps_data.data_config.PathStore
 import com.rvdjv.pawnmc.user_interface.editor.xedapi.EditorScreen
 import com.rvdjv.pawnmc.user_interface.editor.xedapi.EditorViewModel
@@ -301,9 +302,12 @@ class WorkspaceSession(context: Context? = null) : ViewModel() {
     private val pendingTabLoads = ArrayDeque<Pair<Workspace, File>>()
 
     init {
-        // Both restores are synchronous in what they touch: the workspace list is filled
-        // here (only the folder scans are handed to the IO dispatcher) and the tabs are
-        // queued, so `isWorkspaceOpen` is already correct for the host's very first read.
+        // Neither restore touches the disk here. The workspace folders are restored by
+        // [prepareRestore] once the host knows shared storage is readable, and the tabs
+        // are queued by [restoreRememberedTabs] right after that restore. Doing both in
+        // the constructor read (and rewrote) the books in whatever folder
+        // `AppStorage.dataRoot()` happens to answer with before the storage permission
+        // is back - the fallback one on a fresh install.
         //
         // Defensive: `config` is nullable (built without a context). Both restore
         // methods guard with `config ?: return` before touching it - never call
@@ -311,7 +315,6 @@ class WorkspaceSession(context: Context? = null) : ViewModel() {
         // block without a null check, as an NPE during construction crashes the first
         // frame of composition.
         restoreRememberedWorkspaces()
-        restoreRememberedTabs()
     }
 
     /**
@@ -324,17 +327,27 @@ class WorkspaceSession(context: Context? = null) : ViewModel() {
      */
     private fun restoreRememberedTabs() {
         val store = config ?: return
-        // After a reinstall the folder list itself only lives in the JSON mirror,
-        // and restoreRememberedWorkspaces refills `n_workspace_folders` from it;
-        // read the store here too so the tabs are not skipped when the prefs copy
-        // arrived later or through a different path.
+        // After a reinstall the folder list itself only lives in the JSON mirror, and
+        // [restoreFromStores] refills `n_workspace_folders` from it; read the store here
+        // too so the tabs are not skipped when the prefs copy arrived later or through a
+        // different path. Read only - the JSON is never created from here.
         val folders = store.n_workspace_folders.ifEmpty {
             PathStore.readPaths(store.applicationContextHolder(), "workspace")
                 .let(PathStore::restoreExisting)
         }
+        // After a reinstall, only the JSON survives: the tab lists are still in the JSON
+        // mirror, so a folder that came back from `workspace.json` reopens its remembered
+        // tabs instead of an empty editor.
+        val tabsSource = store.n_workspace_open_tabs.ifEmpty {
+            readJsonStringGroups(store.applicationContextHolder(), ContentConfig.KEY_WORKSPACE_TABS)
+        }
+        val activeSource = store.n_workspace_active_tabs.ifEmpty {
+            readJsonStringGroups(store.applicationContextHolder(), ContentConfig.KEY_WORKSPACE_ACTIVE)
+        }
         if (folders.isEmpty()) return
-        val tabsByFolder = store.n_workspace_open_tabs.associateBy { group -> group.first() }
-        val activeByFolder = store.n_workspace_active_tabs
+        val tabsByFolder = tabsSource.associateBy { group -> group.first() }
+        val activeByFolder = activeSource
+            .filter { it.size == 2 }
             .associate { group -> group[0] to group[1] }
 
         workspaces.forEach { workspace ->
@@ -390,14 +403,66 @@ class WorkspaceSession(context: Context? = null) : ViewModel() {
     /**
      * Re-opens the workspace folders stored by a previous run.
      *
-     * `workspace/workspace.json` is the store that survives an uninstall, so it is read
-     * first and the prefs copy only fills in afterwards. When the panel is empty but the
-     * JSON still carries full paths, every stored folder is opened again; the folders and
-     * their tabs are restored, never the one-shot blank.pwn fallback.
+     * `workspace/workspace.json` is the store that survives an uninstall and has lived at
+     * `Documents/PawnMC/workspace/workspace.json` since it was introduced, so it is read
+     * first and the prefs copy only fills in afterwards.
+     *
+     * The restore is deliberately *deferred* to [prepareRestore] instead of running here:
+     * this constructor runs during `MainActivity.onCreate`, before `onResume` has reviewed
+     * the "All files access" grant. `AppStorage.dataRoot()` answers with the
+     * `Android/data/<pkg>/files/PawnMC` fallback while that grant is missing, so the JSON
+     * was read from - and, worse, rewritten to - the fallback location. Every reinstall
+     * therefore opened `Documents/PawnMC/workspace` (the folder holding `workspace.json`,
+     * an app bookkeeping folder) as the remembered project, or nothing at all.
      */
     private fun restoreRememberedWorkspaces() {
-        val store = config ?: return
+        pendingRestore = true
+    }
+
+    @Volatile
+    private var pendingRestore: Boolean = false
+
+    /**
+     * True when the remembered workspaces have not been published yet, because the
+     * restore ran before shared storage was readable; the host retries on the next resume.
+     */
+    val isRestorePending: Boolean get() = pendingRestore
+
+    /**
+     * Runs the remembered-folder restore - but only while the JSON store is actually
+     * reachable.
+     *
+     * The host calls this on `ON_RESUME`, after the storage gate. When the store is not
+     * readable the restore stays pending; nothing is opened and, crucially, nothing is
+     * written back to a fallback location. That is what keeps a pre-permission start from
+     * mis-targeting the workspace and from erasing the remembered folders.
+     *
+     * Safe to call repeatedly: the restore runs once and later calls are no-ops.
+     * Returns true when this call performed the restore.
+     */
+    fun prepareRestore(): Boolean {
+        if (!pendingRestore) return false
+        val store = config ?: return false
         val storeContext = store.applicationContextHolder()
+        // Without shared-storage access there is no JSON store to read; try again on the
+        // next resume instead of restoring (or pruning) anything from a fallback path.
+        if (!PathStore.isAvailable(storeContext)) return false
+        pendingRestore = false
+        restoreFromStores(store, storeContext)
+        restoreRememberedTabs()
+        notifyObservationChanged()
+        return true
+    }
+
+    /**
+     * Runs the restore when the JSON store is reachable, and reports what happened.
+     *
+     * `pending` is true while the session is still waiting for a readable store, so the
+     * host can ask again on the next resume instead of treating an empty panel as final.
+     */
+    fun restoreState(): Pair<Boolean, Boolean> = prepareRestore() to pendingRestore
+
+    private fun restoreFromStores(store: ContentConfig, storeContext: Context) {
         val fromJson = PathStore.readPaths(storeContext, "workspace")
             .let(PathStore::restoreExisting)
             .filterNot(::isStorageFolder)
@@ -432,12 +497,11 @@ class WorkspaceSession(context: Context? = null) : ViewModel() {
 
         val restored = surviving.take(MAX_OPEN_WORKSPACES)
             .mapNotNull { path -> newWorkspaceFor(File(path), persist = false) }
-        if (restored.isNotEmpty()) {
+        if (restored.isNotEmpty() && activeWorkspace == null) {
             activeWorkspace = restored.first()
         }
-        // The restore is what closes the first "is a workspace open?" question, and it
-        // can also revive the very file the host was showing as a standalone buffer.
-        notifyObservationChanged()
+        // No notify here: [prepareRestore] publishes the whole restore (folders and the
+        // queued tabs) with a single notification.
     }
 
     /** Opens [dir] as a workspace and brings it to the front. */
@@ -718,6 +782,24 @@ class WorkspaceSession(context: Context? = null) : ViewModel() {
     private fun stopWatchingWorkspace(workspace: Workspace) {
         refreshJobs.remove(workspace)?.cancel()
         fileObservers.remove(workspace)?.values?.forEach { runCatching { it.stopWatching() } }
+    }
+
+    /**
+     * Reads one of the `folder|entry|entry` string groups straight from the JSON mirror.
+     *
+     * Only a restoration helper: the mirror is the store that survives a reinstall, while
+     * the prefs copies of the tab lists are wiped with the app data.
+     */
+    private fun readJsonStringGroups(context: Context, key: String): List<List<String>> {
+        val root = runCatching {
+            val file = ContentConfigFile.candidateFiles(context).firstOrNull { it.isFile }
+                ?: return emptyList()
+            org.json.JSONObject(file.readText())
+        }.getOrNull() ?: return emptyList()
+        val raw = if (root.has(key) && !root.isNull(key)) root.optString(key, "") else ""
+        return raw.split(';')
+            .map { group -> group.split('|').map { it.trim() }.filter { it.isNotEmpty() } }
+            .filter { it.isNotEmpty() }
     }
 
     override fun onCleared() {

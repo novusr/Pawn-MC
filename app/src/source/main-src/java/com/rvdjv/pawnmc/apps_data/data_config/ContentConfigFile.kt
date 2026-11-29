@@ -209,6 +209,8 @@ internal object ContentConfigFile {
         // 10. string or null paths
         listOf(
             ContentConfig.KEY_WORKSPACE_FOLDERS,
+            ContentConfig.KEY_WORKSPACE_TABS,
+            ContentConfig.KEY_WORKSPACE_ACTIVE,
             ContentConfig.KEY_LAST_FILE,
             ContentConfig.KEY_LAST_FILE_URI,
             ContentConfig.KEY_LAST_DIR
@@ -278,6 +280,12 @@ internal object ContentConfigFile {
             root.optStringOrNull(ContentConfig.KEY_WORKSPACE_FOLDERS)?.let {
                 editor.putString(ContentConfig.KEY_WORKSPACE_FOLDERS, it)
             }
+            root.optStringOrNull(ContentConfig.KEY_WORKSPACE_TABS)?.let {
+                editor.putString(ContentConfig.KEY_WORKSPACE_TABS, it)
+            }
+            root.optStringOrNull(ContentConfig.KEY_WORKSPACE_ACTIVE)?.let {
+                editor.putString(ContentConfig.KEY_WORKSPACE_ACTIVE, it)
+            }
             root.optStringOrNull(ContentConfig.KEY_LAST_FILE)?.let {
                 editor.putString(ContentConfig.KEY_LAST_FILE, it)
             }
@@ -341,6 +349,18 @@ internal object ContentConfigFile {
         val workspaceFolders = prefs.getString(ContentConfig.KEY_WORKSPACE_FOLDERS, null)
         if (workspaceFolders == null) root.put(ContentConfig.KEY_WORKSPACE_FOLDERS, JSONObject.NULL)
         else root.put(ContentConfig.KEY_WORKSPACE_FOLDERS, workspaceFolders)
+
+        // The tab lists travel with the folders: after a reinstall only this file is left,
+        // so a workspace that comes back has to reopen the editors it had. Without these
+        // two keys the folder returned but the editor stayed empty.
+        root.put(
+            ContentConfig.KEY_WORKSPACE_TABS,
+            prefs.getString(ContentConfig.KEY_WORKSPACE_TABS, "") ?: ""
+        )
+        root.put(
+            ContentConfig.KEY_WORKSPACE_ACTIVE,
+            prefs.getString(ContentConfig.KEY_WORKSPACE_ACTIVE, "") ?: ""
+        )
 
         val lastFile = prefs.getString(ContentConfig.KEY_LAST_FILE, null)
         if (lastFile == null) root.put(ContentConfig.KEY_LAST_FILE, JSONObject.NULL)
