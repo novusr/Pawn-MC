@@ -389,7 +389,7 @@ class RuntimeService : Service() {
                     appendLog(t("log.restoring"))
                     serviceScope.launch {
                         delay(RESTART_BACKOFF_MS * attempts)
-                        if (prefs.getBoolean("server_running_state", false) && !serverEngine.isBusy) {
+                        if (prefs.getBoolean("server_running_state", false) && !serverEngine.isRunning) {
                             try {
                                 if (serverEngine.start(serviceScope)) {
                                     // No counter reset here: the restored run only
