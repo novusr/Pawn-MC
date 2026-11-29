@@ -2059,7 +2059,11 @@ fun EditorScreen(
                     },
                     onCloseTab = { file ->
                         dismissAutoCompletion()
-                        workspace.closeDocument(file)
+                        // Close through the view model so a standalone buffer that is
+                        // also the host's current file stops being rendered instead of
+                        // reappearing from the standing "current file" announcement.
+                        viewModel.closeDocument(file)
+                        workspace.persistOpenTabs()
                     },
                     onNewTabClick = {
                         dismissAutoCompletion()
@@ -2401,7 +2405,9 @@ fun EditorScreen(
                                 },
                                 onCloseFile = { file ->
                                     dismissAutoCompletion()
-                                    workspace.closeDocument(file)
+                                    // Same path as the tab strip's close button, so the
+                                    // view model also drops a closed standalone buffer.
+                                    viewModel.closeDocument(file)
                                 },
                                 onSelectFile = { file ->
                                     dismissAutoCompletion()

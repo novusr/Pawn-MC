@@ -280,10 +280,11 @@ fun MainScreen(
                 return@launch
             }
             val (file, displayName) = resolved
-            viewModel.openStagedFile(
-                file.absolutePath,
-                displayName?.takeIf { file.name.startsWith(MainViewModel.EXTERNAL_STAGING_PREFIX) }
-            )
+            // Always pass the document's own name, staged copy or real path: the editor
+            // shows it in the tab and title bar, and without it a file whose real name the
+            // provider reports was labelled with the path tail (or, for a numbered
+            // document id, with that number alone - the `249` tab).
+            viewModel.openStagedFile(file.absolutePath, displayName)
         }
     }
 

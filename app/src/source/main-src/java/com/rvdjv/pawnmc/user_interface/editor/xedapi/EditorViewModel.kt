@@ -135,6 +135,7 @@ class EditorViewModel(
             return
         }
         displayName = name
+        closedStandalonePath = null
         if (path != filePath) {
             activeDocumentUri = null
             config?.n_last_selected_file_uri = null
@@ -164,9 +165,29 @@ class EditorViewModel(
             // answer when a workspace opens or a document is registered (see the counters
             // above). The plain scan below is not observed by Compose.
             if (workspaceListRevision < 0 || workspaceDocumentsRevision < 0) return false
+            // Closed buffers are not shown again: the host keeps announcing the file the
+            // main screen selected, and that stale path used to put a closed document
+            // straight back on the canvas (the "tab closes, file stays" report).
+            if (closedStandalonePath == filePath) return false
             return filePath.isNotBlank() &&
                 !workspace.openWorkspaces.any { it.documentFor(file) != null }
         }
+
+    /**
+     * A standalone buffer the user closed while its path stayed the host's current file.
+     *
+     * Only that buffer is suppressed; [attachFile] or a new selection clears it, so the
+     * same file can be opened again afterwards.
+     */
+    private var closedStandalonePath by mutableStateOf<String?>(null)
+
+    /** The user closed this document's tab; stop rendering it as the standalone buffer. */
+    fun closeDocument(file: File) {
+        val wasStandalone = file.absolutePath == filePath
+        workspace.closeDocument(file)
+        if (wasStandalone) closedStandalonePath = file.absolutePath
+        invalidateWorkspaceObservation()
+    }
 
     fun loadFile() {
         val n_path = filePath

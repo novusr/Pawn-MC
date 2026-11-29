@@ -168,13 +168,18 @@ jobs:
       # reports (e.g. Play Console NPEs with renamed classes like `c5.o1`).
       # Archive one mapping per flavor+build so any report can be matched to the
       # exact APK that produced it.
+      #
+      # The file only exists when `mappingFileUploadEnabled = true` is set on the
+      # release build type (app/build.gradle.kts). Without it this step matched
+      # nothing and reported "No files were found"; it now fails the job instead of
+      # uploading an empty artifact, so a missing mapping cannot slip through.
       - name: Upload R8 mapping file
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: mapping-${{ matrix.label }}-release
           path: app/build/outputs/mapping/${{ matrix.flavor }}/release/mapping.txt
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 90
 
       - name: Report packaged native archives

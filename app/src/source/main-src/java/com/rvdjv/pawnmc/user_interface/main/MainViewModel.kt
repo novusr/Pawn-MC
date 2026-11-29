@@ -311,14 +311,61 @@ class MainViewModel(
         return context?.let { AppStorage.isInternalTemporaryPawnFile(it, path) } == true
     }
 
+    /**
+     * Remembers [path] as the host's current file and tells the editor about it.
+     *
+     * The display name is kept for any document that reaches the editor - an outside
+     * "Open with" document is usually a staged cache copy, but a PocketSAMP hand-off is a
+     * real shared-storage path - because both are shown under the name the user opened.
+     */
+    fun attachExternalFile(path: String, displayName: String?, overrideUri: Boolean) {
+        if (overrideUri) config.n_last_selected_file_uri = null
+        selectedFilePath = path
+        config.n_last_selected_file_path = path
+        selectedFileDisplayName = displayName?.takeIf { it.isNotBlank() }
+        config.n_last_selected_file_display_name = selectedFileDisplayName
+        lastOpenedNonCompileFile = true
+        // Same bookkeeping `selectFile` does, minus its extension re-check: this path has
+        // already been validated by the caller.
+        selectionError = null
+        filesystemNotice = null
+        temporaryFileNotice =
+            if (isInternalTemporaryStarter(path)) TEMPORARY_FILE_NOTICE else null
+        lastExitCode = null
+        applyCompilerAutoDetection(path)
+        // Ask the editor to open this path even when it is already the announced one: a
+        // document the user closed must come back when they open it again from outside.
+        externalAnnouncementId++
+    }
+
+    /**
+     * Bumped every time an outside document is opened; the host re-announces the current
+     * file on a change.
+     *
+     * A counter instead of a one-shot flag on purpose: re-opening the very same document
+     * must announce it again, and a flag that stayed set until the next path change made
+     * the editor open a file the user had already closed (the "back always returns to
+     * Xed" report).
+     */
+    var externalAnnouncementId by mutableStateOf(0)
+        private set
+
+    /** Last `ACTION_VIEW`/`ACTION_SEND` URI already applied, so it is not re-applied. */
+    private var lastHandledIntentUri: String? = null
+
     fun handleInitialUri(uri: Uri?) {
         uri?.let { u ->
             val appContext = context ?: return@let
-            // The same intent is delivered again by `onNewIntent` and after a recreate
-            // (theme/language swaps, returning from another activity). Copying it again
-            // produced a brand new `pawnmc-open-<nano>` file every time - which is how the
-            // name followed by "268..." piled up in the tabs. The previous copy is reused
-            // for the same document instead.
+            // The same intent is delivered again by `onNewIntent`, after a recreate
+            // (theme/language swaps), and - most importantly - every time the main screen is
+            // composed again after the editor closes. Re-applying it re-announced the
+            // document, which opened the editor straight back: the "back keeps throwing me
+            // into Xed" report. One URI is handled once per process.
+            if (lastHandledIntentUri == u.toString()) return@let
+            lastHandledIntentUri = u.toString()
+            // The previous copy of the same document is reused: copying again produced a
+            // brand new `pawnmc-open-<nano>` file per delivery, which is how the name
+            // followed by "268..." piled up in the tabs.
             // The provider knows the document's real name; the cache copy cannot.
             val displayName = displayNameOf(u)
             val previous = if (u.scheme == "content" && lastOpenedContentUri == u.toString()) {
@@ -330,9 +377,16 @@ class MainViewModel(
                 "content" -> previous?.absolutePath ?: run {
                     val contentResolver = appContext.contentResolver
                     val copied = runCatching {
-                        val extension = displayName?.substringAfterLast('.', "")
+                        // Extension first, the raw file name second: a provider that does
+                        // not report DISPLAY_NAME handed `lastPathSegment` (`1234`, the
+                        // document id) to `substringAfterLast('.')`, so the staged copy
+                        // had no extension at all and read as a bare number in the editor.
+                        val nameSource = displayName ?: u.lastPathSegment
+                        val extension = nameSource
+                            ?.substringAfterLast('.')
+                            ?.lowercase()
+                            ?.filter { it.isLetterOrDigit() }
                             ?.takeIf { ext -> ext.isNotBlank() && ext.length <= 8 }
-                            ?: u.lastPathSegment?.substringAfterLast('.', "pwn")
                             ?: "pwn"
                         val n_fileName = "pawnmc-open-${System.nanoTime()}.${extension}"
                         val n_target = File(appContext.cacheDir, n_fileName)
@@ -351,31 +405,21 @@ class MainViewModel(
 
             if (path != null) {
                 val validExtensions = setOf("pawn", "pwn", "p", "inc", "txt", "log", "cfg", "html", "json")
-                if (File(path).extension.lowercase() in validExtensions) {
-                    val stagedCopy = File(path).name.startsWith(EXTERNAL_STAGING_PREFIX)
-                    selectFile(path, openedFromIntent = true)
-                    // `selectFile` clears the display name for every non-staged pick; a
-                    // cache copy of an outside document keeps the document's own name so
-                    // the editor tab, title bar and workspace list show that name instead
-                    // of `pawnmc-open-<nano>.<ext>`.
-                    if (stagedCopy) {
-                        selectedFileDisplayName = displayName
-                        config.n_last_selected_file_display_name = displayName
-                    }
-                    // An outside document is opened in Xed straight away, whatever its
-                    // extension: Pawn sources included, because the user came here with a
-                    // file, not with the intention of compiling it from the main screen.
-                    // Log-style files are not meant to be compiled: open Xed Editor
-                    // directly instead of leaving the user on the main screen.
-                    if (File(path).name.startsWith(EXTERNAL_STAGING_PREFIX)) {
-                        lastOpenedNonCompileFile = true
-                    }
-                    if (File(path).extension.lowercase() in setOf("txt", "log", "cfg", "html", "json")) {
-                        lastOpenedNonCompileFile = true
-                    }
-                } else {
+                // A staged copy carries the real extension; a provider without a
+                // DISPLAY_NAME used to yield a bare number here and the open was refused.
+                val stagedCopy = File(path).name.startsWith(EXTERNAL_STAGING_PREFIX)
+                if (File(path).extension.lowercase() !in validExtensions && !stagedCopy) {
                     selectionError = "Invalid file type! (only: .pawn .pwn .p .inc .txt .log .cfg .html .json)"
+                    return@let
                 }
+                // The document's own name, not `pawnmc-open-<nano>.<ext>`: without it the
+                // tab, the title bar and the workspace list showed the staging name.
+                val name = displayName
+                    ?.substringAfterLast('/')
+                    ?.substringAfterLast('\\')
+                    ?.takeIf { it.isNotBlank() }
+                    ?: File(path).name.takeUnless { stagedCopy }
+                attachExternalFile(path, name, overrideUri = true)
             }
         }
     }
@@ -386,13 +430,23 @@ class MainViewModel(
      */
     fun displayNameOf(uri: Uri): String? = runCatching {
         val resolver = context?.contentResolver ?: return@runCatching null
-        resolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
+        val providerName = resolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
             ?.use { cursor ->
                 val index = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
                 if (index >= 0 && cursor.moveToFirst()) cursor.getString(index) else null
             }
             ?.takeIf { it.isNotBlank() }
-            ?: uri.lastPathSegment?.substringAfterLast('/')?.takeIf { it.isNotBlank() }
+        providerName
+            // The provider's name is used as found: the staged copy takes its name from
+            // this string, so trimming it at a `/` would mangle a whole path reported as
+            // the display name.
+            ?.takeIf { it.isNotBlank() }
+            // Last path segment only when it still looks like a file name. For a plain
+            // `content://provider/1234` document id it is just the number, which is how
+            // a document opened from outside showed up as `249` in the editor.
+            ?: uri.lastPathSegment
+                ?.substringAfterLast('/')
+                ?.takeIf { segment -> segment.contains('.') && segment.length > 2 }
     }.getOrNull()
 
     fun ensureTemporaryFileSelected(): String {
@@ -508,13 +562,13 @@ class MainViewModel(
      * from the main screen's compile flow.
      */
     fun openStagedFile(path: String, stagedName: String?) {
+        val pickedName = stagedName?.takeIf { it.isNotBlank() }
         selectFile(path)
         if (selectedFilePath != path) return
-        if (stagedName != null) {
-            selectedFileDisplayName = stagedName
-            config.n_last_selected_file_display_name = stagedName
-        }
-        lastOpenedNonCompileFile = true
+        // `selectFile` clears the name for a non-staged pick, so it is re-applied here:
+        // a file that lives on shared storage (PocketSAMP's hand-off) is still shown under
+        // the name the user opened, exactly like a staged cache copy.
+        attachExternalFile(path, pickedName, overrideUri = false)
     }
 
     fun syncEditorSelection(path: String) {

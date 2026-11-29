@@ -20,62 +20,145 @@ import java.io.File
 object PathStore {
 
     /**
-     * The JSON file for [surface], or null when the folder that must hold it is not
-     * actually there.
+     * Candidate JSON files for [surface], in order of preference.
      *
-     * The paths only survive an uninstall because they sit in `Documents/PawnMC`, but
-     * `AppStorage.dataRoot()` silently falls back to app-private storage while the
-     * shared-storage grant is missing. Creating the file at such a fallback location is
-     * exactly what made a reinstall open the wrong folder: the real `workspace.json` in
-     * `Documents/PawnMC/workspace` stays untouched while a second, empty store appears
-     * somewhere else. So nothing is read *or written* unless the folder already exists.
+     * `AppStorage.dataRoot()` only answers with the public `Documents/PawnMC` tree while
+     * the "All files access" grant is present, and falls back to the app-private
+     * `Android/data/...` tree otherwise. Reading only through it meant a store that is
+     * plainly readable on disk (the one that survived the reinstall) was missed whenever
+     * the grant was not reported yet. Every root is tried, public first.
      */
-    fun fileFor(context: Context, surface: String): File? {
-        val dir = File(AppStorage.dataRoot(context), surface)
-        return if (dir.isDirectory) File(dir, "$surface.json") else null
+    private fun candidateFiles(context: Context, surface: String): List<File> {
+        val roots = linkedSetOf<File>()
+        AppStorage.documentsRoot(context)?.let { roots += it }
+        runCatching { context.getExternalFilesDir(null) }.getOrNull()
+            ?.let { roots += File(it, AppStorage.PUBLIC_DIR_NAME) }
+        roots += AppStorage.privateRoot(context)
+        return roots.map { root -> File(File(root, surface), "$surface.json") }
     }
 
-    /** True when the folder of [surface] exists (and a write can land there). */
+    /**
+     * The JSON file for [surface], or null when no folder that could hold it is there.
+     *
+     * Nothing is read *or written* unless the surface folder already exists: creating the
+     * file at a fallback location is exactly what made a reinstall open the wrong folder
+     * (the real `workspace.json` stayed untouched while a second, empty store appeared
+     * somewhere else).
+     */
+    fun fileFor(context: Context, surface: String): File? =
+        candidateFiles(context, surface).firstOrNull { it.parentFile?.isDirectory == true }
+
+    /** True when some folder for [surface] exists (and a write can land there). */
     fun isAvailable(context: Context, surface: String = "workspace"): Boolean =
         fileFor(context, surface) != null
 
     /** Reads the saved string list for [surface]. */
     fun readPaths(context: Context, surface: String): List<String> {
-        val file = fileFor(context, surface) ?: return emptyList()
-        if (!file.isFile) return emptyList()
-        return runCatching {
-            val root = JSONObject(file.readText())
-            root.optJSONArray("paths")?.let { array ->
-                (0 until array.length()).mapNotNull { index ->
-                    val value = array.optString(index, "").trim()
-                    value.takeIf { it.isNotEmpty() }
-                }
-            } ?: emptyList()
-        }.getOrDefault(emptyList())
+        // Every candidate is tried, not just the preferred one: the store that survived an
+        // uninstall is the only one with content, and it may sit in either root.
+        for (file in candidateFiles(context, surface)) {
+            if (!file.isFile) continue
+            val paths = runCatching {
+                val root = JSONObject(file.readText())
+                root.optJSONArray("paths")?.let { array ->
+                    (0 until array.length()).mapNotNull { index ->
+                        val value = array.optString(index, "").trim()
+                        value.takeIf { it.isNotEmpty() }
+                    }
+                } ?: emptyList()
+            }.getOrDefault(emptyList())
+            if (paths.isNotEmpty()) return paths
+        }
+        return emptyList()
     }
 
-    /** Writes [paths] for [surface]; paths that no longer exist are dropped. */
+    /**
+     * Writes [paths] for [surface].
+     *
+     * Only entries that no longer exist are dropped, and a path under the app's own cache
+     * is dropped too: a staged outside document used to register its `cache/` folder as a
+     * workspace, and that folder is wiped on reinstall - the next launch then spent a slot
+     * on a dead entry and showed an empty panel.
+     */
     fun writePaths(context: Context, surface: String, paths: List<String>): List<String> {
         val survivors = paths
             .map { it.trim() }
             .filter { it.isNotEmpty() }
             .distinct()
             .filter { File(it).exists() }
+            .filterNot { isAppCachePath(context, it) }
 
         // No folder, no write: see [fileFor]. Returns the survivors so callers keep the
         // same contract when the write was skipped.
         val file = fileFor(context, surface) ?: return survivors
         runCatching {
             file.parentFile?.mkdirs()
+
+            // Merge instead of replace: an empty in-memory list (a session that never
+            // restored, or one whose folders all failed to open) is not evidence that the
+            // user closed every workspace. Overwriting the file with `paths: []` is what
+            // wiped the store that should have been restored. Only [clearPaths] empties it.
+            val existing = if (file.isFile) {
+                runCatching {
+                    JSONObject(file.readText()).optJSONArray("paths")?.let { array ->
+                        (0 until array.length()).mapNotNull { index ->
+                            array.optString(index, "").trim().takeIf { it.isNotEmpty() }
+                        }
+                    }
+                }.getOrNull().orEmpty()
+            } else {
+                emptyList()
+            }
+            val merged = (survivors + existing).distinct()
+
             val root = JSONObject()
             root.put("schema", 1)
             root.put("updated", System.currentTimeMillis())
             val array = JSONArray()
-            survivors.forEach { array.put(it) }
+            merged.forEach { array.put(it) }
+            root.put("paths", array)
+            file.writeText(root.toString(2))
+            return merged
+        }
+        return survivors
+    }
+
+    /**
+     * Drops entries from [surface] without touching the rest (dead folders, app cache).
+     *
+     * A read-modify-write of the whole file: used by the restore once it knows which of
+     * the stored folders can never work again, so nothing is lost just because this
+     * launch only had room/eyes for part of the list.
+     */
+    fun removePaths(context: Context, surface: String, remove: Collection<String>): List<String> {
+        if (remove.isEmpty()) return readPaths(context, surface)
+        val doomed = remove.toSet()
+        val kept = readPaths(context, surface).filterNot { it in doomed }
+        val file = fileFor(context, surface) ?: return kept
+        runCatching {
+            val root = JSONObject()
+            root.put("schema", 1)
+            root.put("updated", System.currentTimeMillis())
+            val array = JSONArray()
+            kept.forEach { array.put(it) }
             root.put("paths", array)
             file.writeText(root.toString(2))
         }
-        return survivors
+        return kept
+    }
+
+    /** True when [path] is inside this app's private or external cache directory. */
+    fun isAppCachePath(context: Context, path: String): Boolean {
+        if (path.isBlank()) return false
+        val target = runCatching { File(path).canonicalPath }.getOrNull() ?: return false
+        val caches = listOfNotNull(
+            runCatching { context.cacheDir }.getOrNull(),
+            runCatching { context.externalCacheDir }.getOrNull()
+        )
+        return caches.any { cache ->
+            val root = runCatching { cache.canonicalPath }.getOrNull() ?: return@any false
+            target == root || target.startsWith(root + File.separator)
+        }
     }
 
     /** Restores [paths] but keeps only the ones that still exist on disk. */

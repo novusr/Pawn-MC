@@ -77,6 +77,7 @@ class MainActivity : ComponentActivity() {
     private data class XedRequest(
         val path: String,
         val workspace: Boolean,
+        val displayName: String?,
         val requestId: Long
     )
 
@@ -86,6 +87,9 @@ class MainActivity : ComponentActivity() {
         return XedRequest(
             path = path,
             workspace = intent.getBooleanExtra(EXTRA_XED_WORKSPACE, false),
+            // The sender's own file name, used instead of the tail of [path] (a staged
+            // copy or a numbered hand-off name is not what the user opened).
+            displayName = intent.getStringExtra(EXTRA_XED_NAME)?.takeIf { it.isNotBlank() },
             requestId = System.nanoTime()
         )
     }
@@ -93,6 +97,7 @@ class MainActivity : ComponentActivity() {
     companion object {
         private const val ACTION_OPEN_XED_PATH = "com.rvdjv.pawnmc.action.OPEN_XED_PATH"
         private const val EXTRA_XED_PATH = "com.rvdjv.pawnmc.extra.XED_PATH"
+        private const val EXTRA_XED_NAME = "com.rvdjv.pawnmc.extra.XED_NAME"
         private const val EXTRA_XED_WORKSPACE = "com.rvdjv.pawnmc.extra.XED_WORKSPACE"
         private const val EXTRA_RETURN_TO_POCKETSAMP = "com.pocketsamp.server.extra.RETURN_TO_FILES"
         private const val EXTRA_XED_OPEN_FAILED = "com.pocketsamp.server.extra.XED_OPEN_FAILED"
@@ -223,6 +228,11 @@ class MainActivity : ComponentActivity() {
                 var xedShortcutOpened by remember { mutableStateOf(if (launchedForXed) null else false) }
                 var returnToPocketSamp by remember { mutableStateOf(false) }
                 val currentFilePath = viewModel.selectedFilePath
+                // Which file the editor was last told to show, and the last outside-document
+                // announcement that was acted on. Declared before the shortcut effect
+                // because that effect consumes both (see below).
+                var announcedPath by remember { mutableStateOf<String?>(null) }
+                var announcedExternal by remember { mutableStateOf(0) }
 
                 // The main screen's startup decision (restore the last single file or
                 // leave the workspace alone) reads this live mirror; the compose-time
@@ -244,12 +254,19 @@ class MainActivity : ComponentActivity() {
                         }
                     } else {
                         val opened = target.isFile && target.canRead() &&
-                            editorViewModel.workspace.openExternalFile(target)
+                            editorViewModel.workspace.openExternalFile(target, request.displayName)
                         // A file behind an `ACTION_OPEN_XED_PATH` shortcut may live outside
                         // any workspace (PawnMC's own data folder, a cache copy); the
                         // editor still has to show it, so the buffer is attached either way.
                         if (target.isFile && target.canRead()) {
-                            editorViewModel.attachFile(target.path)
+                            editorViewModel.attachFile(target.path, request.displayName)
+                            viewModel.openStagedFile(target.path, request.displayName)
+                            // The announcement effect re-opens the tab even when this path
+                            // was announced before (a document the user had closed), so it
+                            // has to mark the path as already announced - otherwise that
+                            // effect runs again right after this one.
+                            announcedPath = target.path
+                            announcedExternal = viewModel.externalAnnouncementId
                         }
                         opened
                     }
@@ -270,11 +287,25 @@ class MainActivity : ComponentActivity() {
                 // `lastOpenedNonCompileFile` too, so every toggle back from the editor
                 // re-attached and re-opened the very same file. That is what kept
                 // duplicating tabs (`pawnmc-open-<nano>`) and re-opening workspaces.
-                // The file is announced once per path; opening it again is idempotent.
-                val announcedPath = remember { mutableStateOf<String?>(null) }
-                LaunchedEffect(currentFilePath) {
-                    if (!currentFilePath.isNullOrBlank() && announcedPath.value != currentFilePath) {
-                        announcedPath.value = currentFilePath
+                // The file is announced once per path, plus once per outside document that
+                // the user opens (see [MainViewModel.externalAnnouncementId]).
+                LaunchedEffect(currentFilePath, viewModel.externalAnnouncementId) {
+                    // Only a *new* announcement re-opens a tab. The editor's back handler
+                    // calls `syncEditorSelection`, which reports the very path it just
+                    // showed so the main screen follows; re-opening it there put the file
+                    // straight back into the editor and the user was thrown into Xed on
+                    // every back press (the "cannot leave the editor" report).
+                    //
+                    // `attachExternalFile` (a document from outside the app) bumps the
+                    // announcement counter, so a file the user closed in the editor can be
+                    // reopened by opening it once more from outside. Compared against the
+                    // last seen value, so it is a one-shot edge and never a "always open".
+                    val announce = viewModel.externalAnnouncementId != announcedExternal
+                    if (announce) announcedExternal = viewModel.externalAnnouncementId
+                    if (!currentFilePath.isNullOrBlank() &&
+                        (announce || announcedPath != currentFilePath)
+                    ) {
+                        announcedPath = currentFilePath
                         editorViewModel.attachFile(currentFilePath, viewModel.selectedFileDisplayName)
                         // Register the file in workspace documents so it appears in
                         // the "Opened Editors" section of the workspace panel, not just

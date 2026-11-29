@@ -332,8 +332,9 @@ class WorkspaceSession(context: Context? = null) : ViewModel() {
         // too so the tabs are not skipped when the prefs copy arrived later or through a
         // different path. Read only - the JSON is never created from here.
         val folders = store.n_workspace_folders.ifEmpty {
-            PathStore.readPaths(store.applicationContextHolder(), "workspace")
-                .let(PathStore::restoreExisting)
+            val context = store.applicationContextHolder()
+            PathStore.readPaths(context, "workspace")
+                .filter { path -> isRestorableWorkspace(context, path) }
         }
         // After a reinstall, only the JSON survives: the tab lists are still in the JSON
         // mirror, so a folder that came back from `workspace.json` reopens its remembered
@@ -398,6 +399,10 @@ class WorkspaceSession(context: Context? = null) : ViewModel() {
         // can pick the same workspaces back up.
         val contextForStore = store.applicationContextHolder()
         PathStore.writePaths(contextForStore, "workspace", store.n_workspace_folders)
+        // The tab lists were never mirrored before, so a workspace that came back after a
+        // reinstall reopened empty. Write them now; the restore reads them back when the
+        // prefs copies are gone.
+        store.mirrorToFile()
     }
 
     /**
@@ -429,13 +434,13 @@ class WorkspaceSession(context: Context? = null) : ViewModel() {
     val isRestorePending: Boolean get() = pendingRestore
 
     /**
-     * Runs the remembered-folder restore - but only while the JSON store is actually
-     * reachable.
+     * Runs the remembered-folder restore - but only while the store is reachable.
      *
-     * The host calls this on `ON_RESUME`, after the storage gate. When the store is not
-     * readable the restore stays pending; nothing is opened and, crucially, nothing is
-     * written back to a fallback location. That is what keeps a pre-permission start from
-     * mis-targeting the workspace and from erasing the remembered folders.
+     * The host calls this on `ON_RESUME`, after the storage gate. When no folder that can
+     * hold the store exists the restore stays pending ([isRestorePending]); nothing is
+     * opened and, crucially, nothing is written back to a fallback location. That is what
+     * keeps a pre-permission start from mis-targeting the workspace and from erasing the
+     * remembered folders.
      *
      * Safe to call repeatedly: the restore runs once and later calls are no-ops.
      * Returns true when this call performed the restore.
@@ -454,17 +459,9 @@ class WorkspaceSession(context: Context? = null) : ViewModel() {
         return true
     }
 
-    /**
-     * Runs the restore when the JSON store is reachable, and reports what happened.
-     *
-     * `pending` is true while the session is still waiting for a readable store, so the
-     * host can ask again on the next resume instead of treating an empty panel as final.
-     */
-    fun restoreState(): Pair<Boolean, Boolean> = prepareRestore() to pendingRestore
-
     private fun restoreFromStores(store: ContentConfig, storeContext: Context) {
         val fromJson = PathStore.readPaths(storeContext, "workspace")
-            .let(PathStore::restoreExisting)
+            .filter { path -> isRestorableWorkspace(storeContext, path) }
             .filterNot(::isStorageFolder)
         val stored = when {
             // No prefs copy left (a reinstall wipes SharedPreferences but not Documents):
@@ -473,7 +470,7 @@ class WorkspaceSession(context: Context? = null) : ViewModel() {
             // A folder manually removed from the panel is gone from the prefs; JSON entries
             // that still exist are only revived when the panel has nothing at all to open.
             else -> store.n_workspace_folders.filter { path ->
-                runCatching { File(path).isDirectory }.getOrDefault(false)
+                isRestorableWorkspace(storeContext, path)
             }.filterNot(::isStorageFolder).ifEmpty { fromJson }
         }
         if (stored.isEmpty()) {
@@ -482,26 +479,53 @@ class WorkspaceSession(context: Context? = null) : ViewModel() {
         }
 
         val requested = stored.distinct()
-        val surviving = requested.filter { path ->
-            // canonicalPath can throw on freshly mounted folders; a plain exists
-            // probe keeps a valid folder from being pruned as "missing".
-            runCatching { File(path).isDirectory }.getOrDefault(false)
-        }.filterNot(::isStorageFolder)
-        // The JSON is rewritten either way: on a fresh install this is what promotes the
-        // recovered paths into the prefs-backed list again.
-        if (surviving != store.n_workspace_folders) store.n_workspace_folders = surviving
-        if (surviving.size != requested.size) {
-            PathStore.writePaths(storeContext, "workspace", surviving)
+        val surviving = requested.filter { path -> isRestorableWorkspace(storeContext, path) }
+            .filterNot(::isStorageFolder)
+        if (surviving.isEmpty()) {
+            // Every remembered folder is gone (deleted, or an ad-hoc folder under the app
+            // cache that a reinstall wiped). Opening a stand-in is *not* an option: the
+            // panel stays empty and the user picks a folder, instead of the bookkeeping
+            // folder being opened as if it were their project.
+            return
         }
-        if (surviving.isEmpty()) return
-
-        val restored = surviving.take(MAX_OPEN_WORKSPACES)
-            .mapNotNull { path -> newWorkspaceFor(File(path), persist = false) }
-        if (restored.isNotEmpty() && activeWorkspace == null) {
-            activeWorkspace = restored.first()
+        try {
+            val restored = surviving.take(MAX_OPEN_WORKSPACES)
+                .mapNotNull { path -> newWorkspaceFor(File(path), persist = false) }
+            if (restored.isNotEmpty() && activeWorkspace == null) {
+                activeWorkspace = restored.first()
+            }
+            // What is written back: every folder that was opened, plus the ones beyond the
+            // open limit that were never attempted (still valid, just no slot yet). A
+            // folder that was attempted and failed to open stays remembered - the next
+            // launch can try again - while entries that can never work (gone, or under the
+            // app cache) are removed individually. The file is never rewritten from a
+            // partial list, so a restore that only opened part of the store cannot wipe it.
+            val opened = restored.map { it.root.absolutePath }.toSet()
+            val notAttempted = surviving.drop(MAX_OPEN_WORKSPACES)
+            val failedToOpen = surviving.take(MAX_OPEN_WORKSPACES).filterNot { it in opened }
+            val keep = (opened.toList() + failedToOpen + notAttempted).distinct()
+            if (keep != store.n_workspace_folders) store.n_workspace_folders = keep
+            val dead = requested.filterNot { it in keep }
+            if (dead.isNotEmpty()) {
+                PathStore.removePaths(storeContext, "workspace", dead)
+            }
+        } catch (e: Exception) {
+            // A restore must never crash the first frame; the store is left untouched.
+            statusMessage = "Could not restore workspaces: ${e.localizedMessage}"
         }
         // No notify here: [prepareRestore] publishes the whole restore (folders and the
         // queued tabs) with a single notification.
+    }
+
+    /**
+     * A stored folder is used only when it is still a directory and is not one of the
+     * app's throw-away folders (cache, staging). A probe that throws (a volume that is
+     * still mounting) is not treated as "missing".
+     */
+    private fun isRestorableWorkspace(context: Context, path: String): Boolean {
+        if (path.isBlank()) return false
+        if (runCatching { PathStore.isAppCachePath(context, path) }.getOrDefault(false)) return false
+        return runCatching { File(path).isDirectory }.getOrNull() == true
     }
 
     /** Opens [dir] as a workspace and brings it to the front. */
@@ -620,9 +644,17 @@ class WorkspaceSession(context: Context? = null) : ViewModel() {
 
     /** Writes the open workspace folders to the config so they survive the process. */
     private fun persistWorkspaceFolders() {
+        val context = config?.applicationContextHolder()
         config?.n_workspace_folders = workspaces
             .map { it.root.absolutePath }
             .filterNot(::isStorageFolder)
+            // A folder that only exists for this session (the one an outside document was
+            // staged into, under the app cache) must not be remembered: it is gone after
+            // the next reinstall and would just cost a workspace slot on an empty panel.
+            .filterNot { path ->
+                context != null &&
+                    runCatching { PathStore.isAppCachePath(context, path) }.getOrDefault(false)
+            }
             .distinct()
     }
 
@@ -642,16 +674,29 @@ class WorkspaceSession(context: Context? = null) : ViewModel() {
         if (path.isBlank()) return false
         return runCatching {
             val store = config ?: return@runCatching false
-            val root = com.rvdjv.pawnmc.apps_data.data_config.AppStorage.dataRoot(
-                store.applicationContextHolder()
-            )
+            val context = store.applicationContextHolder()
             val target = File(path)
-            val storeFolder = File(root, "workspace")
-            val sameFolder = target.canonicalPath == storeFolder.canonicalPath ||
-                target.absolutePath.trimEnd('/') == storeFolder.absolutePath.trimEnd('/')
-            sameFolder || listOf("workspace", "filemanager", "logs").any { name ->
-                runCatching { target.canonicalPath }.getOrNull() ==
-                    runCatching { File(root, name).canonicalPath }.getOrNull()
+            // Every root the app keeps bookkeeping in, not only the one `dataRoot()`
+            // answers with right now: without the shared-storage grant that call returns
+            // the private fallback, and `Documents/PawnMC/workspace` - the folder holding
+            // `workspace.json` - then slipped through the guard and was opened as if it
+            // were the user's project.
+            val roots = buildList {
+                runCatching { com.rvdjv.pawnmc.apps_data.data_config.AppStorage.documentsRoot(context) }
+                    .getOrNull()?.let { add(it) }
+                runCatching { context.getExternalFilesDir(null) }.getOrNull()
+                    ?.let { add(File(it, com.rvdjv.pawnmc.apps_data.data_config.AppStorage.PUBLIC_DIR_NAME)) }
+                add(com.rvdjv.pawnmc.apps_data.data_config.AppStorage.privateRoot(context))
+                add(com.rvdjv.pawnmc.apps_data.data_config.AppStorage.dataRoot(context))
+            }.distinct()
+            val targetCanonical = runCatching { target.canonicalPath }.getOrNull()
+            roots.any { root ->
+                listOf("workspace", "filemanager", "logs").any { name ->
+                    val bookkeeping = runCatching { File(root, name).canonicalPath }.getOrNull()
+                    bookkeeping != null &&
+                        (targetCanonical == bookkeeping ||
+                            target.absolutePath.trimEnd('/') == bookkeeping.trimEnd('/'))
+                }
             }
         }.getOrDefault(false)
     }

@@ -268,6 +268,10 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
                     this.action = ACTION_OPEN_XED
                     putExtra(EXTRA_XED_PATH, item.absolutePath)
                     putExtra(EXTRA_XED_WORKSPACE, workspace)
+                    // The host shows the document under this name; without it the editor
+                    // fell back to the path's own name, which for PocketSAMP's staging
+                    // area reads like a bare number.
+                    putExtra(EXTRA_XED_NAME, item.name)
                     addFlags(android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                 }
             )
@@ -1047,6 +1051,7 @@ private fun formatSize(bytes: Long): String = when {
 
 private const val ACTION_OPEN_XED = "com.rvdjv.pawnmc.action.OPEN_XED_PATH"
 private const val EXTRA_XED_PATH = "com.rvdjv.pawnmc.extra.XED_PATH"
+private const val EXTRA_XED_NAME = "com.rvdjv.pawnmc.extra.XED_NAME"
 private const val EXTRA_XED_WORKSPACE = "com.rvdjv.pawnmc.extra.XED_WORKSPACE"
 private val EDITABLE_EXTENSIONS = setOf(
     "pwn", "pawn", "inc", "p", "txt", "cfg", "ini", "json", "sql", "log", "xml", "yml", "yaml"

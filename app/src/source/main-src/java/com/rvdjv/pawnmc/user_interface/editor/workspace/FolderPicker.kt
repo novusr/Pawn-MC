@@ -275,8 +275,17 @@ fun documentDisplayName(context: Context, uri: Uri): String? = runCatching {
             val index = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
             if (index >= 0 && cursor.moveToFirst()) cursor.getString(index) else null
         }
+        // A single path component only: the name is used as a file name (staged copy) and
+        // shown in the editor tab, so a provider that reports a whole path must not leak
+        // that path into either.
+        ?.substringAfterLast('/')
+        ?.substringAfterLast('\\')
         ?.takeIf { it.isNotBlank() }
-        ?: uri.lastPathSegment?.substringAfterLast('/')?.takeIf { it.isNotBlank() }
+        // The raw document id (`1234`) is not a name: showing it is what labelled a
+        // document opened from outside as a bare number.
+        ?: uri.lastPathSegment
+            ?.substringAfterLast('/')
+            ?.takeIf { segment -> segment.contains('.') && segment.length > 2 }
 }.getOrNull()
 
 /**
