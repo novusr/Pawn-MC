@@ -1,7 +1,6 @@
 package com.rvdjv.pawnmc.user_interface.editor
 
 import com.rvdjv.pawnmc.user_interface.editor.xedapi.EditorViewModel
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -31,21 +30,24 @@ class EditorClosedTabTest {
     @get:Rule
     val tempFolder = TemporaryFolder()
 
+    /** Main dispatcher for this test; see [setUp] for why it is an instance. */
+    private val testDispatcher = kotlinx.coroutines.test.TestCoroutineDispatcher()
+
     private lateinit var viewModel: EditorViewModel
 
     @Before
     fun setUp() {
-        setMain(Dispatchers.Unconfined)
-        // The editor view model itself is the unit under test; its workspace has no config,
-        // so nothing reaches the real storage.
+        // `setMain` is an extension on the *dispatcher instance* from kotlinx-coroutines-test,
+        // not on the `Dispatchers` object - the alias `Dispatchers.setMain` targets the
+        // `Dispatchers` singleton's receiver type and does not apply here. `TestCoroutineDispatcher`
+        // executes queued work eagerly, which is what the synchronous assertions below need.
+        testDispatcher.setMain()
         viewModel = EditorViewModel("")
     }
 
     @After
     fun tearDown() {
-        runCatching { resetMain() }
-        // `EditorScreen`'s tabs are not involved here, but a session created with a context
-        // would bind the singleton; the suite keeps that possibility closed for later tests.
+        runCatching { testDispatcher.resetMain() }
         runCatching { com.rvdjv.pawnmc.apps_data.data_config.ContentConfig.resetInstanceForTest() }
     }
 

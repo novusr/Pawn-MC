@@ -149,6 +149,29 @@ class MainViewModel(
                 .orEmpty()
             return candidate.takeIf { it.isNotBlank() && it.length <= 8 } ?: "pwn"
         }
+
+        /**
+         * Display name from the provider's DISPLAY_NAME value and the URI's last segment.
+         *
+         * The provider string is authoritative - cut to a single path component so it can
+         * be used as a file name - and only when it is missing does the last segment stand
+         * in, and only when that segment still looks like a file name: a raw document id
+         * (`1234`) is a number, not the name of the document the user opened.
+         */
+        internal fun documentDisplayName(
+            providerName: String?,
+            lastPathSegment: String?
+        ): String? = providerName
+            ?.let { name ->
+                val slash = name.lastIndexOf('/')
+                val backslash = name.lastIndexOf('\\')
+                val cut = maxOf(slash, backslash)
+                if (cut >= 0) name.substring(cut + 1) else name
+            }
+            ?.takeIf { it.isNotBlank() }
+            ?: lastPathSegment
+                ?.substringAfterLast('/')
+                ?.takeIf { segment -> segment.contains('.') && segment.length > 2 }
     }
 
     var n_app_theme by mutableStateOf(config.n_app_theme)
@@ -435,34 +458,6 @@ class MainViewModel(
             }
         }
     }
-
-    /**
-     * Display name from the provider's DISPLAY_NAME value and the URI's last segment.
-     *
-     * The provider string is authoritative - cut to a single path component so it can be
-     * used as a file name - and only when it is missing does the last segment stand in,
-     * and only when that segment still looks like a file name: a raw document id (`1234`)
-     * is a number, not the name of the document the user opened.
-     */
-    internal fun documentDisplayName(
-        providerName: String?,
-        lastPathSegment: String?
-    ): String? = providerName
-        ?.let { name ->
-            val slash = name.indexOf('/')
-            val backslash = name.indexOf('\\')
-            val cut = when {
-                slash >= 0 && backslash >= 0 -> minOf(slash, backslash)
-                slash >= 0 -> slash
-                backslash >= 0 -> backslash
-                else -> -1
-            }
-            if (cut >= 0) name.substring(cut + 1) else name
-        }
-        ?.takeIf { it.isNotBlank() }
-        ?: lastPathSegment
-            ?.substringAfterLast('/')
-            ?.takeIf { segment -> segment.contains('.') && segment.length > 2 }
 
     /**
      * Name the SAF provider reports for [uri], or the last path segment as a fallback.

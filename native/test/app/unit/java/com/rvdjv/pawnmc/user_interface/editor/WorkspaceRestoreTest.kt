@@ -131,7 +131,9 @@ class WorkspaceRestoreTest {
     @Test
     fun `the full reinstall flows ends with the project folder and its file in the tree`() {
         val project = project("Download/gamemode")
-        File(project, "gamemodes/server.pwn").apply { parentFile?.mkdirs() }.writeText("main() {}")
+        val serverSource = File(project, "gamemodes/server.pwn")
+        serverSource.parentFile?.mkdirs()
+        serverSource.writeText("main() {}")
         writeStore(listOf(project.absolutePath))
 
         val session = session()
@@ -266,8 +268,14 @@ class WorkspaceRestoreTest {
     @Test
     fun `restored folders reopen their remembered tabs`() {
         val project = project("gamemode")
-        val main = File(project, "gamemodes/main.pwn").apply { parentFile?.mkdirs() }.writeText("main() {}")
-        val data = File(project, "gamemodes/data.pwn").apply { parentFile?.mkdirs() }.writeText("data() {}")
+        val main = File(project, "gamemodes/main.pwn").apply {
+            parentFile?.mkdirs()
+            writeText("main() {}")
+        }
+        val data = File(project, "gamemodes/data.pwn").apply {
+            parentFile?.mkdirs()
+            writeText("data() {}")
+        }
         writeStore(listOf(project.absolutePath))
 
         val session = session()
@@ -302,7 +310,7 @@ class WorkspaceRestoreTest {
     @Test
     fun `tabs of a deleted file are skipped instead of blocking the queue`() {
         val project = project("gamemode")
-        val alive = File(project, "main.pwn").writeText("main() {}")
+        val alive = File(project, "main.pwn").apply { writeText("main() {}") }
         val gone = File(project, "gone.pwn")
         writeStore(listOf(project.absolutePath))
 
