@@ -446,15 +446,3 @@ Example:
 .. code-block:: text
 
    pawncc @build.cfg
-
-Where PawnMC stores these settings
-----------------------------------
-
-Every option documented above is configured in **Settings** inside the app, and the
-resulting state is mirrored to
-``Android/data/com.rvdjv.pawnmc/files/PawnMC/config/compiler_config.json`` on shared
-storage. The include paths you add from the folder picker, the compiler version and mode,
-the code-style flags, and the custom flags all appear in that file, so a configuration can
-be inspected, backed up, or copied to another device without the app.
-
-See ``README.rst`` in the project root for the full map of where PawnMC keeps its files.
