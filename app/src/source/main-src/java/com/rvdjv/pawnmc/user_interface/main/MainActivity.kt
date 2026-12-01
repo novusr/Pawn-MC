@@ -417,6 +417,12 @@ class MainActivity : ComponentActivity() {
                             onCancelCompile = {
                                 viewModel.cancelCompile()
                             },
+                            onAmxCompilationStarted = {
+                                viewModel.clearCompiledAmxOutput()
+                            },
+                            onAmxCompilationFinished = { source, options, exitCode ->
+                                viewModel.recordAmxCompilation(source, options, exitCode)
+                            },
                             onDiagnosticsChanged = { viewModel.notifyDiagnosticsChanged() },
                             onReturnToBlankPawn = { viewModel.ensureAndOpenBlankPawn() }
                         )

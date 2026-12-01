@@ -194,6 +194,8 @@ fun EditorScreen(
     diagnosticsRevision: Int = 0,
     onCompileRequest: (String) -> Unit = {},
     onCancelCompile: () -> Unit = {},
+    onAmxCompilationStarted: () -> Unit = {},
+    onAmxCompilationFinished: (String, List<String>, Int) -> Unit = { _, _, _ -> },
     /** Lets Discard tell the host the JSON changed, so other screens re-read it. */
     onDiagnosticsChanged: () -> Unit = {},
     /** Called when the last workspace closes and the editor should return to blank.pwn. */
@@ -2701,18 +2703,21 @@ fun EditorScreen(
                             if (!allSaved) {
                                 "Compilation cancelled because a file could not be saved."
                             } else {
-                                val explained = withContext(Dispatchers.IO) {
+                                onAmxCompilationStarted()
+                                val (explained, exitCode) = withContext(Dispatchers.IO) {
                                     val result = Compiler.compileManual(
                                         sourceFile = source.absolutePath,
                                         options = manualOptions,
                                         version = version
                                     )
-                                    Compiler.explainCompilerOutput(
+                                    val explainedOutput = Compiler.explainCompilerOutput(
                                         rawText = result.second,
                                         cacheDir = context.cacheDir,
                                         language = appLanguage
                                     ) + "\nExit code: ${result.first}"
+                                    explainedOutput to result.first
                                 }
+                                onAmxCompilationFinished(source.absolutePath, manualOptions, exitCode)
                                 // The compile above refreshed the diagnostics
                                 // JSON; apply the hints right away so the
                                 // comments show up while the user is still

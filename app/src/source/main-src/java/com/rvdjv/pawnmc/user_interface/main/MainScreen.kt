@@ -93,6 +93,9 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
@@ -102,6 +105,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.rvdjv.pawnmc.apps_data.data_config.AppLocalization
 import com.rvdjv.pawnmc.apps_data.data_config.AppStorage
 import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
+import com.rvdjv.pawnmc.apps_data.data_compiler.AmxArchive
 import com.rvdjv.pawnmc.apps_data.data_runtime.PocketSampGateway
 import com.rvdjv.pawnmc.BuildConfig
 
@@ -123,9 +127,12 @@ import com.rvdjv.pawnmc.user_interface.theme.status_success_container
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import java.io.File
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import java.text.DecimalFormat
 
 private const val VERSION_MARKER_TAG = "PawnMC-Version"
@@ -287,6 +294,111 @@ fun MainScreen(
             viewModel.openStagedFile(file.absolutePath, displayName)
         }
     }
+    val archiveScope = rememberCoroutineScope()
+    var pendingAmxArchive by remember { mutableStateOf<File?>(null) }
+    var isAmxArchiveFlowActive by remember { mutableStateOf(false) }
+    val archiveFolderPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocumentTree()
+    ) { treeUri ->
+        val archive = pendingAmxArchive
+        pendingAmxArchive = null
+        if (archive == null) {
+            isAmxArchiveFlowActive = false
+            return@rememberLauncherForActivityResult
+        }
+        if (treeUri == null) {
+            archiveScope.launch(NonCancellable) {
+                withContext(NonCancellable + Dispatchers.IO) {
+                    runCatching { AmxArchive.deleteTemporaryZip(archive) }
+                        .onFailure {
+                            Log.e("AmxArchive", "Could not remove the cancelled temporary archive.", it)
+                        }
+                }
+                isAmxArchiveFlowActive = false
+            }
+            return@rememberLauncherForActivityResult
+        }
+
+        archiveScope.launch {
+            var saveFailure: Exception? = null
+            var cancellation: CancellationException? = null
+            try {
+                withContext(Dispatchers.IO) {
+                    AmxArchive.saveToFolder(context, archive, treeUri)
+                }
+            } catch (error: Exception) {
+                if (error is CancellationException) cancellation = error else saveFailure = error
+            }
+
+            var cleanupFailure: Exception? = null
+            try {
+                withContext(NonCancellable + Dispatchers.IO) {
+                    AmxArchive.deleteTemporaryZip(archive)
+                }
+            } catch (error: Exception) {
+                cleanupFailure = error
+            }
+
+            cancellation?.let { cancelled ->
+                cleanupFailure?.let(cancelled::addSuppressed)
+                isAmxArchiveFlowActive = false
+                throw cancelled
+            }
+            val savedFailure = saveFailure
+            if (savedFailure != null) {
+                Log.e("AmxArchive", "Could not save the AMX archive.", savedFailure)
+                Toast.makeText(
+                    context,
+                    "Failed to save AMX archive: ${savedFailure.message ?: "unknown error"}",
+                    Toast.LENGTH_LONG
+                ).show()
+            } else {
+                Toast.makeText(context, "AMX archive saved successfully", Toast.LENGTH_SHORT).show()
+            }
+            if (cleanupFailure != null) {
+                Log.e("AmxArchive", "Could not remove the temporary AMX archive.", cleanupFailure)
+            }
+            isAmxArchiveFlowActive = false
+        }
+    }
+
+    fun archiveCompiledAmx() {
+        val amxFile = viewModel.archiveableAmxOutput
+        if (amxFile == null || viewModel.isCompiling || isAmxArchiveFlowActive) {
+            viewModel.refreshAmxArchiveAvailability()
+            return
+        }
+        isAmxArchiveFlowActive = true
+        archiveScope.launch {
+            var createdArchive: File? = null
+            try {
+                val archive = withContext(Dispatchers.IO) {
+                    AmxArchive.createZip(amxFile, context.cacheDir)
+                }
+                createdArchive = archive
+                pendingAmxArchive = archive
+                archiveFolderPicker.launch(null)
+            } catch (error: Exception) {
+                pendingAmxArchive = null
+                createdArchive?.let { archive ->
+                    withContext(NonCancellable + Dispatchers.IO) {
+                        runCatching { AmxArchive.deleteTemporaryZip(archive) }
+                            .onFailure {
+                                Log.e("AmxArchive", "Could not remove the failed temporary archive.", it)
+                            }
+                    }
+                }
+                isAmxArchiveFlowActive = false
+                if (error is CancellationException) throw error
+                Log.e("AmxArchive", "Could not create the AMX archive.", error)
+                Toast.makeText(
+                    context,
+                    "Failed to create AMX archive: ${error.message ?: "unknown error"}",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+    }
 
     /** Opens the file picker, either the built-in browser or the system chooser. */
     fun browseCompileFile() {
@@ -303,6 +415,7 @@ fun MainScreen(
                 val permissionGranted = hasStoragePermission(context)
                 isStoragePermissionGranted = permissionGranted
                 showPermissionDialog = !permissionGranted
+                viewModel.refreshAmxArchiveAvailability()
                 if (!editorOpen) headerActionLocked = false
             }
         }
@@ -316,6 +429,13 @@ fun MainScreen(
 
     LaunchedEffect(isStoragePermissionGranted) {
         if (isStoragePermissionGranted) recordVersionMarker()
+    }
+
+    LaunchedEffect(viewModel.archiveableAmxOutput) {
+        while (viewModel.archiveableAmxOutput != null) {
+            delay(1000)
+            viewModel.refreshAmxArchiveAvailability()
+        }
     }
 
     // permission launchers
@@ -486,6 +606,34 @@ fun MainScreen(
         floatingActionButtonPosition = FabPosition.Start,
         floatingActionButton = {
             Column {
+                val canArchiveAmx = !viewModel.isCompiling &&
+                    viewModel.archiveableAmxOutput != null &&
+                    !isAmxArchiveFlowActive
+                SmallFloatingActionButton(
+                    onClick = {
+                        if (canArchiveAmx) archiveCompiledAmx()
+                    },
+                    modifier = Modifier.semantics {
+                        contentDescription = "Archive compiled AMX"
+                        if (!canArchiveAmx) disabled()
+                    },
+                    containerColor = if (canArchiveAmx) {
+                        MaterialTheme.colorScheme.tertiaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainerHighest
+                    },
+                    contentColor = if (canArchiveAmx) {
+                        MaterialTheme.colorScheme.onTertiaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                ) {
+                    Text(
+                        text = "Z",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 20.sp
+                    )
+                }
                 /**
                  * Cancel compilation: red while compiling, gray when idle.
                  * Tapping it aborts the running compile job and writes a

@@ -2,6 +2,7 @@
 import android.content.Context
 import android.net.Uri
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
@@ -11,6 +12,7 @@ import java.io.FileOutputStream
 import java.io.IOException
 import com.rvdjv.pawnmc.apps_data.data_compiler.CaseConversion
 import com.rvdjv.pawnmc.apps_data.data_compiler.Compiler
+import com.rvdjv.pawnmc.apps_data.data_compiler.AmxArchive
 import com.rvdjv.pawnmc.apps_data.data_compiler.Runner
 import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
 import com.rvdjv.pawnmc.apps_data.data_config.AppStorage
@@ -279,6 +281,18 @@ class MainViewModel(
     private var compileJob: Job? = null
         private set
 
+    var compiledAmxOutput by mutableStateOf<File?>(null)
+        private set
+    private var amxOutputGeneration = 0
+    private var cachedAmxOutputValidity = false
+    private var amxAvailabilityRevision by mutableIntStateOf(0)
+
+    val archiveableAmxOutput: File?
+        get() {
+            amxAvailabilityRevision
+            return compiledAmxOutput?.takeIf(AmxArchive::isValidOutput)
+        }
+
     /**
      * Bumped after every compile that wrote located errors/warnings to the diagnostics
      * JSON. Xed observes it and re-applies the hints on the open file immediately, so the
@@ -320,6 +334,41 @@ class MainViewModel(
     /** Re-reads the editor background preference. */
     fun refreshEditorBackgroundColor() {
         n_editor_background_color = config.n_editor_background_color
+    }
+
+    fun refreshAmxArchiveAvailability() {
+        val n_isValid = compiledAmxOutput?.let(AmxArchive::isValidOutput) == true
+        if (cachedAmxOutputValidity != n_isValid) {
+            cachedAmxOutputValidity = n_isValid
+            amxAvailabilityRevision++
+        }
+    }
+
+    fun clearCompiledAmxOutput() {
+        amxOutputGeneration++
+        compiledAmxOutput = null
+        cachedAmxOutputValidity = false
+        amxAvailabilityRevision++
+    }
+
+    fun recordAmxCompilation(sourcePath: String, options: List<String>, exitCode: Int) {
+        val n_generation = ++amxOutputGeneration
+        compiledAmxOutput = null
+        cachedAmxOutputValidity = false
+        amxAvailabilityRevision++
+        if (exitCode != 0) return
+
+        viewModelScope.launch {
+            val n_output = withContext(Dispatchers.IO) {
+                AmxArchive.outputFileFor(sourcePath, options)
+                    .takeIf(AmxArchive::isValidOutput)
+            }
+            if (n_generation == amxOutputGeneration) {
+                compiledAmxOutput = n_output
+                cachedAmxOutputValidity = n_output != null
+                amxAvailabilityRevision++
+            }
+        }
     }
 
     fun loadLastSelectedFile() {
@@ -768,6 +817,7 @@ class MainViewModel(
 
         isCompiling = true
         outputText = ""
+        clearCompiledAmxOutput()
         compileJob = viewModelScope.launch {
             val n_selectedVersion = config.n_compiler_version
             val n_options = config.buildOptions(n_selectedVersion)
@@ -827,6 +877,7 @@ class MainViewModel(
             lastExitCode = n_result.first
             isCompiling = false
             compileJob = null
+            recordAmxCompilation(sourcePath, n_options, n_result.first)
         }
     }
 
