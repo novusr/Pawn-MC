@@ -360,12 +360,13 @@ class WorkspaceRestoreTest {
     }
 
     /**
-     * Builds a `WorkspaceSession` with no preference store, only the storage roots.
+     * Builds a `WorkspaceSession` bound to this test's storage roots.
      *
-     * The restore half under test takes its inputs explicitly
-     * ([WorkspaceSession.restoreWorkspacesForTest]), so a real `ContentConfig` - and with it
-     * the process-wide singleton that binds whichever context asked first - is not needed.
-     * Everything else in the session (opening, scanning, tabs) works without preferences.
+     * No [ContentConfig] is passed on purpose. The restore logic under test takes its inputs
+     * explicitly (`restoreWorkspacesForTest`), and constructing the process-wide config on
+     * the JVM would drag in the real settings layer - prefs, JSON mirror, app storage - for
+     * no benefit. `null` config means "nothing remembered", which is the pre-reinstall
+     * state these tests model anyway.
      */
     private fun session(): WorkspaceSession = WorkspaceSession(context)
 

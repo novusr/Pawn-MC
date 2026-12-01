@@ -257,8 +257,19 @@ class WorkspaceSession(
 
     private val storageContext: Context? = context
 
+    /**
+     * The live config, or null when this session must not touch preferences.
+     *
+     * The explicit override wins, then an already-built instance. As a last resort the
+     * instance is created from [context], because a session that is the first thing to run
+     * still has to remember folders. Creation is failure-tolerant: it reads and rewrites the
+     * settings mirror, which needs a working Android storage stack, and a session that only
+     * opens, scans and closes tabs must keep working without one (a JVM test, or a device
+     * whose storage is momentarily unavailable).
+     */
     private val config: ContentConfig? = configOverride
-        ?: context?.let { ContentConfig.getInstanceOrNull() ?: ContentConfig.getInstance(it) }
+        ?: ContentConfig.getInstanceOrNull()
+        ?: context?.let { ctx -> runCatching { ContentConfig.getInstance(ctx) }.getOrNull() }
 
     private val workspaces = mutableStateListOf<Workspace>()
     private val scanning = mutableStateListOf<Workspace>()

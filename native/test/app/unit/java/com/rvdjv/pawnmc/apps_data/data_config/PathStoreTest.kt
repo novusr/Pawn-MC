@@ -76,19 +76,23 @@ class PathStoreTest {
     }
 
     @Test
-    fun `without the storage grant the public store is not consulted`() {
+    fun `the public store is read even when the grant is not reported yet`() {
         val real = File(documents, AppStorage.PUBLIC_DIR_NAME).apply { mkdirs() }
         val shared = File(real, "projects").apply { mkdirs() }
         val store = File(File(real, "workspace"), "workspace.json").apply { parentFile?.mkdirs() }
         writeStore(store, listOf(shared.absolutePath))
 
-        // The grant is reported missing, so `documentsRoot()` answers null and the public
-        // tree is not read. The session keeps its restore pending in this state rather than
-        // restoring a partial answer - see WorkspaceRestoreTest.
+        // The grant is reported missing. The store is still on disk and readable, and that is
+        // exactly the case that must work: the restore runs on the next resume, when the
+        // grant is back, and it should use the folders rather than report "nothing saved".
         AppStorage.publicWriteAccessOverride = { false }
 
-        assertEquals(emptyList<String>(), PathStore.readPaths(context, "workspace"))
-        assertTrue("the unreadable store is left untouched", store.isFile)
+        assertEquals(
+            "a readable store is preferred over 'not available'",
+            listOf(shared.absolutePath),
+            PathStore.readPaths(context, "workspace")
+        )
+        assertTrue("reading never modifies the store", store.isFile)
     }
 
     @Test
