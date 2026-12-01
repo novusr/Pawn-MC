@@ -15,6 +15,7 @@ import com.rvdjv.pawnmc.apps_data.data_compiler.Runner
 import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
 import com.rvdjv.pawnmc.apps_data.data_config.AppStorage
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -272,6 +273,10 @@ class MainViewModel(
         private set
 
     var isCompiling by mutableStateOf(false)
+        private set
+
+    /** The coroutine job of an in-flight compilation, so it can be cancelled. */
+    private var compileJob: Job? = null
         private set
 
     /**
@@ -763,7 +768,7 @@ class MainViewModel(
 
         isCompiling = true
         outputText = ""
-        viewModelScope.launch {
+        compileJob = viewModelScope.launch {
             val n_selectedVersion = config.n_compiler_version
             val n_options = config.buildOptions(n_selectedVersion)
 
@@ -776,6 +781,7 @@ class MainViewModel(
                 outputText = "Failed to refresh the .backup folder; compilation was not started.\n"
                 lastExitCode = -1
                 isCompiling = false
+                compileJob = null
                 return@launch
             }
 
@@ -820,7 +826,18 @@ class MainViewModel(
 
             lastExitCode = n_result.first
             isCompiling = false
+            compileJob = null
         }
+    }
+
+    /** Cancels an in-flight compilation and records the cancellation in the log. */
+    fun cancelCompile() {
+        compileJob?.cancel()
+        compileJob = null
+        isCompiling = false
+        val n_timestamp = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date())
+        val n_compiler = config.n_compiler_version.label
+        outputText += "\n[$n_timestamp] Compilation cancelled by user. Compiler: $n_compiler\n"
     }
 
     fun getContentConfig(): ContentConfig = config

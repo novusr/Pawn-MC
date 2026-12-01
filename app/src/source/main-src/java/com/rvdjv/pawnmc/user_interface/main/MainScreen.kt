@@ -485,45 +485,65 @@ fun MainScreen(
          */
         floatingActionButtonPosition = FabPosition.Start,
         floatingActionButton = {
-            /**
-             * Two-way jump: from the top it carries the reader to the settings guide,
-             * from the bottom it turns around and comes back.
-             */
-            val fabScope = rememberCoroutineScope()
-            val atBottom = listState.isScrollInProgress.not() &&
-                listState.canScrollForward.not()
-            SmallFloatingActionButton(
-                onClick = {
-                    fabScope.launch {
-                        if (atBottom) {
-                            // At the very bottom already: fly straight home to the
-                            // top in one smooth motion, no staged hops.
-                            listState.animateScrollToItem(0)
-                        } else {
-                            val lastItem = (listState.layoutInfo.totalItemsCount - 1).coerceAtLeast(0)
-                            var target = listState.firstVisibleItemIndex
-                            while (target < lastItem && listState.canScrollForward) {
-                                val next = (target + 12).coerceAtMost(lastItem)
-                                listState.animateScrollToItem(next)
-                                if (next == target) break
-                                target = next
+            Column {
+                /**
+                 * Cancel compilation: red while compiling, gray when idle.
+                 * Tapping it aborts the running compile job and writes a
+                 * cancellation notice (timestamp + compiler version) to the log.
+                 */
+                val isCompiling = viewModel.isCompiling
+                SmallFloatingActionButton(
+                    onClick = { viewModel.cancelCompile() },
+                    containerColor = if (isCompiling) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.surfaceContainerHighest,
+                    contentColor = if (isCompiling) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onSurfaceVariant
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Close,
+                        contentDescription = "Cancel compilation",
+                        tint = if (isCompiling) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+                /**
+                 * Two-way jump: from the top it carries the reader to the settings guide,
+                 * from the bottom it turns around and comes back.
+                 */
+                val fabScope = rememberCoroutineScope()
+                val atBottom = listState.isScrollInProgress.not() &&
+                    listState.canScrollForward.not()
+                SmallFloatingActionButton(
+                    onClick = {
+                        fabScope.launch {
+                            if (atBottom) {
+                                // At the very bottom already: fly straight home to the
+                                // top in one smooth motion, no staged hops.
+                                listState.animateScrollToItem(0)
+                            } else {
+                                val lastItem = (listState.layoutInfo.totalItemsCount - 1).coerceAtLeast(0)
+                                var target = listState.firstVisibleItemIndex
+                                while (target < lastItem && listState.canScrollForward) {
+                                    val next = (target + 12).coerceAtMost(lastItem)
+                                    listState.animateScrollToItem(next)
+                                    if (next == target) break
+                                    target = next
+                                }
                             }
                         }
-                    }
-                },
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-            ) {
-                Icon(
-                    imageVector = if (atBottom) {
-                        Icons.Filled.ArrowUpward
-                    } else {
-                        Icons.Filled.ArrowDownward
                     },
-                    contentDescription = if (atBottom) "Scroll to top" else "Scroll to bottom",
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.size(24.dp)
-                )
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                ) {
+                    Icon(
+                        imageVector = if (atBottom) {
+                            Icons.Filled.ArrowUpward
+                        } else {
+                            Icons.Filled.ArrowDownward
+                        },
+                        contentDescription = if (atBottom) "Scroll to top" else "Scroll to bottom",
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
             }
         }
     ) { innerPadding ->
