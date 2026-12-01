@@ -29,11 +29,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Monitor
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Storage
-import androidx.compose.material.icons.filled.Monitor
 import com.pocketsamp.server.user_interface._Icons
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -380,6 +381,8 @@ class MainActivity : ComponentActivity() {
                 var railOffset by remember { mutableStateOf(IntOffset.Zero) }
                 var railPlaced by remember { mutableStateOf(false) }
                 var railBounds by remember { mutableStateOf(IntSize.Zero) }
+                var railSize by remember { mutableStateOf(IntSize.Zero) }
+                var railCollapsed by remember { mutableStateOf(false) }
                 val density = LocalDensity.current
                 val railMarginXPx = with(density) { 12.dp.toPx() }.roundToInt()
                 val railMarginYPx = with(density) { 16.dp.toPx() }.roundToInt()
@@ -390,24 +393,37 @@ class MainActivity : ComponentActivity() {
                         .onGloballyPositioned { railCoords ->
                             val parent = railCoords.parentCoordinates ?: return@onGloballyPositioned
                             railBounds = IntSize(parent.size.width, parent.size.height)
+                            railSize = railCoords.size
                             // First layout only: park it at the familiar
                             // bottom-end corner before the user drags it elsewhere.
                             if (!railPlaced && railCoords.size.width > 0) {
                                 railPlaced = true
-                                railOffset = IntOffset(
-                                    (parent.size.width - railCoords.size.width - railMarginXPx).coerceAtLeast(0),
-                                    (parent.size.height - railCoords.size.height - railMarginYPx).coerceAtLeast(0)
+                                railOffset = clampFloatingRailOffset(
+                                    IntOffset(
+                                        parent.size.width - railCoords.size.width - railMarginXPx,
+                                        parent.size.height - railCoords.size.height - railMarginYPx
+                                    ),
+                                    railCoords.size,
+                                    IntSize(parent.size.width, parent.size.height)
+                                )
+                            } else {
+                                railOffset = clampFloatingRailOffset(
+                                    railOffset,
+                                    railCoords.size,
+                                    IntSize(parent.size.width, parent.size.height)
                                 )
                             }
                         }
-                        .pointerInput(railBounds) {
+                        .pointerInput(railBounds, railSize) {
                             detectDragGestures { change, dragAmount ->
                                 change.consume()
-                                railOffset = IntOffset(
-                                    (railOffset.x + dragAmount.x.roundToInt())
-                                        .coerceIn(0, (railBounds.width - 60).coerceAtLeast(0)),
-                                    (railOffset.y + dragAmount.y.roundToInt())
-                                        .coerceIn(0, (railBounds.height - 60).coerceAtLeast(0))
+                                railOffset = clampFloatingRailOffset(
+                                    IntOffset(
+                                        railOffset.x + dragAmount.x.roundToInt(),
+                                        railOffset.y + dragAmount.y.roundToInt()
+                                    ),
+                                    railSize,
+                                    railBounds
                                 )
                             }
                         }
@@ -439,24 +455,46 @@ class MainActivity : ComponentActivity() {
                             )
                         }
 
-                        AppTab.values().forEach { tab ->
-                            val selected = tab == currentTab
-                            Box(
-                                modifier = Modifier
-                                    .size(36.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(if (selected) SampThemeColors.card else Color.Transparent)
-                                    .clickable { currentTab = tab },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = tab.icon,
-                                    contentDescription = t("tab.${tab.name.lowercase()}"),
-                                    tint = if (selected) FloatingRailAccent else SampThemeColors.textMuted,
-                                    modifier = Modifier.size(20.dp)
-                                )
+                        AppTab.values()
+                            .filter { tab -> isRailTabVisible(tab, railCollapsed, currentTab) }
+                            .forEach { tab ->
+                                val selected = tab == currentTab
+                                Box(
+                                    modifier = Modifier
+                                        .size(36.dp)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(if (selected) SampThemeColors.card else Color.Transparent)
+                                        .clickable { currentTab = tab },
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = tab.icon,
+                                        contentDescription = t("tab.${tab.name.lowercase()}"),
+                                        tint = if (selected) FloatingRailAccent else SampThemeColors.textMuted,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
                             }
-                        }
+                    }
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(
+                                if (railCollapsed) FloatingRailAccent.copy(alpha = 0.16f)
+                                else Color.Transparent
+                            )
+                            .clickable { railCollapsed = !railCollapsed },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = t(
+                                if (railCollapsed) "rail.expand" else "rail.collapse"
+                            ),
+                            tint = if (railCollapsed) FloatingRailAccent else SampThemeColors.textMuted,
+                            modifier = Modifier.size(20.dp)
+                        )
                     }
                 }
             }

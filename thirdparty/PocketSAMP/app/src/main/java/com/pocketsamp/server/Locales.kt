@@ -299,6 +299,20 @@ object Locales {
         Lang.ES to "Adorno",
         Lang.RU to "Dlya vida",
         ),
+        "rail.collapse" to mapOf(
+        Lang.ID to "Sembunyikan tombol sekunder",
+        Lang.EN to "Hide secondary buttons",
+        Lang.TL to "Itago ang mga pangalawang button",
+        Lang.ES to "Ocultar botones secundarios",
+        Lang.RU to "Skryt vtorostepennye knopki",
+        ),
+        "rail.expand" to mapOf(
+        Lang.ID to "Tampilkan semua tombol",
+        Lang.EN to "Show all buttons",
+        Lang.TL to "Ipakita ang lahat ng button",
+        Lang.ES to "Mostrar todos los botones",
+        Lang.RU to "Pokazat vse knopki",
+        ),
         "config.title" to mapOf(
         Lang.ID to "[RANGKUMAN KONFIGURASI]",
         Lang.EN to "[CONFIGURATION SUMMARY]",
@@ -1471,6 +1485,13 @@ object Locales {
         Lang.ES to "\$System [SQL] MariaDB se fue antes de abrir el puerto SQL.",
         Lang.RU to "\$System [SQL] MariaDB ushel ranshe, chem otkrylsya port.",
         ),
+        "log.db.connection.failed" to mapOf(
+        Lang.ID to "\$System [SQL] Tidak bisa terhubung ke MariaDB: {reason}",
+        Lang.EN to "\$System [SQL] Could not connect to MariaDB: {reason}",
+        Lang.TL to "\$System [SQL] Hindi makakonekta sa MariaDB: {reason}",
+        Lang.ES to "\$System [SQL] No se pudo conectar a MariaDB: {reason}",
+        Lang.RU to "\$System [SQL] Ne udalos podklyuchitsya k MariaDB: {reason}",
+        ),
         "log.db.unavailable" to mapOf(
         Lang.ID to "\$System [SQL] Basis data lokal gak jalan; akses SQL tutup.",
         Lang.EN to "\$System [SQL] Local database is down; SQL access closed.",
@@ -1827,6 +1848,20 @@ object Locales {
         Lang.TL to "\$System [SQL] Hindi alam ang bersyon ng lumang database; hindi ginalaw ang files.",
         Lang.ES to "\$System [SQL] Version de la base desconocida; archivos intactos.",
         Lang.RU to "\$System [SQL] Versiya staroj bazy neizvestna; fajly ne treganut.",
+        ),
+        "log.mdb.data.incomplete" to mapOf(
+        Lang.ID to "\$System [SQL] Data MariaDB tidak lengkap atau versinya tidak cocok; bootstrap dilewati agar data tidak tertimpa.",
+        Lang.EN to "\$System [SQL] Existing MariaDB data is incomplete or from another version; bootstrap was skipped to avoid overwriting it.",
+        Lang.TL to "\$System [SQL] Hindi kumpleto o ibang bersyon ang MariaDB data; nilaktawan ang bootstrap para hindi ito matabunan.",
+        Lang.ES to "\$System [SQL] Los datos MariaDB existentes estan incompletos o son de otra version; se omitio el bootstrap para no sobrescribirlos.",
+        Lang.RU to "\$System [SQL] Dannye MariaDB nepolnye ili drugoj versii; bootstrap propushchen, chtoby ne zatret dannye.",
+        ),
+        "log.mdb.data.backup" to mapOf(
+        Lang.ID to "\$System [SQL] Data bootstrap lama disimpan di {path}.",
+        Lang.EN to "\$System [SQL] Previous database files were preserved at {path}.",
+        Lang.TL to "\$System [SQL] Napanatili ang dating database files sa {path}.",
+        Lang.ES to "\$System [SQL] Los archivos anteriores de la base se conservaron en {path}.",
+        Lang.RU to "\$System [SQL] Prezhnie fajly bazy sohraneny v {path}.",
         ),
         "log.mdb.version.downgrade" to mapOf(
         Lang.ID to "\$System [SQL] Data versi {existing} lebih baru dari server {bundle}; data gak diubah. Ekspor dulu, impor ke runtime yang cocok.",
