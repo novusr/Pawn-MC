@@ -452,6 +452,8 @@ fun SettingsScreen(
 
     if (showIncludeSourceDialog) {
         FolderPickerSourceDialog(
+            localizer = localizer,
+            language = appLanguage,
             title = "Add include folder with",
             onSystemPicker = {
                 includeFolderPickerLauncher.launch(

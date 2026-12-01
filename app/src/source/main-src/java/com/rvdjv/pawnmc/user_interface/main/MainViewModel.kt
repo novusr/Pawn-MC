@@ -405,7 +405,6 @@ class MainViewModel(
     }
 
     private fun isInternalTemporaryStarter(path: String): Boolean {
-        if (File(path).name != TEMPORARY_FILE_NAME) return false
         val configuredWorkspace = if (appDirectory.name == WORKSPACE_DIR_NAME) {
             appDirectory
         } else {

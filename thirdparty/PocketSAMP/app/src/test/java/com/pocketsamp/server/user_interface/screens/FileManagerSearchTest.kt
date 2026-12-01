@@ -148,4 +148,88 @@ class FileManagerSearchTest {
         assertTrue(hits.any { it.relativePath == "plugins" })
         assertTrue(hits.any { it.relativePath == "plugins/sub/plugins" })
     }
+
+    @Test
+    fun `replace renames plugin and ordinary filenames in every matching result`() {
+        root = temporaryFolder.newFolder("server10")
+        val plugin = File(root, "SSCANF.so").apply { writeText("plugin bytes") }
+        val config = File(root, "server_sscanf.cfg").apply { writeText("config") }
+
+        val renamed = replaceSearchResultNames(
+            root = root,
+            hits = search("sscanf"),
+            search = "sscanf",
+            replacement = "pawn"
+        )
+
+        assertEquals(2, renamed)
+        assertFalse(plugin.exists())
+        assertEquals("plugin bytes", File(root, "pawn.so").readText())
+        assertEquals("config", File(root, "server_pawn.cfg").readText())
+    }
+
+    @Test
+    fun `replace renames nested directories without changing unmatched child names`() {
+        root = temporaryFolder.newFolder("server11")
+        val childFile = File(root, "plugins_old/nested_old/readme.txt").apply {
+            parentFile.mkdirs()
+            writeText("unchanged")
+        }
+
+        val renamed = replaceSearchResultNames(
+            root = root,
+            hits = search("_old"),
+            search = "_old",
+            replacement = "_new"
+        )
+
+        assertEquals(2, renamed)
+        assertFalse(File(root, "plugins_old").exists())
+        assertTrue(File(root, "plugins_new/nested_new/readme.txt").isFile)
+        assertEquals("unchanged", File(root, "plugins_new/nested_new/readme.txt").readText())
+        assertFalse(childFile.exists())
+    }
+
+    @Test
+    fun `replace renames matching child names inside directories that are also renamed`() {
+        root = temporaryFolder.newFolder("server12")
+        File(root, "plugins_old/sscanf_old.so").apply {
+            parentFile.mkdirs()
+            writeText("plugin")
+        }
+
+        val renamed = replaceSearchResultNames(
+            root = root,
+            hits = search("_old"),
+            search = "_old",
+            replacement = "_new"
+        )
+
+        assertEquals(2, renamed)
+        assertEquals("plugin", File(root, "plugins_new/sscanf_new.so").readText())
+    }
+
+    @Test
+    fun `a destination conflict leaves every source unchanged`() {
+        root = temporaryFolder.newFolder("server13")
+        val first = File(root, "a_old.cfg").apply { writeText("first") }
+        val second = File(root, "b_old.cfg").apply { writeText("second") }
+        val conflict = File(root, "b_new.cfg").apply { writeText("keep existing") }
+
+        try {
+            replaceSearchResultNames(
+                root = root,
+                hits = search("_old"),
+                search = "_old",
+                replacement = "_new"
+            )
+            throw AssertionError("Expected the existing destination to be reported")
+        } catch (_: FileRenameConflictException) {
+            assertTrue(first.isFile)
+            assertTrue(second.isFile)
+            assertEquals("first", first.readText())
+            assertEquals("second", second.readText())
+            assertEquals("keep existing", conflict.readText())
+        }
+    }
 }

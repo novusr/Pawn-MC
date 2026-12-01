@@ -6,7 +6,7 @@
 #   localizer.get("settings.general", language)
 # reads the [settings.general] table below.
 #
-# Leaves are the interface languages: id, en, ru, es.
+# Leaves are the interface languages: id, en, ru, es, tl.
 
 [editor.jump.shadow.line]
 id = "nomor baris"
@@ -21,6 +21,13 @@ en = "damaged line"
 tl = "pihadong linya"
 ru = "povrezhdennaya stroka"
 es = "linea daniada"
+
+[editor.folder_picker.system_notice]
+id = "Pemilih sistem menyerahkan pemilihan kepada aplikasi lain (Open with). Pengelola file yang hanya menangani file—misalnya ZArchiver—tidak akan muncul untuk memilih folder."
+en = "The system picker hands the choice to another application (Open with). File managers that only handle files - ZArchiver, for example - will not appear for a folder."
+tl = "Ipinapasa ng system picker ang pagpili sa ibang app (Open with). Hindi lalabas ang mga file manager na file lang ang hinahandle—gaya ng ZArchiver—para pumili ng folder."
+ru = "Sistemnyj vybor peredaet vybor drugomu prilozheniyu (Open with). Fajlovye menedzhery, kotorye rabotayut tolko s fajlami, naprimer ZArchiver, ne poyavyatsya pri vybore papki."
+es = "El selector del sistema delega la elección a otra aplicación (Open with). Los administradores de archivos que solo gestionan archivos —como ZArchiver— no aparecerán para elegir una carpeta."
 
 [settings.title]
 id = "Pengaturan"

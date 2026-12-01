@@ -16,6 +16,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.rvdjv.pawnmc.apps_data.data_config.AppLocalization
+import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -299,6 +301,8 @@ fun documentDisplayName(context: Context, uri: Uri): String? = runCatching {
  */
 @Composable
 fun FolderPickerSourceDialog(
+    localizer: AppLocalization,
+    language: ContentConfig.AppLanguage,
     title: String = "Open folder with",
     onSystemPicker: () -> Unit,
     onBuiltInPicker: () -> Unit,
@@ -310,9 +314,13 @@ fun FolderPickerSourceDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    text = "The system picker hands the choice to another application " +
-                        "(Open with). File managers that only handle files - ZArchiver, " +
-                        "for example - will not appear for a folder.",
+                    text = localizer.get(
+                        "editor.folder_picker.system_notice",
+                        language,
+                        "The system picker hands the choice to another application (Open with). " +
+                            "File managers that only handle files - ZArchiver, for example - " +
+                            "will not appear for a folder."
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

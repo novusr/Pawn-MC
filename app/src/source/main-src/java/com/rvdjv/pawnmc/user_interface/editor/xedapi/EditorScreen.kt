@@ -145,6 +145,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.rvdjv.pawnmc.apps_data.data_compiler.Compiler
 import com.rvdjv.pawnmc.apps_data.data_compiler.DiagnosticsStore
+import com.rvdjv.pawnmc.apps_data.data_config.AppStorage
 import com.rvdjv.pawnmc.user_interface._Icons
 import com.rvdjv.pawnmc.user_interface.editor.xedapi.ExplainInjector
 import com.rvdjv.pawnmc.apps_data.data_config.AppLocalization
@@ -462,6 +463,10 @@ fun EditorScreen(
     val activeDocument = workspaceDocument
     val activeFilePath = activeDocument?.file?.absolutePath
         ?: if (standaloneFile || !workspace.isWorkspaceOpen) viewModel.filePath else null
+    val isProtectedTemplate = remember(activeFilePath) {
+        activeFilePath?.let { AppStorage.isProtectedBlankPawnTemplate(it) } == true
+    }
+    val editorEditable = !isReadOnly && !isProtectedTemplate
 
     // The workspace lists are plain scans, so a document being registered or a folder
     // being opened never invalidated this screen by itself: the tab strip followed the
@@ -555,6 +560,8 @@ fun EditorScreen(
 
     if (showFolderSourceDialog) {
         FolderPickerSourceDialog(
+            localizer = localizer,
+            language = appLanguage,
             title = "Open workspace folder with",
             onSystemPicker = {
                 folderPickerLauncher.launch(Intent.createChooser(buildFolderPickerIntent(), null))
@@ -609,7 +616,9 @@ fun EditorScreen(
     /** Saves the file shown in the editor, in whichever mode is active. */
     val saveActiveFile: () -> Unit = {
         val document = workspace.activeDocument
-        if (document != null) {
+        if (isProtectedTemplate) {
+            Toast.makeText(context, "The PocketSAMP template is read-only.", Toast.LENGTH_SHORT).show()
+        } else if (document != null) {
             scope.launch {
                 val saved = workspace.saveDocument(document)
                 workspace.refreshTree()
@@ -661,7 +670,9 @@ fun EditorScreen(
 
     /** Replaces inside the file currently open. */
     val runReplacePerFile: (Boolean) -> Unit = { allOccurrences ->
-        if (toolFind.isNotEmpty()) {
+        if (isProtectedTemplate) {
+            Toast.makeText(context, "The PocketSAMP template is read-only.", Toast.LENGTH_SHORT).show()
+        } else if (toolFind.isNotEmpty()) {
             val editor = editorRef
             val document = workspace.activeDocument
             if (document == null) {
@@ -1880,19 +1891,32 @@ fun EditorScreen(
                                 }
                             )
                             DropdownMenuItem(
-                                text = { Text(if (isReadOnly) "Enable Editing" else "Read-Only Mode") },
+                                text = {
+                                    Text(
+                                        if (isProtectedTemplate) "Protected template (read-only)"
+                                        else if (isReadOnly) "Enable Editing"
+                                        else "Read-Only Mode"
+                                    )
+                                },
                                 leadingIcon = {
                                     Icon(
-                                        imageVector = if (isReadOnly) Icons.Filled.EditNote else Icons.Filled.Visibility,
+                                        imageVector = if (isReadOnly && !isProtectedTemplate) {
+                                            Icons.Filled.EditNote
+                                        } else {
+                                            Icons.Filled.Visibility
+                                        },
                                         contentDescription = null,
                                         tint = XED_MENU_ICON_TINT
                                     )
                                 },
+                                enabled = !isProtectedTemplate,
                                 onClick = {
-                                    dismissAutoCompletion()
-                                    showMenu = false
-                                    isReadOnly = !isReadOnly
-                                    editorRef?.editable = !isReadOnly
+                                    if (!isProtectedTemplate) {
+                                        dismissAutoCompletion()
+                                        showMenu = false
+                                        isReadOnly = !isReadOnly
+                                        editorRef?.editable = !isReadOnly && !isProtectedTemplate
+                                    }
                                 }
                             )
                             DropdownMenuItem(
@@ -2173,7 +2197,7 @@ fun EditorScreen(
                                     typefaceText = Typeface.MONOSPACE
                                     isLineNumberEnabled = isLineNumbers
                                     isWordwrap = isWordWrap
-                                    editable = !isReadOnly
+                                    editable = editorEditable
                                     this.autoCloseMode = when {
                                         !editorAutoCloseEnabled -> ContentConfig.EditorAutoClose.SMART
                                         storedAutoCloseMode != ContentConfig.EditorAutoClose.SMART -> storedAutoCloseMode
@@ -2225,6 +2249,7 @@ fun EditorScreen(
                             },
                             update = { editor: XedCodeEditor ->
                                 editorRef = editor
+                                editor.editable = editorEditable
                                 // The gutter scrollbar paints from the editor's own offsets,
                                 // so it needs no state of its own - only a redraw when the
                                 // scrolled range changes. Driving it from the update block

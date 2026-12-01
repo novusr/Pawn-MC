@@ -841,6 +841,13 @@ object Locales {
         Lang.ES to "Detén el servidor antes de cambiar su carpeta.",
         Lang.RU to "Ostanovite server pered smenoj ego papki.",
         ),
+        "files.rename.server.running" to mapOf(
+        Lang.ID to "Hentikan server sepenuhnya sebelum mengganti nama file atau folder.",
+        Lang.EN to "Stop the server completely before renaming files or folders.",
+        Lang.TL to "Ihinto nang tuluyan ang server bago palitan ang pangalan ng mga file o folder.",
+        Lang.ES to "Detén el servidor por completo antes de cambiar el nombre de archivos o carpetas.",
+        Lang.RU to "Polnostyu ostanovite server pered pereimenovaniem faylov ili papok.",
+        ),
         "files.server.ready" to mapOf(
         Lang.ID to "server cfg ditemukan. Folder ini siap dikonfigurasi untuk server.",
         Lang.EN to "server cfg found. This folder can be configured as the server directory.",

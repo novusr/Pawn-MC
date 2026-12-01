@@ -1,6 +1,7 @@
 package com.rvdjv.pawnmc.apps_data.data_config
 
 import android.content.Context
+import android.os.Environment
 import java.io.File
 
 /**
@@ -104,6 +105,19 @@ internal object AppStorage {
         return roots.any { root ->
             canonicalPath(File(root, "blank.pwn")) == candidate
         }
+    }
+
+    /** True only for PocketSAMP's shared template gamemode, never by basename alone. */
+    fun isProtectedBlankPawnTemplate(path: String): Boolean =
+        isProtectedBlankPawnTemplate(path, Environment.getExternalStorageDirectory())
+
+    internal fun isProtectedBlankPawnTemplate(path: String, sharedStorageRoot: File): Boolean {
+        val candidate = canonicalPath(File(path))
+        val template = File(
+            File(sharedStorageRoot, Environment.DIRECTORY_DOWNLOADS),
+            ".Pawn-MC/template/gamemodes/blank.pwn"
+        )
+        return candidate == canonicalPath(template)
     }
 
     /** One-time migration of the user tree from the old app-scoped location. */

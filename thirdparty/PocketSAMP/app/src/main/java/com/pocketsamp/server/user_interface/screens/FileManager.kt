@@ -353,43 +353,42 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
         searching = false
     }
 
-    /** Renames every search result whose name contains [searchQuery], replacing
-     *  that substring with [replaceQuery]. Only files are renamed; directories
-     *  are left untouched to avoid breaking the tree. The replace input is
-     *  optional: when blank, only a search is performed. */
+    /** Renames matching result names without changing their parent directories. */
     fun performSearchAndReplace() {
         if (searchQuery.isBlank()) return
-        val safeRoot = runCatching { root.canonicalFile }.getOrNull() ?: root
+        if (serverActive) {
+            operationError = t("files.rename.server.running")
+            return
+        }
+        val hits = searchResults.toList()
+        val query = searchQuery
+        val replacement = replaceQuery
         scope.launch {
             val result = withContext(Dispatchers.IO) {
                 runCatching {
-                    var renamed = 0
-                    searchResults.filter { !it.file.isDirectory }.forEach { hit ->
-                        val oldName = hit.file.name
-                        val newName = oldName.replace(searchQuery, replaceQuery)
-                        if (newName != oldName && newName.isNotBlank()) {
-                            val destination = File(hit.file.parentFile, newName)
-                            require(!destination.exists()) { t("files.name.exists") }
-                            require(isWithin(safeRoot, runCatching { destination.canonicalFile }.getOrNull() ?: destination)) { t("files.outside.root") }
-                            require(hit.file.renameTo(destination)) { t("files.rename.failed") }
-                            renamed++
-                        }
-                    }
-                    renamed
+                    replaceSearchResultNames(root, hits, query, replacement)
                 }
             }
-            result.onSuccess { count ->
+            result.onSuccess {
                 operationError = null
                 searchResults = emptyList()
                 searchQuery = ""
                 replaceQuery = ""
                 refreshToken++
             }.onFailure { e ->
-                operationError = if (e is SecurityException) {
-                    t("files.permission.denied")
-                } else {
-                    e.message ?: t("files.operation.failed")
+                operationError = when (e) {
+                    is FileRenameConflictException -> t("files.name.exists")
+                    is FileRenamePermissionException, is SecurityException -> t("files.permission.denied")
+                    is FileRenameOutsideRootException -> t("files.outside.root")
+                    is FileRenameSourceMissingException -> t("files.item.unavailable")
+                    is InvalidReplacementNameException -> t("files.invalid.name")
+                    else -> {
+                        val detail = e.message?.takeIf { it.isNotBlank() }
+                        if (detail == null) t("files.rename.failed")
+                        else "${t("files.rename.failed")} $detail"
+                    }
                 }
+                refreshToken++
             }
         }
     }
@@ -991,6 +990,13 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
             title = { Text(t("files.search.dialog.title")) },
             text = {
                 Column {
+                    if (serverActive) {
+                        Text(
+                            text = t("files.rename.server.running"),
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
                     OutlinedTextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
@@ -1005,6 +1011,7 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
                         label = { Text(t("files.search.replace")) },
                         placeholder = { Text(t("files.search.replace.hint")) },
                         singleLine = true,
+                        enabled = !serverActive,
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -1013,12 +1020,18 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
                 TextButton(
                     onClick = {
                         showSearchDialog = false
-                        if (replaceQuery.isNotBlank()) {
+                        if (!serverActive && replaceQuery.isNotEmpty()) {
                             performSearchAndReplace()
                         }
                     }
                 ) {
-                    Text(if (replaceQuery.isNotBlank()) t("files.search.btn.replace") else t("files.search.btn.search"))
+                    Text(
+                        if (!serverActive && replaceQuery.isNotEmpty()) {
+                            t("files.search.btn.replace")
+                        } else {
+                            t("files.search.btn.search")
+                        }
+                    )
                 }
             },
             dismissButton = {
@@ -1282,7 +1295,7 @@ internal fun createDestinationFor(root: File, currentDirectory: File, selectedFo
     }.getOrDefault(currentDirectory)
 }
 
-private fun isWithin(root: File, candidate: File): Boolean {
+internal fun isWithin(root: File, candidate: File): Boolean {
     val rootPath = runCatching { root.canonicalPath }.getOrNull() ?: root.absolutePath
     val candidatePath = runCatching { candidate.canonicalPath }.getOrNull() ?: candidate.absolutePath
     if (candidatePath == rootPath) return true
@@ -1311,7 +1324,7 @@ private fun queryDisplayName(context: android.content.Context, uri: android.net.
         }
     }.getOrNull()
 
-private fun isSafeName(name: String): Boolean =
+internal fun isSafeName(name: String): Boolean =
     name.isNotBlank() && name != "." && name != ".." &&
         !name.contains('/') && !name.contains('\\') &&
         name.none { it.isISOControl() }
