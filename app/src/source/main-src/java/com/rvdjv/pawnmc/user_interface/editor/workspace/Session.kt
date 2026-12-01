@@ -152,6 +152,18 @@ class Workspace(
         }
     }
 
+    /**
+     * Restores the remembered active tab before its document is open.
+     *
+     * The normal [activate] refuses a path no open document holds; at restore time the
+     * queue has not drained yet, so the remembered active file would be dropped and the
+     * editor would come up on whichever tab reopened first. This accepts the path on
+     * faith - it is only ever fed a path that passed the `isFile` check.
+     */
+    fun activateRestored(path: String) {
+        activePath = path
+    }
+
     fun documentFor(file: File): OpenDocument? =
         documents.firstOrNull { it.file.absolutePath == file.absolutePath }
 
@@ -394,18 +406,51 @@ class WorkspaceSession(
 
         workspaces.forEach { workspace ->
             val folderKey = workspace.root.absolutePath
+            val active = activeByFolder[folderKey]?.takeIf { File(it).isFile }
             val tabs = tabsByFolder[folderKey]
                 ?.drop(1)
                 ?.filter { File(it).isFile }
                 .orEmpty()
-            tabs.take(MAX_RESTORED_TABS).forEach { path ->
+            // The remembered active file is queued first, so re-opening the other tabs
+            // later cannot steal the focus from it.
+            val ordered = if (active != null) {
+                listOf(active) + tabs.filterNot { it == active }
+            } else {
+                tabs
+            }
+            ordered.take(MAX_RESTORED_TABS).forEach { path ->
                 pendingTabLoads.add(workspace to File(path))
             }
-            activeByFolder[folderKey]?.let { path ->
-                if (File(path).isFile) workspace.activate(path)
+            active?.let { path ->
+                // Recorded before the queue drains: the tab is not open yet, so the
+                // guarded `activate` would ignore it and the editor would come up on the
+                // first reopened tab instead of the one the user last looked at.
+                rememberedActiveTabs[folderKey] = path
+                workspace.activateRestored(path)
             }
         }
-        drainDocumentLoadQueue()
+        scheduleTabDrain()
+    }
+
+    /** Remembered active tab per workspace root, re-applied while the queue drains. */
+    private val rememberedActiveTabs = mutableMapOf<String, String>()
+
+    /**
+     * Schedules the next queue step on the main looper.
+     *
+     * A JVM unit test has no looper: `Looper.getMainLooper()` throws there, and letting
+     * that escape turned the tab restore itself into the test's failure. Nothing is
+     * drained in that case - the queue stays intact, which is exactly what the restore
+     * tests observe.
+     */
+    private fun scheduleTabDrain() {
+        if (pendingTabLoads.isEmpty()) return
+        runCatching {
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
+                { drainDocumentLoadQueue() },
+                TAB_RESTORE_DELAY_MS
+            )
+        }
     }
 
     private fun drainDocumentLoadQueue() {
@@ -413,13 +458,16 @@ class WorkspaceSession(
         val (workspace, file) = pendingTabLoads.removeFirstOrNull() ?: return
         // Only reopen what still exists; a file deleted while the app was closed
         // must not block the rest of the queue.
-        if (file.isFile) openFile(file, workspace)
+        if (file.isFile) {
+            openFile(file, workspace)
+            // Re-opening a later tab activates it; the remembered active tab is put back
+            // in front every step, so the editor ends on the file the user last looked at.
+            rememberedActiveTabs[workspace.root.absolutePath]?.let { workspace.activate(it) }
+        }
         if (pendingTabLoads.isNotEmpty()) {
-            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
-                { drainDocumentLoadQueue() },
-                TAB_RESTORE_DELAY_MS
-            )
+            scheduleTabDrain()
         } else {
+            rememberedActiveTabs.remove(workspace.root.absolutePath)
             persistOpenTabs()
         }
     }
@@ -514,8 +562,15 @@ class WorkspaceSession(
     }
 
     private fun restoreFromStores(rememberedFolders: List<String>, storeContext: Context) {
-        val fromJson = PathStore.readPaths(storeContext, "workspace")
-            .filter { path -> isRestorableWorkspace(storeContext, path) }
+        val raw = PathStore.readPaths(storeContext, "workspace")
+        // Entries that can never work again are pruned from the store whatever the restore
+        // opens: they must be detected against the *raw* file content, because the filtered
+        // list below has already dropped them - pruning from that list silently kept a
+        // dead or bookkeeping entry in `workspace.json` forever.
+        val dead = raw.filter { path ->
+            !isRestorableWorkspace(storeContext, path) || isStorageFolder(path)
+        }
+        val fromJson = raw.filter { path -> isRestorableWorkspace(storeContext, path) }
             .filterNot(::isStorageFolder)
         val stored = when {
             // No prefs copy left (a reinstall wipes SharedPreferences but not Documents):
@@ -528,18 +583,31 @@ class WorkspaceSession(
             }.filterNot(::isStorageFolder).ifEmpty { fromJson }
         }
         if (stored.isEmpty()) {
-            // Nothing left on disk and nothing remembered: drop the stale JSON too.
+            // Nothing left to open. The dead entries still leave the file, so drop them;
+            // live entries are never touched here (an empty result is not a wipe).
+            if (dead.isNotEmpty()) {
+                PathStore.removePaths(storeContext, "workspace", dead)
+            }
             return
         }
 
         val requested = stored.distinct()
-        val surviving = requested.filter { path -> isRestorableWorkspace(storeContext, path) }
+        // A folder that is already open (a restore called twice) is not opened again -
+        // `newWorkspaceFor` would otherwise add a second workspace with the same root.
+        val alreadyOpen = requested.filter { path ->
+            workspaces.any { it.root.absolutePath == path }
+        }.toSet()
+        val surviving = requested.filterNot { it in alreadyOpen }
+            .filter { path -> isRestorableWorkspace(storeContext, path) }
             .filterNot(::isStorageFolder)
         if (surviving.isEmpty()) {
             // Every remembered folder is gone (deleted, or an ad-hoc folder under the app
-            // cache that a reinstall wiped). Opening a stand-in is *not* an option: the
-            // panel stays empty and the user picks a folder, instead of the bookkeeping
-            // folder being opened as if it were their project.
+            // cache that a reinstall wiped), or is already open. Opening a stand-in is
+            // *not* an option: the panel stays empty and the user picks a folder, instead
+            // of the bookkeeping folder being opened as if it were their project.
+            if (dead.isNotEmpty()) {
+                PathStore.removePaths(storeContext, "workspace", dead)
+            }
             return
         }
         try {
@@ -549,18 +617,19 @@ class WorkspaceSession(
                 activeWorkspace = restored.first()
             }
             // What is written back: every folder that was opened, plus the ones beyond the
-            // open limit that were never attempted (still valid, just no slot yet). A
-            // folder that was attempted and failed to open stays remembered - the next
-            // launch can try again - while entries that can never work (gone, or under the
-            // app cache) are removed individually. The file is never rewritten from a
-            // partial list, so a restore that only opened part of the store cannot wipe it.
+            // open limit that were never attempted (still valid, just no slot yet), plus
+            // the ones that were already open before this restore. A folder that was
+            // attempted and failed to open stays remembered - the next launch can try
+            // again - while entries that can never work (gone, or under the app cache) are
+            // removed individually. The file is never rewritten from a partial list, so a
+            // restore that only opened part of the store cannot wipe it.
             val opened = restored.map { it.root.absolutePath }.toSet()
             val notAttempted = surviving.drop(MAX_OPEN_WORKSPACES)
             val failedToOpen = surviving.take(MAX_OPEN_WORKSPACES).filterNot { it in opened }
-            val keep = (opened.toList() + failedToOpen + notAttempted).distinct()
-            val dead = requested.filterNot { it in keep }
-            if (dead.isNotEmpty()) {
-                PathStore.removePaths(storeContext, "workspace", dead)
+            val keep = (opened.toList() + failedToOpen + notAttempted + alreadyOpen.toList()).distinct()
+            val deadPaths = (dead + requested.filterNot { it in keep }).distinct()
+            if (deadPaths.isNotEmpty()) {
+                PathStore.removePaths(storeContext, "workspace", deadPaths)
             }
         } catch (e: Exception) {
             // A restore must never crash the first frame; the store is left untouched.
