@@ -9,6 +9,16 @@ import java.io.InputStream
 import java.io.InputStreamReader
 import java.sql.Connection
 import java.sql.DriverManager
+import java.sql.SQLException
+
+internal fun interface DatabaseConnectionProvider {
+    fun connect(url: String, user: String, password: String): Connection
+}
+
+data class DatabaseConnectionStatus(
+    val available: Boolean,
+    val failureReason: String? = null
+)
 
 data class QueryResult(
     val columns: List<String> = emptyList(),
@@ -18,7 +28,15 @@ data class QueryResult(
     val error: String? = null
 )
 
-class DatabaseManager {
+class DatabaseManager internal constructor(
+    private val connectionProvider: DatabaseConnectionProvider
+) {
+
+    constructor() : this(
+        DatabaseConnectionProvider { url, user, password ->
+            DriverManager.getConnection(url, user, password)
+        }
+    )
 
     private fun t(key: String): String = Locales.text(Locales.current, key)
 
@@ -31,7 +49,7 @@ class DatabaseManager {
         init {
             try {
                 Class.forName("org.mariadb.jdbc.Driver")
-            } catch (e: Throwable) {
+            } catch (e: ClassNotFoundException) {
                 Log.w(TAG, "MariaDB driver unavailable: ${e.message}")
             }
         }
@@ -43,7 +61,7 @@ class DatabaseManager {
         } else {
             "$DB_URL_BASE/${quoteIdentifier(database)}?connectTimeout=10000&socketTimeout=10000&allowMultiQueries=true"
         }
-        return DriverManager.getConnection(url, DB_USER, DB_PASS)
+        return connectionProvider.connect(url, DB_USER, DB_PASS)
     }
 
     /**
@@ -56,15 +74,27 @@ class DatabaseManager {
      */
     private fun quoteIdentifier(name: String): String = "`" + name.replace("`", "``") + "`"
 
-    suspend fun isServerAlive(): Boolean = withContext(Dispatchers.IO) {
+    suspend fun checkServerConnection(): DatabaseConnectionStatus = withContext(Dispatchers.IO) {
         try {
             getConnection().use { conn ->
-                conn.isValid(2)
+                if (conn.isValid(2)) {
+                    DatabaseConnectionStatus(available = true)
+                } else {
+                    DatabaseConnectionStatus(
+                        available = false,
+                        failureReason = "MariaDB connection validation failed"
+                    )
+                }
             }
-        } catch (e: Throwable) {
-            false
+        } catch (e: SQLException) {
+            DatabaseConnectionStatus(
+                available = false,
+                failureReason = e.message ?: "MariaDB connection failed"
+            )
         }
     }
+
+    suspend fun isServerAlive(): Boolean = checkServerConnection().available
 
     suspend fun listDatabases(): List<String> = withContext(Dispatchers.IO) {
         val dbs = mutableListOf<String>()

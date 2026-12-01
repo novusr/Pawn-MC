@@ -18,7 +18,14 @@ class ThirdMariaDb(private val context: Context) {
         private const val TAG = "MariaDb"
     }
 
-    private val processRunner = ThirdProcess("MariaDB")
+    var onUnavailable: (() -> Unit)? = null
+
+    private val processRunner = ThirdProcess("MariaDB") {
+        onUnavailable?.invoke()
+    }
+
+    @Volatile
+    private var bootstrapProcess: Process? = null
 
     /**
      * Single relay from the daemon process to [dbLogs].
@@ -105,10 +112,25 @@ class ThirdMariaDb(private val context: Context) {
         val mariadbDir = File(context.filesDir, "mariadb")
         val dataDir = File(mariadbDir, "data")
         val tmpDir = File(mariadbDir, "tmp")
-        val markerFile = File(mariadbDir, "data/.pawnmc-initialized")
+        val markerFile = File(dataDir, ".pawnmc-initialized")
+        val bootstrapLog = File(mariadbDir, "bootstrap.log")
+        val bootstrapAttemptMarker = File(mariadbDir, ".bootstrap-in-progress")
 
-        dataDir.mkdirs()
-        tmpDir.mkdirs()
+        if (!tmpDir.isDirectory && !tmpDir.mkdirs()) {
+            _dbLogs.emit(
+                t("log.mdb.init.failed")
+                    .replace("{code}", "-1")
+                    .replace("{output}", "Could not create MariaDB temporary directory: ${tmpDir.absolutePath}")
+            )
+            return@withContext false
+        }
+        val recoverableBootstrapAttempt = bootstrapAttemptMarker.isFile ||
+            (bootstrapLog.isFile && try {
+                isRecoverableMariaDbBootstrapFailure(bootstrapLog.readText().takeLast(10_000))
+            } catch (error: IOException) {
+                Log.w(TAG, "Could not inspect previous bootstrap log", error)
+                false
+            })
 
         val bundleVersionFile = File(installed, "share/mariadb/pawnmc-version.txt")
         if (!bundleVersionFile.isFile) {
@@ -128,6 +150,8 @@ class ThirdMariaDb(private val context: Context) {
         }
 
         val systemDbDir = File(dataDir, "mysql")
+        var existingVersionMatchesBundle = false
+        var existingVersionKnown = false
         if (systemDbDir.isDirectory) {
             val versionFiles = listOf(
                 File(dataDir, "mysql_upgrade_info"),
@@ -150,20 +174,50 @@ class ThirdMariaDb(private val context: Context) {
             val existingVersionText = recordedVersionText
             val recordedVersion = existingVersionText?.let(::versionParts)
             if (recordedVersion == null) {
-                _dbLogs.emit(t("log.mdb.version.unknown.existing"))
-                return@withContext false
-            }
-            if (compareVersions(recordedVersion, bundleVersion) > 0) {
-                _dbLogs.emit(
-                    t("log.mdb.version.downgrade")
-                        .replace("{existing}", existingVersionText.orEmpty())
-                        .replace("{bundle}", bundleVersionText)
-                )
-                return@withContext false
+                if (!recoverableBootstrapAttempt) {
+                    _dbLogs.emit(t("log.mdb.version.unknown.existing"))
+                    return@withContext false
+                }
+            } else {
+                existingVersionKnown = true
+                if (compareVersions(recordedVersion, bundleVersion) > 0) {
+                    _dbLogs.emit(
+                        t("log.mdb.version.downgrade")
+                            .replace("{existing}", existingVersionText.orEmpty())
+                            .replace("{bundle}", bundleVersionText)
+                    )
+                    return@withContext false
+                }
+                existingVersionMatchesBundle = compareVersions(recordedVersion, bundleVersion) == 0
             }
         }
 
-        if (!markerFile.isFile) {
+        val dataDirectoryHasContents = dataDir.exists() &&
+            (!dataDir.isDirectory || dataDir.listFiles()?.isNotEmpty() != false)
+        val dataState = classifyMariaDbDataState(
+            systemDatabasePresent = systemDbDir.isDirectory,
+            markerPresent = markerFile.isFile,
+            existingVersionMatchesBundle = existingVersionMatchesBundle,
+            dataDirectoryHasContents = dataDirectoryHasContents
+        )
+        val retryIncompleteBootstrap = dataState == MariaDbDataState.INCOMPLETE &&
+            recoverableBootstrapAttempt &&
+            !markerFile.isFile &&
+            !existingVersionKnown
+        if (dataState == MariaDbDataState.INCOMPLETE && !retryIncompleteBootstrap) {
+            _dbLogs.emit(t("log.mdb.data.incomplete"))
+            return@withContext false
+        }
+        if (dataState == MariaDbDataState.EXISTING && !markerFile.isFile) {
+            markerFile.writeText(bundleVersionText)
+        }
+        if (dataState == MariaDbDataState.EXISTING && bootstrapAttemptMarker.exists()) {
+            if (!bootstrapAttemptMarker.delete()) {
+                Log.w(TAG, "Could not remove stale bootstrap attempt marker")
+            }
+        }
+
+        if (dataState == MariaDbDataState.FRESH || retryIncompleteBootstrap) {
             val mariadbd = findMariadbdBinary(installed)
 
             if (mariadbd == null) {
@@ -211,16 +265,16 @@ class ThirdMariaDb(private val context: Context) {
                 }
             }
 
-            val runtimeHome = File(mariadbDir, "runtime-home").apply { mkdirs() }
-            val bootstrapLog = File(mariadbDir, "bootstrap.log")
-            val bootstrapSqlFiles = listOf(
-                "mariadb_system_tables.sql",
-                "mariadb_performance_tables.sql",
-                "mariadb_system_tables_data.sql",
-                "fill_help_tables.sql",
-                "maria_add_gis_sp_bootstrap.sql",
-                "mariadb_test_db.sql"
-            ).map { name -> File(installed, "share/mariadb/$name") }
+            val runtimeHome = File(mariadbDir, "runtime-home")
+            if (!runtimeHome.isDirectory && !runtimeHome.mkdirs()) {
+                _dbLogs.emit(
+                    t("log.mdb.init.failed")
+                        .replace("{code}", "-1")
+                        .replace("{output}", "Could not create MariaDB runtime home: ${runtimeHome.absolutePath}")
+                )
+                return@withContext false
+            }
+            val bootstrapSqlFiles = mariaDbBootstrapSqlFiles(installed)
             val missingSqlFile = bootstrapSqlFiles.firstOrNull { !it.isFile }
             if (missingSqlFile != null) {
                 _dbLogs.emit(
@@ -229,11 +283,38 @@ class ThirdMariaDb(private val context: Context) {
                 )
                 return@withContext false
             }
-            File(installed, "lib/plugin").mkdirs()
+            val bootstrapDataDir = File(mariadbDir, "data.bootstrap")
+            if (!clearBootstrapStagingDirectory(bootstrapDataDir)) {
+                _dbLogs.emit(
+                    t("log.mdb.init.failed")
+                        .replace("{code}", "-1")
+                        .replace("{output}", "Could not clear previous bootstrap staging data: ${bootstrapDataDir.absolutePath}")
+                )
+                return@withContext false
+            }
+            if (!bootstrapDataDir.mkdirs() && !bootstrapDataDir.isDirectory) {
+                _dbLogs.emit(
+                    t("log.mdb.init.failed")
+                        .replace("{code}", "-1")
+                        .replace("{output}", "Could not create bootstrap staging directory: ${bootstrapDataDir.absolutePath}")
+                )
+                return@withContext false
+            }
+            bootstrapAttemptMarker.writeText(bundleVersionText)
+
+            val pluginDir = File(installed, "lib/plugin")
+            if (!pluginDir.isDirectory && !pluginDir.mkdirs()) {
+                _dbLogs.emit(
+                    t("log.mdb.init.failed")
+                        .replace("{code}", "-1")
+                        .replace("{output}", "Could not create MariaDB plugin directory: ${pluginDir.absolutePath}")
+                )
+                return@withContext false
+            }
             val installerArgs = listOf(
                 "--no-defaults",
                 "--bootstrap",
-                "--datadir=${dataDir.absolutePath}",
+                "--datadir=${bootstrapDataDir.absolutePath}",
                 "--basedir=${installed.absolutePath}",
                 "--lc-messages-dir=${File(installed, "share/mariadb").absolutePath}",
                 "--plugin-dir=${File(installed, "lib/plugin").absolutePath}",
@@ -272,63 +353,31 @@ class ThirdMariaDb(private val context: Context) {
                 context.applicationInfo.nativeLibraryDir,
                 System.getenv("LD_LIBRARY_PATH").orEmpty()
             ).filter { it.isNotBlank() }.joinToString(":")
-            val result = installBuilder.start()
-            try {
-                result.outputStream.bufferedWriter().use { writer ->
-                    // Write the first bootstrap script that creates the `mysql`
-                    // system database, then select it before any subsequent script
-                    // that needs an active database context. Without `USE mysql;`
-                    // after the database exists, later statements (CREATE TABLE,
-                    // INSERT into system tables, etc.) fail with `ERROR 1046 No
-                    // database selected`, which aborts the bootstrap and kills
-                    // mariadbd via broken pipe.
-                    val iterator = bootstrapSqlFiles.iterator()
-                    if (iterator.hasNext()) {
-                        iterator.next().bufferedReader().use { reader -> reader.copyTo(writer) }
-                        writer.append('\n')
-                        writer.append("USE mysql;\n")
-                        writer.append('\n')
-                    }
-                    while (iterator.hasNext()) {
-                        iterator.next().bufferedReader().use { reader -> reader.copyTo(writer) }
-                        writer.append('\n')
-                    }
+            val bootstrapResult = runBootstrapProcess(
+                startProcess = {
+                    installBuilder.start().also { bootstrapProcess = it }
+                },
+                sqlFiles = bootstrapSqlFiles,
+                onProcessFinished = { process ->
+                    if (bootstrapProcess === process) bootstrapProcess = null
                 }
-            } catch (e: IOException) {
-                /*
-                 * Writing into a dead bootstrap process surfaces as
-                 * `write failed: EPIPE (Broken pipe)`. The plain IOException
-                 * text confused users because it appeared *above* the MariaDB
-                 * banner with no context; wrap it in the db log stream so it
-                 * is readable as what it is: the initializer exited early.
-                 */
-                result.destroy()
-                val exitCode = withContext(Dispatchers.IO) { result.waitFor() }
-                val output = bootstrapLog.takeIf { it.isFile }?.readText().orEmpty()
-                _dbLogs.emit(
-                    t("log.mdb.init.brokenpipe")
-                        .replace("{code}", exitCode.toString())
-                        .replace("{reason}", e.message.orEmpty())
-                )
-                _dbLogs.emit(
-                    t("log.mdb.init.failed")
-                        .replace("{code}", exitCode.toString())
-                        .replace("{output}", (output + "\n" + e.message.orEmpty()).takeLast(2000))
-                )
-                // A broken bootstrap is never fatal for the server: MariaDB is an
-                // optional companion. Say so and continue instead of wedging the
-                // startup sequence in a half-initialized state.
-                _dbLogs.emit(t("log.mdb.optional"))
-                return@withContext false
-            }
-            val exitCode = withContext(Dispatchers.IO) { result.waitFor() }
+            )
+            val exitCode = bootstrapResult.exitCode ?: -1
             val output = bootstrapLog.takeIf { it.isFile }?.readText().orEmpty()
-            val systemDb = File(dataDir, "mysql")
-            val initialized = File(dataDir, "mysql/global_priv.MAD").exists() ||
-                File(dataDir, "mysql/db.opt").exists() ||
-                File(dataDir, "mysql/user.MYD").exists() ||
+            val systemDb = File(bootstrapDataDir, "mysql")
+            val initialized = File(bootstrapDataDir, "mysql/global_priv.MAD").exists() ||
+                File(bootstrapDataDir, "mysql/db.opt").exists() ||
+                File(bootstrapDataDir, "mysql/user.MYD").exists() ||
                 File(systemDb, "user.frm").exists()
-            if (exitCode != 0 || !initialized) {
+            if (bootstrapResult.ioError != null || exitCode != 0 || !initialized) {
+                val ioError = bootstrapResult.ioError
+                if (ioError?.message.orEmpty().contains("pipe", ignoreCase = true)) {
+                    _dbLogs.emit(
+                        t("log.mdb.init.brokenpipe")
+                            .replace("{code}", exitCode.toString())
+                            .replace("{reason}", ioError.message.orEmpty())
+                    )
+                }
                 /*
                  * `/system/bin/linker64` printing its banner ("This is
                  * /system/bin/linker64, the helper program for dynamic
@@ -337,10 +386,19 @@ class ThirdMariaDb(private val context: Context) {
                  * explicitly instead of dumping the raw banner.
                  */
                 val rawOutput = output.takeLast(2000)
-                val friendly = if (rawOutput.contains("helper program for dynamic executables")) {
-                    t("log.mdb.init.linkerbanner")
+                val cleanupOutput = if (clearBootstrapStagingDirectory(bootstrapDataDir)) {
+                    ""
                 } else {
-                    rawOutput
+                    "Could not remove incomplete bootstrap data: ${bootstrapDataDir.absolutePath}"
+                }
+                val friendly = if (rawOutput.contains("helper program for dynamic executables")) {
+                    listOf(t("log.mdb.init.linkerbanner"), cleanupOutput)
+                        .filter { it.isNotBlank() }
+                        .joinToString("\n")
+                } else {
+                    listOf(rawOutput, ioError?.message.orEmpty(), cleanupOutput)
+                        .filter { it.isNotBlank() }
+                        .joinToString("\n")
                 }
                 _dbLogs.emit(
                     t("log.mdb.init.failed")
@@ -352,8 +410,31 @@ class ThirdMariaDb(private val context: Context) {
                 _dbLogs.emit(t("log.mdb.optional"))
                 return@withContext false
             }
-            bootstrapLog.delete()
-            markerFile.writeText(bundleVersionText)
+
+            File(bootstrapDataDir, ".pawnmc-initialized").writeText(bundleVersionText)
+            val promotion = promoteBootstrapDataDirectory(
+                stagingDirectory = bootstrapDataDir,
+                dataDirectory = dataDir,
+                preserveExistingData = retryIncompleteBootstrap
+            )
+            if (!promotion.promoted) {
+                _dbLogs.emit(
+                    t("log.mdb.init.failed")
+                        .replace("{code}", "-1")
+                        .replace("{output}", promotion.failureReason.orEmpty())
+                )
+                _dbLogs.emit(t("log.mdb.optional"))
+                return@withContext false
+            }
+            promotion.preservedDataBackup?.let { backup ->
+                _dbLogs.emit(t("log.mdb.data.backup").replace("{path}", backup.absolutePath))
+            }
+            if (bootstrapAttemptMarker.exists() && !bootstrapAttemptMarker.delete()) {
+                Log.w(TAG, "Could not remove bootstrap attempt marker")
+            }
+            if (bootstrapLog.exists() && !bootstrapLog.delete()) {
+                Log.w(TAG, "Could not remove successful bootstrap log")
+            }
             if (output.isNotBlank()) _dbLogs.emit(output.takeLast(2000))
         }
 
@@ -361,8 +442,8 @@ class ThirdMariaDb(private val context: Context) {
         true
     }
 
-    fun start(scope: CoroutineScope) {
-        if (isRunning) return
+    fun start(scope: CoroutineScope): Boolean {
+        if (isRunning) return true
 
         val installed = mariadbInstallRoot()
         val mariadbDir = File(context.filesDir, "mariadb")
@@ -381,7 +462,7 @@ class ThirdMariaDb(private val context: Context) {
                     _dbLogs.emit(t("log.mdb.notexecutable").replace("{path}", blocked.absolutePath))
                 }
             }
-            return
+            return false
         }
 
         when (daemonFailure(mariadbdBinary)) {
@@ -394,7 +475,7 @@ class ThirdMariaDb(private val context: Context) {
                             .replace("{kind}", ThirdLauncher.kindOf(mariadbdBinary).name)
                     )
                 }
-                return
+                return false
             }
             "WRONG_ARCH" -> {
                 scope.launch {
@@ -404,7 +485,7 @@ class ThirdMariaDb(private val context: Context) {
                             .replace("{abis}", android.os.Build.SUPPORTED_ABIS.take(2).joinToString(" / "))
                     )
                 }
-                return
+                return false
             }
         }
 
@@ -440,7 +521,7 @@ class ThirdMariaDb(private val context: Context) {
             scope.launch {
                 _dbLogs.emit(t("log.mdb.runtime.invalid").replace("{name}", mariadbdBinary.name))
             }
-            return
+            return false
         }
 
         scope.launch {
@@ -465,12 +546,13 @@ class ThirdMariaDb(private val context: Context) {
             "MYSQL_HOME" to installed.absolutePath
         )
 
-        processRunner.start(
+        val started = processRunner.start(
             command = command,
             workingDir = installed,
             environment = env,
             scope = scope
         )
+        if (!started) return false
 
         if (dbRelayJob?.isActive != true) {
             dbRelayJob = scope.launch(Dispatchers.IO) {
@@ -479,11 +561,23 @@ class ThirdMariaDb(private val context: Context) {
                 }
             }
         }
+        return true
     }
 
-    fun stop() {
+    fun stop(gracePeriodMillis: Long = 2_000L) {
+        bootstrapProcess?.let { process ->
+            try {
+                process.destroy()
+                if (process.isAlive && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                    process.destroyForcibly()
+                }
+            } catch (error: Exception) {
+                Log.e(TAG, "Failed to stop MariaDB bootstrap process: ${error.message}", error)
+            }
+        }
         dbRelayJob?.cancel()
         dbRelayJob = null
-        processRunner.stop()
+        processRunner.stop(gracePeriodMillis)
+        onUnavailable?.invoke()
     }
 }

@@ -14,9 +14,9 @@ class ThirdProcess(
     private val tag: String,
     var onExit: ((exitCode: Int) -> Unit)? = null
 ) {
+    @Volatile
     private var process: Process? = null
     private var job: Job? = null
-    private val exitReported = java.util.concurrent.atomic.AtomicBoolean(false)
 
     private val _logs = MutableSharedFlow<String>(
         replay = 100,
@@ -71,8 +71,8 @@ class ThirdProcess(
             processBuilder.environment().putAll(environment)
 
             val proc = processBuilder.start()
+            val exitReported = java.util.concurrent.atomic.AtomicBoolean(false)
             process = proc
-            exitReported.set(false) // a (re)started child gets its own one-shot report
 
             job = scope.launch(Dispatchers.IO) {
                 try {
@@ -115,15 +115,19 @@ class ThirdProcess(
         }
     }
 
-    fun stop() {
+    fun stop(gracePeriodMillis: Long = 300L) {
         job?.cancel()
         process?.let {
-            it.destroy()
             try {
-                /*
-                 * Give graceful SIGTERM 1 second before SIGKILL
-                 */
-                Thread.sleep(300)
+                it.destroy()
+                val deadline = System.nanoTime() +
+                    java.util.concurrent.TimeUnit.MILLISECONDS.toNanos(gracePeriodMillis.coerceAtLeast(0L))
+                while (it.isAlive && System.nanoTime() < deadline) {
+                    val remainingMillis = java.util.concurrent.TimeUnit.NANOSECONDS
+                        .toMillis(deadline - System.nanoTime())
+                        .coerceAtLeast(1L)
+                    Thread.sleep(minOf(50L, remainingMillis))
+                }
                 if (it.isAlive) {
                     // destroyForcibly was added in API 26. On API 24/25,
                     // destroy() is the available termination path.
@@ -133,9 +137,24 @@ class ThirdProcess(
                         it.destroy()
                     }
                 }
-            } catch (ignored: Exception) {
+            } catch (e: InterruptedException) {
+                Thread.currentThread().interrupt()
+                Log.w(tag, "Interrupted while waiting for process shutdown.", e)
+                forceStop(it)
+            } catch (e: Exception) {
+                Log.w(tag, "Could not wait for process shutdown: ${e.message}", e)
+                forceStop(it)
             }
         }
         process = null
+    }
+
+    private fun forceStop(process: Process) {
+        if (!process.isAlive) return
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            process.destroyForcibly()
+        } else {
+            process.destroy()
+        }
     }
 }

@@ -1,8 +1,8 @@
 PocketSAMP
 ==========
 
-Portable SA-MP 0.3.7/0.3.DL-R1 server runtime with a local MariaDB instance, embedded in PawnMC
-as the ``:pocketsamp`` Android library module. No root is required.
+Portable SA-MP 0.3.7/0.3.DL-R1 server runtime with optional local MariaDB support,
+embedded in PawnMC as the ``:pocketsamp`` Android library module. No root is required.
 
 .. important::
 
@@ -22,21 +22,23 @@ Android devices run 64-bit ARM. The official SA-MP server (``samp03svr``) is a
 closed-source 32-bit x86 Linux executable. PocketSAMP closes that gap with a user-mode
 translator rather than a virtual machine.
 
-Two processes are started:
+The server and optional database run independently:
 
 ``qemu-i386``
     Translates the 32-bit x86 SA-MP server. The guest filesystem is
     ``rootfs_i386``, a minimal i386 glibc sysroot shipped with the runtime.
 
 ``linker64``
-    Starts MariaDB, an Android/Bionic ARM64 build installed from the separate
+    Optionally starts MariaDB, an Android/Bionic ARM64 build installed from the separate
     ``mariadb/r_mariadb.tar.gz`` runtime archive. Its bundled shared libraries are loaded
     from the extracted runtime directory; MariaDB does not use QEMU or the i386 glibc
     sysroot.
 
-SA-MP plugins remain i386 and connect to MariaDB over TCP loopback at
-``127.0.0.1:3306``. The in-app database manager is a JDBC client on the same address,
-so no web server is involved.
+SA-MP plugins remain i386 and can connect to MariaDB over TCP loopback at
+``127.0.0.1:3306``. MariaDB initialization or startup failures leave SQL access
+unavailable but do not prevent the SA-MP server from starting. The in-app database
+manager is a JDBC client on the same address, so no web server is involved. phpMyAdmin
+requires a separate PHP-capable web server, which is not bundled.
 
 Memory footprint stays near 150 MB by running MariaDB with
 ``innodb_buffer_pool_size = 16M`` and ``performance_schema = OFF``.
@@ -72,9 +74,9 @@ corrupt file only disables the part that needs it::
     filesDir/mariadb/        bin/, lib/, share/ and the data directory
 
 Downloading requires "All files access" on Android 11 and later. The transfer runs in
-the background without notifications. The PocketSAMP screen refuses to open while the
-permission is missing and shows only the grant action; there is no dismiss button,
-because neither the SA-MP server nor the database can start without those files.
+the background without notifications. The PocketSAMP screen refuses to open while the permission is missing and shows only
+the grant action because runtime archives and server files must be managed in shared
+storage. MariaDB remains optional when the SA-MP server starts.
 
 MariaDB bundle
 --------------
@@ -94,11 +96,18 @@ executable through ``/system/bin/linker64`` so it can be installed from the down
 runtime archive instead of shipping the daemon in the APK's ``jniLibs`` directory.
 First-run system tables are created by running ``mariadbd --bootstrap`` with the
 matching SQL scripts shipped in ``share/mariadb/``; no i386 installer or QEMU is used.
+The database is bootstrapped in a staging directory and only replaces the active data
+directory after all required scripts succeed. A known partial database from the older
+bootstrap failure is preserved as a sibling backup before recovery.
 This bundle is MariaDB 10.4.3. Since the previous i386 bundle is MariaDB 10.11.18,
 the runtime refuses to start against a newer existing data directory and leaves it
 untouched; export and import the databases into a compatible runtime before switching.
 The ``MariaDB ARM64 Runtime Bundle`` workflow validates the ELF architecture and
 dependency files in the checked-in archive.
+
+The MariaDB bootstrap integration test is opt-in: set ``POCKETSAMP_MARIADB_HOME`` to a
+Linux MariaDB runtime directory containing ``bin/mariadbd`` and the matching
+``share/mariadb`` SQL files.
 
 Gamemode directory
 ------------------

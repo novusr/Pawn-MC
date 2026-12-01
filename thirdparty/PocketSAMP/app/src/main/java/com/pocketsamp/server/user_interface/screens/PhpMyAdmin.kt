@@ -1,5 +1,6 @@
 package com.pocketsamp.server.user_interface.screens
 
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -139,15 +140,23 @@ fun _phpMyAdmin(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(
                         onClick = {
-                            runCatching {
+                            try {
                                 context.startActivity(
                                     android.content.Intent(android.content.Intent.ACTION_VIEW).apply {
                                         data = android.net.Uri.parse(url)
                                         addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
                                     }
                                 )
+                            } catch (error: Exception) {
+                                val detail = error.message ?: error.javaClass.simpleName
+                                Toast.makeText(
+                                    context,
+                                    "${t("db.phpmyadmin.error")}: $detail",
+                                    Toast.LENGTH_LONG
+                                ).show()
                             }
                         },
+                        enabled = isDbRunning,
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
                     ) {
                         Text(t("db.open.phpmyadmin.browser"), fontSize = 12.sp)

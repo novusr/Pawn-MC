@@ -23,6 +23,7 @@ import com.pocketsamp.server.engine_handler.Server
 import com.pocketsamp.server.engine_handler.ThirdExtractor
 import com.pocketsamp.server.engine_handler.ThirdMariaDb
 import com.pocketsamp.server.engine_handler.ThirdRuntime
+import com.pocketsamp.server.database_handler.DatabaseManager
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -288,6 +289,9 @@ class RuntimeService : Service() {
     private lateinit var assetExtractor: ThirdExtractor
     private lateinit var serverEngine: Server
     private lateinit var mariaDbEngine: ThirdMariaDb
+    private val databaseManager by lazy { DatabaseManager() }
+    private var databaseInitializationJob: Job? = null
+    private val databaseInitializationGeneration = java.util.concurrent.atomic.AtomicInteger(0)
 
     inner class LocalBinder : Binder() {
         fun getService(): Service = this@RuntimeService
@@ -304,6 +308,7 @@ class RuntimeService : Service() {
     override fun onCreate() {
         super.onCreate()
         appContext = applicationContext
+        _isDbRunning.value = false
         journalFile = runCatching {
             journalFileFor(applicationContext).also { file ->
                 // Keep the journal bounded: older lines are the host's SQLite store's
@@ -326,6 +331,7 @@ class RuntimeService : Service() {
         assetExtractor = ThirdExtractor(this)
         serverEngine = Server(this)
         mariaDbEngine = ThirdMariaDb(this)
+        mariaDbEngine.onUnavailable = { _isDbRunning.value = false }
 
         /*
          * Handle process termination (e.g. Android Phantom Process Killer / OOM)
@@ -385,6 +391,7 @@ class RuntimeService : Service() {
                     appendLog(t("log.restore.gaveup"))
                     prefs.edit().putBoolean("server_running_state", false).apply()
                     _serverStatus.value = Status.STOPPED
+                    serviceScope.launch { stopDatabase() }
                 } else {
                     appendLog(t("log.restoring"))
                     serviceScope.launch {
@@ -401,16 +408,19 @@ class RuntimeService : Service() {
                                 } else {
                                     prefs.edit().putBoolean("server_running_state", false).apply()
                                     _serverStatus.value = Status.STOPPED
+                                    stopDatabase()
                                 }
                             } catch (e: Exception) {
                                 appendLog(t("log.restore.failed").replace("{error}", e.message.orEmpty()))
                                 _serverStatus.value = Status.STOPPED
+                                stopDatabase()
                             }
                         }
                     }
                 }
             } else {
                 _serverStatus.value = Status.STOPPED
+                serviceScope.launch { stopDatabase() }
             }
         }
 
@@ -458,43 +468,86 @@ class RuntimeService : Service() {
         return START_STICKY
     }
 
-    /** Initializes (first run) and starts the MariaDB daemon. */
-    private suspend fun initializeDatabase() {
-        fun t(key: String): String = Locales.text(Locales.current, key)
-        ensureForeground(t("log.db.starting"))
-        if (mariaDbEngine.isRunning) mariaDbEngine.stop()
-
-        val databaseInitialized = mariaDbEngine.initializeIfNeeded(serviceScope)
-        if (databaseInitialized) {
-            mariaDbEngine.start(serviceScope)
-            delay(1500)
-            _isDbRunning.value = mariaDbEngine.isRunning
-            if (!mariaDbEngine.isRunning) {
-                appendLog(t("log.db.exited"))
+    /**
+     * Initializes MariaDB independently of the SA-MP launch. A missing SQL
+     * service only closes SQL access; it does not hold up the game server.
+     */
+    private fun startDatabaseInitialization() {
+        val generation = databaseInitializationGeneration.incrementAndGet()
+        val previousJob = databaseInitializationJob
+        previousJob?.cancel()
+        _isDbRunning.value = false
+        appendLog(Locales.text(Locales.current, "log.db.starting"))
+        databaseInitializationJob = launchOptionalDatabaseInitialization(
+            scope = serviceScope,
+            initialize = {
+                mariaDbEngine.stop()
+                mariaDbEngine.initializeIfNeeded(serviceScope)
+            },
+            start = { mariaDbEngine.start(serviceScope) },
+            awaitReady = { awaitDatabaseReady() },
+            stop = { withContext(Dispatchers.IO) { mariaDbEngine.stop() } },
+            onComplete = { result ->
+                if (databaseInitializationGeneration.get() != generation) return@launchOptionalDatabaseInitialization
+                _isDbRunning.value = result.available
+                if (!result.available) {
+                    val reason = result.failureReason
+                    appendLog(
+                        if (reason.isNullOrBlank()) {
+                            Locales.text(Locales.current, "log.db.unavailable")
+                        } else {
+                            "${Locales.text(Locales.current, "log.db.unavailable")}: $reason"
+                        }
+                    )
+                }
             }
-        } else {
-            _isDbRunning.value = false
-            appendLog(t("log.db.unavailable"))
-        }
+        )
     }
 
-    /** Starts the foreground notification once, or updates it if already shown. */
-    private fun ensureForeground(text: String) {
-        if (isForeground) {
-            updateNotification(text)
-            return
-        }
-        val notif = buildNotification(text)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            var serviceType = ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                serviceType = serviceType or ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+    private suspend fun awaitDatabaseReady(): Boolean {
+        var lastFailureReason: String? = null
+        val ready = withTimeoutOrNull(15_000L) {
+            while (mariaDbEngine.isRunning) {
+                val connection = databaseManager.checkServerConnection()
+                if (connection.available) return@withTimeoutOrNull true
+                lastFailureReason = connection.failureReason
+                delay(300)
             }
-            startForeground(NOTIFICATION_ID, notif, serviceType)
-        } else {
-            startForeground(NOTIFICATION_ID, notif)
+            false
         }
-        isForeground = true
+        if (ready != true && !lastFailureReason.isNullOrBlank()) {
+            appendLog(
+                Locales.text(Locales.current, "log.db.connection.failed")
+                    .replace("{reason}", lastFailureReason.orEmpty())
+            )
+        }
+        return ready == true
+    }
+
+    private suspend fun stopDatabase() {
+        databaseInitializationGeneration.incrementAndGet()
+        val initialization = databaseInitializationJob
+        databaseInitializationJob = null
+        initialization?.cancel()
+        var cleanupFailure: String? = null
+        try {
+            withContext(Dispatchers.IO) { mariaDbEngine.stop() }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            cleanupFailure = error.message ?: error.javaClass.simpleName
+        }
+        if (initialization != null) {
+            val joined = withTimeoutOrNull(3_000L) {
+                initialization.join()
+                true
+            } == true
+            if (!joined) cleanupFailure = "Database initialization did not stop in time"
+        }
+        _isDbRunning.value = false
+        if (!cleanupFailure.isNullOrBlank()) {
+            appendLog("${Locales.text(Locales.current, "log.db.unavailable")}: $cleanupFailure")
+        }
     }
 
     override fun onTaskRemoved(rootIntent: Intent?) {
@@ -575,13 +628,12 @@ class RuntimeService : Service() {
                     }
                 }
 
-                initializeDatabase()
+                startDatabaseInitialization()
 
                 updateNotification(t("log.launching"))
                 if (!serverEngine.start(serviceScope)) {
                     appendLog(t("log.server.start.refused"))
-                    mariaDbEngine.stop()
-                    _isDbRunning.value = false
+                    stopDatabase()
                     getSharedPreferences("pocketsamp_prefs", Context.MODE_PRIVATE)
                         .edit().putBoolean("server_running_state", false).apply()
                     _serverStatus.value = Status.STOPPED
@@ -595,8 +647,7 @@ class RuntimeService : Service() {
                 if (!serverEngine.isRunning) {
                     getSharedPreferences("pocketsamp_prefs", Context.MODE_PRIVATE)
                         .edit().putBoolean("server_running_state", false).apply()
-                    mariaDbEngine.stop()
-                    _isDbRunning.value = false
+                    stopDatabase()
                     _serverStatus.value = Status.STOPPED
                     releaseLocks()
                     stopForeground(STOP_FOREGROUND_REMOVE)
@@ -615,6 +666,7 @@ class RuntimeService : Service() {
                 val errorDetails = e.message ?: e.javaClass.simpleName
                 appendLog(t("log.start.failed").replace("{error}", errorDetails))
                 Log.e("Service", "Startup error", e)
+                stopDatabase()
 
                 try {
                     val timestamp = System.currentTimeMillis()
@@ -652,8 +704,7 @@ class RuntimeService : Service() {
             appendLog(t("log.stopping.server"))
             serverEngine.stop()
             appendLog(t("log.stopping.db"))
-            mariaDbEngine.stop()
-            _isDbRunning.value = false
+            stopDatabase()
             _serverStatus.value = Status.STOPPED
             releaseLocks()
             stopForeground(STOP_FOREGROUND_REMOVE)
@@ -797,6 +848,9 @@ class RuntimeService : Service() {
     override fun onDestroy() {
         isServiceRunning = false
         isForeground = false
+        databaseInitializationGeneration.incrementAndGet()
+        databaseInitializationJob?.cancel()
+        if (::mariaDbEngine.isInitialized) mariaDbEngine.stop(gracePeriodMillis = 300L)
         serviceScope.cancel()
         releaseLocks()
         super.onDestroy()
