@@ -23,9 +23,13 @@ class FileManagerSearchTest {
     private lateinit var root: File
 
     private fun search(query: String, start: File = root): List<FileSearchHit> =
-        searchFiles(start, query) { candidate ->
-            candidate.absolutePath.startsWith(root.absolutePath)
-        }
+        searchFiles(
+            start,
+            query,
+            isWithinRoot = { candidate: File ->
+                candidate.absolutePath.startsWith(root.absolutePath)
+            }
+        )
 
     @Test
     fun `a name inside a nested folder is found from the start folder`() {
