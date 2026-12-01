@@ -341,9 +341,13 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
         val start = currentDirectory
         val safeRoot = runCatching { root.canonicalFile }.getOrNull() ?: root
         searchResults = withContext(Dispatchers.IO) {
-            searchFiles(start, searchQuery) { candidate: File ->
-                isWithin(safeRoot, runCatching { candidate.canonicalFile }.getOrNull() ?: candidate)
-            }
+            searchFiles(
+                start,
+                searchQuery,
+                isWithinRoot = { candidate: File ->
+                    isWithin(safeRoot, runCatching { candidate.canonicalFile }.getOrNull() ?: candidate)
+                }
+            )
         }
         searching = false
     }
