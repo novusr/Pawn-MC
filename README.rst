@@ -1,9 +1,11 @@
 PawnMC
 ======
 
-**New Updates** link: Android 7/8: https://github.com/novusr/Pawn-MC/actions/runs/44787585046/artifacts/14653954817
+**New Updates** (Commit: `41c4b31993becf <https://github.com/novusr/Pawn-MC/commit/41c4b31993becf2749c73310230394cbc524c5b1>`_)
+link: `Android 7/8 <https://github.com/novusr/Pawn-MC/actions/runs/46611989869/artifacts/15467912891>`_
 
-**New Updates** link: Android 8-15: https://github.com/novusr/Pawn-MC/actions/runs/44787585046/artifacts/14655567046
+**New Updates** (Commit: `41c4b31993becf <https://github.com/novusr/Pawn-MC/commit/41c4b31993becf2749c73310230394cbc524c5b1>`_)
+link: `Android 8-15 <https://github.com/novusr/Pawn-MC/actions/runs/46611989869/artifacts/15469362549>`_
 
 *PawnMC* expands the workflow of the Pawn scripting language with a complete, native
 compilation environment for your mobile device.
