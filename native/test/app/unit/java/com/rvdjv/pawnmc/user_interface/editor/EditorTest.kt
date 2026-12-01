@@ -13,10 +13,11 @@ import com.rvdjv.pawnmc.user_interface.editor.workspace.normalizeNewFolderName
 import com.rvdjv.pawnmc.user_interface.editor.portal.PortalCommandParser
 import com.rvdjv.pawnmc.user_interface.editor.portal.PortalText
 import com.rvdjv.pawnmc.user_interface.editor.xedapi.EditorViewModel
+import com.rvdjv.pawnmc.apps_data.data_config.AppStorage
+import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
 import com.rvdjv.pawnmc.user_interface.editor.xedapi.LINE_COLUMN_SEPARATOR
 import com.rvdjv.pawnmc.user_interface.editor.xedapi.cursorPositionLabel
 import com.rvdjv.pawnmc.user_interface.editor.xedapi.resolveJumpColumn
-import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
 import com.rvdjv.pawnmc.user_interface.main.shouldRestoreLastSelectedFile
 import kotlinx.coroutines.Dispatchers as CoroutineDispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -43,12 +44,14 @@ class EditorTest {
     @Before
     fun setMainDispatcher() {
         CoroutineDispatchers.setMain(CoroutineDispatchers.Unconfined)
+        AppStorage.sharedStorageRootOverride = { tempFolder.root }
     }
 
     @After
     fun resetMainDispatcher() {
         // Teardown must never mask the reason the test body failed.
         runCatching { CoroutineDispatchers.resetMain() }
+        AppStorage.sharedStorageRootOverride = null
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.rvdjv.pawnmc.user_interface.editor
 
+import com.rvdjv.pawnmc.apps_data.data_config.AppStorage
 import com.rvdjv.pawnmc.user_interface.editor.xedapi.EditorViewModel
 import kotlinx.coroutines.Dispatchers as CoroutineDispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -40,6 +41,7 @@ class EditorClosedTabTest {
         // compiler try to resolve `setMain(dispatcher)` as a member and report "No value
         // passed for parameter 'dispatcher'". The alias is what EditorTest uses as well.
         CoroutineDispatchers.setMain(CoroutineDispatchers.Unconfined)
+        AppStorage.sharedStorageRootOverride = { tempFolder.root }
         viewModel = EditorViewModel("")
     }
 
@@ -47,6 +49,7 @@ class EditorClosedTabTest {
     fun tearDown() {
         runCatching { CoroutineDispatchers.resetMain() }
         runCatching { com.rvdjv.pawnmc.apps_data.data_config.ContentConfig.resetInstanceForTest() }
+        AppStorage.sharedStorageRootOverride = null
     }
 
     @Test

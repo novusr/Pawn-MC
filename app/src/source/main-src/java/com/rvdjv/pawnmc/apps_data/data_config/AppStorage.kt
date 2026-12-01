@@ -17,6 +17,11 @@ internal object AppStorage {
     @set:JvmSynthetic
     internal var documentsRootOverride: (() -> File?)? = null
 
+    /** Test seam for the shared-storage root used to recognize the protected template. */
+    @get:JvmSynthetic
+    @set:JvmSynthetic
+    internal var sharedStorageRootOverride: (() -> File)? = null
+
     /** `Documents/PawnMC` on shared storage, the one location that survives an uninstall. */
     fun documentsRoot(context: Context): File? {
         val documents = documentsRootOverride?.invoke()
@@ -109,12 +114,15 @@ internal object AppStorage {
 
     /** True only for PocketSAMP's shared template gamemode, never by basename alone. */
     fun isProtectedBlankPawnTemplate(path: String): Boolean =
-        isProtectedBlankPawnTemplate(path, Environment.getExternalStorageDirectory())
+        isProtectedBlankPawnTemplate(
+            path,
+            sharedStorageRootOverride?.invoke() ?: Environment.getExternalStorageDirectory()
+        )
 
     internal fun isProtectedBlankPawnTemplate(path: String, sharedStorageRoot: File): Boolean {
         val candidate = canonicalPath(File(path))
         val template = File(
-            File(sharedStorageRoot, Environment.DIRECTORY_DOWNLOADS),
+            File(sharedStorageRoot, DOWNLOADS_DIRECTORY_NAME),
             ".Pawn-MC/template/gamemodes/blank.pwn"
         )
         return candidate == canonicalPath(template)
@@ -159,4 +167,6 @@ internal object AppStorage {
 
     private fun canonicalPath(file: File): String =
         runCatching { file.canonicalPath }.getOrElse { file.absolutePath }
+
+    private const val DOWNLOADS_DIRECTORY_NAME = "Download"
 }
