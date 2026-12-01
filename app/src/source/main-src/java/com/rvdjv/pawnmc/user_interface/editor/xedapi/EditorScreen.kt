@@ -193,6 +193,7 @@ fun EditorScreen(
     /** Bumped by the host after a run that wrote diagnostics; pulls the hints at once. */
     diagnosticsRevision: Int = 0,
     onCompileRequest: (String) -> Unit = {},
+    onCancelCompile: () -> Unit = {},
     /** Lets Discard tell the host the JSON changed, so other screens re-read it. */
     onDiagnosticsChanged: () -> Unit = {},
     /** Called when the last workspace closes and the editor should return to blank.pwn. */
@@ -2395,6 +2396,7 @@ fun EditorScreen(
                                 session = workspace,
                                 outputText = compileOutput,
                                 isCompiling = isCompiling,
+                                onCancelCompile = onCancelCompile,
                                 // Jump to line: opens the editor's "Jump to Position" dialog.
                                 onJumpClick = { showJumpDialog = true },
                                 hasCompiled = hasCompiled,

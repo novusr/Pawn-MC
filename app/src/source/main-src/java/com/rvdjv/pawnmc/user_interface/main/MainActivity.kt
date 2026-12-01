@@ -414,6 +414,9 @@ class MainActivity : ComponentActivity() {
                             onCompileRequest = { path ->
                                 viewModel.requestCompileFromEditor(path)
                             },
+                            onCancelCompile = {
+                                viewModel.cancelCompile()
+                            },
                             onDiagnosticsChanged = { viewModel.notifyDiagnosticsChanged() },
                             onReturnToBlankPawn = { viewModel.ensureAndOpenBlankPawn() }
                         )

@@ -103,6 +103,7 @@ fun WorkspacePanel(
     session: WorkspaceSession,
     outputText: String = "",
     isCompiling: Boolean = false,
+    onCancelCompile: () -> Unit = {},
     onOpenFile: (File) -> Unit,
     onCloseFile: (File) -> Unit,
     onSelectFile: (File) -> Unit,
@@ -322,6 +323,7 @@ fun WorkspacePanel(
                     OutputHeaderRow(
                         outputText = outputText,
                         isCompiling = isCompiling,
+                        onCancelCompile = onCancelCompile,
                         onBeforeAction = onBeforeAction,
                         onJumpClick = onJumpClick,
                         hasCompiled = hasCompiled,
@@ -391,6 +393,7 @@ fun WorkspacePanel(
 private fun OutputHeaderRow(
     outputText: String,
     isCompiling: Boolean,
+    onCancelCompile: () -> Unit,
     onBeforeAction: () -> Unit,
     onJumpClick: () -> Unit,
     hasCompiled: Boolean,
@@ -426,6 +429,21 @@ private fun OutputHeaderRow(
     ) {
         SectionLabelInline("Output")
         Spacer(modifier = Modifier.weight(1f))
+        IconButton(
+            onClick = {
+                onBeforeAction()
+                onCancelCompile()
+            },
+            modifier = Modifier.size(28.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Close,
+                contentDescription = "Cancel compilation",
+                tint = if (isCompiling) MaterialTheme.colorScheme.error
+                else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(14.dp)
+            )
+        }
         // Shortcut to the editor's "Jump to Line" action.
         IconButton(
             onClick = {
