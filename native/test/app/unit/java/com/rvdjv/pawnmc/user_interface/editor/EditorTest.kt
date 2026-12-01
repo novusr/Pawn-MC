@@ -483,7 +483,7 @@ class EditorTest {
         )
         assertEquals(null, PortalCommandParser.tokenize("pawncc \"unfinished path.pwn"))
         assertEquals(listOf("help"), PortalCommandParser.suggestions("h", "mode.pwn"))
-        assertEquals(listOf("pawncc \"mode.pwn\""), PortalCommandParser.suggestions("pawncc ", "mode.pwn"))
+        assertEquals(listOf("pawncc \"mode.pwn\" -d=3"), PortalCommandParser.suggestions("pawncc ", "mode.pwn"))
         assertEquals(listOf("clear"), PortalCommandParser.suggestions("cle", "mode.pwn"))
         /*
          * `celar` is a typo alias kept for users who hit it, not a suggestion: it is
