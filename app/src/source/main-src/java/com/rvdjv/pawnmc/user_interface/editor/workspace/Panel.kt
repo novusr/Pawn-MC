@@ -4,6 +4,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -21,6 +24,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -35,6 +39,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -49,6 +54,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
@@ -429,49 +435,40 @@ private fun OutputHeaderRow(
     ) {
         SectionLabelInline("Output")
         Spacer(modifier = Modifier.weight(1f))
-        IconButton(
+        WorkspaceActionIconButton(
             onClick = {
                 onBeforeAction()
                 onCancelCompile()
             },
-            modifier = Modifier.size(28.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Close,
-                contentDescription = "Cancel compilation",
-                tint = if (isCompiling) MaterialTheme.colorScheme.error
-                else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(14.dp)
-            )
-        }
+            icon = Icons.Filled.Close,
+            contentDescription = "Cancel compilation",
+            tint = if (isCompiling) MaterialTheme.colorScheme.error
+            else MaterialTheme.colorScheme.onSurfaceVariant,
+            enabled = isCompiling
+        )
         // Shortcut to the editor's "Jump to Line" action.
-        IconButton(
+        WorkspaceActionIconButton(
             onClick = {
                 onBeforeAction()
                 onJumpClick()
             },
-            modifier = Modifier.size(28.dp)
-        ) {
-            val baseTint = when {
+            icon = _Icons.Jump,
+            contentDescription = "Jump to line",
+            tint = when {
+                isCompiling -> (if (hasCompiled) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurfaceVariant).copy(alpha = 0.38f)
                 hasCompiled -> MaterialTheme.colorScheme.primary
                 else -> MaterialTheme.colorScheme.onSurfaceVariant
             }
-            val tint = if (isCompiling) baseTint.copy(alpha = 0.38f) else baseTint
-            Icon(
-                imageVector = _Icons.Jump,
-                contentDescription = "Jump to line",
-                tint = tint,
-                modifier = Modifier.size(14.dp)
-            )
-        }
-        IconButton(
+        )
+        WorkspaceActionIconButton(
             onClick = {
                 onBeforeAction()
                 if (outputText.isBlank()) {
                     Toast.makeText(
                         context, "Output is empty", Toast.LENGTH_SHORT
                     ).show()
-                    return@IconButton
+                    return@WorkspaceActionIconButton
                 }
                 val info = _log_export.HeaderInfo(
                     compilerVersion = ContentConfig.getInstance(context).n_compiler_version.label,
@@ -486,18 +483,13 @@ private fun OutputHeaderRow(
                     ?.takeIf { it.isNotBlank() } ?: "pawnmc-compile-output"
                 downloadLogLauncher.launch("$baseName.log")
             },
+            icon = Icons.Filled.ArrowDownward,
+            contentDescription = "Download output log",
+            tint = if (!isCompiling) MaterialTheme.colorScheme.onSurfaceVariant
+            else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
             enabled = !isCompiling,
-            modifier = Modifier.size(28.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Filled.ArrowDownward,
-                contentDescription = "Download output log",
-                tint = if (!isCompiling) MaterialTheme.colorScheme.onSurfaceVariant
-                else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
-                modifier = Modifier.size(14.dp)
-            )
-        }
-        IconButton(
+        )
+        WorkspaceActionIconButton(
             onClick = {
                 onBeforeAction()
                 val clipboard =
@@ -505,17 +497,51 @@ private fun OutputHeaderRow(
                 clipboard.setPrimaryClip(ClipData.newPlainText("Compilation Result", outputText))
                 Toast.makeText(context, "Copied to clipboard", Toast.LENGTH_SHORT).show()
             },
+            icon = Icons.Filled.ContentCopy,
+            contentDescription = "Copy output",
+            tint = if (!isCompiling) MaterialTheme.colorScheme.onSurfaceVariant
+            else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
             enabled = !isCompiling,
-            modifier = Modifier.size(28.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Filled.ContentCopy,
-                contentDescription = "Copy output",
-                tint = if (!isCompiling) MaterialTheme.colorScheme.onSurfaceVariant
-                else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
-                modifier = Modifier.size(14.dp)
-            )
-        }
+        )
+    }
+}
+
+@Composable
+private fun WorkspaceActionIconButton(
+    onClick: () -> Unit,
+    icon: ImageVector,
+    contentDescription: String,
+    tint: Color,
+    enabled: Boolean = true
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isHovered by interactionSource.collectIsHoveredAsState()
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val backgroundAlpha = when {
+        !enabled -> 0.035f
+        isPressed -> 0.13f
+        isHovered -> 0.09f
+        else -> 0.055f
+    }
+    val backgroundColor by animateColorAsState(
+        targetValue = Color.White.copy(alpha = backgroundAlpha),
+        label = "workspace-action-background"
+    )
+
+    IconButton(
+        onClick = onClick,
+        enabled = enabled,
+        interactionSource = interactionSource,
+        modifier = Modifier
+            .size(28.dp)
+            .background(backgroundColor, CircleShape)
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            tint = tint,
+            modifier = Modifier.size(14.dp)
+        )
     }
 }
 
