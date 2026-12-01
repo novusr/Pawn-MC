@@ -202,11 +202,12 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
      * recursive search over the folder tree of the currently open server folder, and
      * the results replace the tree until the query is cleared or dismissed.
      */
-    var showSearch by remember(root.absolutePath) { mutableStateOf(false) }
+    var showSearchDialog by remember { mutableStateOf(false) }
     var searchQuery by remember(root.absolutePath) { mutableStateOf("") }
+    var replaceQuery by remember(root.absolutePath) { mutableStateOf("") }
     var searchResults by remember { mutableStateOf<List<FileSearchHit>>(emptyList()) }
     var searching by remember { mutableStateOf(false) }
-    val searchActive = showSearch && searchQuery.isNotBlank()
+    val searchActive = searchQuery.isNotBlank()
 
     /** Archive pending an extraction, plus the method choice dialog state. */
     var extractTarget by remember { mutableStateOf<File?>(null) }
@@ -352,15 +353,45 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
         searching = false
     }
 
-    if (showSearch) {
-        OutlinedTextField(
-            value = searchQuery,
-            onValueChange = { searchQuery = it },
-            label = { Text(t("files.search")) },
-            placeholder = { Text(t("files.search.hint")) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
-        )
+    /** Renames every search result whose name contains [searchQuery], replacing
+     *  that substring with [replaceQuery]. Only files are renamed; directories
+     *  are left untouched to avoid breaking the tree. The replace input is
+     *  optional: when blank, only a search is performed. */
+    private fun performSearchAndReplace() {
+        if (searchQuery.isBlank()) return
+        val safeRoot = runCatching { root.canonicalFile }.getOrNull() ?: root
+        scope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    var renamed = 0
+                    searchResults.filter { !it.file.isDirectory }.forEach { hit ->
+                        val oldName = hit.file.name
+                        val newName = oldName.replace(searchQuery, replaceQuery)
+                        if (newName != oldName && newName.isNotBlank()) {
+                            val destination = File(hit.file.parentFile, newName)
+                            require(!destination.exists()) { t("files.name.exists") }
+                            require(isWithin(safeRoot, runCatching { destination.canonicalFile }.getOrNull() ?: destination)) { t("files.outside.root") }
+                            require(hit.file.renameTo(destination)) { t("files.rename.failed") }
+                            renamed++
+                        }
+                    }
+                    renamed
+                }
+            }
+            result.onSuccess { count ->
+                operationError = null
+                searchResults = emptyList()
+                searchQuery = ""
+                replaceQuery = ""
+                refreshToken++
+            }.onFailure { e ->
+                operationError = if (e is SecurityException) {
+                    t("files.permission.denied")
+                } else {
+                    e.message ?: t("files.operation.failed")
+                }
+            }
+        }
     }
 
     fun openXed(item: File, workspace: Boolean) {
@@ -521,12 +552,15 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
             // toggle sits left of Refresh, so the row reads search / refresh / back / open.
             IconButton(
                 onClick = {
-                    showSearch = !showSearch
-                    if (!showSearch) {
+                    if (searchActive) {
+                        showSearchDialog = false
                         searchQuery = ""
+                        replaceQuery = ""
                         searchResults = emptyList()
                         selectedEntry = null
                         selectedFolder = null
+                    } else {
+                        showSearchDialog = true
                     }
                 }
             ) {
@@ -939,6 +973,64 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
                 }
             },
             confirmButton = {}
+        )
+    }
+
+    // Search & Replace dialog: opens when the eyeglass button is tapped.
+    // The replace field is optional — leave it empty to only search.
+    if (showSearchDialog) {
+        AlertDialog(
+            onDismissRequest = {
+                showSearchDialog = false
+                searchQuery = ""
+                replaceQuery = ""
+                searchResults = emptyList()
+                selectedEntry = null
+                selectedFolder = null
+            },
+            title = { Text(t("files.search.dialog.title")) },
+            text = {
+                Column {
+                    OutlinedTextField(
+                        value = searchQuery,
+                        onValueChange = { searchQuery = it },
+                        label = { Text(t("files.search")) },
+                        placeholder = { Text(t("files.search.hint")) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = replaceQuery,
+                        onValueChange = { replaceQuery = it },
+                        label = { Text(t("files.search.replace")) },
+                        placeholder = { Text(t("files.search.replace.hint")) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showSearchDialog = false
+                        if (replaceQuery.isNotBlank()) {
+                            performSearchAndReplace()
+                        }
+                    }
+                ) {
+                    Text(if (replaceQuery.isNotBlank()) t("files.search.btn.replace") else t("files.search.btn.search"))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showSearchDialog = false
+                    searchQuery = ""
+                    replaceQuery = ""
+                    searchResults = emptyList()
+                    selectedEntry = null
+                    selectedFolder = null
+                }) { Text(t("files.cancel")) }
+            }
         )
     }
 
