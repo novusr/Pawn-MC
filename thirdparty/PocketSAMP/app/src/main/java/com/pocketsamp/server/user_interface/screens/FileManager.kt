@@ -77,6 +77,75 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 private enum class FileAction { CREATE_FILE, CREATE_FOLDER, RENAME, DELETE }
+
+/** Maximum hits one search pass reports; deeper folders are left for a narrower query. */
+internal const val FILE_SEARCH_MAX_HITS = 200
+
+/**
+ * One hit of a file search: the file that matched and the folder it was found under.
+ *
+ * [relativePath] is the path from the search start folder, so the result row can show
+ * where inside the tree the file sits without leaking anything above the root.
+ */
+internal data class FileSearchHit(
+    val file: File,
+    val relativePath: String
+)
+
+/** Case-insensitive "contains" match of [name] against the query; blank query matches all. */
+internal fun fileNameMatches(name: String, query: String): Boolean {
+    val needle = query.trim()
+    if (needle.isEmpty()) return true
+    return name.lowercase().contains(needle.lowercase())
+}
+
+/**
+ * Depth-first search for files and folders whose *name* contains [query], starting at
+ * [directory] and descending into every subfolder.
+ *
+ * The start folder itself is never a hit. Symlink loops are broken by remembering the
+ * canonical paths already visited, and a [FILE_SEARCH_MAX_HITS] cap keeps a huge tree
+ * from locking the search up. The results come back sorted folders-first,
+ * case-insensitively, like the tree itself.
+ */
+internal fun searchFiles(
+    directory: File,
+    query: String,
+    isWithinRoot: (File) -> Boolean = { true },
+    visited: MutableSet<String> = mutableSetOf()
+): List<FileSearchHit> {
+    val hits = mutableListOf<FileSearchHit>()
+
+    fun walk(dir: File, relative: String): Boolean {
+        val canonical = runCatching { dir.canonicalPath }.getOrNull() ?: dir.absolutePath
+        if (!visited.add(canonical)) return false
+        val children = runCatching { dir.listFiles() }.getOrNull().orEmpty()
+            .filter(isWithinRoot)
+            .sortedWith(compareBy<File> { !it.isDirectory }.thenBy { it.name.lowercase() })
+        var capped = false
+        for (child in children) {
+            if (hits.size >= FILE_SEARCH_MAX_HITS) {
+                capped = true
+                break
+            }
+            val childRelative = if (relative.isEmpty()) child.name else "$relative/${child.name}"
+            if (fileNameMatches(child.name, query)) {
+                hits += FileSearchHit(child, childRelative)
+            }
+            if (child.isDirectory) {
+                if (walk(child, childRelative)) capped = true
+                if (hits.size >= FILE_SEARCH_MAX_HITS) {
+                    capped = true
+                    break
+                }
+            }
+        }
+        return capped
+    }
+
+    walk(directory, "")
+    return hits
+}
 private data class ManagedFile(val file: File, val isDirectory: Boolean, val sizeBytes: Long)
 
 /**
@@ -126,6 +195,17 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
         entries.firstOrNull { it.file.absolutePath == selected.absolutePath }
     }
     var name by remember { mutableStateOf("") }
+
+    /**
+     * Search: the eyeglass button opens the query field, every keystroke re-runs the
+     * recursive search over the folder tree of the currently open server folder, and
+     * the results replace the tree until the query is cleared or dismissed.
+     */
+    var showSearch by remember(root.absolutePath) { mutableStateOf(false) }
+    var searchQuery by remember(root.absolutePath) { mutableStateOf("") }
+    var searchResults by remember { mutableStateOf<List<FileSearchHit>>(emptyList()) }
+    var searching by remember { mutableStateOf(false) }
+    val searchActive = showSearch && searchQuery.isNotBlank()
 
     /** Archive pending an extraction, plus the method choice dialog state. */
     var extractTarget by remember { mutableStateOf<File?>(null) }
@@ -246,6 +326,36 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
                 }
             }
         loading = false
+    }
+
+    // Re-runs the recursive search whenever the query changes; results arrive on the
+    // main thread while the walk itself stays off it.
+    LaunchedEffect(searchActive, searchQuery, refreshToken, root.absolutePath) {
+        if (!searchActive) {
+            searchResults = emptyList()
+            searching = false
+            return@LaunchedEffect
+        }
+        searching = true
+        val start = currentDirectory
+        val safeRoot = runCatching { root.canonicalFile }.getOrNull() ?: root
+        searchResults = withContext(Dispatchers.IO) {
+            searchFiles(start, searchQuery) { candidate ->
+                isWithin(safeRoot, runCatching { candidate.canonicalFile }.getOrNull() ?: candidate)
+            }
+        }
+        searching = false
+    }
+
+    if (showSearch) {
+        OutlinedTextField(
+            value = searchQuery,
+            onValueChange = { searchQuery = it },
+            label = { Text(t("files.search")) },
+            placeholder = { Text(t("files.search.hint")) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
     }
 
     fun openXed(item: File, workspace: Boolean) {
@@ -402,6 +512,25 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
                     overflow = TextOverflow.Ellipsis
                 )
             }
+            // Search: opens the query field for the folder tree currently open. The
+            // toggle sits left of Refresh, so the row reads search / refresh / back / open.
+            IconButton(
+                onClick = {
+                    showSearch = !showSearch
+                    if (!showSearch) {
+                        searchQuery = ""
+                        searchResults = emptyList()
+                        selectedEntry = null
+                        selectedFolder = null
+                    }
+                }
+            ) {
+                Icon(
+                    imageVector = if (searchActive) Icons.Default.Close else _Icons.SearchMagnify,
+                    contentDescription = t("files.search"),
+                    tint = SampThemeColors.accent
+                )
+            }
             IconButton(onClick = { refreshToken++ }) {
                 Icon(Icons.Default.Refresh, contentDescription = t("files.refresh"), tint = SampThemeColors.accent)
             }
@@ -533,6 +662,65 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
         directoryError?.let { ErrorMessage("${t("files.read.failed")}: $it") }
 
         when {
+            searchActive -> when {
+                searching -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator(color = SampThemeColors.accent)
+                }
+                searchResults.isEmpty() -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Text(t("files.search.none"), color = SampThemeColors.textSecondary)
+                }
+                else -> LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(bottom = 60.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    item {
+                        Text(
+                            text = t("files.search.count").replace("{count}", searchResults.size.toString()),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = SampThemeColors.textMuted
+                        )
+                    }
+                    items(searchResults, key = { it.file.absolutePath }) { hit ->
+                        val isDir = hit.file.isDirectory
+                        Card(
+                            colors = CardDefaults.cardColors(
+                                containerColor = if (selectedEntry?.absolutePath == hit.file.absolutePath)
+                                    SampThemeColors.accent.copy(alpha = 0.12f) else SampThemeColors.card
+                            )
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        selectedEntry = hit.file
+                                        selectedFolder = if (isDir) hit.file else null
+                                    }
+                                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = if (isDir) _Icons.FolderRect else _Icons.FilePaper,
+                                    contentDescription = null,
+                                    tint = SampThemeColors.accent,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
+                                    Text(hit.file.name, color = SampThemeColors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(
+                                        hit.relativePath,
+                                        color = SampThemeColors.textMuted,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontFamily = FontFamily.Monospace,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
             loading -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(color = SampThemeColors.accent)
             }

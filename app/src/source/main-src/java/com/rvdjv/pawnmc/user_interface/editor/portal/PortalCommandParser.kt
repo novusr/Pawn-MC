@@ -103,7 +103,7 @@ internal object PortalCommandParser {
         if (trimmed.startsWith("pawncc ", ignoreCase = true) &&
             trimmed.substringAfter(' ').isBlank() && activeSourceName != null
         ) {
-            return listOf("pawncc \"$activeSourceName\"")
+            return listOf("pawncc \"$activeSourceName\" -d=3")
         }
         if (trimmed.startsWith("switch ", ignoreCase = true)) {
             return listOf("3.10.7", "3.10.11")
@@ -131,7 +131,7 @@ internal object PortalCommandParser {
         "docs", "help", "ls", "clear", "whoami", "time", "date", "version", "deviceinfo"
     ).let { names ->
         if (activeSourceName.isNullOrBlank()) names
-        else names.dropLast(1) + "pawncc \"$activeSourceName\""
+        else names.dropLast(1) + "pawncc \"$activeSourceName\" -d=3"
     }.take(SUGGESTION_LIMIT)
 
     /** True when the portal dispatches [input] as a command. */

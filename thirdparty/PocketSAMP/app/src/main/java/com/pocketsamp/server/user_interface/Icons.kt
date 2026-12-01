@@ -231,6 +231,45 @@ object _Icons {
             }
         }.build()
 
+    /**
+     * Magnifier (eyeglass) glyph for the File Manager search button — a lens with a
+     * handle, matching the outlined style of the folder/paper icons above.
+     */
+    val SearchMagnify: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "_Icons.SearchMagnify",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        ).apply {
+            // Lens ring, drawn with four cubic curves (addCircle is unavailable here).
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.8f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
+                val k = 7.5f * 0.5523f
+                moveTo(17.5f, 10f)
+                curveTo(17.5f, 10f + k, 10f + k, 17.5f, 10f, 17.5f)
+                curveTo(10f - k, 17.5f, 2.5f, 10f + k, 2.5f, 10f)
+                curveTo(2.5f, 10f - k, 10f - k, 2.5f, 10f, 2.5f)
+                curveTo(10f + k, 2.5f, 17.5f, 10f - k, 17.5f, 10f)
+                close()
+            }
+            // Handle, from the lower-right edge of the lens outwards.
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.8f,
+                strokeLineCap = StrokeCap.Round
+            ) {
+                moveTo(15.6f, 15.6f)
+                lineTo(21.0f, 21.0f)
+            }
+        }.build()
+    }
+
     /** Circled uppercase B — replaces the bicycle icon on the Leave-PocketSAMP button. */
     val CircledB: ImageVector by lazy { CircledLetter("B") }
 

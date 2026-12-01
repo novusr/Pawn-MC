@@ -10,6 +10,12 @@ import org.junit.Test
 class FileManagerIconTest {
 
     @Test
+    fun searchMagnifyIconIsNotNull() {
+        assertNotNull("_Icons.SearchMagnify should be created", _Icons.SearchMagnify)
+        assertEquals("_Icons.SearchMagnify", _Icons.SearchMagnify.name)
+    }
+
+    @Test
     fun filePaperIconIsNotNull() {
         assertNotNull("_Icons.FilePaper should be created", _Icons.FilePaper)
         assertEquals("_Icons.FilePaper", _Icons.FilePaper.name)
