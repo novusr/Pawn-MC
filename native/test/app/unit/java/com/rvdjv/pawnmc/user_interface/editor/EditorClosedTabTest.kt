@@ -1,6 +1,7 @@
 package com.rvdjv.pawnmc.user_interface.editor
 
 import com.rvdjv.pawnmc.user_interface.editor.xedapi.EditorViewModel
+import kotlinx.coroutines.Dispatchers as CoroutineDispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -30,24 +31,21 @@ class EditorClosedTabTest {
     @get:Rule
     val tempFolder = TemporaryFolder()
 
-    /** Main dispatcher for this test; see [setUp] for why it is an instance. */
-    private val testDispatcher = kotlinx.coroutines.test.TestCoroutineDispatcher()
-
     private lateinit var viewModel: EditorViewModel
 
     @Before
     fun setUp() {
-        // `setMain` is an extension on the *dispatcher instance* from kotlinx-coroutines-test,
-        // not on the `Dispatchers` object - the alias `Dispatchers.setMain` targets the
-        // `Dispatchers` singleton's receiver type and does not apply here. `TestCoroutineDispatcher`
-        // executes queued work eagerly, which is what the synchronous assertions below need.
-        testDispatcher.setMain()
+        // `setMain` is an extension on the `Dispatchers` *object*, so the receiver has to be
+        // that exact static type; importing the extension without the alias made the
+        // compiler try to resolve `setMain(dispatcher)` as a member and report "No value
+        // passed for parameter 'dispatcher'". The alias is what EditorTest uses as well.
+        CoroutineDispatchers.setMain(CoroutineDispatchers.Unconfined)
         viewModel = EditorViewModel("")
     }
 
     @After
     fun tearDown() {
-        runCatching { testDispatcher.resetMain() }
+        runCatching { CoroutineDispatchers.resetMain() }
         runCatching { com.rvdjv.pawnmc.apps_data.data_config.ContentConfig.resetInstanceForTest() }
     }
 
