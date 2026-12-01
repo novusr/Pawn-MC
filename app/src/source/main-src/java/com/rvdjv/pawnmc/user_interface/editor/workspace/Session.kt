@@ -245,6 +245,7 @@ data class WorkspaceSearchHit(
  * Holds the workspaces opened in the PawnMC editor and the search across them.
  */
 class WorkspaceSession(
+    /** Roots used for the restore probes and for recognising the app's own folders. */
     context: Context? = null,
     /**
      * Config override for tests. Production always uses the process-wide instance; the
@@ -253,6 +254,8 @@ class WorkspaceSession(
      */
     configOverride: ContentConfig? = null
 ) : ViewModel() {
+
+    private val storageContext: Context? = context
 
     private val config: ContentConfig? = configOverride
         ?: context?.let { ContentConfig.getInstanceOrNull() ?: ContentConfig.getInstance(it) }
@@ -474,27 +477,29 @@ class WorkspaceSession(
      */
     fun prepareRestore(): Boolean {
         if (!pendingRestore) return false
-        val store = config ?: return false
-        val storeContext = store.applicationContextHolder()
-        // Without shared-storage access there is no JSON store to read; try again on the
-        // next resume instead of restoring (or pruning) anything from a fallback path.
+        // A session without preferences simply has nothing to restore; it is not an error.
+        val storeContext = config?.applicationContextHolder() ?: storageContext ?: run {
+            pendingRestore = false
+            return false
+        }
+        // Without any folder that could hold the store the restore stays pending and is
+        // retried on the next resume, instead of restoring (or pruning) anything from a
+        // fallback path.
         if (!PathStore.isAvailable(storeContext)) return false
         pendingRestore = false
-        restoreFromStores(store, storeContext)
+        restoreFromStores(config?.n_workspace_folders.orEmpty(), storeContext)
+        // A reinstall leaves the prefs empty while the JSON still knows the folders. Once they
+        // are open again they belong in the prefs copy too, so the next launch sees them
+        // without reading the JSON again.
+        config?.let { store ->
+            val opened = workspaces.map { it.root.absolutePath }
+            if (opened.isNotEmpty() && opened != store.n_workspace_folders) {
+                store.n_workspace_folders = opened
+            }
+        }
         restoreRememberedTabs()
         notifyObservationChanged()
         return true
-    }
-
-    private fun restoreFromStores(store: ContentConfig, storeContext: Context) {
-        restoreFromStores(store.n_workspace_folders, storeContext)
-        // A reinstall leaves the prefs empty while the JSON still knows the folders. Once
-        // they are open again they belong in the prefs copy too, so the next launch - and the
-        // "is a workspace remembered?" checks - see them without reading the JSON again.
-        val opened = workspaces.map { it.root.absolutePath }
-        if (opened.isNotEmpty() && opened != store.n_workspace_folders) {
-            store.n_workspace_folders = opened
-        }
     }
 
     private fun restoreFromStores(rememberedFolders: List<String>, storeContext: Context) {
@@ -710,8 +715,7 @@ class WorkspaceSession(
     private fun isStorageFolder(path: String): Boolean {
         if (path.isBlank()) return false
         return runCatching {
-            val store = config ?: return@runCatching false
-            val context = store.applicationContextHolder()
+            val context = config?.applicationContextHolder() ?: storageContext ?: return@runCatching false
             val target = File(path)
             // Every root the app keeps bookkeeping in, not only the one `dataRoot()`
             // answers with right now: without the shared-storage grant that call returns

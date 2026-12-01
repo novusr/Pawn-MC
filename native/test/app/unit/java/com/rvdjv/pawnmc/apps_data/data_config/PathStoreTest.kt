@@ -33,6 +33,7 @@ class PathStoreTest {
     private lateinit var documents: File
     private lateinit var external: File
     private lateinit var filesDir: File
+    private lateinit var cacheDir: File
     private lateinit var context: PathStoreContext
 
     @Before
@@ -42,7 +43,8 @@ class PathStoreTest {
         documents = temporaryFolder.newFolder("documents")
         external = temporaryFolder.newFolder("external")
         filesDir = temporaryFolder.newFolder("files")
-        context = PathStoreContext(filesDir, external, temporaryFolder.newFolder("cache"))
+        cacheDir = temporaryFolder.newFolder("cache")
+        context = PathStoreContext(filesDir, external, cacheDir)
         AppStorage.documentsRootOverride = { documents }
         AppStorage.publicWriteAccessOverride = { true }
     }
@@ -74,22 +76,19 @@ class PathStoreTest {
     }
 
     @Test
-    fun `without the storage grant only the app-scoped roots are searched`() {
+    fun `without the storage grant the public store is not consulted`() {
         val real = File(documents, AppStorage.PUBLIC_DIR_NAME).apply { mkdirs() }
         val shared = File(real, "projects").apply { mkdirs() }
         val store = File(File(real, "workspace"), "workspace.json").apply { parentFile?.mkdirs() }
         writeStore(store, listOf(shared.absolutePath))
 
-        // The grant is reported missing: the public tree is not readable, so the store is
-        // (correctly) not consulted. The session keeps its restore pending in this state
-        // instead of restoring a partial answer - see WorkspaceRestoreTest.
+        // The grant is reported missing, so `documentsRoot()` answers null and the public
+        // tree is not read. The session keeps its restore pending in this state rather than
+        // restoring a partial answer - see WorkspaceRestoreTest.
         AppStorage.publicWriteAccessOverride = { false }
 
         assertEquals(emptyList<String>(), PathStore.readPaths(context, "workspace"))
-        assertTrue(
-            "the unreadable store is left untouched",
-            store.isFile
-        )
+        assertTrue("the unreadable store is left untouched", store.isFile)
     }
 
     @Test
@@ -116,7 +115,7 @@ class PathStoreTest {
         // Documented reproduction: the JSON on the device held a shared Documents/Download
         // folder and the app cache folder (an ad-hoc workspace created for an outside file).
         val download = File(temporaryFolder.root, "Download").apply { mkdirs() }
-        val cacheFolder = File(context.cacheDir, "open").apply { mkdirs() }
+        val cacheFolder = File(cacheDir, "open").apply { mkdirs() }
         writeStore(storeFile(), listOf(download.absolutePath, cacheFolder.absolutePath))
 
         assertTrue(PathStore.isAppCachePath(context, cacheFolder.absolutePath))
@@ -134,14 +133,15 @@ class PathStoreTest {
     @Test
     fun `a segment that merely shares a prefix with the cache folder is not cache`() {
         val neighbour = File(filesDir, "cache2").apply { mkdirs() }
-        val nested = File(context.cacheDir, "nested").apply { mkdirs() }
+        val nested = File(cacheDir, "nested").apply { mkdirs() }
 
+        assertTrue("the fixture really has a cache folder", cacheDir.isDirectory)
         assertFalse(
             "`cache2` is a different folder from `cache`",
             PathStore.isAppCachePath(context, neighbour.absolutePath)
         )
         assertTrue(PathStore.isAppCachePath(context, nested.absolutePath))
-        assertTrue(PathStore.isAppCachePath(context, context.cacheDir.absolutePath))
+        assertTrue(PathStore.isAppCachePath(context, cacheDir.absolutePath))
     }
 
     @Test
@@ -150,8 +150,14 @@ class PathStoreTest {
         val gone = File(temporaryFolder.root, "gone")
         writeStore(storeFile(), listOf(alive.absolutePath, gone.absolutePath))
 
-        assertEquals(listOf(alive.absolutePath), PathStore.writePaths(context, "workspace", listOf(alive.absolutePath, gone.absolutePath)))
-        assertEquals(listOf(alive.absolutePath), readStore(storeFile()))
+        val written = PathStore.writePaths(
+            context,
+            "workspace",
+            listOf(alive.absolutePath, gone.absolutePath)
+        )
+
+        assertEquals("a dead entry is not reported as stored", listOf(alive.absolutePath), written)
+        assertEquals("a dead entry is not kept in the store", listOf(alive.absolutePath), readStore(storeFile()))
     }
 
     @Test
@@ -243,7 +249,13 @@ class PathStoreTest {
         val privateContext = PrivateOnlyContext(privateFiles)
 
         assertFalse(PathStore.isAvailable(privateContext, "workspace"))
-        assertTrue(PathStore.writePaths(privateContext, "workspace", listOf(privateFiles.absolutePath)).isEmpty())
+        // The app-private root has no `workspace` folder, so the write is skipped. The
+        // return value is what the caller asked to store, filtered by the same rules; an
+        // existing private file is not the assertion here - the absence of a *new* store is.
+        assertEquals(
+            listOf(privateFiles.absolutePath),
+            PathStore.writePaths(privateContext, "workspace", listOf(privateFiles.absolutePath))
+        )
         assertFalse(
             "no store may appear under files/.pawnmc without any surface folder",
             File(File(File(privateFiles, ".pawnmc"), "workspace"), "workspace.json").exists()

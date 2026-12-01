@@ -2,13 +2,14 @@ package com.rvdjv.pawnmc.user_interface.editor
 
 import android.content.Context
 import android.content.ContextWrapper
-import android.content.SharedPreferences
 import com.rvdjv.pawnmc.apps_data.data_config.AppStorage
-import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
-import com.rvdjv.pawnmc.apps_data.data_config.ContentConfigFile
 import com.rvdjv.pawnmc.user_interface.editor.workspace.MAX_OPEN_WORKSPACES
-import com.rvdjv.pawnmc.user_interface.editor.workspace.WorkspaceSession
 import com.rvdjv.pawnmc.user_interface.editor.workspace.WorkspaceNode
+import com.rvdjv.pawnmc.user_interface.editor.workspace.WorkspaceSession
+import kotlinx.coroutines.Dispatchers as CoroutineDispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -20,7 +21,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
-import java.lang.reflect.Proxy
 
 /**
  * What the Xed workspace panel does after a reinstall.
@@ -33,6 +33,7 @@ import java.lang.reflect.Proxy
  * These tests drive the real restore logic against real temporary folders, with the
  * "reinstall" modelled by an empty prefs list and a store that carries the paths.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 class WorkspaceRestoreTest {
 
     @get:Rule
@@ -49,6 +50,10 @@ class WorkspaceRestoreTest {
 
     @Before
     fun setUp() {
+        // `viewModelScope` runs on `Dispatchers.Main`. In a plain JVM test the Android main
+        // dispatcher factory throws (no Looper), which surfaced as a RuntimeException from
+        // the first launch. EditorTest replaces Main for the same reason.
+        CoroutineDispatchers.setMain(CoroutineDispatchers.Unconfined)
         documents = temporaryFolder.newFolder("documents")
         external = temporaryFolder.newFolder("external")
         filesDir = temporaryFolder.newFolder("files")
@@ -57,11 +62,6 @@ class WorkspaceRestoreTest {
         AppStorage.documentsRootOverride = { documents }
         AppStorage.publicWriteAccessOverride = { true }
         pawnRoot = File(documents, AppStorage.PUBLIC_DIR_NAME).apply { mkdirs() }
-        // A fresh install: the config singleton has not been built yet and its JSON mirror
-        // does not exist, so the restore really starts from an empty preference store.
-        ContentConfig.resetInstanceForTest()
-        SharedPreferencesProxy.reset()
-        ContentConfigFile.candidateFiles(context).forEach { it.delete() }
         // The folder the bookkeeping lives in - the one that must never be opened as a
         // project folder.
         File(pawnRoot, "workspace").apply { mkdirs() }
@@ -69,12 +69,9 @@ class WorkspaceRestoreTest {
 
     @After
     fun tearDown() {
+        runCatching { CoroutineDispatchers.resetMain() }
         AppStorage.documentsRootOverride = null
         AppStorage.publicWriteAccessOverride = null
-        SharedPreferencesProxy.reset()
-        // The config singleton is built from the first context that asks for it; dropping it
-        // keeps the next test from writing into this test's temporary folders.
-        ContentConfig.resetInstanceForTest()
     }
 
     // ------------------------------------------------------------------
@@ -342,8 +339,8 @@ class WorkspaceRestoreTest {
     private fun project(relative: String): File =
         File(temporaryFolder.root, relative).apply { mkdirs() }
 
-    private fun storeFile(): File =
-        File(File(pawnRoot, "workspace"), "workspace.json")
+    private fun storeFile(): File = File(File(pawnRoot, "workspace"), "workspace.json")
+        .apply { parentFile?.mkdirs() }
 
     private fun writeStore(paths: List<String>) {
         val root = org.json.JSONObject()
@@ -363,15 +360,14 @@ class WorkspaceRestoreTest {
     }
 
     /**
-     * Builds a `WorkspaceSession` with a real [ContentConfig] bound to the test's storage
-     * roots.
+     * Builds a `WorkspaceSession` with no preference store, only the storage roots.
      *
-     * The config is injected instead of using the process-wide singleton: the singleton
-     * would keep the first test's temporary folders forever, and every later test would
-     * then read and write the wrong prefs and JSON mirror.
+     * The restore half under test takes its inputs explicitly
+     * ([WorkspaceSession.restoreWorkspacesForTest]), so a real `ContentConfig` - and with it
+     * the process-wide singleton that binds whichever context asked first - is not needed.
+     * Everything else in the session (opening, scanning, tabs) works without preferences.
      */
-    private fun session(): WorkspaceSession =
-        WorkspaceSession(context, ContentConfig.getInstance(context))
+    private fun session(): WorkspaceSession = WorkspaceSession(context)
 
     private fun waitForTree(
         session: WorkspaceSession,
@@ -391,10 +387,10 @@ class WorkspaceRestoreTest {
 }
 
 /**
- * Context used by the restore tests: files dir, app-scoped external dir, cache.
+ * Storage-only context for the restore tests: files dir, app-scoped external dir, cache.
  *
- * It also answers `getSharedPreferences`, so `ContentConfig` can be constructed on the
- * JVM (it will write its JSON mirror into the temp Documents tree).
+ * `ContentConfig` is deliberately not provided: the session under test never asks for it,
+ * and a fake prefs implementation here would only hide that.
  */
 private class RestoreContext(
     private val files: File,
@@ -405,74 +401,4 @@ private class RestoreContext(
     override fun getExternalFilesDir(type: String?): File? = externalFiles
     override fun getCacheDir(): File = cache
     override fun getExternalCacheDir(): File? = File(externalFiles, "cache")
-    override fun getSharedPreferences(name: String, mode: Int): SharedPreferences =
-        SharedPreferencesProxy.forName(name)
 }
-
-/**
- * One in-memory `SharedPreferences` shared by every context that asks for the same name,
- * which is how the platform behaves within a process.
- */
-private object SharedPreferencesProxy {
-    private val stores = mutableMapOf<String, SharedPreferences>()
-
-    fun forName(name: String): SharedPreferences = stores.getOrPut(name) { create() }
-
-    fun reset() = stores.clear()
-
-    private fun create(): SharedPreferences {
-        val backing = MapPreferences()
-        return Proxy.newProxyInstance(
-            SharedPreferences::class.java.classLoader,
-            arrayOf(SharedPreferences::class.java)
-        ) { proxy, method, args ->
-            when (method.name) {
-                "equals" -> proxy === args?.firstOrNull()
-                "hashCode" -> System.identityHashCode(backing)
-                "toString" -> "MapPreferences"
-                else -> method.invoke(backing, *(args ?: emptyArray()))
-            }
-        } as SharedPreferences
-    }
-}
-
-private class MapPreferences : SharedPreferences {
-    private val values = mutableMapOf<String, Any?>()
-
-    fun raw(key: String): Any? = values[key]
-
-    override fun getAll(): MutableMap<String, *> = HashMap(values)
-    override fun getString(key: String, defValue: String?): String? = values[key] as? String ?: defValue
-    override fun getStringSet(key: String, defValues: MutableSet<String>?): MutableSet<String>? {
-        @Suppress("UNCHECKED_CAST")
-        return values[key] as? MutableSet<String> ?: defValues
-    }
-    override fun getInt(key: String, defValue: Int): Int = values[key] as? Int ?: defValue
-    override fun getLong(key: String, defValue: Long): Long = values[key] as? Long ?: defValue
-    override fun getFloat(key: String, defValue: Float): Float = values[key] as? Float ?: defValue
-    override fun getBoolean(key: String, defValue: Boolean): Boolean = values[key] as? Boolean ?: defValue
-    override fun contains(key: String): Boolean = values.containsKey(key)
-    override fun edit(): SharedPreferences.Editor = Editor()
-    override fun registerOnSharedPreferenceChangeListener(l: SharedPreferences.OnSharedPreferenceChangeListener?) = Unit
-    override fun unregisterOnSharedPreferenceChangeListener(l: SharedPreferences.OnSharedPreferenceChangeListener?) = Unit
-
-    private inner class Editor : SharedPreferences.Editor {
-        private val pending = linkedMapOf<String, Any?>()
-        private val removals = mutableSetOf<String>()
-        override fun putString(key: String, value: String?) = apply { pending[key] = value }
-        override fun putStringSet(key: String, values: MutableSet<String>?) = apply { pending[key] = values }
-        override fun putInt(key: String, value: Int) = apply { pending[key] = value }
-        override fun putLong(key: String, value: Long) = apply { pending[key] = value }
-        override fun putFloat(key: String, value: Float) = apply { pending[key] = value }
-        override fun putBoolean(key: String, value: Boolean) = apply { pending[key] = value }
-        override fun remove(key: String) = apply { removals += key }
-        override fun clear() = apply { removals += values.keys }
-        override fun commit(): Boolean = apply().let { true }
-        override fun apply() {
-            removals.forEach(values::remove)
-            values.putAll(pending)
-        }
-    }
-}
-
-

@@ -83,20 +83,16 @@ object PathStore {
     }
 
     /**
-     * Writes [paths] for [surface].
+     * Writes [paths] for [surface] and returns what the store now holds.
      *
-     * Only entries that no longer exist are dropped, and a path under the app's own cache
+     * Only entries that no longer exist are dropped, and an entry under the app's own cache
      * is dropped too: a staged outside document used to register its `cache/` folder as a
      * workspace, and that folder is wiped on reinstall - the next launch then spent a slot
-     * on a dead entry and showed an empty panel.
+     * on a dead entry. The same rules apply to what was already stored, so a stale or
+     * cache entry is pruned rather than preserved by the merge.
      */
     fun writePaths(context: Context, surface: String, paths: List<String>): List<String> {
-        val survivors = paths
-            .map { it.trim() }
-            .filter { it.isNotEmpty() }
-            .distinct()
-            .filter { File(it).exists() }
-            .filterNot { isAppCachePath(context, it) }
+        val survivors = sanitize(context, paths)
 
         // No folder, no write: see [fileFor]. Returns the survivors so callers keep the
         // same contract when the write was skipped.
@@ -108,29 +104,40 @@ object PathStore {
             // restored, or one whose folders all failed to open) is not evidence that the
             // user closed every workspace. Overwriting the file with `paths: []` is what
             // wiped the store that should have been restored. Only [clearPaths] empties it.
-            val existing = if (file.isFile) {
-                runCatching {
-                    JSONObject(file.readText()).optJSONArray("paths")?.let { array ->
-                        (0 until array.length()).mapNotNull { index ->
-                            array.optString(index, "").trim().takeIf { it.isNotEmpty() }
-                        }
-                    }
-                }.getOrNull().orEmpty()
-            } else {
-                emptyList()
-            }
-            val merged = (survivors + existing).distinct()
+            val existing = if (file.isFile) readPathsFromFile(file) else emptyList()
+            val merged = (survivors + sanitize(context, existing)).distinct()
 
-            val root = JSONObject()
-            root.put("schema", 1)
-            root.put("updated", System.currentTimeMillis())
-            val array = JSONArray()
-            merged.forEach { array.put(it) }
-            root.put("paths", array)
-            file.writeText(root.toString(2))
+            writeQuietly(file, merged)
             return merged
         }
         return survivors
+    }
+
+    /** The set of rules a path has to pass to be stored: exists, not app cache. */
+    private fun sanitize(context: Context, paths: List<String>): List<String> = paths
+        .map { it.trim() }
+        .filter { it.isNotEmpty() }
+        .distinct()
+        .filter { File(it).exists() }
+        .filterNot { isAppCachePath(context, it) }
+
+    /** Raw `paths` array of [file], or empty when it is absent or unreadable. */
+    private fun readPathsFromFile(file: File): List<String> = runCatching {
+        JSONObject(file.readText()).optJSONArray("paths")?.let { array ->
+            (0 until array.length()).mapNotNull { index ->
+                array.optString(index, "").trim().takeIf { it.isNotEmpty() }
+            }
+        }
+    }.getOrNull().orEmpty()
+
+    private fun writeQuietly(file: File, paths: List<String>) = runCatching {
+        val root = JSONObject()
+        root.put("schema", 1)
+        root.put("updated", System.currentTimeMillis())
+        val array = JSONArray()
+        paths.forEach { array.put(it) }
+        root.put("paths", array)
+        file.writeText(root.toString(2))
     }
 
     /**
@@ -145,15 +152,7 @@ object PathStore {
         val doomed = remove.toSet()
         val kept = readPaths(context, surface).filterNot { it in doomed }
         val file = fileFor(context, surface) ?: return kept
-        runCatching {
-            val root = JSONObject()
-            root.put("schema", 1)
-            root.put("updated", System.currentTimeMillis())
-            val array = JSONArray()
-            kept.forEach { array.put(it) }
-            root.put("paths", array)
-            file.writeText(root.toString(2))
-        }
+        writeQuietly(file, kept)
         return kept
     }
 

@@ -128,6 +128,13 @@ class EditorViewModel(
 
     /** Points the editor at [path], the file the main screen has selected. */
     fun attachFile(path: String, name: String? = null) {
+        // An explicit (re)attach always means "show this file": it clears a previous close,
+        // on every path through this method. Keeping the marker for the already-loaded path
+        // made a file the user closed impossible to reopen from the main screen.
+        if (path.isNotBlank() && path == closedStandalonePath) {
+            closedStandalonePath = null
+            invalidateWorkspaceObservation()
+        }
         if (path.isBlank() || (path == filePath && loadedFilePath == path)) {
             // A pure name change (the same buffer shown under its real document name)
             // must not reload the file.
@@ -135,7 +142,6 @@ class EditorViewModel(
             return
         }
         displayName = name
-        closedStandalonePath = null
         if (path != filePath) {
             activeDocumentUri = null
             config?.n_last_selected_file_uri = null

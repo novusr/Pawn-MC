@@ -70,18 +70,32 @@ class EditorClosedTabTest {
     @Test
     fun `reopening the same file after closing it shows it again`() {
         val file = tempFolder.newFile("reopen.pwn").apply { writeText("main() {}") }
-        viewModel.attachFile(file.absolutePath)
-        viewModel.closeDocument(file)
-        assertFalse("the closed buffer is hidden", viewModel.showsStandaloneFile)
+        walkToLoaded(file)
+        assertTrue("baseline: the file is shown", viewModel.showsStandaloneFile)
 
-        // A new "open this file" announcement must bring it back; otherwise a closed tab
-        // could never be reopened from the main screen.
+        viewModel.closeDocument(file)
+        assertFalse("the close hides it", viewModel.showsStandaloneFile)
+
+        // A new "open this file" announcement must clear the close marker. This is the bug
+        // report: before the fix the marker survived because the path was already loaded,
+        // so the file the user had closed could never be reopened.
         viewModel.attachFile(file.absolutePath, "reopen.pwn")
 
-        assertTrue(
-            "reopening has to win over the closed marker",
-            viewModel.showsStandaloneFile
-        )
+        assertTrue("reopening has to win over the closed marker", viewModel.showsStandaloneFile)
+    }
+
+    /**
+     * Puts [file] on screen the way the host does, and waits for the load to land.
+     *
+     * `attachFile` starts an asynchronous read; the marker logic is about the path, but a
+     * test that raced the read would intermittently observe the pre-load state.
+     */
+    private fun walkToLoaded(file: File) {
+        viewModel.attachFile(file.absolutePath)
+        repeat(200) {
+            if (!viewModel.isLoading) return
+            Thread.sleep(5)
+        }
     }
 
     @Test

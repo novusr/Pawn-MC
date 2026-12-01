@@ -142,12 +142,20 @@ class MainViewModel(
          * extension falls back to `pwn`.
          */
         internal fun stagedCopyExtension(nameOrSegment: String?): String {
-            val candidate = nameOrSegment
-                ?.substringAfterLast('.')
-                ?.lowercase()
-                ?.filter { it.isLetterOrDigit() }
-                .orEmpty()
-            return candidate.takeIf { it.isNotBlank() && it.length <= 8 } ?: "pwn"
+            // Only a real file name has an extension. A document id (`249`, `1234`) or a
+            // path segment with no dot is *not* one - filtering its characters would turn
+            // `249` into the extension `249`, which is the bug this avoids.
+            val raw = nameOrSegment?.trim().orEmpty()
+            val dot = raw.lastIndexOf('.')
+            if (dot < 0 || dot == raw.length - 1) return "pwn"
+            val candidate = raw.substring(dot + 1)
+                .lowercase()
+                .filter { it.isLetterOrDigit() }
+            // A suffix that lost every character to the filter (`mode.$$$`) is not an
+            // extension either; neither is a number-only one (`249`, `2024`).
+            if (candidate.isBlank() || candidate.length > 8) return "pwn"
+            if (candidate.all { it.isDigit() }) return "pwn"
+            return candidate
         }
 
         /**
@@ -163,10 +171,14 @@ class MainViewModel(
             lastPathSegment: String?
         ): String? = providerName
             ?.let { name ->
-                val slash = name.lastIndexOf('/')
-                val backslash = name.lastIndexOf('\\')
+                // A provider may report a whole path as the display name. Only its last
+                // component is a file name; keeping the path would create nested folders
+                // in the staging cache (`cache/open/gamemodes/main.pwn`).
+                val trimmed = name.trim().trimEnd('/', '\\')
+                val slash = trimmed.lastIndexOf('/')
+                val backslash = trimmed.lastIndexOf('\\')
                 val cut = maxOf(slash, backslash)
-                if (cut >= 0) name.substring(cut + 1) else name
+                if (cut >= 0) trimmed.substring(cut + 1) else trimmed
             }
             ?.takeIf { it.isNotBlank() }
             ?: lastPathSegment

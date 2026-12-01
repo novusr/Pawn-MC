@@ -40,9 +40,11 @@ class ExternalDocumentNameTest {
     }
 
     @Test
-    fun `a provider name that carries a path is cut to one component`() {
+    fun `a provider name that carries a path is cut to its file name`() {
+        // The name is used as a file name in the staging cache, so a whole path reported by
+        // a provider must not create nested folders there.
         assertEquals(
-            "gamemodes/main.pwn",
+            "main.pwn",
             MainViewModel.documentDisplayName(
                 providerName = "PawnMC/gamemodes/main.pwn",
                 lastPathSegment = "249"
@@ -98,10 +100,16 @@ class ExternalDocumentNameTest {
     }
 
     @Test
-    fun `an overlong or hostile suffix is replaced instead of used`() {
-        assertTrue(MainViewModel.stagedCopyExtension("a.verylongextension").length <= 8)
-        assertEquals("pwn", MainViewModel.stagedCopyExtension("mod e"))
+    fun `an overlong or unusable suffix is replaced instead of used`() {
+        // A suffix longer than any real extension is not one.
+        assertEquals("pwn", MainViewModel.stagedCopyExtension("a.verylongextension"))
+        // A suffix that keeps no letters or digits is not one either (`$$$` -> empty).
         assertEquals("pwn", MainViewModel.stagedCopyExtension("mode.$$$"))
+        // A number-only suffix is a document id fragment, not an extension.
+        assertEquals("pwn", MainViewModel.stagedCopyExtension("mode.249"))
+        // A real, short extension is kept (.+ is not an extension but `c++`/`inc` are
+        // alphanumerics, which is the rule the staging name follows).
+        assertEquals("inc", MainViewModel.stagedCopyExtension("mode.inc"))
     }
 
     @Test
