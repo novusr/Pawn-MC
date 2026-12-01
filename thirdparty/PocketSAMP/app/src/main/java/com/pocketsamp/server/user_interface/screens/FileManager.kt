@@ -32,6 +32,7 @@ import androidx.compose.material.icons.automirrored.filled.NoteAdd
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Unarchive
 import androidx.compose.material.icons.filled.UploadFile
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -340,7 +341,7 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
         val start = currentDirectory
         val safeRoot = runCatching { root.canonicalFile }.getOrNull() ?: root
         searchResults = withContext(Dispatchers.IO) {
-            searchFiles(start, searchQuery) { candidate ->
+            searchFiles(start, searchQuery) { candidate: File ->
                 isWithin(safeRoot, runCatching { candidate.canonicalFile }.getOrNull() ?: candidate)
             }
         }
