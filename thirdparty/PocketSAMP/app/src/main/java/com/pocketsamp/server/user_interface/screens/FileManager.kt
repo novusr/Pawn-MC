@@ -357,7 +357,7 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
      *  that substring with [replaceQuery]. Only files are renamed; directories
      *  are left untouched to avoid breaking the tree. The replace input is
      *  optional: when blank, only a search is performed. */
-    private fun performSearchAndReplace() {
+    fun performSearchAndReplace() {
         if (searchQuery.isBlank()) return
         val safeRoot = runCatching { root.canonicalFile }.getOrNull() ?: root
         scope.launch {
