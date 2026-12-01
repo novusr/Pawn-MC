@@ -53,7 +53,7 @@ class WorkspaceRestoreTest {
         // `viewModelScope` runs on `Dispatchers.Main`. In a plain JVM test the Android main
         // dispatcher factory throws (no Looper), which surfaced as a RuntimeException from
         // the first launch. EditorTest replaces Main for the same reason.
-        CoroutineDispatchers.setMain(CoroutineDispatchers.Unconfined)
+        runCatching { CoroutineDispatchers.setMain(CoroutineDispatchers.Unconfined) }
         documents = temporaryFolder.newFolder("documents")
         external = temporaryFolder.newFolder("external")
         filesDir = temporaryFolder.newFolder("files")
