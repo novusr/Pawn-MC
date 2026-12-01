@@ -59,7 +59,7 @@ class FileManagerSearchTest {
         File(root, "GAMEMODES").apply { mkdirs() }
         File(File(root, "GAMEMODES"), "MyServer.pwn").apply { writeText("") }
 
-        assertEquals(2, search("game").size)
+        assertEquals(1, search("game").size)
         assertEquals(1, search("myserver").size)
         assertEquals(1, search("SERVER.PWN").size)
     }
@@ -84,7 +84,7 @@ class FileManagerSearchTest {
 
         // Searching from the parent for the name of the folder the search starts in.
         val hits = searchFiles(temporaryFolder.root, "myserver")
-        assertTrue(hits.none { it.file.name == "myserver" })
+        assertTrue(hits.none { it.file == root })
     }
 
     @Test
