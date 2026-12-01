@@ -26,7 +26,7 @@ Berkas
 ``Console.kt``
     Konsol server: log ``server_log.txt`` yang bergulir dan perintah.
 
-``Database.kt`` / ``PhpMyAdmin.kt``
+``Database.kt`` / ``phpMyAdmin.kt``
     Panel MariaDB: status, akun, kueri, dan akses phpMyAdmin.
 
 ``Configuration.kt``

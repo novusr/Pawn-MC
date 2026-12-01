@@ -40,7 +40,7 @@ import com.pocketsamp.server.user_interface.theme.SampThemeColors
  * client, but not the web stack yet, so this URL is only reachable when the
  * user has installed their own local web server.
  */
-const val LOCAL_PHPMYADMIN_URL = "http://127.0.0.1/phpmyadmin/"
+const val LOCAL_PHP_MY_ADMIN_URL = "http://127.0.0.1/phpMyAdmin/"
 
 /**
  * Status screen for phpMyAdmin.
@@ -53,7 +53,7 @@ const val LOCAL_PHPMYADMIN_URL = "http://127.0.0.1/phpmyadmin/"
  */
 @Composable
 fun _phpMyAdmin(
-    url: String = LOCAL_PHPMYADMIN_URL,
+    url: String = LOCAL_PHP_MY_ADMIN_URL,
     isDbRunning: Boolean,
     onClose: () -> Unit,
     lang: Locales.Lang = Locales.current

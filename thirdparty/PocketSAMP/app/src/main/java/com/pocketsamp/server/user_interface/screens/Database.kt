@@ -558,7 +558,7 @@ fun _Database(
                             val intent = android.content.Intent(android.content.Intent.ACTION_VIEW)
                                 .apply {
                                     data = android.net.Uri.parse(
-                                        com.pocketsamp.server.user_interface.screens.LOCAL_PHPMYADMIN_URL
+                                        com.pocketsamp.server.user_interface.screens.LOCAL_PHP_MY_ADMIN_URL
                                     )
                                     addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
                                 }

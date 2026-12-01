@@ -375,7 +375,7 @@ class ThirdMariaDb(private val context: Context) {
                     _dbLogs.emit(
                         t("log.mdb.init.brokenpipe")
                             .replace("{code}", exitCode.toString())
-                            .replace("{reason}", ioError.message.orEmpty())
+                            .replace("{reason}", ioError?.message.orEmpty())
                     )
                 }
                 /*
