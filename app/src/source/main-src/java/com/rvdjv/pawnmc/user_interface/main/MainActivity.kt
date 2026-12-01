@@ -259,7 +259,7 @@ class MainActivity : ComponentActivity() {
                         // any workspace (PawnMC's own data folder, a cache copy); the
                         // editor still has to show it, so the buffer is attached either way.
                         if (target.isFile && target.canRead()) {
-                            editorViewModel.attachFile(target.path, request.displayName)
+                            editorViewModel.attachFile(target.path, request.displayName, reopen = true)
                             viewModel.openStagedFile(target.path, request.displayName)
                             // The announcement effect re-opens the tab even when this path
                             // was announced before (a document the user had closed), so it
@@ -306,7 +306,11 @@ class MainActivity : ComponentActivity() {
                         (announce || announcedPath != currentFilePath)
                     ) {
                         announcedPath = currentFilePath
-                        editorViewModel.attachFile(currentFilePath, viewModel.selectedFileDisplayName)
+                        editorViewModel.attachFile(
+                            currentFilePath,
+                            viewModel.selectedFileDisplayName,
+                            reopen = announce
+                        )
                         // Register the file in workspace documents so it appears in
                         // the "Opened Editors" section of the workspace panel, not just
                         // loaded silently into the editor buffer. A file opened from

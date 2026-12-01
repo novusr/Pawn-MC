@@ -76,10 +76,10 @@ class EditorClosedTabTest {
         viewModel.closeDocument(file)
         assertFalse("the close hides it", viewModel.showsStandaloneFile)
 
-        // A new "open this file" announcement must clear the close marker. This is the bug
-        // report: before the fix the marker survived because the path was already loaded,
-        // so the file the user had closed could never be reopened.
-        viewModel.attachFile(file.absolutePath, "reopen.pwn")
+        // A fresh announcement clears the close marker. This is the bug report: before the
+        // fix the marker survived because the path was already loaded, so the file the user
+        // had closed could never be reopened.
+        viewModel.attachFile(file.absolutePath, "reopen.pwn", reopen = true)
 
         assertTrue("reopening has to win over the closed marker", viewModel.showsStandaloneFile)
     }
@@ -106,9 +106,9 @@ class EditorClosedTabTest {
 
         // `attachFile(path, name)` for the path already on screen is a pure rename; it does
         // not re-announce, so the tab the user closed stays closed.
-        viewModel.attachFile(file.absolutePath, "other.pwn")
+        viewModel.attachFile(file.absolutePath, "other.pwn", reopen = false)
 
-        assertFalse(viewModel.showsStandaloneFile)
+        assertFalse("a rename must not revive a closed tab", viewModel.showsStandaloneFile)
     }
 
     @Test

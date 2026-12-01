@@ -27,7 +27,10 @@ class EditorViewModel(
 
     private val appContext = context?.applicationContext
     private val config = appContext?.let {
-        ContentConfig.getInstanceOrNull() ?: ContentConfig.getInstance(it)
+        // A context without working storage (a bare test wrapper, a provider that is gone)
+        // must not take the editor down: without a config the session simply remembers
+        // nothing, which is exactly what a fresh install looks like.
+        runCatching { ContentConfig.getInstanceOrNull() ?: ContentConfig.getInstance(it) }.getOrNull()
     }
 
     /** Single file opened from the app, outside any workspace. */
@@ -126,12 +129,15 @@ class EditorViewModel(
         else isLoading = false
     }
 
-    /** Points the editor at [path], the file the main screen has selected. */
-    fun attachFile(path: String, name: String? = null) {
-        // An explicit (re)attach always means "show this file": it clears a previous close,
-        // on every path through this method. Keeping the marker for the already-loaded path
-        // made a file the user closed impossible to reopen from the main screen.
-        if (path.isNotBlank() && path == closedStandalonePath) {
+    /**
+     * Points the editor at [path], the file the main screen has selected.
+     *
+     * [reopen] is the host saying "the user just opened this again" (a fresh announcement),
+     * as opposed to the editor merely re-reading its current file. Only that clears a
+     * previous close: a name-only re-attach must leave a closed tab closed.
+     */
+    fun attachFile(path: String, name: String? = null, reopen: Boolean = false) {
+        if (reopen && path.isNotBlank() && path == closedStandalonePath) {
             closedStandalonePath = null
             invalidateWorkspaceObservation()
         }

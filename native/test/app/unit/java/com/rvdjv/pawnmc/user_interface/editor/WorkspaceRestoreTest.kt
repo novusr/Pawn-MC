@@ -401,4 +401,60 @@ private class RestoreContext(
     override fun getExternalFilesDir(type: String?): File? = externalFiles
     override fun getCacheDir(): File = cache
     override fun getExternalCacheDir(): File? = File(externalFiles, "cache")
+
+    /**
+     * In-memory preferences.
+     *
+     * The base `ContextWrapper(null)` throws here, and the session asks for preferences
+     * while it is being built. Answering with a map keeps the session free of the
+     * process-wide config singleton while still exercising its constructor.
+     */
+    override fun getSharedPreferences(name: String, mode: Int): android.content.SharedPreferences =
+        preferences.getOrPut(name) { InMemoryPreferences() }
+
+    private companion object {
+        val preferences = mutableMapOf<String, android.content.SharedPreferences>()
+    }
+}
+
+/** Smallest `SharedPreferences` that behaves like the real one for this suite. */
+private class InMemoryPreferences : android.content.SharedPreferences {
+    private val values = mutableMapOf<String, Any?>()
+
+    override fun getAll(): MutableMap<String, *> = HashMap(values)
+    override fun getString(key: String, defValue: String?): String? = values[key] as? String ?: defValue
+    override fun getStringSet(key: String, defValues: MutableSet<String>?): MutableSet<String>? {
+        @Suppress("UNCHECKED_CAST")
+        return values[key] as? MutableSet<String> ?: defValues
+    }
+    override fun getInt(key: String, defValue: Int): Int = values[key] as? Int ?: defValue
+    override fun getLong(key: String, defValue: Long): Long = values[key] as? Long ?: defValue
+    override fun getFloat(key: String, defValue: Float): Float = values[key] as? Float ?: defValue
+    override fun getBoolean(key: String, defValue: Boolean): Boolean = values[key] as? Boolean ?: defValue
+    override fun contains(key: String): Boolean = values.containsKey(key)
+    override fun edit(): android.content.SharedPreferences.Editor = Editor()
+    override fun registerOnSharedPreferenceChangeListener(
+        listener: android.content.SharedPreferences.OnSharedPreferenceChangeListener?
+    ) = Unit
+    override fun unregisterOnSharedPreferenceChangeListener(
+        listener: android.content.SharedPreferences.OnSharedPreferenceChangeListener?
+    ) = Unit
+
+    private inner class Editor : android.content.SharedPreferences.Editor {
+        private val pending = linkedMapOf<String, Any?>()
+        private val removals = mutableSetOf<String>()
+        override fun putString(key: String, value: String?) = apply { pending[key] = value }
+        override fun putStringSet(key: String, values: MutableSet<String>?) = apply { pending[key] = values }
+        override fun putInt(key: String, value: Int) = apply { pending[key] = value }
+        override fun putLong(key: String, value: Long) = apply { pending[key] = value }
+        override fun putFloat(key: String, value: Float) = apply { pending[key] = value }
+        override fun putBoolean(key: String, value: Boolean) = apply { pending[key] = value }
+        override fun remove(key: String) = apply { removals += key }
+        override fun clear() = apply { removals += values.keys }
+        override fun commit(): Boolean = apply().let { true }
+        override fun apply() {
+            removals.forEach(values::remove)
+            values.putAll(pending)
+        }
+    }
 }

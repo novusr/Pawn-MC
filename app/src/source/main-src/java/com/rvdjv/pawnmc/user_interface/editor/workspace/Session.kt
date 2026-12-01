@@ -849,12 +849,18 @@ class WorkspaceSession(
             // that does not support watching, a unit test without the Android
             // runtime). A missing watcher must never cost the tree itself, so the
             // failure is swallowed and the folder simply stops auto-refreshing.
+            // Watch registration can be refused (an inotify watch limit, a provider that
+            // does not support watching, a JVM test without the Android runtime). Everything
+            // here is best effort: a missing watcher must never cost the tree itself.
             val observer = runCatching {
                 createObserver(directory, path, watchedEvents, workspace)
             }.getOrNull() ?: return@forEach
 
-            observer.startWatching()
-            observers[path] = observer
+            // `startWatching()` is where Android's FileObserver reaches for its handler, and
+            // an uncaught throw there used to abort the whole scan. Swallow it like the rest.
+            runCatching { observer.startWatching() }.onSuccess {
+                observers[path] = observer
+            }
         }
     }
 
