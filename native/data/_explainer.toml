@@ -256,11 +256,11 @@ en = "Error 034: argument does not have a default value (argument %d). An option
 id = "Error 034: argument does not have a default value (argument %d). Argumen opsional dilewati, tetapi nilai di posisinya bukan nilai bawaan."
 
 [explain."035"]
-es = "Error 035: argument type mismatch (argument %d). El tipo del argumento no coincide con el tipo declarado para el parámetro."
-ru = "Error 035: argument type mismatch (argument %d). Tip argumenta ne sootvetstvuet obyavlennomu tipu parametra."
-tl = "Error 035: argument type mismatch (argument %d). Hindi kapareho ng idineklarang uri ng parameter ang uri ng argumento."
-en = "Error 035: argument type mismatch (argument %d). The argument type does not match the declared parameter type."
-id = "Error 035: argument type mismatch (argument %d). Tipe argumen gak cocok dengan tipe parameter yang dideklarasikan."
+es = "Error 035: argument type mismatch (argument %d). El argumento %d tiene un tipo distinto al declarado para ese parámetro."
+ru = "Error 035: argument type mismatch (argument %d). Tip argumenta %d ne sootvetstvuet tipu, obyavlennomu dlya parametra."
+tl = "Error 035: argument type mismatch (argument %d). Hindi tugma ang uri ng argument %d sa idineklarang uri ng parameter."
+en = "Error 035: argument type mismatch (argument %d). Argument %d has a type that does not match the declared parameter type."
+id = "Error 035: argument type mismatch (argument %d). Tipe argumen %d gak cocok dengan tipe parameter yang dideklarasikan."
 
 [explain."036"]
 es = "Error 036: empty statement. Un \";\" aislado forma una instrucción sin efecto donde se esperaba una expresión."

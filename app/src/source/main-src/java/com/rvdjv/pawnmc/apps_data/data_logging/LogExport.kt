@@ -28,7 +28,8 @@ object _log_export {
         val sourcePath: String?,
         val exitCode: Int?,
         val durationLabel: String?,
-        val lineCount: Int? = null
+        val lineCount: Int? = null,
+        val status: String? = null
     )
 
     /** Formats the header block shown at the very top of a `.log` export. */
@@ -42,6 +43,7 @@ object _log_export {
         appendLine("    Android: ${android.os.Build.VERSION.RELEASE} (API ${android.os.Build.VERSION.SDK_INT})")
         appendLine("    ABIs: ${android.os.Build.SUPPORTED_ABIS.joinToString(", ")}")
         appendLine("File Compilation Info:")
+        info.status?.let { appendLine("    Status: $it") }
         appendLine("    Source: ${info.sourcePath?.substringAfterLast('/') ?: "unknown"}")
         appendLine("    Exit code: ${info.exitCode?.toString() ?: "unknown"}")
         appendLine("    Compilation time: ${info.durationLabel ?: "unknown"}")

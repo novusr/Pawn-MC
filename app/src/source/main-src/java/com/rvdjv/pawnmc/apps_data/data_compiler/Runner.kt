@@ -94,8 +94,7 @@ object Runner {
      * The switch fires only when every condition below holds:
      *
      *  1. the output really contains an `undefined symbol` hit for
-     *     `__addressof`, read with [Explainer]'s own quoted-symbol patterns
-     *     (the same ones that fill `%s` in the user-facing explanation) or the
+     *     `__addressof`, read with [Explainer]'s quoted-symbol patterns or the
      *     bare symbol mention;
      *  2. the running compiler is 3.10.7;
      *  3. the compiler mode is Auto, not Forced.

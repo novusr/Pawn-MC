@@ -99,6 +99,46 @@ class ExplanationTableTest {
     }
 
     @Test
+    fun `multiple string placeholders use their matching compiler tokens`() {
+        val rendered = Explainer.explanationText(
+            """mode.pwn(1) : error 1: expected token: ")", but found "-identifier-"""",
+            "Expected %s but found %s."
+        )
+
+        assertEquals("Expected ) but found -identifier-.", rendered)
+    }
+
+    @Test
+    fun `argument mismatch explanation includes the compiler argument index once`() {
+        val rendered = Explainer.explanationText(
+            "mode.pwn(4) : error 35: argument type mismatch (argument 1)",
+            parsed["035.en"].orEmpty()
+        )
+
+        assertFalse(rendered.contains("%d"))
+        assertFalse(rendered.startsWith("Error 035:"))
+        assertTrue(rendered.contains("Argument 1"))
+    }
+
+    @Test
+    fun `numeric placeholders use the value described by their message`() {
+        val startedLine = Explainer.explanationText(
+            "mode.pwn(2 -- 12) : error 30: compound statement not closed at the end of file (started at line 2)",
+            "The block started at line %d."
+        )
+        val truncatedName = Explainer.explanationText(
+            """mode.pwn(1) : warning 200: symbol "veryLongName" is truncated to 31 characters""",
+            "Symbol %s is longer than %d characters."
+        )
+
+        assertTrue(startedLine.contains("line 2"))
+        assertFalse(startedLine.contains("%d"))
+        assertTrue(truncatedName.contains("veryLongName"))
+        assertTrue(truncatedName.contains("31 characters"))
+        assertFalse(truncatedName.contains("%d"))
+    }
+
+    @Test
     fun `lookup works with and without leading zeros`() {
         // Explainer probes the stripped form first, then the padded one.
         for (code in listOf("013", "017", "100", "217")) {

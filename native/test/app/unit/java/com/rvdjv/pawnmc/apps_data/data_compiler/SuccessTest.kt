@@ -318,7 +318,7 @@ class SuccessTest {
     }
 
     @Test
-    fun `creates temporary pawn file with hello world snippet`() {
+    fun `creates a minimal compilable temporary pawn starter`() {
         val tempDir = File(System.getProperty("java.io.tmpdir"), "pawnmc-${System.nanoTime()}")
         require(tempDir.mkdirs()) { "Unable to create temp dir for test" }
 
@@ -331,9 +331,9 @@ class SuccessTest {
             // old private `TMP/` folder, so it can be opened and edited outside PawnMC.
             assertEquals(MainViewModel.WORKSPACE_DIR_NAME, tempFile.parentFile?.name)
             val content = tempFile.readText()
-            // The starter template uses `print` from the console library, and this
-            // assertion pins both the native declaration and its first call.
-            assertTrue(content.contains("native print(const string[])"))
+            assertTrue(content.contains("main()"))
+            assertTrue(content.contains("return;"))
+            assertFalse(content.contains("native print"))
         } finally {
             tempFile.delete()
             tempDir.deleteRecursively()
@@ -372,7 +372,7 @@ class SuccessTest {
                 File(fallbackRoot, MainViewModel.WORKSPACE_DIR_NAME).absolutePath,
                 tempFile.parentFile?.absolutePath
             )
-            assertTrue(tempFile.readText().contains("native print(const string[])"))
+            assertTrue(tempFile.readText().contains("main()"))
         } finally {
             tempDir.deleteRecursively()
         }

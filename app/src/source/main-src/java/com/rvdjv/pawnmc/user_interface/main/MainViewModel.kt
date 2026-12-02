@@ -16,6 +16,7 @@ import com.rvdjv.pawnmc.apps_data.data_compiler.AmxArchive
 import com.rvdjv.pawnmc.apps_data.data_compiler.Runner
 import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
 import com.rvdjv.pawnmc.apps_data.data_config.AppStorage
+import com.rvdjv.pawnmc.apps_data.data_logging._log_export
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -36,6 +37,8 @@ class MainViewModel(
         const val TEMPORARY_FILE_NOTICE_KEY = "notice.temporary"
         const val TEMPORARY_FILE_NOTICE =
             "blank.pwn is a built-in template in PawnMC storage. You can edit it and try compiling it."
+        private const val LEGACY_BLANK_TEMPLATE_SHA256 =
+            "1a98722d2f1a42ed4220556e0943a979e2f562cc41d1b8ea28f0fc1cbda512ff"
         const val IGNORE_CASE_BUSY_NOTICE =
             "Ignore case is enabled. Backing up this folder and converting every file name and #include reference to lowercase..."
         const val IGNORE_CASE_DONE_NOTICE =
@@ -45,43 +48,8 @@ class MainViewModel(
         const val IGNORE_CASE_FAILED_NOTICE =
             "Ignore case could not finish for this folder. The original files were left untouched."
         val TEMPORARY_FILE_CONTENT = """
-            native print(const string[]);
-
             main() {
-                print("Hello, World from PawnMC");
-            }
-
-            stock testing() {
-                return 200;
-            }
-
-            forward testing2();
-            public testing2() {
-                return 1;
-            }
-
-            forward OnGameModeInit();
-            public OnGameModeInit() {
-                print("OnGameModeInit!");
-                return 1;
-            }
-
-            forward OnGameModeExit();
-            public OnGameModeExit() {
-                print("OnGameModeExit!");
-                return 1;
-            }
-
-            forward OnPlayerConnect(playerid);
-            public OnPlayerConnect(playerid) {
-                print("OnPlayerConnect!");
-                return 1;
-            }
-
-            forward OnPlayerDisconnect(playerid, reason);
-            public OnPlayerDisconnect(playerid, reason) {
-                print("OnPlayerDisconnect!");
-                return 1;
+                return;
             }
         """.trimIndent()
 
@@ -281,6 +249,9 @@ class MainViewModel(
     /** The coroutine job of an in-flight compilation, so it can be cancelled. */
     private var compileJob: Job? = null
         private set
+    private var activeCompileStartedAt: Long? = null
+    private var activeCompileSourcePath: String? = null
+    private var activeCompileVersion: ContentConfig.CompilerVersion? = null
 
     var compiledAmxOutput by mutableStateOf<File?>(null)
         private set
@@ -428,11 +399,19 @@ class MainViewModel(
                     "Could not create the blank Pawn template directory: ${templateDirectory.absolutePath}"
                 )
             }
-            if (!blank.exists()) {
+            val isLegacyDefault = blank.isFile && run {
+                val digest = java.security.MessageDigest.getInstance("SHA-256")
+                    .digest(blank.readBytes())
+                digest.joinToString("") { byte -> "%02x".format(byte.toInt() and 0xff) } ==
+                    LEGACY_BLANK_TEMPLATE_SHA256
+            }
+            if (!blank.exists() || isLegacyDefault) {
                 FileOutputStream(stagedFile).bufferedWriter().use {
                     it.write(TEMPORARY_FILE_CONTENT.trimIndent())
                 }
-                if (!stagedFile.renameTo(blank) && !blank.isFile) {
+                if (isLegacyDefault) {
+                    stagedFile.copyTo(blank, overwrite = true)
+                } else if (!stagedFile.renameTo(blank) && !blank.isFile) {
                     throw IOException("Could not create blank Pawn template: ${blank.absolutePath}")
                 }
             }
@@ -850,6 +829,9 @@ class MainViewModel(
         isCompiling = true
         outputText = ""
         clearCompiledAmxOutput()
+        activeCompileStartedAt = System.currentTimeMillis()
+        activeCompileSourcePath = sourcePath
+        activeCompileVersion = config.n_compiler_version
         compileJob = viewModelScope.launch {
             val n_selectedVersion = config.n_compiler_version
             val n_options = config.buildOptions(n_selectedVersion)
@@ -864,6 +846,7 @@ class MainViewModel(
                 lastExitCode = -1
                 isCompiling = false
                 compileJob = null
+                clearActiveCompileInfo()
                 return@launch
             }
 
@@ -909,18 +892,48 @@ class MainViewModel(
             lastExitCode = n_result.first
             isCompiling = false
             compileJob = null
+            clearActiveCompileInfo()
             recordAmxCompilation(sourcePath, n_options, n_result.first)
         }
     }
 
     /** Cancels an in-flight compilation and records the cancellation in the log. */
     fun cancelCompile() {
+        if (!isCompiling) return
+        val now = System.currentTimeMillis()
+        val startedAt = activeCompileStartedAt
+        val elapsedMs = startedAt?.let { (now - it).coerceAtLeast(0L) }
+        val version = activeCompileVersion ?: config.n_compiler_version
+        val source = activeCompileSourcePath ?: selectedFilePath
         compileJob?.cancel()
         compileJob = null
         isCompiling = false
-        val n_timestamp = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date())
-        val n_compiler = config.n_compiler_version.label
-        outputText += "\n[$n_timestamp] Compilation cancelled by user. Compiler: $n_compiler\n"
+        clearActiveCompileInfo()
+        val durationLabel = elapsedMs?.let {
+            if (it >= 1000) String.format(java.util.Locale.getDefault(), "%.2f seconds", it / 1000.0)
+            else "$it ms"
+        }
+        val appVersion = context?.let { appContext ->
+            runCatching {
+                appContext.packageManager.getPackageInfo(appContext.packageName, 0).versionName
+            }.getOrNull()
+        }
+        val info = _log_export.HeaderInfo(
+            compilerVersion = version.label,
+            appVersion = appVersion,
+            sourcePath = source,
+            exitCode = null,
+            durationLabel = durationLabel,
+            lineCount = outputText.lines().size,
+            status = "Cancelled by user"
+        )
+        outputText += "\n" + _log_export.buildHeader(info, timestamp = now)
+    }
+
+    private fun clearActiveCompileInfo() {
+        activeCompileStartedAt = null
+        activeCompileSourcePath = null
+        activeCompileVersion = null
     }
 
     fun getContentConfig(): ContentConfig = config

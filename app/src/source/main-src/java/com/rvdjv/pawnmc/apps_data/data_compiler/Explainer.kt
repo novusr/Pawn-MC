@@ -9,6 +9,13 @@ import java.io.File
 object Explainer {
 
     private val COMPILER_MESSAGE_REGEX = Regex("""(?i)(warning|error|fatal)\s+(\d+)""")
+    private val ARGUMENT_INDEX_REGEX = Regex("""(?i)\bargument\s+(\d+)\b""")
+    private val LINE_INDEX_REGEX = Regex("""(?i)\bstarted\s+at\s+line\s+(\d+)\b""")
+    private val VALUE_NUMBER_REGEX = Regex("""(?i)\bvalue\s+(-?\d+)\b""")
+    private val CHARACTER_COUNT_REGEX = Regex("""(?i)\b(\d+)\s+characters?\b""")
+    private val BYTE_COUNT_REGEX = Regex("""(?i)\b(\d+)\s+bytes?\b""")
+    private val FORMAT_PLACEHOLDER_REGEX = Regex("""%(ld|d|s)\b""")
+    private val QUOTED_VALUE_REGEX = Regex(""""([^"]*)"|'([^']+)'""")
 
     /**
      * Shape of a diagnostic line the Pawn compilers emit:
@@ -74,14 +81,8 @@ object Explainer {
     )
 
     /**
-     * Quote patterns of the messages that carry a symbol or a file name.
-     *
-     * The explanation tables use `%s` as a placeholder; the value comes from the
-     * quoted text of the compiler line itself, so the explainer renders real
-     * symbols ("myVariable") and real paths ("include/glue.inc") instead of a
-     * literal `%s`. Applies to `undefined symbol: "x"`, `symbol is never used:
-     * "x"`, `cannot read from file "x"`, `cannot write to file "x"` and any
-     * other message with the same shape.
+     * Quote patterns used to identify undefined symbols consistently for
+     * compiler recovery and source-symbol matching.
      */
     private val QUOTED_SYMBOL_PATTERNS = listOf(
         Regex("""(?i)undefined\s+symbol\s*:?\s*"([^"]+)""""),
@@ -107,26 +108,55 @@ object Explainer {
     }
 
     /**
-     * Extracts the symbol / file name the compiler line quotes and fills the
-     * `%s` placeholder of the explanation with it. A symbol is only substituted
-     * when it looks like an identifier or a path, so prose quoting (e.g. a
-     * comment quoting a sentence) does not leak into the hint.
+     * Fills compiler-format placeholders from the diagnostic line and removes its
+     * repeated error prefix, leaving only the additional explanation.
      */
     internal fun explanationText(line: String, explanation: String): String {
-        if (!explanation.contains("%s")) return explanation
-        for (pattern in QUOTED_SYMBOL_PATTERNS) {
-            val match = pattern.find(line) ?: continue
-            val candidate = match.groupValues[1].trim()
-            if (candidate.isEmpty()) continue
-            return explanation.replace("%s", candidate)
-        }
-        // No usable symbol found: drop the placeholder instead of rendering a
-        // bare "%s" the reader has to interpret.
-        return explanation
-            .replace(" \"%s\"", "")
-            .replace("%s", "")
+        val quotedValues = QUOTED_VALUE_REGEX.findAll(line).map { match ->
+            (match.groups[1]?.value ?: match.groups[2]?.value).orEmpty()
+        }.toList()
+        val argumentIndex = ARGUMENT_INDEX_REGEX.find(line)?.groupValues?.get(1).orEmpty()
+        val lineIndex = LINE_INDEX_REGEX.find(line)?.groupValues?.get(1).orEmpty()
+        val value = VALUE_NUMBER_REGEX.find(line)?.groupValues?.get(1).orEmpty()
+        val characterCount = CHARACTER_COUNT_REGEX.find(line)?.groupValues?.get(1).orEmpty()
+        val byteCount = BYTE_COUNT_REGEX.find(line)?.groupValues?.get(1).orEmpty()
+        var quotedValueIndex = 0
+
+        val rendered = FORMAT_PLACEHOLDER_REGEX.replace(explanation) { match ->
+            when (match.groupValues[1]) {
+                "s" -> quotedValues.getOrNull(quotedValueIndex++)
+                    ?: quotedValues.lastOrNull().orEmpty()
+                "d" -> {
+                    val context = (
+                        explanation.substring(0, match.range.first) +
+                            explanation.substring(match.range.last + 1).substringBefore('.')
+                        ).substringAfterLast('.').substringAfterLast(':')
+                    when {
+                        Regex("(?i)\\bargument\\b").containsMatchIn(context) -> argumentIndex
+                        Regex("(?i)\\bline\\b").containsMatchIn(context) -> lineIndex
+                        Regex("(?i)\\bvalue\\b").containsMatchIn(context) -> value
+                        Regex("(?i)\\bcharacters?\\b").containsMatchIn(context) -> characterCount
+                        else -> ""
+                    }
+                }
+                "ld" -> byteCount
+                else -> ""
+            }
+        }.replace(Regex("""\(\s*(?:argument|value|started at line)\s*\)"""), "")
+            .replace(Regex("""\(\s*bytes\s*\)"""), "")
             .replace(Regex("\\s{2,}"), " ")
             .trim()
+
+        val sourceCode = COMPILER_MESSAGE_REGEX.find(line)?.groupValues?.get(2)?.toIntOrNull()
+        val explanationMatch = COMPILER_MESSAGE_REGEX.find(rendered)
+        val explanationCode = explanationMatch?.groupValues?.get(2)?.toIntOrNull()
+        if (sourceCode != null && sourceCode == explanationCode) {
+            val firstSentenceEnd = rendered.indexOf(". ")
+            if (firstSentenceEnd >= 0) {
+                return rendered.substring(firstSentenceEnd + 2).trim()
+            }
+        }
+        return rendered
     }
 
     /** Localised `[cause]` marker for [language]. */
@@ -136,10 +166,8 @@ object Explainer {
     /**
      * True when [output] carries an `undefined symbol` hit naming [symbol].
      *
-     * Read with the same quoted-symbol patterns the explanation fill uses
-     * ([QUOTED_SYMBOL_PATTERNS]), so the recovery decision and the text the user
-     * sees are derived from one reading of the compiler output - a message the
-     * explainer recognises is exactly the message the switch acts on.
+     * Read with the compiler's quoted-symbol patterns, so the recovery decision
+     * uses the same diagnostic symbol the user sees in the explanation.
      */
     internal fun explainsUndefinedSymbol(output: String, symbol: String): Boolean {
         if (output.isBlank() || symbol.isBlank()) return false

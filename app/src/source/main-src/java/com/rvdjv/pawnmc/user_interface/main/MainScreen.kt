@@ -657,8 +657,8 @@ fun MainScreen(
                 }
                 /**
                  * Cancel compilation: red while compiling, gray when idle.
-                 * Tapping it aborts the running compile job and writes a
-                 * cancellation notice (timestamp + compiler version) to the log.
+                 * Tapping it aborts the running compile job and appends the
+                 * detailed cancellation metadata to the output log.
                  */
                 val isCompiling = viewModel.isCompiling
                 SmallFloatingActionButton(
