@@ -145,7 +145,23 @@ internal val SpaceXL = 32.dp
 internal val CardShape = RoundedCornerShape(20.dp)
 internal val PillShape = RoundedCornerShape(28.dp)
 internal val ActionButtonHeight = 48.dp
-internal const val OUTPUT_PLACEHOLDER = "Ah, another project - a breath of fresh air everyone will inhale whether they asked for it or not.\n"
+internal const val OUTPUT_PLACEHOLDER = """
+    00401000  55                PUSH EBP
+    00401001  8B EC             MOV EBP, ESP
+    00401003  83 EC 10          SUB ESP, 0x10
+    00401006  31 C0             XOR EAX, EAX
+    00401008  85 C9             TEST ECX, ECX
+    0040100A  74 12             JE 0x0040101E
+
+    0040100C  8B 45 08          MOV EAX, [EBP+0x08]
+    0040100F  89 45 F0          MOV [EBP-0x10], EAX
+    00401012  E8 19 00 00 00    CALL 0x00401030
+    00401017  EB 05             JMP 0x0040101E
+
+    0040101E  8B E5             MOV ESP, EBP
+    00401020  5D                POP EBP
+    00401021  C3                RET
+""".trimIndent()
 internal val OutputPanelHeight = 240.dp
 internal fun shouldRestoreLastSelectedFile(workspaceAvailable: Boolean): Boolean = !workspaceAvailable
 
