@@ -60,7 +60,7 @@ class EditorClosedTabTest {
     @Test
     fun `a closed document stops being the standalone buffer`() {
         val file = tempFolder.newFile("closed.pwn").apply { writeText("main() {}") }
-        viewModel.attachFile(file.absolutePath)
+        walkToLoaded(file)
 
         assertTrue(
             "with no workspace owning it, the file is rendered standalone",
@@ -104,12 +104,13 @@ class EditorClosedTabTest {
             if (!viewModel.isLoading) return
             Thread.sleep(5)
         }
+        assertFalse("the file load did not finish in time", viewModel.isLoading)
     }
 
     @Test
     fun `a name-only announcement does not reopen a closed tab`() {
         val file = tempFolder.newFile("renamed.pwn").apply { writeText("main() {}") }
-        viewModel.attachFile(file.absolutePath)
+        walkToLoaded(file)
         viewModel.closeDocument(file)
 
         // `attachFile(path, name)` for the path already on screen is a pure rename; it does
@@ -188,12 +189,12 @@ class EditorClosedTabTest {
         val closed = tempFolder.newFile("closed-only.pwn").apply { writeText("closed() {}") }
         val other = tempFolder.newFile("other.pwn").apply { writeText("other() {}") }
 
-        viewModel.attachFile(closed.absolutePath)
+        walkToLoaded(closed)
         viewModel.closeDocument(closed)
         assertFalse(viewModel.showsStandaloneFile)
 
         // A different file is unaffected by the closed marker of the first one.
-        viewModel.attachFile(other.absolutePath)
+        walkToLoaded(other)
         assertTrue(viewModel.showsStandaloneFile)
     }
 
