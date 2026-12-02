@@ -2,6 +2,8 @@ package com.rvdjv.pawnmc.apps_data.data_config
 
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.After
 import org.junit.Rule
 import org.junit.Test
@@ -29,5 +31,11 @@ class AppStorageBlankPawnTemplateTest {
 
         AppStorage.sharedStorageRootOverride = { sharedStorage }
         assertEquals(template.canonicalFile, AppStorage.blankPawnTemplateFile().canonicalFile)
+        assertTrue(AppStorage.isBlankPawnTemplateFile(template.path))
+        assertFalse(
+            AppStorage.isBlankPawnTemplateFile(
+                File(sharedStorage, "PawnMC/workspace/blank.pwn").path
+            )
+        )
     }
 }

@@ -34,7 +34,8 @@ class MainViewModel(
         const val EXTERNAL_STAGING_PREFIX = "pawnmc-open-"
         /** English fallback text; the localized wording comes from `notice.temporary`. */
         const val TEMPORARY_FILE_NOTICE_KEY = "notice.temporary"
-        const val TEMPORARY_FILE_NOTICE = "What you opened is just a temporary file. You can't edit it. It's like a statue, just for display. haha!."
+        const val TEMPORARY_FILE_NOTICE =
+            "blank.pwn is a built-in template in PawnMC storage. You can edit it and try compiling it."
         const val IGNORE_CASE_BUSY_NOTICE =
             "Ignore case is enabled. Backing up this folder and converting every file name and #include reference to lowercase..."
         const val IGNORE_CASE_DONE_NOTICE =
@@ -391,12 +392,12 @@ class MainViewModel(
      * Ensures `Download/.Pawn-MC/template/blank.pwn` exists, creating it from the
      * starter source when missing, and opens it after the last workspace is closed.
      */
-    fun ensureAndOpenBlankPawn() {
+    fun ensureAndOpenBlankPawn(): Boolean {
         val blank = AppStorage.blankPawnTemplateFile()
         val templateDirectory = blank.parentFile
         if (templateDirectory == null) {
             selectionError = "Could not determine the blank Pawn template directory."
-            return
+            return false
         }
         val stagedFile = File(templateDirectory, ".${TEMPORARY_FILE_NAME}.tmp")
         try {
@@ -415,18 +416,20 @@ class MainViewModel(
             }
         } catch (error: IOException) {
             selectionError = error.message ?: "Could not create the blank Pawn template."
-            return
+            return false
         } catch (error: SecurityException) {
             selectionError = error.message ?: "Could not access the blank Pawn template directory."
-            return
+            return false
         } finally {
             if (stagedFile.exists()) stagedFile.delete()
         }
         selectFile(blank.absolutePath, openedFromIntent = false)
         workspaceAvailable = false
+        temporaryFileNotice = TEMPORARY_FILE_NOTICE
+        return selectedFilePath == blank.absolutePath
     }
 
-    private fun isInternalTemporaryStarter(path: String): Boolean {
+    internal fun isInternalTemporaryStarter(path: String): Boolean {
         val configuredWorkspace = if (appDirectory.name == WORKSPACE_DIR_NAME) {
             appDirectory
         } else {
@@ -458,7 +461,7 @@ class MainViewModel(
         selectionError = null
         filesystemNotice = null
         temporaryFileNotice =
-            if (isInternalTemporaryStarter(path)) TEMPORARY_FILE_NOTICE else null
+            if (AppStorage.isBlankPawnTemplateFile(path)) TEMPORARY_FILE_NOTICE else null
         lastExitCode = null
         applyCompilerAutoDetection(path)
         // Ask the editor to open this path even when it is already the announced one: a
@@ -560,20 +563,6 @@ class MainViewModel(
         documentDisplayName(providerName, uri.lastPathSegment)
     }.getOrNull()
 
-    fun ensureTemporaryFileSelected(): String {
-        val privateFallback = context?.filesDir?.let { File(it, "PawnMC") }
-        val file = createTemporaryPawnFile(appDirectory, privateFallback)
-        selectedFilePath = file.absolutePath
-        config.n_last_selected_file_path = file.absolutePath
-        temporaryFileNotice = TEMPORARY_FILE_NOTICE
-        filesystemNotice = null
-        selectionError = null
-        lastExitCode = null
-        outputText = "Temporary file created: ${file.absolutePath}\n"
-        applyCompilerAutoDetection(file.absolutePath)
-        return file.absolutePath
-    }
-
     fun selectFile(
         path: String,
         isStartupLoad: Boolean = false,
@@ -599,7 +588,7 @@ class MainViewModel(
         if (!config.n_ignore_case) {
             selectionError = null
             temporaryFileNotice =
-                if (isInternalTemporaryStarter(path)) TEMPORARY_FILE_NOTICE else null
+                if (AppStorage.isBlankPawnTemplateFile(path)) TEMPORARY_FILE_NOTICE else null
             filesystemNotice = null
             lastExitCode = null
             selectedFilePath = path
@@ -613,7 +602,7 @@ class MainViewModel(
         // so the compile action stays disabled until the folder is consistent.
         selectionError = null
         temporaryFileNotice =
-            if (isInternalTemporaryStarter(path)) TEMPORARY_FILE_NOTICE else null
+            if (AppStorage.isBlankPawnTemplateFile(path)) TEMPORARY_FILE_NOTICE else null
         lastExitCode = null
         selectedFilePath = path
         config.n_last_selected_file_path = path
@@ -700,7 +689,7 @@ class MainViewModel(
         selectionError = null
         filesystemNotice = null
         temporaryFileNotice =
-            if (isInternalTemporaryStarter(path)) TEMPORARY_FILE_NOTICE else null
+            if (AppStorage.isBlankPawnTemplateFile(path)) TEMPORARY_FILE_NOTICE else null
         lastExitCode = null
         applyCompilerAutoDetection(path)
     }

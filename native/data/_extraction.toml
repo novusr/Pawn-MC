@@ -884,11 +884,11 @@ ru = "Netflix"
 es = "Twitch"
 
 [notice.temporary]
-id = "Yang lu buka cuma file sementara. Lu ga bisa edit. Itu ibarat patung, cuma pajangan aja."
-en = "You only opened a temporary file. You can't edit it. It's basically a statue, just there for decoration."
-tl = "Pansamantalang file lang ang binuksan mo. Hindi mo ito mae-edit. Para lang itong rebulto, nakatayo bilang dekorasyon."
-ru = "Ty otkryl tolko vremennyj fajl. Redaktirovat ego nelzya. On kak statuya — prosto dlya ukrasheniya."
-es = "Lo que abriste es solo un archivo temporal. No podés editarlo. Es como una estatua, está de adorno nomás."
+id = "blank.pwn adalah template bawaan di penyimpanan PawnMC. Kamu dapat mengeditnya dan mencoba kompilasi."
+en = "blank.pwn is a built-in template in PawnMC storage. You can edit it and try compiling it."
+tl = "Ang blank.pwn ay built-in na template sa storage ng PawnMC. Maaari mo itong i-edit at subukang i-compile."
+ru = "blank.pwn — vstroennyy shablon v khranilishche PawnMC. Ego mozhno redaktirovat i ispytyvat kompilyatsiyu."
+es = "blank.pwn es una plantilla incluida en el almacenamiento de PawnMC. Puedes editarla y probar la compilación."
 
 [main.header.expand]
 id = "Tampilkan menu"

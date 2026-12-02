@@ -121,6 +121,10 @@ internal object AppStorage {
     internal fun blankPawnTemplateFile(sharedStorageRoot: File): File =
         File(sharedStorageRoot, "$DOWNLOAD_DIRECTORY_NAME/.Pawn-MC/template/blank.pwn")
 
+    /** True only when [path] resolves to PawnMC's default blank Pawn template. */
+    fun isBlankPawnTemplateFile(path: String): Boolean =
+        canonicalPath(File(path)) == canonicalPath(blankPawnTemplateFile())
+
     /** One-time migration of the user tree from the old app-scoped location. */
     fun migrateLegacyDataRoot(context: Context) {
         val external = runCatching { context.getExternalFilesDir(null) }.getOrNull() ?: return

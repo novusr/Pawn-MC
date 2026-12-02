@@ -613,6 +613,12 @@ fun EditorScreen(
         if (isCompiling || compileOutput.isNotBlank()) isExplorerVisible = true
     }
 
+    LaunchedEffect(activeFilePath, standaloneFile, viewModel.isTemporaryFile) {
+        if (standaloneFile && viewModel.isTemporaryFile) {
+            onReturnToBlankPawn()
+        }
+    }
+
     /** Saves the file shown in the editor, in whichever mode is active. */
     val saveActiveFile: () -> Unit = {
         val document = workspace.activeDocument

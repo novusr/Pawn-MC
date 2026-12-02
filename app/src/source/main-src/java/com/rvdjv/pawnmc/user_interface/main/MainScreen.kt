@@ -733,20 +733,27 @@ fun MainScreen(
                     val path = viewModel.selectedFilePath
                     when {
                         workspaceAvailable -> performHeaderAction(onEditorClick)
-                        path.isNullOrBlank() -> {
-                            viewModel.ensureTemporaryFileSelected()
-                            Toast.makeText(
-                                context,
-                                localizer?.get(
-                                    com.rvdjv.pawnmc.user_interface.main.MainViewModel.TEMPORARY_FILE_NOTICE_KEY,
-                                    appLanguage,
-                                    com.rvdjv.pawnmc.user_interface.main.MainViewModel.TEMPORARY_FILE_NOTICE
-                                ) ?: com.rvdjv.pawnmc.user_interface.main.MainViewModel.TEMPORARY_FILE_NOTICE,
-                                Toast.LENGTH_LONG
-                            ).show()
-                            performHeaderAction(onEditorClick)
+                        path.isNullOrBlank() || viewModel.isInternalTemporaryStarter(path.orEmpty()) -> {
+                            if (viewModel.ensureAndOpenBlankPawn()) {
+                                Toast.makeText(
+                                    context,
+                                    localizer?.get(
+                                        MainViewModel.TEMPORARY_FILE_NOTICE_KEY,
+                                        appLanguage,
+                                        MainViewModel.TEMPORARY_FILE_NOTICE
+                                    ) ?: MainViewModel.TEMPORARY_FILE_NOTICE,
+                                    Toast.LENGTH_LONG
+                                ).show()
+                                performHeaderAction(onEditorClick)
+                            } else {
+                                Toast.makeText(
+                                    context,
+                                    viewModel.selectionError ?: "Could not open the blank Pawn template.",
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
                         }
-                        !File(path).isFile -> {
+                        !File(path.orEmpty()).isFile -> {
                             Toast.makeText(
                                 context,
                                 "The selected Pawn file no longer exists. Browse and select it again.",
