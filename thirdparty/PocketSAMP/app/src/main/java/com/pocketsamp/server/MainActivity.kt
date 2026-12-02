@@ -54,7 +54,7 @@ import androidx.compose.foundation.layout.offset
 
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.input.pointer.positionChangeIgnoreConsumed
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -424,6 +424,7 @@ class MainActivity : ComponentActivity() {
                                     requireUnconsumed = false,
                                     pass = PointerEventPass.Initial
                                 )
+                                // Child click targets consume down events; retain their movement deltas.
                                 var accumulatedDrag = Offset.Zero
                                 var dragging = false
                                 while (!dragging) {
@@ -431,7 +432,7 @@ class MainActivity : ComponentActivity() {
                                     val change = event.changes.firstOrNull { it.id == down.id }
                                         ?: break
                                     if (!change.pressed) break
-                                    accumulatedDrag += change.positionChange()
+                                    accumulatedDrag += change.positionChangeIgnoreConsumed()
                                     val distance = accumulatedDrag.getDistance()
                                     if (distance > viewConfiguration.touchSlop) {
                                         val overSlop = accumulatedDrag *
@@ -454,7 +455,7 @@ class MainActivity : ComponentActivity() {
                                         val change = event.changes.firstOrNull { it.id == down.id }
                                             ?: break
                                         if (!change.pressed) break
-                                        val delta = change.positionChange()
+                                        val delta = change.positionChangeIgnoreConsumed()
                                         if (delta != Offset.Zero) {
                                             railOffset = clampFloatingRailOffset(
                                                 IntOffset(

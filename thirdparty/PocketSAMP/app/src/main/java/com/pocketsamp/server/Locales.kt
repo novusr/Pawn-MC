@@ -757,6 +757,13 @@ object Locales {
         Lang.ES to "Buscar y Reemplazar",
         Lang.RU to "Поиск и замена",
         ),
+        "files.search.replace" to mapOf(
+        Lang.ID to "Ganti dengan",
+        Lang.EN to "Replace with",
+        Lang.TL to "Palitan ng",
+        Lang.ES to "Reemplazar con",
+        Lang.RU to "Заменить на",
+        ),
         "files.rename" to mapOf(
         Lang.ID to "Ubah nama",
         Lang.EN to "Rename",

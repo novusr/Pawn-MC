@@ -1,5 +1,6 @@
 package com.pocketsamp.server.user_interface.screens
 
+import com.pocketsamp.server.Locales
 import com.pocketsamp.server.user_interface._Icons
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -63,5 +64,20 @@ class FileManagerIconTest {
         assertNotNull("_Icons.CircledBigI should be created", _Icons.CircledBigI)
         // CircledLetter("I") builds name "_Icons.CircledI" (uppercase I from string interpolation).
         assertEquals("_Icons.CircledI", _Icons.CircledBigI.name)
+    }
+
+    @Test
+    fun searchReplaceLabelIsLocalizedForEverySupportedLanguage() {
+        val expectedLabels = mapOf(
+            Locales.Lang.ID to "Ganti dengan",
+            Locales.Lang.EN to "Replace with",
+            Locales.Lang.TL to "Palitan ng",
+            Locales.Lang.ES to "Reemplazar con",
+            Locales.Lang.RU to "Заменить на"
+        )
+
+        expectedLabels.forEach { (language, expected) ->
+            assertEquals(expected, Locales.text(language, "files.search.replace"))
+        }
     }
 }

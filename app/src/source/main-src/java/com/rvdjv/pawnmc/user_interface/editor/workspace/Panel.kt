@@ -533,7 +533,7 @@ private fun WorkspaceActionIconButton(
         enabled = enabled,
         interactionSource = interactionSource,
         modifier = Modifier
-            .size(22.dp)
+            .size(18.dp)
             .background(backgroundColor, CircleShape)
     ) {
         Icon(
