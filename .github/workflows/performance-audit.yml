@@ -1,0 +1,239 @@
+name: Performance Audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/performance-audit.yml"
+      - "app/**"
+      - "native/**"
+      - "thirdparty/PocketSAMP/**"
+      - "gradle/**"
+      - "build.gradle.kts"
+      - "settings.gradle.kts"
+      - "gradle.properties"
+  pull_request:
+    paths:
+      - ".github/workflows/performance-audit.yml"
+      - "app/**"
+      - "native/**"
+      - "thirdparty/PocketSAMP/**"
+      - "gradle/**"
+      - "build.gradle.kts"
+      - "settings.gradle.kts"
+      - "gradle.properties"
+  workflow_dispatch:
+  schedule:
+    - cron: "30 3 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: performance-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: Android startup, UI gestures, and frame diagnostics
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          java-version: "17"
+          distribution: temurin
+
+      - name: Set up Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            echo "::error::Android SDK cmdline-tools not found at $SDKMANAGER"
+            exit 1
+          fi
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" --install \
+            "platform-tools" \
+            "platforms;android-36" \
+            "build-tools;36.0.0" \
+            "ndk;29.0.14206865" \
+            "cmake;3.22.1"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          add-job-summary: always
+
+      - name: Build app and run unit tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          ./gradlew test :app:externalNativeBuildNewerDebug --console=plain --no-daemon
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZIP_DEFLATED, ZipFile
+
+          libraries = ("libpawnc3107.so", "libpawnc31011.so")
+          native_root = Path("app/build/intermediates/cxx")
+          candidates = [
+              folder for folder in native_root.rglob("x86_64")
+              if folder.is_dir() and folder.parent.name == "obj"
+              and all((folder / library).is_file() for library in libraries)
+          ]
+          if not candidates:
+              raise SystemExit("x86_64 compiler libraries were not produced by CMake")
+
+          archive = Path("app/src/source/main-src/assets/x86_64.zip")
+          archive.parent.mkdir(parents=True, exist_ok=True)
+          with ZipFile(archive, "w", ZIP_DEFLATED) as output:
+              for library in libraries:
+                  output.write(candidates[0] / library, arcname=library)
+          print(f"Packaged emulator compiler archive: {archive}")
+          PY
+          ./gradlew :app:assembleNewerDebug --console=plain --no-daemon
+
+      - name: Run emulator performance audit
+        uses: ReactiveCircus/android-emulator-runner@v2
+        env:
+          # GitHub-hosted runners may not expose KVM; recent emulator builds require an explicit TCG opt-in.
+          ANDROID_I_WANT_MY_TCG: "yes"
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          emulator-boot-timeout: 900
+          disable-animations: true
+          script: |
+            set -uo pipefail
+            AUDIT_DIR="$GITHUB_WORKSPACE/performance-audit"
+            mkdir -p "$AUDIT_DIR"
+            TEST_EXIT=0
+
+            echo "## Android performance audit" >> "$GITHUB_STEP_SUMMARY"
+            echo "- Emulator: API 35, x86_64, Pixel 2 profile" >> "$GITHUB_STEP_SUMMARY"
+            echo "- Emulator CPU: TCG software emulation; compare runs on this same setup, not against physical-device performance." >> "$GITHUB_STEP_SUMMARY"
+            echo "- Device build: \`$(adb shell getprop ro.build.fingerprint | tr -d '\r')\`" >> "$GITHUB_STEP_SUMMARY"
+
+            if ./gradlew :app:connectedNewerDebugAndroidTest --console=plain --no-daemon \
+              > "$AUDIT_DIR/instrumentation-tests.log" 2>&1; then
+              echo "- Instrumentation tests: passed" >> "$GITHUB_STEP_SUMMARY"
+            else
+              TEST_EXIT=$?
+              echo "- Instrumentation tests: failed (exit $TEST_EXIT; see artifact)" >> "$GITHUB_STEP_SUMMARY"
+            fi
+
+            APK="$(find app/build/outputs/apk/newer/debug -maxdepth 1 -name '*.apk' -print -quit)"
+            if [ -z "$APK" ]; then
+              echo "::error::Newer debug APK was not produced"
+              exit 1
+            fi
+
+            PACKAGE="com.rvdjv.pawnmc"
+            ACTIVITY="$PACKAGE/com.rvdjv.pawnmc.user_interface.main.MainActivity"
+            adb install -r "$APK" | tee "$AUDIT_DIR/install.log"
+            adb shell appops set "$PACKAGE" MANAGE_EXTERNAL_STORAGE allow \
+              > "$AUDIT_DIR/storage-appop.log" 2>&1 || true
+            adb shell pm grant "$PACKAGE" android.permission.POST_NOTIFICATIONS \
+              > "$AUDIT_DIR/notification-permission.log" 2>&1 || true
+
+            adb logcat -c
+            adb shell am force-stop "$PACKAGE"
+            if ! adb shell am start -W -n "$ACTIVITY" \
+              > "$AUDIT_DIR/activity-startup.txt" 2>&1; then
+              echo "::error::Failed to launch the app activity"
+              adb logcat -d -v threadtime > "$AUDIT_DIR/logcat-startup-failure.txt"
+              exit 1
+            fi
+            sleep 10
+            if ! adb shell pidof "$PACKAGE" > "$AUDIT_DIR/app-pid.txt"; then
+              echo "::error::App process exited after launch"
+              adb shell dumpsys activity activities > "$AUDIT_DIR/activities-startup-failure.txt"
+              adb logcat -d -v threadtime > "$AUDIT_DIR/logcat-startup-failure.txt"
+              exit 1
+            fi
+            adb shell dumpsys activity activities > "$AUDIT_DIR/activities-before-gestures.txt"
+            adb exec-out screencap -p > "$AUDIT_DIR/screen-before-gestures.png"
+            adb shell uiautomator dump /sdcard/performance-audit-window.xml \
+              > "$AUDIT_DIR/ui-dump-before.log" 2>&1 || true
+            adb pull /sdcard/performance-audit-window.xml \
+              "$AUDIT_DIR/ui-hierarchy-before.xml" > /dev/null 2>&1 || true
+
+            adb shell dumpsys gfxinfo "$PACKAGE" reset
+            RESOLUTION="$(adb shell wm size | tail -n 1 | sed 's/.*: //' | tr -d '\r')"
+            WIDTH="${RESOLUTION%x*}"
+            HEIGHT="${RESOLUTION#*x}"
+            if ! [[ "$WIDTH" =~ ^[0-9]+$ && "$HEIGHT" =~ ^[0-9]+$ ]]; then
+              echo "::error::Could not determine emulator display dimensions: $RESOLUTION"
+              exit 1
+            fi
+            echo "Display: ${WIDTH}x${HEIGHT}" | tee "$AUDIT_DIR/display-size.txt"
+
+            CENTER_X=$((WIDTH / 2))
+            LEFT_X=$((WIDTH / 4))
+            RIGHT_X=$((WIDTH * 3 / 4))
+            TOP_Y=$((HEIGHT / 5))
+            BOTTOM_Y=$((HEIGHT * 4 / 5))
+            for ROUND in 1 2 3 4 5; do
+              for X in "$LEFT_X" "$CENTER_X" "$RIGHT_X"; do
+                adb shell input swipe "$X" "$BOTTOM_Y" "$X" "$TOP_Y" 450
+                adb shell input swipe "$X" "$TOP_Y" "$X" "$BOTTOM_Y" 450
+              done
+              sleep 1
+            done
+
+            adb shell dumpsys gfxinfo "$PACKAGE" framestats \
+              > "$AUDIT_DIR/gfxinfo-framestats.txt"
+            adb shell dumpsys gfxinfo "$PACKAGE" \
+              > "$AUDIT_DIR/gfxinfo-summary.txt"
+            adb shell dumpsys meminfo "$PACKAGE" \
+              > "$AUDIT_DIR/memory-info.txt"
+            adb shell dumpsys cpuinfo > "$AUDIT_DIR/cpu-info.txt"
+            adb shell dumpsys activity activities > "$AUDIT_DIR/activities-after-gestures.txt"
+            adb exec-out screencap -p > "$AUDIT_DIR/screen-after-gestures.png"
+            adb shell uiautomator dump /sdcard/performance-audit-window-after.xml \
+              > "$AUDIT_DIR/ui-dump-after.log" 2>&1 || true
+            adb pull /sdcard/performance-audit-window-after.xml \
+              "$AUDIT_DIR/ui-hierarchy-after.xml" > /dev/null 2>&1 || true
+            adb logcat -d -v threadtime > "$AUDIT_DIR/logcat.txt"
+            grep -E "FATAL EXCEPTION|ANR in|Choreographer|OpenGLRenderer|Skipping .* frames|GC freed" \
+              "$AUDIT_DIR/logcat.txt" | tail -n 200 \
+              > "$AUDIT_DIR/logcat-performance-markers.txt" || true
+
+            {
+              echo
+              echo "### Startup"
+              sed 's/^/  /' "$AUDIT_DIR/activity-startup.txt"
+              echo "### UI gesture run"
+              echo "- Screen: ${WIDTH}x${HEIGHT}"
+              echo "- Gestures: 30 vertical swipes (up/down at left, center, and right screen regions)"
+              echo "- Frame summary:"
+              grep -E "Janky frames|50th percentile|90th percentile|95th percentile|99th percentile|Number .*frames" \
+                "$AUDIT_DIR/gfxinfo-summary.txt" | sed 's/^/  - /' || echo "  - No frame summary emitted by this device"
+              echo "- Detailed logcat, gfxinfo frame timestamps, CPU/memory snapshots, screenshots, and UI hierarchy are in the audit artifact."
+            } >> "$GITHUB_STEP_SUMMARY"
+
+            exit "$TEST_EXIT"
+
+      - name: Upload audit diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: performance-audit-${{ github.run_id }}
+          path: |
+            performance-audit/
+            app/build/reports/tests/
+            app/build/outputs/androidTest-results/
+          if-no-files-found: warn
+          retention-days: 90
