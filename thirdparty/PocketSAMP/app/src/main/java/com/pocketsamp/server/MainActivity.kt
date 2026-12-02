@@ -50,7 +50,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
 import androidx.compose.foundation.layout.offset
 
 import androidx.compose.ui.input.pointer.pointerInput
@@ -425,22 +424,31 @@ class MainActivity : ComponentActivity() {
                                     requireUnconsumed = false,
                                     pass = PointerEventPass.Initial
                                 )
-                                val drag = awaitTouchSlopOrCancellation(
-                                    pointerId = down.id,
-                                    pass = PointerEventPass.Initial
-                                ) { change, overSlop ->
-                                    change.consume()
-                                    railOffset = clampFloatingRailOffset(
-                                        IntOffset(
-                                            railOffset.x + overSlop.x.roundToInt(),
-                                            railOffset.y + overSlop.y.roundToInt()
-                                        ),
-                                        railSize,
-                                        railBounds
-                                    )
+                                var accumulatedDrag = Offset.Zero
+                                var dragging = false
+                                while (!dragging) {
+                                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                                    val change = event.changes.firstOrNull { it.id == down.id }
+                                        ?: break
+                                    if (!change.pressed) break
+                                    accumulatedDrag += change.positionChange()
+                                    val distance = accumulatedDrag.getDistance()
+                                    if (distance > viewConfiguration.touchSlop) {
+                                        val overSlop = accumulatedDrag *
+                                            ((distance - viewConfiguration.touchSlop) / distance)
+                                        change.consume()
+                                        railOffset = clampFloatingRailOffset(
+                                            IntOffset(
+                                                railOffset.x + overSlop.x.roundToInt(),
+                                                railOffset.y + overSlop.y.roundToInt()
+                                            ),
+                                            railSize,
+                                            railBounds
+                                        )
+                                        dragging = true
+                                    }
                                 }
-                                if (drag != null) {
-                                    drag.consume()
+                                if (dragging) {
                                     while (true) {
                                         val event = awaitPointerEvent(PointerEventPass.Initial)
                                         val change = event.changes.firstOrNull { it.id == down.id }
