@@ -774,11 +774,11 @@ en = "Warning 202: number of arguments does not match definition. The call passe
 id = "Warning 202: number of arguments does not match definition. Pemanggilan mengirim jumlah argumen berbeda dari deklarasi fungsi."
 
 [explain."203"]
-en = "Warning 203: symbol is never used: \"%s\". Nothing in this file reads the symbol, and it is not stock, public or native."
-id = "Warning 203: symbol is never used: \"%s\". Engga ada bagian di berkas ini yang membaca simbol, dan simbol bukan stock, public, atau native."
-tl = "Warning 203: symbol is never used: \"%s\". Maaaring dead code ito o hindi pa tapos na implementation."
-es = "Warning 203: symbol is never used: \"%s\". Puede ser código muerto o una implementación sin terminar."
-ru = "Warning 203: symbol is never used: \"%s\". Vozmozhno, eto myortvyj kod ili nezavershyonnaya realizatsiya."
+en = "Warning 203: symbol is never used: \"%s\". The symbol \"%s\" is not referenced in this file and is not stock, public or native."
+id = "Warning 203: symbol is never used: \"%s\". Simbol \"%s\" tidak dirujuk dalam berkas ini dan bukan stock, public, atau native."
+tl = "Warning 203: symbol is never used: \"%s\". Hindi ginagamit ang symbol na \"%s\" sa file na ito at hindi ito stock, public, o native."
+es = "Warning 203: symbol is never used: \"%s\". El símbolo \"%s\" no se usa en este archivo y no es stock, public ni native."
+ru = "Warning 203: symbol is never used: \"%s\". Simvol \"%s\" ne ispolzuetsya v etom fayle i ne yavlyaetsya stock, public ili native."
 
 [explain."204"]
 en = "Warning 204: symbol is assigned a value that is never used: \"%s\". The assigned value is never read."

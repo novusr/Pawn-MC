@@ -96,6 +96,7 @@ class ExplanationTableTest {
         // And with no quoted symbol on the line the placeholder is dropped, not shown raw.
         val bare = Explainer.explanationText("warning 203", text)
         assertFalse(bare.contains("%s"))
+        assertFalse(bare.contains("\"\""))
     }
 
     @Test

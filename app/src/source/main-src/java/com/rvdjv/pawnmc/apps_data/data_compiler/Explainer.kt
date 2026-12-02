@@ -8,6 +8,7 @@ import java.io.File
  */
 object Explainer {
 
+    private const val MISSING_STRING_VALUE = "\u0000"
     private val COMPILER_MESSAGE_REGEX = Regex("""(?i)(warning|error|fatal)\s+(\d+)""")
     private val ARGUMENT_INDEX_REGEX = Regex("""(?i)\bargument\s+(\d+)\b""")
     private val LINE_INDEX_REGEX = Regex("""(?i)\bstarted\s+at\s+line\s+(\d+)\b""")
@@ -125,7 +126,8 @@ object Explainer {
         val rendered = FORMAT_PLACEHOLDER_REGEX.replace(explanation) { match ->
             when (match.groupValues[1]) {
                 "s" -> quotedValues.getOrNull(quotedValueIndex++)
-                    ?: quotedValues.lastOrNull().orEmpty()
+                    ?: quotedValues.lastOrNull()
+                    ?: MISSING_STRING_VALUE
                 "d" -> {
                     val context = (
                         explanation.substring(0, match.range.first) +
@@ -144,7 +146,11 @@ object Explainer {
             }
         }.replace(Regex("""\(\s*(?:argument|value|started at line)\s*\)"""), "")
             .replace(Regex("""\(\s*bytes\s*\)"""), "")
+            .replace("\"$MISSING_STRING_VALUE\"", "")
+            .replace("'$MISSING_STRING_VALUE'", "")
+            .replace(MISSING_STRING_VALUE, "")
             .replace(Regex("\\s{2,}"), " ")
+            .replace(Regex("\\s+([.,;])"), "$1")
             .trim()
 
         val sourceCode = COMPILER_MESSAGE_REGEX.find(line)?.groupValues?.get(2)?.toIntOrNull()
