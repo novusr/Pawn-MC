@@ -56,6 +56,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.positionChangeIgnoreConsumed
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import kotlin.math.roundToInt
@@ -90,6 +91,10 @@ enum class AppTab(val label: String, val icon: ImageVector) {
     CONFIG("Config", Icons.Default.Settings)
 }
 
+private const val RAIL_BACK_KEY = "rail.back"
+private const val RAIL_COLLAPSE_KEY = "rail.collapse"
+private const val RAIL_TAB_PREFIX = "rail.tab."
+
 class MainActivity : ComponentActivity() {
 
     companion object {
@@ -114,6 +119,44 @@ class MainActivity : ComponentActivity() {
             hasAllFilesAccess.value = granted
             if (granted) startRuntimeDownload()
         }
+    }
+
+    @Composable
+    private fun floatingRailItemModifier(
+        itemKey: String,
+        itemOffsets: MutableMap<String, IntOffset>,
+        itemBounds: MutableMap<String, FloatingRailItemBounds>,
+        rootPosition: androidx.compose.runtime.State<Offset>,
+        viewport: androidx.compose.runtime.State<IntSize>
+    ): Modifier {
+        DisposableEffect(itemKey) {
+            onDispose { itemBounds.remove(itemKey) }
+        }
+
+        return Modifier
+            .offset { itemOffsets[itemKey] ?: IntOffset.Zero }
+            .onGloballyPositioned { coordinates ->
+                val bounds = FloatingRailItemBounds(coordinates.positionInRoot(), coordinates.size)
+                if (itemBounds[itemKey] != bounds) itemBounds[itemKey] = bounds
+
+                val viewportSize = viewport.value
+                if (viewportSize.width <= 0 || viewportSize.height <= 0) return@onGloballyPositioned
+
+                val positionInOverlay = bounds.topLeft - rootPosition.value
+                val requested = IntOffset(
+                    positionInOverlay.x.roundToInt(),
+                    positionInOverlay.y.roundToInt()
+                )
+                val clamped = clampFloatingRailOffset(requested, bounds.size, viewportSize)
+                val correction = IntOffset(clamped.x - requested.x, clamped.y - requested.y)
+                if (correction != IntOffset.Zero) {
+                    val current = itemOffsets[itemKey] ?: IntOffset.Zero
+                    itemOffsets[itemKey] = IntOffset(
+                        current.x + correction.x,
+                        current.y + correction.y
+                    )
+                }
+            }
     }
 
     /** Only one background prepare run per process lifetime. */
@@ -329,11 +372,127 @@ class MainActivity : ComponentActivity() {
             modifier = Modifier.fillMaxSize(),
             contentWindowInsets = WindowInsets.systemBars
         ) { paddingValues ->
+            val railOffsetState = remember { mutableStateOf(IntOffset.Zero) }
+            val railBoundsState = remember { mutableStateOf(IntSize.Zero) }
+            val railSizeState = remember { mutableStateOf(IntSize.Zero) }
+            val rootPositionState = remember { mutableStateOf(Offset.Zero) }
+            val railItemOffsets = remember { mutableStateMapOf<String, IntOffset>() }
+            val railItemBounds = remember { mutableStateMapOf<String, FloatingRailItemBounds>() }
+            var railOffset by railOffsetState
+            var railBounds by railBoundsState
+            var railSize by railSizeState
+            var railPlaced by remember { mutableStateOf(false) }
+            var railCollapsed by remember { mutableStateOf(false) }
+            val density = LocalDensity.current
+            val railMarginXPx = with(density) { 12.dp.toPx() }.roundToInt()
+            val railMarginYPx = with(density) { 16.dp.toPx() }.roundToInt()
+            val railItemClickHandler = rememberUpdatedState<(String) -> Unit> { key ->
+                when {
+                    key == RAIL_BACK_KEY -> {
+                        val callback = onNavigateBack
+                        if (callback != null) callback() else finish()
+                    }
+                    key == RAIL_COLLAPSE_KEY -> railCollapsed = !railCollapsed
+                    key.startsWith(RAIL_TAB_PREFIX) -> {
+                        AppTab.values()
+                            .firstOrNull { "$RAIL_TAB_PREFIX${it.name}" == key }
+                            ?.let { currentTab = it }
+                    }
+                }
+            }
+
+            LaunchedEffect(railBounds, railSize) {
+                if (railBounds.width <= 0 || railBounds.height <= 0 ||
+                    railSize.width <= 0 || railSize.height <= 0
+                ) {
+                    return@LaunchedEffect
+                }
+
+                if (!railPlaced) {
+                    railPlaced = true
+                    railOffset = clampFloatingRailOffset(
+                        IntOffset(
+                            railBounds.width - railSize.width - railMarginXPx,
+                            railBounds.height - railSize.height - railMarginYPx
+                        ),
+                        railSize,
+                        railBounds
+                    )
+                } else {
+                    railOffset = clampFloatingRailOffset(railOffset, railSize, railBounds)
+                }
+            }
+
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
                     .background(SampThemeColors.bg)
+                    .onGloballyPositioned { rootCoords ->
+                        railBoundsState.value = rootCoords.size
+                        rootPositionState.value = rootCoords.positionInRoot()
+                    }
+                    .pointerInput(Unit) {
+                        awaitEachGesture {
+                            val down = awaitFirstDown(
+                                requireUnconsumed = false,
+                                pass = PointerEventPass.Initial
+                            )
+                            val downPosition = rootPositionState.value + down.position
+                            val hitItem = railItemBounds.entries
+                                .toList()
+                                .lastOrNull { (_, bounds) ->
+                                    isFloatingRailItemTouch(downPosition, bounds.topLeft, bounds.size)
+                                }
+                                ?: return@awaitEachGesture
+                            val itemKey = hitItem.key
+                            val itemSize = hitItem.value.size
+                            var itemTopLeft = hitItem.value.topLeft - rootPositionState.value
+
+                            var accumulatedDrag = Offset.Zero
+                            var dragDelta = Offset.Zero
+                            var dragging = false
+                            var released = false
+                            down.consume()
+                            while (true) {
+                                val event = awaitPointerEvent(PointerEventPass.Initial)
+                                val change = event.changes.firstOrNull { it.id == down.id }
+                                    ?: break
+                                val delta = change.positionChangeIgnoreConsumed()
+                                if (!dragging) {
+                                    accumulatedDrag += delta
+                                    val distance = accumulatedDrag.getDistance()
+                                    if (distance > viewConfiguration.touchSlop) {
+                                        dragDelta = accumulatedDrag *
+                                            ((distance - viewConfiguration.touchSlop) / distance)
+                                        dragging = true
+                                    }
+                                } else {
+                                    dragDelta += delta
+                                }
+                                if (dragging) {
+                                    val update = dragFloatingRailItem(
+                                        currentOffset = railItemOffsets[itemKey] ?: IntOffset.Zero,
+                                        currentTopLeft = itemTopLeft,
+                                        delta = dragDelta,
+                                        itemSize = itemSize,
+                                        viewportSize = railBoundsState.value
+                                    )
+                                    railItemOffsets[itemKey] = update.itemOffset
+                                    itemTopLeft = update.topLeft
+                                    dragDelta = update.remainder
+                                    change.consume()
+                                }
+                                if (!change.pressed) {
+                                    released = true
+                                    break
+                                }
+                            }
+                            if (!dragging && released) {
+                                railItemClickHandler.value(itemKey)
+                            }
+                        }
+                    }
             ) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
@@ -378,167 +537,97 @@ class MainActivity : ComponentActivity() {
                     )
                 }
 
-                // Floating tab rail: fixed 36 dp squares, icons only.
-                // The whole rail moves as one unit: drag it anywhere on screen
-                // and the chosen spot sticks for the rest of the session, so it
-                // stops covering whatever control happens to sit underneath.
-                var railOffset by remember { mutableStateOf(IntOffset.Zero) }
-                var railPlaced by remember { mutableStateOf(false) }
-                var railBounds by remember { mutableStateOf(IntSize.Zero) }
-                var railSize by remember { mutableStateOf(IntSize.Zero) }
-                var railCollapsed by remember { mutableStateOf(false) }
-                val density = LocalDensity.current
-                val railMarginXPx = with(density) { 12.dp.toPx() }.roundToInt()
-                val railMarginYPx = with(density) { 16.dp.toPx() }.roundToInt()
-                Column(
+                // Keep the original rail arrangement, while each button can move
+                // independently outside the rail without being clipped by it.
+                Box(
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .offset { railOffset }
                         .onGloballyPositioned { railCoords ->
-                            val parent = railCoords.parentCoordinates ?: return@onGloballyPositioned
-                            railBounds = IntSize(parent.size.width, parent.size.height)
-                            railSize = railCoords.size
-                            // First layout only: park it at the familiar
-                            // bottom-end corner before the user drags it elsewhere.
-                            if (!railPlaced && railCoords.size.width > 0) {
-                                railPlaced = true
-                                railOffset = clampFloatingRailOffset(
-                                    IntOffset(
-                                        parent.size.width - railCoords.size.width - railMarginXPx,
-                                        parent.size.height - railCoords.size.height - railMarginYPx
-                                    ),
-                                    railCoords.size,
-                                    IntSize(parent.size.width, parent.size.height)
-                                )
-                            } else {
-                                railOffset = clampFloatingRailOffset(
-                                    railOffset,
-                                    railCoords.size,
-                                    IntSize(parent.size.width, parent.size.height)
-                                )
-                            }
+                            railSizeState.value = railCoords.size
                         }
-                        .pointerInput(railBounds, railSize) {
-                            awaitEachGesture {
-                                val down = awaitFirstDown(
-                                    requireUnconsumed = false,
-                                    pass = PointerEventPass.Initial
-                                )
-                                // Child click targets consume down events; retain their movement deltas.
-                                var accumulatedDrag = Offset.Zero
-                                var dragging = false
-                                while (!dragging) {
-                                    val event = awaitPointerEvent(PointerEventPass.Initial)
-                                    val change = event.changes.firstOrNull { it.id == down.id }
-                                        ?: break
-                                    if (!change.pressed) break
-                                    accumulatedDrag += change.positionChangeIgnoreConsumed()
-                                    val distance = accumulatedDrag.getDistance()
-                                    if (distance > viewConfiguration.touchSlop) {
-                                        val overSlop = accumulatedDrag *
-                                            ((distance - viewConfiguration.touchSlop) / distance)
-                                        change.consume()
-                                        railOffset = clampFloatingRailOffset(
-                                            IntOffset(
-                                                railOffset.x + overSlop.x.roundToInt(),
-                                                railOffset.y + overSlop.y.roundToInt()
-                                            ),
-                                            railSize,
-                                            railBounds
-                                        )
-                                        dragging = true
-                                    }
-                                }
-                                if (dragging) {
-                                    while (true) {
-                                        val event = awaitPointerEvent(PointerEventPass.Initial)
-                                        val change = event.changes.firstOrNull { it.id == down.id }
-                                            ?: break
-                                        if (!change.pressed) break
-                                        val delta = change.positionChangeIgnoreConsumed()
-                                        if (delta != Offset.Zero) {
-                                            railOffset = clampFloatingRailOffset(
-                                                IntOffset(
-                                                    railOffset.x + delta.x.roundToInt(),
-                                                    railOffset.y + delta.y.roundToInt()
-                                                ),
-                                                railSize,
-                                                railBounds
-                                            )
-                                            change.consume()
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(SampThemeColors.surface)
-                        .border(1.dp, SampThemeColors.card, RoundedCornerShape(14.dp))
-                        .padding(vertical = 4.dp, horizontal = 4.dp),
-                    verticalArrangement = Arrangement.spacedBy(3.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    if (!isphpMyAdminVisible) {
-                        // Leave-PocketSAMP button, parked at the very top of the
-                        // rail above Help so the exit gesture is always reachable.
+                    Box(
+                        modifier = Modifier
+                            .matchParentSize()
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(SampThemeColors.surface)
+                            .border(1.dp, SampThemeColors.card, RoundedCornerShape(14.dp))
+                    )
+                    Column(
+                        modifier = Modifier.padding(vertical = 4.dp, horizontal = 4.dp),
+                        verticalArrangement = Arrangement.spacedBy(3.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        if (!isphpMyAdminVisible) {
+                            // Leave-PocketSAMP button, parked at the very top of the
+                            // rail above Help so the exit gesture is always reachable.
+                            Box(
+                                modifier = floatingRailItemModifier(
+                                    RAIL_BACK_KEY, railItemOffsets, railItemBounds, rootPositionState, railBoundsState
+                                )
+                                    .size(36.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .clickable {
+                                        val callback = onNavigateBack
+                                        if (callback != null) callback() else finish()
+                                    },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = _Icons.CircledB,
+                                    contentDescription = t("back.to.pawnmc"),
+                                    tint = SampThemeColors.textSecondary,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+
+                            AppTab.values()
+                                .filter { tab -> isRailTabVisible(tab, railCollapsed, currentTab) }
+                                .forEach { tab ->
+                                    val selected = tab == currentTab
+                                    val itemKey = "$RAIL_TAB_PREFIX${tab.name}"
+                                    Box(
+                                        modifier = floatingRailItemModifier(
+                                            itemKey, railItemOffsets, railItemBounds, rootPositionState, railBoundsState
+                                        )
+                                            .size(36.dp)
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .background(if (selected) SampThemeColors.card else Color.Transparent)
+                                            .clickable { currentTab = tab },
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = tab.icon,
+                                            contentDescription = t("tab.${tab.name.lowercase()}"),
+                                            tint = if (selected) FloatingRailAccent else SampThemeColors.textMuted,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
+                                }
+                        }
                         Box(
-                            modifier = Modifier
+                            modifier = floatingRailItemModifier(
+                                RAIL_COLLAPSE_KEY, railItemOffsets, railItemBounds, rootPositionState, railBoundsState
+                            )
                                 .size(36.dp)
                                 .clip(RoundedCornerShape(10.dp))
-                                .clickable {
-                                    val callback = onNavigateBack
-                                    if (callback != null) callback() else finish()
-                                },
+                                .background(
+                                    if (railCollapsed) FloatingRailAccent.copy(alpha = 0.16f)
+                                    else Color.Transparent
+                                )
+                                .clickable { railCollapsed = !railCollapsed },
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = _Icons.CircledB,
-                                contentDescription = t("back.to.pawnmc"),
-                                tint = SampThemeColors.textSecondary,
+                                imageVector = Icons.Default.Close,
+                                contentDescription = t(
+                                    if (railCollapsed) "rail.expand" else "rail.collapse"
+                                ),
+                                tint = if (railCollapsed) FloatingRailAccent else SampThemeColors.textMuted,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
-
-                        AppTab.values()
-                            .filter { tab -> isRailTabVisible(tab, railCollapsed, currentTab) }
-                            .forEach { tab ->
-                                val selected = tab == currentTab
-                                Box(
-                                    modifier = Modifier
-                                        .size(36.dp)
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .background(if (selected) SampThemeColors.card else Color.Transparent)
-                                        .clickable { currentTab = tab },
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = tab.icon,
-                                        contentDescription = t("tab.${tab.name.lowercase()}"),
-                                        tint = if (selected) FloatingRailAccent else SampThemeColors.textMuted,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                }
-                            }
-                    }
-                    Box(
-                        modifier = Modifier
-                            .size(36.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(
-                                if (railCollapsed) FloatingRailAccent.copy(alpha = 0.16f)
-                                else Color.Transparent
-                            )
-                            .clickable { railCollapsed = !railCollapsed },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Close,
-                            contentDescription = t(
-                                if (railCollapsed) "rail.expand" else "rail.collapse"
-                            ),
-                            tint = if (railCollapsed) FloatingRailAccent else SampThemeColors.textMuted,
-                            modifier = Modifier.size(20.dp)
-                        )
                     }
                 }
             }
