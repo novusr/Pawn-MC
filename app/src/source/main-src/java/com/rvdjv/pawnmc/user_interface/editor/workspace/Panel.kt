@@ -532,16 +532,21 @@ private fun WorkspaceActionIconButton(
         onClick = onClick,
         enabled = enabled,
         interactionSource = interactionSource,
-        modifier = Modifier
-            .size(18.dp)
-            .background(backgroundColor, CircleShape)
+        modifier = Modifier.size(48.dp)
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = contentDescription,
-            tint = tint,
-            modifier = Modifier.size(14.dp)
-        )
+        Box(
+            modifier = Modifier
+                .size(18.dp)
+                .background(backgroundColor, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = contentDescription,
+                tint = tint,
+                modifier = Modifier.size(14.dp)
+            )
+        }
     }
 }
 
