@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
+import com.rvdjv.pawnmc.user_interface.common.buttonInfoAction
 import java.io.File
 import java.text.DecimalFormat
 
@@ -169,7 +170,11 @@ fun FileBrowserDialog(
                 TopAppBar(
                     title = { Text(if (mode == FileBrowserMode.FILE) "Select File" else "Select Folder") },
                     navigationIcon = {
-                        IconButton(onClick = { if (!navigateUp()) onDismiss() }) {
+                        IconButton(
+                            onClick = buttonInfoAction("filebrowser.parent", "Go to parent folder") {
+                                if (!navigateUp()) onDismiss()
+                            }
+                        ) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                         }
                     }
@@ -245,7 +250,9 @@ fun FileBrowserDialog(
 
                 if (mode == FileBrowserMode.FOLDER) {
                     Button(
-                        onClick = { onFolderSelected(currentDir.absolutePath) },
+                        onClick = buttonInfoAction("filebrowser.select_folder", "Select this folder") {
+                            onFolderSelected(currentDir.absolutePath)
+                        },
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(16.dp)
@@ -263,7 +270,7 @@ private fun FileEntryRow(entry: FileEntry, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(onClick = buttonInfoAction("filebrowser.open_entry", entry.file.name, onClick))
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

@@ -6,7 +6,147 @@
 #   localizer.get("settings.general", language)
 # reads the [settings.general] table below.
 #
+
+[button.info.title]
+id = "Informasi tombol"
+en = "Button information"
+tl = "Impormasyon ng button"
+ru = "Informatsiya o knopke"
+es = "Informacion del boton"
 # Leaves are the interface languages: id, en, ru, es, tl.
+
+[button.info.information.label]
+id = "Fungsi"
+en = "What it does"
+tl = "Ginagawa nito"
+ru = "Chto delaet"
+es = "Funcion"
+
+[button.info.benefit.label]
+id = "Manfaat"
+en = "Benefit"
+tl = "Pakinabang"
+ru = "Polza"
+es = "Beneficio"
+
+[button.info.disclaimer.label]
+id = "Catatan"
+en = "Note"
+tl = "Paalala"
+ru = "Primechanie"
+es = "Nota"
+
+[button.info.continue]
+id = "Lanjutkan"
+en = "Continue"
+tl = "Magpatuloy"
+ru = "Prodolzhit"
+es = "Continuar"
+
+[button.info.close]
+id = "Tutup"
+en = "Close"
+tl = "Isara"
+ru = "Zakryt"
+es = "Cerrar"
+
+[button.info.generic.details]
+id = "Tombol ini menjalankan tindakan yang ditunjukkan pada layar saat ini.\nGunakan untuk menyelesaikan langkah terkait di aplikasi.\nPeriksa pilihan dan file aktif sebelum melanjutkan."
+en = "This button performs the action shown on the current screen.\nUse it to complete the related step in the app.\nCheck the active file and selection before continuing."
+tl = "Isinasagawa ng button na ito ang aksyong ipinapakita sa kasalukuyang screen.\nGamitin ito para matapos ang kaugnay na hakbang sa app.\nTiyaking tama ang aktibong file at napili bago magpatuloy."
+ru = "Eta knopka vypolnyaet deystvie, ukazannoe na tekushchem ekrane.\nIspolzuyte ee, chtoby vypolnit nuzhnyy shag v prilozhenii.\nPered prodolzheniem prover'te aktivnyy fayl i vybor."
+es = "Este boton realiza la accion indicada en la pantalla actual.\nUsalo para completar el paso relacionado en la aplicacion.\nRevisa el archivo activo y la seleccion antes de continuar."
+
+[button.info.action.main.compile]
+id = "Compila el archivo Pawn seleccionado y muestra la salida del compilador.\nPermite comprobar errores y generar el archivo compilado para el proyecto.\nLa compilacion usa la version y las opciones configuradas; revisa el archivo antes de continuar."
+en = "Compiles the selected Pawn file and shows compiler output.\nUse it to check errors and build the compiled project file.\nCompilation uses the configured version and options; verify the source before continuing."
+tl = "Kinokompile ang napiling Pawn file at ipinapakita ang output ng compiler.\nGamitin ito para makita ang mga error at buuin ang compiled file ng proyekto.\nGagamitin ang nakatakdang bersyon at options; tiyakin muna ang source file."
+ru = "Kompiliruet vybrannyy fayl Pawn i pokazyvaet vyvod kompilyatora.\nPomogaet nayti oshibki i sozdat sobran fayl proekta.\nIspolzuyutsya vybrannaya versiya i parametry; prover'te iskhodnyy fayl."
+es = "Compila el archivo Pawn seleccionado y muestra la salida del compilador.\nPermite revisar errores y generar el archivo compilado del proyecto.\nUsa la version y las opciones configuradas; revisa el archivo antes de continuar."
+
+[button.info.action.main.cancel_compile]
+id = "Membatalkan kompilasi yang sedang berjalan.\nBerguna jika kompilasi salah atau terlalu lama.\nHanya proses kompilasi aktif yang dihentikan; file sumber tidak dihapus."
+en = "Cancels the compilation currently in progress.\nUse it if a build was started by mistake or is taking too long.\nOnly the active compile is stopped; source files are not deleted."
+tl = "Kinakansela ang kasalukuyang compilation.\nGamitin ito kung nagkamali o masyadong matagal ang build.\nAng aktibong compile lang ang ihihinto; hindi buburahin ang source files."
+ru = "Otmenyaet tekushchuyu kompilyatsiyu.\nIspolzuyte, esli sborka zapushchena oshibochno ili slishkom dolgo vypolnyaetsya.\nOstanavlivaetsya tolko aktivnaya kompilyatsiya; iskhodnye fayly ne udalyayutsya."
+es = "Cancela la compilacion en curso.\nUsalo si la compilacion se inicio por error o tarda demasiado.\nSolo se detiene la compilacion activa; no se eliminan los archivos fuente."
+
+[button.info.action.main.select_file]
+id = "Membuka pemilih berkas agar kamu dapat memilih sumber Pawn.\nMemudahkan berpindah ke file proyek lain sebelum kompilasi.\nPastikan file yang dipilih adalah file sumber yang ingin diuji."
+en = "Opens the file picker so you can choose a Pawn source.\nLets you switch to another project file before compiling.\nMake sure you choose the source file you intend to build."
+tl = "Binubuksan ang file picker para pumili ka ng Pawn source.\nMadaling lumipat sa ibang project file bago mag-compile.\nTiyaking ang source file na gusto mong buuin ang pipiliin."
+ru = "Otkryvaet vybor fayla Pawn.\nPozvolyaet vybrat drugoy fayl proekta pered kompilyatsiey.\nProver'te, chto vybrali nuzhnyy iskhodnyy fayl."
+es = "Abre el selector para elegir un archivo fuente Pawn.\nPermite cambiar a otro archivo del proyecto antes de compilar.\nAsegurate de elegir el archivo fuente que queres compilar."
+
+[button.info.action.main.download_output]
+id = "Menyimpan log kompilasi ke perangkat.\nMemudahkan membagikan atau meninjau hasil kompilasi nanti.\nLog dapat berisi path dan pesan error dari proyek."
+en = "Saves the compilation log to your device.\nMakes it easier to share or review the build output later.\nThe log may contain project paths and compiler errors."
+tl = "Sine-save ang compilation log sa device mo.\nMas madali mong maibabahagi o masusuri ang output sa ibang pagkakataon.\nMaaaring may project path at compiler error sa log."
+ru = "Sohranyaet zhurnal kompilyatsii na ustroystve.\nPozvolyaet pozhe prosmotret ili peredat vyvod sborki.\nZhurnal mozhet soderzhat puti proekta i oshibki kompilyatora."
+es = "Guarda el registro de compilacion en tu dispositivo.\nFacilita compartir o revisar la salida mas tarde.\nEl registro puede incluir rutas del proyecto y errores del compilador."
+
+[button.info.action.main.copy_output]
+id = "Menyalin log kompilasi ke papan klip.\nMemudahkan menempelkan hasil untuk dianalisis atau dibagikan.\nTeks yang disalin dapat menyertakan path file dan pesan error."
+en = "Copies the compilation log to the clipboard.\nLets you paste the output for review or sharing.\nCopied text may include file paths and error messages."
+tl = "Kinokopya ang compilation log sa clipboard.\nMaaari mong i-paste ang output para suriin o ibahagi.\nMaaaring kasama sa kinopyang text ang file path at mga error."
+ru = "Kopiruet zhurnal kompilyatsii v bufer obmena.\nPozvolyaet vstavit vyvod dlya analiza ili otpravki.\nSkopirovannyy tekst mozhet soderzhat puti k faylam i oshibki."
+es = "Copia el registro de compilacion al portapapeles.\nPermite pegar la salida para revisarla o compartirla.\nEl texto copiado puede incluir rutas y mensajes de error."
+
+[button.info.action.xed.save]
+id = "Menyimpan perubahan editor ke file yang sedang dibuka.\nMenjaga hasil suntingan tetap tersimpan sebelum berpindah atau mengompilasi.\nPerubahan pada file bersama akan langsung memengaruhi file tersebut."
+en = "Saves editor changes to the currently open file.\nKeeps edits stored before switching files or compiling.\nChanges to a shared file are written directly to that file."
+tl = "Sine-save ang mga pagbabago sa kasalukuyang bukas na file.\nPinananatili nitong naka-save ang edits bago lumipat o mag-compile.\nDirektang isinusulat sa shared file ang mga pagbabago."
+ru = "Sohranyaet izmeneniya redaktora v tekushchiy fayl.\nSokhranyaet pravki pered perekhodom k drugomu faylu ili kompilyatsiey.\nIzmeneniya obshchego fayla zapisyvayutsya neposredstvenno v nego."
+es = "Guarda los cambios del editor en el archivo abierto.\nConserva las ediciones antes de cambiar de archivo o compilar.\nLos cambios de un archivo compartido se escriben directamente en ese archivo."
+
+[button.info.action.xed.jump_line]
+id = "Memindahkan kursor ke nomor baris yang kamu masukkan.\nMembantu menuju error compiler atau bagian kode tertentu dengan cepat.\nNomor baris harus berada dalam rentang file yang sedang aktif."
+en = "Moves the cursor to the line number you enter.\nQuickly reaches a compiler error or a specific section of code.\nThe line number must be within the active file."
+tl = "Inililipat ang cursor sa inilagay mong numero ng linya.\nMabilis nitong nahahanap ang compiler error o partikular na bahagi ng code.\nDapat nasa saklaw ng aktibong file ang numero ng linya."
+ru = "Peremeshchaet kursor na ukazannuyu stroku.\nPozvolyaet bystro nayti oshibku kompilyatora ili nuzhnyy fragment koda.\nNomer stroki dolzhen byt v predelakh aktivnogo fayla."
+es = "Lleva el cursor al numero de linea indicado.\nPermite llegar rapido a un error del compilador o a una parte del codigo.\nLa linea debe estar dentro del archivo activo."
+
+[button.info.action.xed.search]
+id = "Mencari teks di file editor atau workspace.\nMembantu menemukan deklarasi, pemanggilan, dan teks yang perlu diperiksa.\nHasil pencarian mengikuti cakupan yang ditampilkan panel."
+en = "Searches text in the editor file or workspace.\nHelps locate declarations, calls, and text you need to inspect.\nResults follow the search scope shown in the panel."
+tl = "Naghahanap ng text sa editor file o workspace.\nTumutulong hanapin ang declarations, calls, at text na susuriin.\nSusunod ang resulta sa saklaw na ipinapakita ng panel."
+ru = "Ishchet tekst v fayle redaktora ili workspace.\nPomogaet nayti obyavleniya, vyzovy i nuzhnyy tekst.\nRezultaty zavisyat ot oblasti poiska, ukazannoy v paneli."
+es = "Busca texto en el archivo del editor o en el workspace.\nAyuda a encontrar declaraciones, llamadas y texto para revisar.\nLos resultados respetan el alcance mostrado en el panel."
+
+[button.info.action.xed.replace]
+id = "Mengganti teks yang ditemukan dengan teks pengganti.\nMempercepat perubahan berulang di file atau workspace.\nPeriksa kata pencarian dan penggantinya dengan teliti sebelum mengganti."
+en = "Replaces matching text with the replacement you provide.\nSpeeds up repeated edits in a file or workspace.\nReview the search and replacement text carefully before applying."
+tl = "Pinapalitan ang nahanap na text ng replacement na ibinigay mo.\nPinapabilis ang paulit-ulit na edits sa file o workspace.\nSuriing mabuti ang search at replacement text bago ilapat."
+ru = "Zamenyaet naydennyy tekst ukazannoy strokoy.\nUskoryaet povtoryayushchiesya izmeneniya v fayle ili workspace.\nVnimatelno prover'te poisk i tekst zameny pered primeneniem."
+es = "Reemplaza el texto coincidente por el reemplazo indicado.\nAgiliza cambios repetidos en un archivo o workspace.\nRevisa bien el texto buscado y su reemplazo antes de aplicarlo."
+
+[button.info.action.xed.save_all]
+id = "Menyimpan semua dokumen yang berubah di workspace aktif.\nMengurangi risiko kehilangan edit saat berpindah workspace atau mengompilasi.\nPeriksa file yang terbuka karena setiap dokumen yang berubah akan ditulis."
+en = "Saves every changed document in the active workspace.\nHelps preserve edits before switching workspaces or compiling.\nReview open files because each changed document will be written."
+tl = "Sine-save ang lahat ng binagong dokumento sa aktibong workspace.\nNakakatulong itong mapanatili ang edits bago lumipat o mag-compile.\nSuriin ang mga bukas na file dahil isusulat ang bawat binago."
+ru = "Sohranyaet vse izmenennye dokumenty aktivnogo workspace.\nPomogaet sokhranit pravki pered perekhodom ili kompilyatsiey.\nProver'te otkrytye fayly: budet zapisan kazhdyy izmenennyy dokument."
+es = "Guarda todos los documentos modificados del workspace activo.\nAyuda a conservar los cambios antes de cambiar de workspace o compilar.\nRevisa los archivos abiertos: se escribira cada documento modificado."
+
+[button.info.action.xed.save_as]
+id = "Menyimpan buffer editor ke lokasi atau nama file yang kamu pilih.\nBerguna untuk membuat salinan atau menyimpan buffer ke file baru.\nPastikan tujuan penyimpanan benar agar tidak menimpa file lain."
+en = "Saves the editor buffer to a location or filename you choose.\nUseful for creating a copy or saving the buffer as a new file.\nVerify the destination so you do not overwrite another file."
+tl = "Sine-save ang editor buffer sa lokasyon o filename na pipiliin mo.\nKapaki-pakinabang para gumawa ng kopya o bagong file.\nTiyakin ang destination para hindi ma-overwrite ang ibang file."
+ru = "Sohranyaet bufer redaktora v vybrannoe mesto ili pod vybrannym imenem.\nPozvolyaet sozdat kopiyu ili novyy fayl.\nProver'te mesto sohraneniya, chtoby ne zateret drugoy fayl."
+es = "Guarda el buffer del editor en la ubicacion o con el nombre que elijas.\nSirve para crear una copia o guardar un archivo nuevo.\nVerifica el destino para no sobrescribir otro archivo."
+
+[button.info.action.xed.workspace]
+id = "Menampilkan atau menyembunyikan panel workspace dan file.\nMemudahkan membuka file, melihat struktur proyek, dan berpindah tab.\nMenyembunyikan panel tidak menutup atau menghapus file."
+en = "Shows or hides the workspace and file panel.\nUse it to open files, inspect project structure, and switch tabs.\nHiding the panel does not close or delete files."
+tl = "Ipinapakita o itinatago ang workspace at file panel.\nGamitin ito para magbukas ng file, tingnan ang proyekto, at lumipat ng tab.\nHindi isinasara o binubura ng pagtatago ng panel ang mga file."
+ru = "Pokazyvaet ili skryvaet panel workspace i faylov.\nPozvolyaet otkryvat fayly, smotret strukturu proekta i menyat vkladki.\nSkrytie paneli ne zakryvaet i ne udalyaet fayly."
+es = "Muestra u oculta el panel del workspace y los archivos.\nPermite abrir archivos, revisar el proyecto y cambiar de pestaña.\nOcultar el panel no cierra ni elimina archivos."
+
+[button.info.action.xed.portal]
+id = "Membuka Developer Portal dengan dokumentasi dan perintah bawaan.\nMembantu menjalankan pawncc dan alat pengembangan yang tersedia di portal.\nPortal bukan shell Android; hanya perintah yang didukung yang dapat dijalankan."
+en = "Opens the Developer Portal with built-in docs and commands.\nUse it to run pawncc and the development tools provided there.\nThe portal is not an Android shell; only supported commands can run."
+tl = "Binubuksan ang Developer Portal na may docs at built-in commands.\nGamitin ito para patakbuhin ang pawncc at mga tool na naroon.\nHindi ito Android shell; mga suportadong command lang ang maaaring patakbuhin."
+ru = "Otkryvaet Developer Portal so vstroennoy dokumentatsiey i komandami.\nPozvolyaet zapuskat pawncc i dostupnye instrumenty razrabotki.\nPortal ne yavlyaetsya obolochkoy Android; rabotayut tolko podderzhivaemye komandy."
+es = "Abre el Developer Portal con documentacion y comandos integrados.\nPermite ejecutar pawncc y las herramientas disponibles en el portal.\nNo es una shell de Android: solo se ejecutan comandos compatibles."
 
 [editor.jump.shadow.line]
 id = "nomor baris"

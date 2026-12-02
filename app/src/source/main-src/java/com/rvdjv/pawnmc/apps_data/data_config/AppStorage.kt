@@ -3,6 +3,7 @@ package com.rvdjv.pawnmc.apps_data.data_config
 import android.content.Context
 import android.os.Environment
 import java.io.File
+import java.io.IOException
 
 /**
  * Every path PawnMC keeps for the user, in one place.
@@ -34,6 +35,37 @@ internal object AppStorage {
             } ?: return null
         val root = java.io.File(documents, PUBLIC_DIR_NAME)
         return runCatching { root.ensureDir() }.getOrNull()?.takeIf { it.isDirectory }
+    }
+
+    /** Marker that suppresses button-help dialogs: `Documents/PawnMC/_disnotify`. */
+    fun disnotifyMarker(context: Context): File? =
+        documentsRoot(context)?.let { File(it, "_disnotify") }
+
+    /** Toggle button-help notifications and return the new disabled state. */
+    @Synchronized
+    @Throws(IOException::class)
+    fun toggleButtonHelpNotifications(context: Context): Boolean {
+        return toggleButtonHelpNotificationsAtRoot(documentsRoot(context))
+    }
+
+    @Synchronized
+    @Throws(IOException::class)
+    internal fun toggleButtonHelpNotificationsAtRoot(pawnMcRoot: File?): Boolean {
+        val marker = pawnMcRoot?.let { File(it, "_disnotify") }
+            ?: throw IOException("Documents/PawnMC is not available for the _disnotify marker.")
+        if (marker.exists()) {
+            if (!marker.isFile) {
+                throw IOException("The _disnotify marker exists but is not a file.")
+            }
+            if (!marker.delete()) {
+                throw IOException("Could not remove the _disnotify marker.")
+            }
+            return false
+        }
+        if (!marker.createNewFile() && !marker.isFile) {
+            throw IOException("Could not create the _disnotify marker.")
+        }
+        return true
     }
 
     /** Keeps one public marker with only the version currently installed. */

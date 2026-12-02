@@ -76,9 +76,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.rvdjv.pawnmc.apps_data.data_compiler.Compiler
+import com.rvdjv.pawnmc.apps_data.data_config.AppStorage
 import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
 import com.rvdjv.pawnmc.apps_data.data_logging._log_export
 import com.rvdjv.pawnmc.user_interface._Icons
+import com.rvdjv.pawnmc.user_interface.common.buttonInfoAction
 import kotlinx.coroutines.launch
 import java.io.File
 import kotlin.math.roundToInt
@@ -319,7 +321,7 @@ internal fun DeveloperPortal(
                         MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
                     }
                     IconButton(
-                        onClick = {
+                        onClick = buttonInfoAction("portal.download", text("terminal.download")) {
                             val logText = buildLogText()
                             if (logText == null) {
                                 Toast.makeText(context, text("terminal.log.empty"), Toast.LENGTH_SHORT).show()
@@ -346,7 +348,7 @@ internal fun DeveloperPortal(
                         )
                     }
                     IconButton(
-                        onClick = {
+                        onClick = buttonInfoAction("portal.copy", text("terminal.copy")) {
                             val logText = buildLogText()
                             if (logText == null) {
                                 Toast.makeText(context, text("terminal.log.empty"), Toast.LENGTH_SHORT).show()
@@ -369,7 +371,10 @@ internal fun DeveloperPortal(
                     // cross, forcing the card over the whole canvas so every floating
                     // control of the host disappears while it is on.
                     IconButton(
-                        onClick = { isExpanded = !isExpanded },
+                        onClick = buttonInfoAction(
+                            "portal.expand",
+                            if (isExpanded) text("terminal.expand.off") else text("terminal.expand.on")
+                        ) { isExpanded = !isExpanded },
                         modifier = Modifier.size(40.dp).testTag("developer_portal_expand")
                     ) {
                         Icon(
@@ -382,7 +387,10 @@ internal fun DeveloperPortal(
                             }
                         )
                     }
-                    IconButton(onClick = onClose, modifier = Modifier.size(40.dp)) {
+                    IconButton(
+                        onClick = buttonInfoAction("portal.close", text("terminal.close"), onClose),
+                        modifier = Modifier.size(40.dp)
+                    ) {
                         Icon(Icons.Filled.Close, contentDescription = text("terminal.close"))
                     }
                 }
@@ -486,7 +494,10 @@ internal fun DeveloperPortal(
                                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                                 keyboardActions = KeyboardActions(onSend = { submit() })
                             )
-                            IconButton(onClick = { submit() }, enabled = !isRunning && input.isNotBlank()) {
+                            IconButton(
+                                onClick = buttonInfoAction("portal.run", text("terminal.run")) { submit() },
+                                enabled = !isRunning && input.isNotBlank()
+                            ) {
                                 Icon(Icons.AutoMirrored.Filled.Send, contentDescription = text("terminal.run"))
                             }
                         }
@@ -582,6 +593,22 @@ private suspend fun executeCommand(
         "deviceinfo" -> deviceInfoCommand()
         "version" -> versionCommand(context, selectedVersion)
         "github" -> PortalCommandResult("https://github.com/novusr/PawnMC")
+        "disnotify" -> {
+            try {
+                val disabled = AppStorage.toggleButtonHelpNotifications(context)
+                PortalCommandResult(
+                    text(if (disabled) "terminal.disnotify.enabled" else "terminal.disnotify.disabled")
+                )
+            } catch (error: java.io.IOException) {
+                PortalCommandResult(
+                    text("terminal.disnotify.failed").replace("{error}", error.message.orEmpty())
+                )
+            } catch (error: SecurityException) {
+                PortalCommandResult(
+                    text("terminal.disnotify.failed").replace("{error}", error.message.orEmpty())
+                )
+            }
+        }
         else -> unknownCommand(command, text)
     }
 }

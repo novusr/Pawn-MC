@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.rvdjv.pawnmc.user_interface.common.buttonInfoAction
 
 /** What the floating top-right tool panel does. */
 enum class ToolPanelMode {
@@ -78,7 +79,7 @@ fun ToolPanel(
                     modifier = Modifier.weight(1f)
                 )
                 IconButton(
-                    onClick = onClose,
+                    onClick = buttonInfoAction("xed.tool_panel.close", "Close panel", onClose),
                     modifier = Modifier.testTag("tool_panel_close")
                 ) {
                     Icon(Icons.Filled.Close, contentDescription = "Close panel")
@@ -115,18 +116,21 @@ fun ToolPanel(
                     .padding(top = 8.dp)
             ) {
                 if (onRunSecondary != null) {
-                    TextButton(onClick = onRunSecondary, enabled = !isBusy && find.isNotEmpty()) {
+                    TextButton(
+                        onClick = buttonInfoAction("xed.replace", "Replace first match", onRunSecondary),
+                        enabled = !isBusy && find.isNotEmpty()
+                    ) {
                         Text("Replace First")
                     }
                 }
                 TextButton(
-                    onClick = onClose,
+                    onClick = buttonInfoAction("xed.tool_panel.cancel", "Cancel", onClose),
                     modifier = Modifier.width(72.dp)
                 ) {
                     Text("Cancel")
                 }
                 Button(
-                    onClick = onRun,
+                    onClick = buttonInfoAction("xed.search", primaryLabel, onRun),
                     enabled = !isBusy && find.isNotEmpty()
                 ) {
                     Text(if (isBusy) "Working..." else primaryLabel)

@@ -77,6 +77,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ContentCopy
 import com.rvdjv.pawnmc.user_interface._Icons
+import com.rvdjv.pawnmc.user_interface.common.buttonInfoAction
 import java.io.File
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt/** Minimum height of a touch target in the panel, per the accessibility guidance. */
@@ -436,7 +437,7 @@ private fun OutputHeaderRow(
         SectionLabelInline("Output")
         Spacer(modifier = Modifier.weight(1f))
         WorkspaceActionIconButton(
-            onClick = {
+            onClick = buttonInfoAction("main.cancel_compile", "Cancel compilation") {
                 onBeforeAction()
                 onCancelCompile()
             },
@@ -448,7 +449,7 @@ private fun OutputHeaderRow(
         )
         // Shortcut to the editor's "Jump to Line" action.
         WorkspaceActionIconButton(
-            onClick = {
+            onClick = buttonInfoAction("xed.jump_line", "Jump to line") {
                 onBeforeAction()
                 onJumpClick()
             },
@@ -462,13 +463,13 @@ private fun OutputHeaderRow(
             }
         )
         WorkspaceActionIconButton(
-            onClick = {
+            onClick = buttonInfoAction("main.download_output", "Download output log") {
                 onBeforeAction()
                 if (outputText.isBlank()) {
                     Toast.makeText(
                         context, "Output is empty", Toast.LENGTH_SHORT
                     ).show()
-                    return@WorkspaceActionIconButton
+                    return@buttonInfoAction
                 }
                 val info = _log_export.HeaderInfo(
                     compilerVersion = ContentConfig.getInstance(context).n_compiler_version.label,
@@ -490,7 +491,7 @@ private fun OutputHeaderRow(
             enabled = !isCompiling,
         )
         WorkspaceActionIconButton(
-            onClick = {
+            onClick = buttonInfoAction("main.copy_output", "Copy output") {
                 onBeforeAction()
                 val clipboard =
                     context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
@@ -596,10 +597,13 @@ private fun WorkspaceSwitcherRow(
                         },
                         shape = RoundedCornerShape(10.dp)
                     )
-                    .clickable {
+                    .clickable(onClick = buttonInfoAction(
+                        "workspace.activate.${workspace.root.name}",
+                        "Switch to ${workspace.root.name}"
+                    ) {
                         onBeforeAction()
                         session.activateWorkspace(workspace)
-                    }
+                    })
                     .padding(horizontal = 8.dp, vertical = 4.dp)
             ) {
                 Icon(
@@ -634,7 +638,7 @@ private fun WorkspaceSwitcherRow(
                     }
                 )
                 IconButton(
-                    onClick = {
+                    onClick = buttonInfoAction("workspace.close", "Close workspace ${workspace.name}") {
                         onBeforeAction()
                         session.closeWorkspace(workspace)
                     },
@@ -723,7 +727,9 @@ private fun SectionHeader(
                 .weight(1f)
                 .then(
                     if (title == "Share a folder") {
-                        Modifier.clickable(onClick = onOpenFolder)
+                        Modifier.clickable(
+                            onClick = buttonInfoAction("workspace.open_folder", "Open workspace folder", onOpenFolder)
+                        )
                     } else {
                         Modifier
                     }
@@ -745,7 +751,10 @@ private fun SectionHeader(
             )
         }
         }
-        IconButton(onClick = onToggleExpand, modifier = Modifier.size(32.dp).testTag("workspace_panel_expand")) {
+        IconButton(
+            onClick = buttonInfoAction("workspace.expand", "Expand workspace panel", onToggleExpand),
+            modifier = Modifier.size(32.dp).testTag("workspace_panel_expand")
+        ) {
             Icon(
                 imageVector = _Icons.ExpandGlass,
                 contentDescription = if (isExpanded) "Collapse workspace panel" else "Expand workspace panel",
@@ -757,7 +766,10 @@ private fun SectionHeader(
                 modifier = Modifier.size(16.dp)
             )
         }
-        IconButton(onClick = onOpenFolder, modifier = Modifier.size(32.dp)) {
+        IconButton(
+            onClick = buttonInfoAction("workspace.open_folder", "Open workspace folder", onOpenFolder),
+            modifier = Modifier.size(32.dp)
+        ) {
             Icon(
                 imageVector = _Icons.FolderRectOpen,
                 contentDescription = "Open workspace folder",
@@ -765,7 +777,10 @@ private fun SectionHeader(
                 modifier = Modifier.size(16.dp)
             )
         }
-        IconButton(onClick = onClose, modifier = Modifier.size(32.dp)) {
+        IconButton(
+            onClick = buttonInfoAction("workspace.close", "Close workspace", onClose),
+            modifier = Modifier.size(32.dp)
+        ) {
             Icon(
                 imageVector = Icons.Filled.Close,
                 contentDescription = "Close workspace panel",
@@ -826,7 +841,7 @@ private fun OpenEditorRow(
             .background(
                 color = if (isActive) MaterialTheme.colorScheme.surfaceContainerHighest else Color.Transparent
             )
-            .clickable(onClick = onSelect)
+            .clickable(onClick = buttonInfoAction("workspace.open_file", "Open file", onSelect))
             .padding(start = 12.dp, end = 4.dp)
     ) {
         documentIcon(name.substringAfterLast('.', ""))
@@ -860,7 +875,10 @@ private fun OpenEditorRow(
             )
         }
 
-        IconButton(onClick = onClose, modifier = Modifier.size(32.dp)) {
+        IconButton(
+            onClick = buttonInfoAction("workspace.close", "Close workspace", onClose),
+            modifier = Modifier.size(32.dp)
+        ) {
             Icon(
                 imageVector = Icons.Filled.Close,
                 contentDescription = "Close $name",
@@ -885,7 +903,7 @@ private fun FolderRow(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = PanelRowMinHeight)
-            .clickable(onClick = onToggle)
+            .clickable(onClick = buttonInfoAction("workspace.toggle_folder", "Expand or collapse folder", onToggle))
             .padding(start = (4 + depth * 12).dp, end = 8.dp)
     ) {
         // The chevron rotates instead of swapping glyphs, so whether a directory is
@@ -938,7 +956,7 @@ private fun CreateEntryMenu(
     var expanded by remember(directory) { mutableStateOf(false) }
     Box {
         IconButton(
-            onClick = {
+            onClick = buttonInfoAction("workspace.create_menu.${directory.absolutePath}", "Create file or folder in ${directory.name}") {
                 onBeforeOpen()
                 expanded = true
             },
@@ -958,14 +976,14 @@ private fun CreateEntryMenu(
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(
                 text = { Text(if (isIndonesian) "File baru" else "New file") },
-                onClick = {
+                onClick = buttonInfoAction("workspace.create_file", if (isIndonesian) "File baru" else "New file") {
                     expanded = false
                     onCreateFile()
                 }
             )
             DropdownMenuItem(
                 text = { Text(if (isIndonesian) "Folder baru" else "New folder") },
-                onClick = {
+                onClick = buttonInfoAction("workspace.create_folder", if (isIndonesian) "Folder baru" else "New folder") {
                     expanded = false
                     onCreateFolder()
                 }
@@ -990,7 +1008,7 @@ private fun FileRow(
             .background(
                 color = if (isActive) MaterialTheme.colorScheme.surfaceContainerHighest else Color.Transparent
             )
-            .clickable(onClick = onOpen)
+            .clickable(onClick = buttonInfoAction("workspace.open_file", "Open file", onOpen))
             .padding(start = (26 + depth * 12).dp, end = 8.dp)
     ) {
         documentIcon(node.file.extension)
@@ -1023,7 +1041,7 @@ private fun SearchHitRow(hit: WorkspaceSearchHit, onOpen: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = PanelRowMinHeight)
-            .clickable(onClick = onOpen)
+            .clickable(onClick = buttonInfoAction("workspace.open_folder", "Open folder", onOpen))
             .padding(horizontal = 12.dp, vertical = 4.dp)
     ) {
         Text(

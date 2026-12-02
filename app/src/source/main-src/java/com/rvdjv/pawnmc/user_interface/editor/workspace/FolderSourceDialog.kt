@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
+import com.rvdjv.pawnmc.user_interface.common.buttonInfoAction
 import com.rvdjv.pawnmc.user_interface.filebrowser.FileBrowserMode
 import com.rvdjv.pawnmc.user_interface.filebrowser.FileBrowserDialog
 import java.io.File
@@ -184,12 +185,12 @@ fun IncludePathInfoDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onBrowse) {
+            TextButton(onClick = buttonInfoAction("workspace.open_folder", "Open folder picker", onBrowse)) {
                 Text(text("settings.include.info.browse", "Open folder picker"))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(onClick = buttonInfoAction("workspace.folder_source.close", "Close", onDismiss)) {
                 Text(text("settings.dialog.close", "Close"))
             }
         }

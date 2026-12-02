@@ -15,7 +15,7 @@ internal object PortalCommandParser {
     /** Every command the portal dispatches. */
     val commandNames = listOf(
         "help", "docs", "pawncc", "switch", "clear", "ls",
-        "whoami", "time", "date", "which", "deviceinfo", "version", "github"
+        "whoami", "time", "date", "which", "deviceinfo", "version", "github", "disnotify"
     )
 
     /** True when the console command can be executed without launching an external process. */

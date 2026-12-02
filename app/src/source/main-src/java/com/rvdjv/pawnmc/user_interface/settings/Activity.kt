@@ -12,6 +12,7 @@ import com.rvdjv.pawnmc.apps_data.data_compiler.Explanations
 import com.rvdjv.pawnmc.apps_data.data_config.AppLocalization
 import com.rvdjv.pawnmc.apps_data.data_update.UpdateManager
 import com.rvdjv.pawnmc.user_interface.main.SettingsTarget
+import com.rvdjv.pawnmc.user_interface.common.ButtonInfoHost
 import com.rvdjv.pawnmc.user_interface.theme.PawnMCTheme
 import com.rvdjv.pawnmc.user_interface.theme.resolveDarkTheme
 
@@ -61,15 +62,17 @@ class SettingsActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             PawnMCTheme(darkTheme = resolveDarkTheme(viewModel.n_app_theme)) {
-                SettingsScreen(
-                    viewModel = viewModel,
-                    onNavigateBack = { finish() },
-                    onRestartRequested = { queueCompilerSwitchAndRestart() },
-                    // Only the name travels in the intent; an unknown one resolves to
-                    // `null` and the screen simply opens at the top.
-                    focusTarget = intent.getStringExtra(EXTRA_FOCUS_TARGET)
-                        ?.let { name -> SettingsTarget.entries.firstOrNull { it.name == name } }
-                )
+                ButtonInfoHost(this@SettingsActivity, viewModel.n_app_language) {
+                    SettingsScreen(
+                        viewModel = viewModel,
+                        onNavigateBack = { finish() },
+                        onRestartRequested = { queueCompilerSwitchAndRestart() },
+                        // Only the name travels in the intent; an unknown one resolves to
+                        // `null` and the screen simply opens at the top.
+                        focusTarget = intent.getStringExtra(EXTRA_FOCUS_TARGET)
+                            ?.let { name -> SettingsTarget.entries.firstOrNull { it.name == name } }
+                    )
+                }
             }
         }
     }

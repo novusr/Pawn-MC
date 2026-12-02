@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.rvdjv.pawnmc.apps_data.data_config.AppLocalization
 import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
+import com.rvdjv.pawnmc.user_interface.common.buttonInfoAction
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -325,7 +326,7 @@ fun FolderPickerSourceDialog(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 TextButton(
-                    onClick = {
+                    onClick = buttonInfoAction("folder_picker.system", "System picker (Open with)") {
                         onDismiss()
                         onSystemPicker()
                     },
@@ -334,7 +335,7 @@ fun FolderPickerSourceDialog(
                     Text("System picker (Open with)")
                 }
                 TextButton(
-                    onClick = {
+                    onClick = buttonInfoAction("folder_picker.builtin", "Browse inside PawnMC") {
                         onDismiss()
                         onBuiltInPicker()
                     },
@@ -346,7 +347,7 @@ fun FolderPickerSourceDialog(
         },
         confirmButton = {},
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = buttonInfoAction("workspace.folder_picker.cancel", "Cancel", onDismiss)) { Text("Cancel") }
         }
     )
 }

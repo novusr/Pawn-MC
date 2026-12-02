@@ -111,6 +111,7 @@ import com.rvdjv.pawnmc.user_interface.editor.workspace.buildFolderPickerIntentA
 import com.rvdjv.pawnmc.user_interface.editor.workspace.resolveTreeToFile
 import com.rvdjv.pawnmc.user_interface.common.ScrollStateVerticalScrollbar
 import com.rvdjv.pawnmc.user_interface.common.lineCountOf
+import com.rvdjv.pawnmc.user_interface.common.buttonInfoAction
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -508,7 +509,10 @@ fun SettingsScreen(
             val atBottom = settingsScrollState.isScrollInProgress.not() &&
                 settingsScrollState.canScrollForward.not()
             SmallFloatingActionButton(
-                onClick = {
+                onClick = buttonInfoAction(
+                    "settings.scroll",
+                    if (atBottom) "Back to the top" else "Go to the bottom"
+                ) {
                     fabScope.launch {
                         if (atBottom) {
                             // Already resting at the very bottom: the trip home is
@@ -551,7 +555,9 @@ fun SettingsScreen(
             MediumTopAppBar(
                 title = { Text(localizer.get("settings.title", appLanguage, "Settings")) },
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
+                    IconButton(
+                        onClick = buttonInfoAction("navigation.back", localizer.get("settings.back", appLanguage, "Back"), onNavigateBack)
+                    ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = localizer.get("settings.back", appLanguage, "Back")
@@ -993,26 +999,26 @@ fun SettingsScreen(
                         localizer.get("settings.updates.check", appLanguage, "Check for updates")
                     }
                     TextButton(
-                        onClick = {
+                        onClick = buttonInfoAction("settings.update", updateButtonText) {
                             if (updateReady) {
                                 if (releaseNotesMarkdown.isNotBlank()) {
                                     showReleaseNotesDialog = true
-                                    return@TextButton
+                                    return@buttonInfoAction
                                 }
 
                                 if (downloadedApk == null || downloadedApk?.isFile != true) {
                                     refreshUpdateStatus()
-                                    return@TextButton
+                                    return@buttonInfoAction
                                 }
                                 if (!updateManager.canRequestUnknownSources()) {
                                     pendingInstallAfterPermission = true
                                     updateCheckOnResume = true
                                     val unknownSources = updateManager.buildUnknownSourcesIntent()
                                     permissionLauncher.launch(unknownSources)
-                                    return@TextButton
+                                    return@buttonInfoAction
                                 }
 
-                                val packageFile = downloadedApk ?: return@TextButton
+                                val packageFile = downloadedApk ?: return@buttonInfoAction
                                 coroutineScope.launch {
                                     runCatching {
                                         val apkFile = withContext(Dispatchers.IO) {
@@ -1025,7 +1031,7 @@ fun SettingsScreen(
                                         updateReady = false
                                     }
                                 }
-                                return@TextButton
+                                return@buttonInfoAction
                             }
 
                             if (!isCheckingUpdates) {
@@ -1045,28 +1051,31 @@ fun SettingsScreen(
                     // offers the installer, so the user can refresh the installation
                     // or simulate a clean update at any time.
                     TextButton(
-                        onClick = {
-                            if (isCheckingUpdates) return@TextButton
+                        onClick = buttonInfoAction(
+                            "settings.force_reinstall",
+                            localizer.get("settings.updates.force", appLanguage, "Force reinstall from latest release")
+                        ) {
+                            if (isCheckingUpdates) return@buttonInfoAction
                             if (updateReady) {
                                 // The forced download already landed: install it
                                 // through the same permission-aware path as the
                                 // primary update button.
                                 if (releaseNotesMarkdown.isNotBlank()) {
                                     showReleaseNotesDialog = true
-                                    return@TextButton
+                                    return@buttonInfoAction
                                 }
                                 if (downloadedApk == null || downloadedApk?.isFile != true) {
                                     forceReinstall = true
                                     refreshUpdateStatus()
-                                    return@TextButton
+                                    return@buttonInfoAction
                                 }
                                 if (!updateManager.canRequestUnknownSources()) {
                                     pendingInstallAfterPermission = true
                                     updateCheckOnResume = true
                                     permissionLauncher.launch(updateManager.buildUnknownSourcesIntent())
-                                    return@TextButton
+                                    return@buttonInfoAction
                                 }
-                                val packageFile = downloadedApk ?: return@TextButton
+                                val packageFile = downloadedApk ?: return@buttonInfoAction
                                 coroutineScope.launch {
                                     runCatching {
                                         val apkFile = withContext(Dispatchers.IO) {
@@ -1079,7 +1088,7 @@ fun SettingsScreen(
                                         updateReady = false
                                     }
                                 }
-                                return@TextButton
+                                return@buttonInfoAction
                             }
                             forceReinstall = true
                             refreshUpdateStatus()
@@ -1388,21 +1397,21 @@ fun SettingsScreen(
             },
             confirmButton = {
                 TextButton(
-                    onClick = {
+                    onClick = buttonInfoAction("settings.install_update", "Install update") {
                         showReleaseNotesDialog = false
                         if (downloadedApk == null || downloadedApk?.isFile != true) {
                             refreshUpdateStatus()
-                            return@TextButton
+                            return@buttonInfoAction
                         }
                         if (!updateManager.canRequestUnknownSources()) {
                             pendingInstallAfterPermission = true
                             updateCheckOnResume = true
                             val unknownSources = updateManager.buildUnknownSourcesIntent()
                             permissionLauncher.launch(unknownSources)
-                            return@TextButton
+                            return@buttonInfoAction
                         }
 
-                        val packageFile = downloadedApk ?: return@TextButton
+                        val packageFile = downloadedApk ?: return@buttonInfoAction
                         coroutineScope.launch {
                             runCatching {
                                 val apkFile = withContext(Dispatchers.IO) {
@@ -1421,7 +1430,7 @@ fun SettingsScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showReleaseNotesDialog = false }) {
+                TextButton(onClick = buttonInfoAction("settings.update_notes.close", "Close update notes") { showReleaseNotesDialog = false }) {
                     Text(localizer.get("settings.close", appLanguage, "Close"))
                 }
             }
@@ -1461,7 +1470,7 @@ fun SettingsScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showThemeDialog = false }) {
+                TextButton(onClick = buttonInfoAction("settings.theme.close", "Close theme selection") { showThemeDialog = false }) {
                     Text(localizer.get("settings.close", appLanguage, "Close"))
                 }
             }
@@ -1495,7 +1504,7 @@ fun SettingsScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showLanguageDialog = false }) {
+                TextButton(onClick = buttonInfoAction("settings.language.close", "Close language selection") { showLanguageDialog = false }) {
                     Text(localizer.get("settings.close", appLanguage, "Close"))
                 }
             }
@@ -1544,7 +1553,7 @@ fun SettingsScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showAutoCloseDialog = false }) {
+                TextButton(onClick = buttonInfoAction("settings.autoclose.close", "Close auto-close settings") { showAutoCloseDialog = false }) {
                     Text(localizer.get("settings.close", appLanguage, "Close"))
                 }
             }
@@ -1567,7 +1576,7 @@ fun SettingsScreen(
             },
             confirmButton = {
                 TextButton(
-                    onClick = {
+                    onClick = buttonInfoAction("settings.restart", "Restart now") {
                         showRestartDialog = false
                         // `onRestartRequested` writes the pending compiler
                         // switch (version + forced/auto) to a temporary file,
@@ -1581,7 +1590,7 @@ fun SettingsScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showRestartDialog = false }) {
+                TextButton(onClick = buttonInfoAction("settings.restart.later", "Later") { showRestartDialog = false }) {
                     Text("Later")
                 }
             }
@@ -1606,7 +1615,7 @@ fun SettingsScreen(
             },
             confirmButton = {
                 TextButton(
-                    onClick = {
+                    onClick = buttonInfoAction("settings.restart", "Restart now") {
                         showManualRestartDialog = false
                         onRestartRequested()
                     }
@@ -1615,7 +1624,7 @@ fun SettingsScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showManualRestartDialog = false }) {
+                TextButton(onClick = buttonInfoAction("settings.manual_restart.cancel", "Cancel") { showManualRestartDialog = false }) {
                     Text(localizer.get("settings.cancel", appLanguage, "Cancel"))
                 }
             }
@@ -1659,7 +1668,7 @@ fun SettingsScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showVersionDialog = false }) {
+                TextButton(onClick = buttonInfoAction("settings.compiler.cancel", "Cancel") { showVersionDialog = false }) {
                     Text("Cancel")
                 }
             }
@@ -1789,7 +1798,13 @@ fun CompilerVersionRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(
+                onClick = buttonInfoAction(
+                    "settings.compiler_version",
+                    title,
+                    onClick
+                )
+            )
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -1816,7 +1831,9 @@ fun CompilerVersionRow(
         }
 
         TextButton(
-            onClick = { onToggleForced(!forced) },
+            onClick = buttonInfoAction("settings.toggle_compiler_mode", "Set compiler mode") {
+                onToggleForced(!forced)
+            },
             modifier = Modifier.padding(start = 8.dp)
         ) {
             Text(if (forced) "Set Auto" else "Set Forced")
@@ -1904,13 +1921,13 @@ fun RadioButtonRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(onClick = buttonInfoAction("settings.option.$text", text, onClick))
             .padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         RadioButton(
             selected = selected,
-            onClick = onClick
+            onClick = buttonInfoAction("settings.option.$text", text, onClick)
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
@@ -1929,10 +1946,13 @@ fun SwitchRow(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val toggleAction = buttonInfoAction("settings.toggle.$title", title) {
+        onCheckedChange(!checked)
+    }
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable { onCheckedChange(!checked) }
+            .clickable(onClick = toggleAction)
             .padding(horizontal = 16.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -1953,7 +1973,7 @@ fun SwitchRow(
         Spacer(modifier = Modifier.width(16.dp))
         Switch(
             checked = checked,
-            onCheckedChange = onCheckedChange
+            onCheckedChange = { toggleAction() }
         )
     }
 }
@@ -1968,7 +1988,7 @@ fun ActionRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(onClick = buttonInfoAction("settings.action.$text", text, onClick))
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -1997,7 +2017,7 @@ fun PathRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(onClick = buttonInfoAction("settings.include.$path", "Open include path", onClick))
             .padding(horizontal = 16.dp, vertical = 1.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -2016,7 +2036,9 @@ fun PathRow(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
-        IconButton(onClick = onRemoveClick) {
+        IconButton(
+            onClick = buttonInfoAction("settings.remove_include.$path", "Remove include path", onRemoveClick)
+        ) {
             Icon(
                 imageVector = Icons.Default.Close,
                 contentDescription = "Remove",
@@ -2037,7 +2059,7 @@ fun NavigationRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(onClick = buttonInfoAction("settings.navigation.$title", title, onClick))
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

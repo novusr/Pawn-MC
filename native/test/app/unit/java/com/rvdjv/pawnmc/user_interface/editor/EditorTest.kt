@@ -589,7 +589,7 @@ class EditorTest {
 
     @Test
     fun `portal treats the extended commands as available and names near misses`() {
-        listOf("ls", "whoami", "time", "date", "which pawncc", "deviceinfo", "version", "github")
+        listOf("ls", "whoami", "time", "date", "which pawncc", "deviceinfo", "version", "github", "disnotify")
             .forEach { assertTrue("$it should be recognized", PortalCommandParser.isKnownCommand(it)) }
         assertFalse(PortalCommandParser.isKnownCommand("lsfoo"))
         assertTrue("lss should point at ls", "ls" in PortalCommandParser.nearMisses("lss"))

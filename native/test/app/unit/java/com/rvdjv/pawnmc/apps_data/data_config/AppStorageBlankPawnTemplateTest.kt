@@ -17,6 +17,7 @@ class AppStorageBlankPawnTemplateTest {
     @After
     fun tearDown() {
         AppStorage.sharedStorageRootOverride = null
+        AppStorage.documentsRootOverride = null
     }
 
     @Test
@@ -37,5 +38,15 @@ class AppStorageBlankPawnTemplateTest {
                 File(sharedStorage, "PawnMC/workspace/blank.pwn").path
             )
         )
+    }
+
+    @Test
+    fun `disnotify marker toggles button help on and off in Documents PawnMC`() {
+        val pawnMcRoot = temporaryFolder.newFolder("documents").resolve("PawnMC")
+
+        assertTrue(AppStorage.toggleButtonHelpNotificationsAtRoot(pawnMcRoot.apply { mkdirs() }))
+        assertTrue(File(pawnMcRoot, "_disnotify").isFile)
+        assertFalse(AppStorage.toggleButtonHelpNotificationsAtRoot(pawnMcRoot))
+        assertFalse(File(pawnMcRoot, "_disnotify").exists())
     }
 }

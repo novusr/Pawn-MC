@@ -1,0 +1,153 @@
+package com.rvdjv.pawnmc.user_interface.common
+
+import android.content.Context
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.rvdjv.pawnmc.apps_data.data_config.AppLocalization
+import com.rvdjv.pawnmc.apps_data.data_config.AppStorage
+import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
+
+private data class ButtonHelp(
+    val id: String,
+    val label: String,
+    val action: () -> Unit
+)
+
+private object ButtonInfoSession {
+    val acknowledged = mutableSetOf<String>()
+}
+
+private val LocalButtonInfoController =
+    staticCompositionLocalOf<ButtonInfoController?> { null }
+
+@Composable
+internal fun ButtonInfoHost(
+    context: Context,
+    language: ContentConfig.AppLanguage,
+    content: @Composable () -> Unit
+) {
+    val localizer = remember(context) { AppLocalization.shared(context) }
+    val controller = remember(context, localizer) {
+        ButtonInfoController(context, localizer, language)
+    }
+    controller.language = language
+    CompositionLocalProvider(LocalButtonInfoController provides controller) {
+        content()
+    }
+    controller.Dialog()
+}
+
+@Composable
+internal fun buttonInfoAction(
+    id: String,
+    label: String = id.replace('-', ' ').replaceFirstChar(Char::uppercase),
+    action: () -> Unit
+): () -> Unit {
+    val controller = LocalButtonInfoController.current
+    return remember(controller, id, label, action) {
+        { controller?.onClick(id, label, action) ?: action() }
+    }
+}
+
+private class ButtonInfoController(
+    private val context: Context,
+    private val localizer: AppLocalization,
+    language: ContentConfig.AppLanguage
+) {
+    var language by mutableStateOf(language)
+    private var pending by mutableStateOf<ButtonHelp?>(null)
+
+    fun onClick(id: String, label: String, action: () -> Unit) {
+        val disabled = AppStorage.disnotifyMarker(context)?.isFile == true
+        if (disabled || id in ButtonInfoSession.acknowledged) {
+            action()
+        } else {
+            pending = ButtonHelp(id, label, action)
+        }
+    }
+
+    @Composable
+    fun Dialog() {
+        val help = pending ?: return
+        val details = localizer.get(
+            "button.info.action.${help.id}",
+            language,
+            localizer.get("button.info.generic.details", language, "")
+        ).replace("{action}", help.label).split('\n', limit = 3)
+        val information = details.getOrNull(0).orEmpty().ifBlank { help.label }
+        val benefit = details.getOrNull(1).orEmpty()
+        val disclaimer = details.getOrNull(2).orEmpty()
+
+        AlertDialog(
+            onDismissRequest = {
+                ButtonInfoSession.acknowledged += help.id
+                pending = null
+            },
+            title = {
+                Text(help.label)
+            },
+            text = {
+                androidx.compose.foundation.layout.Column {
+                    InfoSection(
+                        localizer.get("button.info.information.label", language, "What it does"),
+                        information
+                    )
+                    InfoSection(
+                        localizer.get("button.info.benefit.label", language, "Why use it"),
+                        benefit
+                    )
+                    InfoSection(
+                        localizer.get("button.info.disclaimer.label", language, "Note"),
+                        disclaimer
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        ButtonInfoSession.acknowledged += help.id
+                        pending = null
+                        help.action()
+                    }
+                ) {
+                    Text(localizer.get("button.info.continue", language, "Continue"))
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        ButtonInfoSession.acknowledged += help.id
+                        pending = null
+                    }
+                ) {
+                    Text(localizer.get("button.info.close", language, "Close"))
+                }
+            },
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        )
+    }
+
+    @Composable
+    private fun InfoSection(label: String, value: String) {
+        if (value.isBlank()) return
+        androidx.compose.foundation.layout.Column {
+            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.height(2.dp))
+            Text(value, style = MaterialTheme.typography.bodySmall)
+            Spacer(Modifier.height(8.dp))
+        }
+    }
+}

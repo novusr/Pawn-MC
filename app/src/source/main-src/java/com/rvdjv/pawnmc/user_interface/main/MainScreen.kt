@@ -105,6 +105,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.rvdjv.pawnmc.apps_data.data_config.AppLocalization
 import com.rvdjv.pawnmc.apps_data.data_config.AppStorage
 import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
+import com.rvdjv.pawnmc.user_interface.common.buttonInfoAction
 import com.rvdjv.pawnmc.apps_data.data_compiler.AmxArchive
 import com.rvdjv.pawnmc.apps_data.data_runtime.PocketSampGateway
 import com.rvdjv.pawnmc.BuildConfig
@@ -543,7 +544,7 @@ fun MainScreen(
             },
             confirmButton = {
                 TextButton(
-                    onClick = {
+                    onClick = buttonInfoAction("main.grant_storage_permission", "Grant access") {
                         showPermissionDialog = false
                         requestStoragePermission(
                             context = context,
@@ -556,7 +557,11 @@ fun MainScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showPermissionDialog = false }) {
+                TextButton(
+                    onClick = buttonInfoAction("main.dismiss_permission_dialog", "Not now") {
+                        showPermissionDialog = false
+                    }
+                ) {
                     Text(localizer.get("main.perm.grand.later", appLanguage, "Not now"))
                 }
             }
@@ -623,7 +628,7 @@ fun MainScreen(
                     viewModel.archiveableAmxOutput != null &&
                     !isAmxArchiveFlowActive
                 SmallFloatingActionButton(
-                    onClick = {
+                    onClick = buttonInfoAction("main.archive_amx", "Archive compiled AMX") {
                         if (canArchiveAmx) archiveCompiledAmx()
                     },
                     modifier = Modifier.semantics {
@@ -654,7 +659,9 @@ fun MainScreen(
                  */
                 val isCompiling = viewModel.isCompiling
                 SmallFloatingActionButton(
-                    onClick = { viewModel.cancelCompile() },
+                    onClick = buttonInfoAction("main.cancel_compile", "Cancel compilation") {
+                        viewModel.cancelCompile()
+                    },
                     containerColor = if (isCompiling) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.surfaceContainerHighest,
                     contentColor = if (isCompiling) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onSurfaceVariant
                 ) {
@@ -673,7 +680,10 @@ fun MainScreen(
                 val atBottom = listState.isScrollInProgress.not() &&
                     listState.canScrollForward.not()
                 SmallFloatingActionButton(
-                    onClick = {
+                    onClick = buttonInfoAction(
+                        "main.scroll_to_guide",
+                        if (atBottom) "Back to the top" else "Go to the bottom"
+                    ) {
                         fabScope.launch {
                             if (atBottom) {
                                 // At the very bottom already: fly straight home to the
@@ -1092,6 +1102,8 @@ internal fun ScreenHeader(
                         onClick = onPocketSampClick,
                         enabled = !isCompiling,
                         testTag = "pocketsamp_button",
+                        helpId = "main.pocketsamp",
+                        helpLabel = localizer?.get("main.header.pocketsamp", appLanguage, "PocketSAMP server") ?: "PocketSAMP server",
                         icon = {
                             Icon(
                                 imageVector = _Icons.ShoppingBag,
@@ -1105,6 +1117,8 @@ internal fun ScreenHeader(
                         onClick = onEditorClick,
                         enabled = !isCompiling,
                         testTag = "xed_button",
+                        helpId = "main.open_editor",
+                        helpLabel = localizer?.get("main.header.editor", appLanguage, "Editor") ?: "Editor",
                         icon = {
                             Icon(
                                 imageVector = Icons.Filled.ContentCut,
@@ -1118,6 +1132,8 @@ internal fun ScreenHeader(
                         onClick = onSettingsClick,
                         enabled = !isCompiling,
                         testTag = "settings_button",
+                        helpId = "main.open_settings",
+                        helpLabel = localizer?.get("main.header.settings", appLanguage, "Settings") ?: "Settings",
                         icon = {
                             Icon(
                                 imageVector = Icons.Filled.HourglassTop,
@@ -1144,6 +1160,8 @@ private fun HeaderActionButton(
     onClick: () -> Unit,
     enabled: Boolean,
     testTag: String,
+    helpId: String,
+    helpLabel: String,
     icon: @Composable () -> Unit
 ) {
     Box(
@@ -1164,7 +1182,7 @@ private fun HeaderActionButton(
             )
     ) {
         IconButton(
-            onClick = onClick,
+            onClick = buttonInfoAction(helpId, helpLabel, onClick),
             enabled = enabled,
             modifier = Modifier
                 .size(HeaderActionButtonSize)
@@ -1194,7 +1212,11 @@ private fun HeaderActionsToggleButton(
     onToggle: () -> Unit
 ) {
     IconButton(
-        onClick = onToggle,
+        onClick = buttonInfoAction(
+            "main.toggle_actions",
+            if (expanded) "Hide menu" else "Show menu",
+            onToggle
+        ),
         modifier = Modifier
             .size(HeaderActionButtonSize)
             .testTag("header_actions_toggle_button")
@@ -1246,7 +1268,10 @@ internal fun CompilingBlockedNotice(
             style = MaterialTheme.typography.bodySmall,
             modifier = Modifier.weight(1f)
         )
-        IconButton(onClick = onDismiss, modifier = Modifier.size(32.dp)) {
+        IconButton(
+            onClick = buttonInfoAction("main.dismiss_compile_notice", "Dismiss compilation notice", onDismiss),
+            modifier = Modifier.size(32.dp)
+        ) {
             Icon(
                 imageVector = Icons.Filled.Close,
                 contentDescription = localizer.get(
@@ -1300,7 +1325,7 @@ internal fun CompileActionCard(
             Spacer(modifier = Modifier.height(SpaceL))
 
             FilledTonalButton(
-                onClick = onChangeFileClick,
+                onClick = buttonInfoAction("main.select_file", "Browse File", onChangeFileClick),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(ActionButtonHeight),
@@ -1322,7 +1347,7 @@ internal fun CompileActionCard(
             Spacer(modifier = Modifier.height(SpaceS))
 
             Button(
-                onClick = onCompileClick,
+                onClick = buttonInfoAction("main.compile", "Compile", onCompileClick),
                 enabled = selectedFileName != null && !isCompiling,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1409,7 +1434,7 @@ internal fun CompilerLogsSection(
                 // so the actions and the status chip sit flush against the trailing edge
                 // on wide screens instead of floating at the middle of the row.
                 IconButton(
-                    onClick = onDownloadClick,
+                    onClick = buttonInfoAction("main.download_output", "Download output log", onDownloadClick),
                     enabled = canDownload,
                     modifier = Modifier.size(32.dp)
                 ) {
@@ -1425,7 +1450,10 @@ internal fun CompilerLogsSection(
                         modifier = Modifier.size(16.dp)
                     )
                 }
-                IconButton(onClick = onCopyClick, modifier = Modifier.size(32.dp)) {
+                IconButton(
+                    onClick = buttonInfoAction("main.copy_output", "Copy output", onCopyClick),
+                    modifier = Modifier.size(32.dp)
+                ) {
                     Icon(
                         imageVector = Icons.Filled.ContentCopy,
                         contentDescription = "Copy output",

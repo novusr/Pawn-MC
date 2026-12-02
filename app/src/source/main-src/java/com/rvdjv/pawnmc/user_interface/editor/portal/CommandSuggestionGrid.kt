@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.rvdjv.pawnmc.user_interface.common.buttonInfoAction
 
 /**
  * The 3x3 command grid above the portal input.
@@ -53,7 +54,13 @@ internal fun CommandSuggestionGrid(
                         shape = RoundedCornerShape(8.dp),
                         modifier = Modifier
                             .weight(1f)
-                            .clickable { onCellClick(cell) }
+                            .clickable(
+                                onClick = buttonInfoAction(
+                                    "portal.command",
+                                    cell,
+                                    { onCellClick(cell) }
+                                )
+                            )
                     ) {
                         Text(
                             text = cell,

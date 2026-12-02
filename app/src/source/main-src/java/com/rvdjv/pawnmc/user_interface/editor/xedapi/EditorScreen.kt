@@ -146,6 +146,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.rvdjv.pawnmc.apps_data.data_compiler.Compiler
 import com.rvdjv.pawnmc.apps_data.data_compiler.DiagnosticsStore
 import com.rvdjv.pawnmc.user_interface._Icons
+import com.rvdjv.pawnmc.user_interface.common.buttonInfoAction
 import com.rvdjv.pawnmc.user_interface.editor.xedapi.ExplainInjector
 import com.rvdjv.pawnmc.apps_data.data_config.AppLocalization
 import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
@@ -794,7 +795,7 @@ fun EditorScreen(
             confirmButton = {
                 TextButton(
                     enabled = newFileName.isNotBlank(),
-                    onClick = {
+                    onClick = buttonInfoAction("workspace.create_file", "Create Pawn file") {
                         scope.launch {
                             if (workspace.createNewPawnFile(newFileName, newFileParent) != null) {
                                 showNewFileDialog = false
@@ -806,7 +807,7 @@ fun EditorScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showNewFileDialog = false }) {
+                TextButton(onClick = buttonInfoAction("workspace.create_file.cancel", "Cancel") { showNewFileDialog = false }) {
                     Text("Cancel")
                 }
             }
@@ -832,7 +833,7 @@ fun EditorScreen(
             confirmButton = {
                 TextButton(
                     enabled = newFolderName.isNotBlank(),
-                    onClick = {
+                    onClick = buttonInfoAction("workspace.create_folder", "Create folder") {
                         scope.launch {
                             if (workspace.createNewFolder(newFolderName, newFileParent) != null) {
                                 showNewFolderDialog = false
@@ -844,7 +845,7 @@ fun EditorScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showNewFolderDialog = false }) {
+                TextButton(onClick = buttonInfoAction("workspace.create_folder.cancel", "Cancel") { showNewFolderDialog = false }) {
                     Text("Cancel")
                 }
             }
@@ -884,7 +885,7 @@ fun EditorScreen(
             }) },
             text = { Text(message) },
             confirmButton = {
-                TextButton(onClick = { noticeMessage = null }) {
+                TextButton(onClick = buttonInfoAction("xed.notice.dismiss", "Dismiss notice") { noticeMessage = null }) {
                     Text(when (appLanguage) {
                         ContentConfig.AppLanguage.ID -> "Tutup"
                         ContentConfig.AppLanguage.ES -> "Cerrar"
@@ -912,7 +913,7 @@ fun EditorScreen(
             },
             confirmButton = {
                 Button(
-                    onClick = {
+                    onClick = buttonInfoAction("xed.save_before_exit", if (workspace.isWorkspaceOpen) "Save All" else "Save") {
                         if (workspace.isWorkspaceOpen) {
                             scope.launch {
                                 // Every open workspace, not just the one in front.
@@ -957,7 +958,7 @@ fun EditorScreen(
             dismissButton = {
                 Row {
                     TextButton(
-                        onClick = {
+                        onClick = buttonInfoAction("xed.discard_changes", "Discard") {
                             showExitDialog = false
                             scope.launch {
                                 // Discard rolls every dirty buffer back to what is
@@ -999,7 +1000,7 @@ fun EditorScreen(
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     TextButton(
-                        onClick = { showExitDialog = false },
+                        onClick = buttonInfoAction("xed.exit.cancel", "Cancel") { showExitDialog = false },
                         modifier = Modifier.testTag("dialog_cancel_button")
                     ) {
                         Text("Cancel")
@@ -1033,7 +1034,7 @@ fun EditorScreen(
             },
             confirmButton = {
                 Button(
-                    onClick = {
+                    onClick = buttonInfoAction("workspace.save_and_close", "Save and close workspace") {
                         scope.launch {
                             var allSaved = true
                             targets.forEach { target ->
@@ -1065,7 +1066,7 @@ fun EditorScreen(
             dismissButton = {
                 Row {
                     TextButton(
-                        onClick = {
+                        onClick = buttonInfoAction("workspace.discard_and_close", "Discard and close workspace") {
                             showCloseWorkspaceDialog = false
                             closeWorkspaceTargets = emptyList()
                             scope.launch {
@@ -1091,7 +1092,7 @@ fun EditorScreen(
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     TextButton(
-                        onClick = {
+                        onClick = buttonInfoAction("workspace.close.cancel", "Cancel") {
                             showCloseWorkspaceDialog = false
                             closeWorkspaceTargets = emptyList()
                         },
@@ -1120,7 +1121,7 @@ fun EditorScreen(
             },
             confirmButton = {
                 Button(
-                    onClick = {
+                    onClick = buttonInfoAction("workspace.save_before_open", "Save before opening workspace") {
                         scope.launch {
                             var allSaved = true
                             workspace.openWorkspaces.forEach { ws ->
@@ -1150,7 +1151,7 @@ fun EditorScreen(
             dismissButton = {
                 Row {
                     TextButton(
-                        onClick = {
+                        onClick = buttonInfoAction("workspace.discard_before_open", "Discard and open workspace") {
                             showSaveBeforeWorkspaceDialog = false
                             val folder = pendingWorkspaceFolder
                             pendingWorkspaceFolder = null
@@ -1174,7 +1175,7 @@ fun EditorScreen(
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     TextButton(
-                        onClick = {
+                        onClick = buttonInfoAction("workspace.open.cancel", "Cancel") {
                             showSaveBeforeWorkspaceDialog = false
                             pendingWorkspaceFolder = null
                         },
@@ -1289,14 +1290,16 @@ fun EditorScreen(
                         ) {
                             damagedLines.take(6).forEach { damaged ->
                                 AssistChip(
-                                    onClick = { lineInput = damaged.toString() },
+                                    onClick = buttonInfoAction("xed.jump_line.quick.$damaged", "Use line $damaged") {
+                                        lineInput = damaged.toString()
+                                    },
                                     label = { Text(damaged.toString()) }
                                 )
                             }
                         }
                     }
                     TextButton(
-                        onClick = {
+                        onClick = buttonInfoAction("xed.jump_line", "Go to line") {
                             if (showColumnInput) columnInput = ""
                             showColumnInput = !showColumnInput
                         }
@@ -1326,7 +1329,7 @@ fun EditorScreen(
             },
             confirmButton = {
                 TextButton(
-                    onClick = {
+                    onClick = buttonInfoAction("xed.jump_line", "Jump to Line") {
                         val targetLine = lineInput.toIntOrNull()
                         if (targetLine != null && targetLine > 0) {
                             editorRef?.let { editor ->
@@ -1347,7 +1350,7 @@ fun EditorScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showJumpDialog = false }) {
+                TextButton(onClick = buttonInfoAction("xed.jump_line.cancel", "Cancel") { showJumpDialog = false }) {
                     Text("Cancel")
                 }
             }
@@ -1370,25 +1373,35 @@ fun EditorScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         if (!hashTextMode) {
-                            FilledTonalButton(onClick = { hashTextMode = false; hashResult = null; hashError = null }) {
+                            FilledTonalButton(onClick = buttonInfoAction("hash.current_file", "Current file") {
+                                hashTextMode = false; hashResult = null; hashError = null
+                            }) {
                                 Text("Current file")
                             }
                         } else {
-                            TextButton(onClick = { hashTextMode = false; hashResult = null; hashError = null }) {
+                            TextButton(onClick = buttonInfoAction("hash.current_file", "Current file") {
+                                hashTextMode = false; hashResult = null; hashError = null
+                            }) {
                                 Text("Current file")
                             }
                         }
                         if (hashTextMode) {
-                            FilledTonalButton(onClick = { hashTextMode = true; hashResult = null; hashError = null }) {
+                            FilledTonalButton(onClick = buttonInfoAction("hash.text", "Text") {
+                                hashTextMode = true; hashResult = null; hashError = null
+                            }) {
                                 Text("Text")
                             }
                         } else {
-                            TextButton(onClick = { hashTextMode = true; hashResult = null; hashError = null }) {
+                            TextButton(onClick = buttonInfoAction("hash.text", "Text") {
+                                hashTextMode = true; hashResult = null; hashError = null
+                            }) {
                                 Text("Text")
                             }
                         }
                         Box {
-                            TextButton(onClick = { showHashAlgorithmMenu = true }) {
+                            TextButton(onClick = buttonInfoAction("hash.select_algorithm", "Select hash algorithm") {
+                                showHashAlgorithmMenu = true
+                            }) {
                                 Text(hashAlgorithm)
                             }
                             DropdownMenu(
@@ -1398,7 +1411,7 @@ fun EditorScreen(
                                 listOf("MD5", "SHA-1", "SHA-256", "SHA-512").forEach { algorithm ->
                                     DropdownMenuItem(
                                         text = { Text(algorithm) },
-                                        onClick = {
+                                        onClick = buttonInfoAction("hash.algorithm.$algorithm", "Select $algorithm") {
                                             hashAlgorithm = algorithm
                                             hashResult = null
                                             hashError = null
@@ -1429,7 +1442,9 @@ fun EditorScreen(
                                 modifier = Modifier.weight(1f)
                             )
                             TextButton(
-                                onClick = { hashFilePickerLauncher.launch(buildFilePickerIntent()) }
+                                onClick = buttonInfoAction("hash.choose_file", "Choose file") {
+                                    hashFilePickerLauncher.launch(buildFilePickerIntent())
+                                }
                             ) {
                                 Icon(Icons.Filled.FolderOpen, contentDescription = null)
                                 Text("Choose file")
@@ -1443,7 +1458,7 @@ fun EditorScreen(
                             fontFamily = FontFamily.Monospace,
                             style = MaterialTheme.typography.bodySmall
                         )
-                        TextButton(onClick = {
+                        TextButton(onClick = buttonInfoAction("hash.copy", "Copy hash") {
                             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                             clipboard.setPrimaryClip(ClipData.newPlainText("$hashAlgorithm hash", result))
                         }) {
@@ -1455,7 +1470,7 @@ fun EditorScreen(
             confirmButton = {
                 TextButton(
                     enabled = !isHashing,
-                    onClick = {
+                    onClick = buttonInfoAction("hash.compute", "Compute hash") {
                     val selectedUri = if (hashTextMode) null else hashFileUri
                     val editorBytes = when {
                         hashTextMode -> hashText.toByteArray(Charsets.UTF_8)
@@ -1500,7 +1515,9 @@ fun EditorScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showHashDialog = false }) { Text("Close") }
+                TextButton(onClick = buttonInfoAction("xed.hash.close", "Close") { showHashDialog = false }) {
+                    Text("Close")
+                }
             }
         )
     }
@@ -1530,7 +1547,7 @@ fun EditorScreen(
                 },
                 navigationIcon = {
                     IconButton(
-                        onClick = {
+                        onClick = buttonInfoAction("navigation.back", "Back") {
                             dismissAutoCompletion()
                             if (isCompiling) {
                                 Toast.makeText(
@@ -1538,7 +1555,7 @@ fun EditorScreen(
                                     "Compilation in progress, please wait",
                                     Toast.LENGTH_SHORT
                                 ).show()
-                                return@IconButton
+                                return@buttonInfoAction
                             }
                             if (hasUnsavedChanges) {
                                 showExitDialog = true
@@ -1558,7 +1575,7 @@ fun EditorScreen(
                 },
                 actions = {
                     IconButton(
-                        onClick = {
+                        onClick = buttonInfoAction("xed.undo", "Undo") {
                             dismissAutoCompletion()
                             editorRef?.undo()
                             canUndo = editorRef?.canUndo() == true
@@ -1574,7 +1591,7 @@ fun EditorScreen(
                     }
 
                     IconButton(
-                        onClick = {
+                        onClick = buttonInfoAction("xed.redo", "Redo") {
                             dismissAutoCompletion()
                             editorRef?.redo()
                             canUndo = editorRef?.canUndo() == true
@@ -1593,7 +1610,7 @@ fun EditorScreen(
                     // floating rectangle toolbar above the compile button, so the top
                     // bar only keeps history and the overflow menu.
                     Box {
-                        IconButton(onClick = {
+                        IconButton(onClick = buttonInfoAction("xed.options", "Editor options") {
                             dismissAutoCompletion()
                             showMenu = true
                         }) {
@@ -1608,7 +1625,7 @@ fun EditorScreen(
                                 leadingIcon = {
                                     Icon(_Icons.Workspace, contentDescription = null, tint = XED_MENU_ICON_TINT)
                                 },
-                                onClick = {
+                                onClick = buttonInfoAction("workspace.open_folder", "Open Workspace Folder") {
                                     dismissAutoCompletion()
                                     showMenu = false
                                     requestWorkspaceFolder()
@@ -1629,7 +1646,7 @@ fun EditorScreen(
                                         Icon(Icons.Filled.FolderOpen, contentDescription = null, tint = XED_MENU_ICON_TINT)
                                     },
                                     enabled = workspace.activeWorkspace != null,
-                                    onClick = {
+                                    onClick = buttonInfoAction("workspace.close", "Close Workspace") {
                                         dismissAutoCompletion()
                                         showMenu = false
                                         val closing = workspace.activeWorkspace
@@ -1652,7 +1669,7 @@ fun EditorScreen(
                                         Icon(Icons.Filled.Close, contentDescription = null, tint = XED_MENU_ICON_TINT)
                                     },
                                     enabled = workspace.openWorkspaces.isNotEmpty(),
-                                    onClick = {
+                                    onClick = buttonInfoAction("workspace.close_all", "Close All Workspaces") {
                                         dismissAutoCompletion()
                                         showMenu = false
                                         val dirty = workspace.allDirtyDocuments
@@ -1672,7 +1689,7 @@ fun EditorScreen(
                                 leadingIcon = {
                                     Icon(Icons.Filled.Search, contentDescription = null, tint = XED_MENU_ICON_TINT)
                                 },
-                                onClick = {
+                                onClick = buttonInfoAction("xed.search_workspace", "Search in Workspace") {
                                     dismissAutoCompletion()
                                     showMenu = false
                                     toolPanelMode = ToolPanelMode.SearchWorkspace
@@ -1683,7 +1700,7 @@ fun EditorScreen(
                                 leadingIcon = {
                                     Icon(Icons.Filled.FindReplace, contentDescription = null, tint = XED_MENU_ICON_TINT)
                                 },
-                                onClick = {
+                                onClick = buttonInfoAction("xed.replace_file", "Replace Words per File") {
                                     dismissAutoCompletion()
                                     showMenu = false
                                     toolPanelMode = ToolPanelMode.ReplacePerFile
@@ -1694,7 +1711,7 @@ fun EditorScreen(
                                 leadingIcon = {
                                     Icon(Icons.Filled.FindReplace, contentDescription = null, tint = XED_MENU_ICON_TINT)
                                 },
-                                onClick = {
+                                onClick = buttonInfoAction("xed.replace_all_files", "Replace Words All Files") {
                                     dismissAutoCompletion()
                                     showMenu = false
                                     toolPanelMode = ToolPanelMode.ReplaceAllFiles
@@ -1705,7 +1722,7 @@ fun EditorScreen(
                                 leadingIcon = {
                                     Icon(Icons.Filled.PrecisionManufacturing, contentDescription = null, tint = XED_MENU_ICON_TINT)
                                 },
-                                onClick = {
+                                onClick = buttonInfoAction("xed.hash", "Hash Generator") {
                                     dismissAutoCompletion()
                                     showMenu = false
                                     hashResult = null
@@ -1724,7 +1741,7 @@ fun EditorScreen(
                                         tint = XED_MENU_ICON_TINT
                                     )
                                 },
-                                onClick = {
+                                onClick = buttonInfoAction("xed.workspace", if (isExplorerVisible) "Hide Workspace Panel" else "Show Workspace Panel") {
                                     dismissAutoCompletion()
                                     showMenu = false
                                     isExplorerVisible = !isExplorerVisible
@@ -1747,7 +1764,7 @@ fun EditorScreen(
                                         tint = XED_MENU_ICON_TINT
                                     )
                                 },
-                                onClick = {
+                                onClick = buttonInfoAction("xed.toggle_floating_buttons", if (floatingButtonsHidden) "Show floating buttons" else "Hide floating buttons") {
                                     dismissAutoCompletion()
                                     showMenu = false
                                     floatingButtonsHidden = !floatingButtonsHidden
@@ -1758,7 +1775,7 @@ fun EditorScreen(
                                 leadingIcon = {
                                     Icon(Icons.Filled.SelectAll, contentDescription = null, tint = XED_MENU_ICON_TINT)
                                 },
-                                onClick = {
+                                onClick = buttonInfoAction("xed.select_all", "Select All") {
                                     dismissAutoCompletion()
                                     showMenu = false
                                     editorRef?.selectAll()
@@ -1773,7 +1790,7 @@ fun EditorScreen(
                                         tint = XED_MENU_ICON_TINT
                                     )
                                 },
-                                onClick = {
+                                onClick = buttonInfoAction("xed.jump_line", "Jump to Line") {
                                     dismissAutoCompletion()
                                     showMenu = false
                                     showJumpDialog = true
@@ -1807,7 +1824,7 @@ fun EditorScreen(
                                         tint = XED_MENU_ICON_TINT
                                     )
                                 },
-                                onClick = {
+                                onClick = buttonInfoAction("xed.toggle_gutter", if (gutterScrollbarVisible) "Hide scrollbar and line numbers" else "Show scrollbar and line numbers") {
                                     dismissAutoCompletion()
                                     showMenu = false
                                     gutterScrollbarVisible = !gutterScrollbarVisible
@@ -1830,7 +1847,7 @@ fun EditorScreen(
                                         tint = XED_MENU_ICON_TINT
                                     )
                                 },
-                                onClick = {
+                                onClick = buttonInfoAction("xed.toggle_auto_close", if (editorAutoCloseEnabled) "Disable auto-close brackets" else "Enable auto-close brackets") {
                                     dismissAutoCompletion()
                                     showMenu = false
                                     editorAutoCloseEnabled = !editorAutoCloseEnabled
@@ -1864,7 +1881,7 @@ fun EditorScreen(
                                 leadingIcon = {
                                     Icon(Icons.Filled.Code, contentDescription = null, tint = XED_MENU_ICON_TINT)
                                 },
-                                onClick = {
+                                onClick = buttonInfoAction("xed.jump_bracket", "Jump to Matching Bracket") {
                                     dismissAutoCompletion()
                                     showMenu = false
                                     editorRef?.let { editor ->
@@ -1885,7 +1902,7 @@ fun EditorScreen(
                                         tint = XED_MENU_ICON_TINT
                                     )
                                 },
-                                onClick = {
+                                onClick = buttonInfoAction("xed.toggle_word_wrap", if (isWordWrap) "Disable Word Wrap" else "Enable Word Wrap") {
                                     dismissAutoCompletion()
                                     showMenu = false
                                     isWordWrap = !isWordWrap
@@ -1906,7 +1923,7 @@ fun EditorScreen(
                                         tint = XED_MENU_ICON_TINT
                                     )
                                 },
-                                onClick = {
+                                onClick = buttonInfoAction("xed.toggle_read_only", if (isReadOnly) "Enable Editing" else "Read-Only Mode") {
                                     dismissAutoCompletion()
                                     showMenu = false
                                     isReadOnly = !isReadOnly
@@ -1922,7 +1939,7 @@ fun EditorScreen(
                                         tint = XED_MENU_ICON_TINT
                                     )
                                 },
-                                onClick = {
+                                onClick = buttonInfoAction("xed.toggle_line_numbers", if (isLineNumbers) "Hide Line Numbers" else "Show Line Numbers") {
                                     dismissAutoCompletion()
                                     showMenu = false
                                     isLineNumbers = !isLineNumbers
@@ -1942,7 +1959,7 @@ fun EditorScreen(
                                 leadingIcon = {
                                     Icon(Icons.Filled.Keyboard, contentDescription = null, tint = XED_MENU_ICON_TINT)
                                 },
-                                onClick = {
+                                onClick = buttonInfoAction("xed.toggle_quick_keys", if (isQuickSymbolBarVisible) "Hide Quick Keys" else "Show Quick Keys") {
                                     isQuickSymbolBarVisible = !isQuickSymbolBarVisible
                                     showMenu = false
                                 }
@@ -1954,7 +1971,7 @@ fun EditorScreen(
                                 leadingIcon = {
                                     Icon(Icons.Filled.Info, contentDescription = null, tint = XED_MENU_ICON_TINT)
                                 },
-                                onClick = {
+                                onClick = buttonInfoAction("xed.about", "About PawnMC Editor") {
                                     showMenu = false
                                     showAboutDialog = true
                                 }
@@ -2008,13 +2025,21 @@ fun EditorScreen(
                                     editorRef?.searcher?.gotoNext()
                                 })
                             )
-                            IconButton(onClick = { editorRef?.searcher?.gotoPrevious() }) {
+                            IconButton(
+                                onClick = buttonInfoAction("xed.previous_match", "Previous match") {
+                                    editorRef?.searcher?.gotoPrevious()
+                                }
+                            ) {
                                 Icon(Icons.Filled.KeyboardArrowUp, contentDescription = "Previous match")
                             }
-                            IconButton(onClick = { editorRef?.searcher?.gotoNext() }) {
+                            IconButton(
+                                onClick = buttonInfoAction("xed.next_match", "Next match") {
+                                    editorRef?.searcher?.gotoNext()
+                                }
+                            ) {
                                 Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Next match")
                             }
-                            IconButton(onClick = {
+                            IconButton(onClick = buttonInfoAction("xed.search.close", "Close search") {
                                 showSearchBar = false
                                 editorRef?.searcher?.stopSearch()
                             }) {
@@ -2026,7 +2051,9 @@ fun EditorScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.padding(top = 4.dp)
                         ) {
-                            TextButton(onClick = { showReplaceRow = !showReplaceRow }) {
+                            TextButton(onClick = buttonInfoAction("xed.replace", "Show or hide Replace") {
+                                showReplaceRow = !showReplaceRow
+                            }) {
                                 Text(if (showReplaceRow) "Hide Replace" else "Show Replace")
                             }
                         }
@@ -2044,13 +2071,13 @@ fun EditorScreen(
                                     modifier = Modifier.weight(1f)
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Button(onClick = {
+                                Button(onClick = buttonInfoAction("xed.replace", "Replace this match") {
                                     editorRef?.searcher?.replaceThis(replaceQuery)
                                 }) {
                                     Text("Replace")
                                 }
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Button(onClick = {
+                                Button(onClick = buttonInfoAction("xed.replace_all", "Replace all matches") {
                                     editorRef?.searcher?.replaceAll(replaceQuery)
                                 }) {
                                     Text("All")
@@ -2136,7 +2163,9 @@ fun EditorScreen(
                                     style = MaterialTheme.typography.bodyLarge
                                 )
                                 Spacer(modifier = Modifier.height(16.dp))
-                                Button(onClick = { viewModel.loadFile() }) {
+                                Button(onClick = buttonInfoAction("xed.retry_open", "Retry opening file") {
+                                    viewModel.loadFile()
+                                }) {
                                     Text("Retry")
                                 }
                             }
@@ -2164,7 +2193,9 @@ fun EditorScreen(
                                     style = MaterialTheme.typography.bodyLarge
                                 )
                                 Spacer(modifier = Modifier.height(16.dp))
-                                Button(onClick = { viewModel.loadFile() }) {
+                                Button(onClick = buttonInfoAction("xed.retry_open", "Retry opening file") {
+                                    viewModel.loadFile()
+                                }) {
                                     Text("Retry")
                                 }
                             }
@@ -2531,6 +2562,7 @@ fun EditorScreen(
                 size = PANEL_BUTTON_SIZE,
                 icon = Icons.Filled.Extension,
                 contentDescription = "Open the Developer Portal",
+                helpId = "xed.portal",
                     testTag = "editor_terminal_toggle",
                     tint = FLOAT_TINT_PORTAL,
                     isActive = isPawnTerminalVisible,
@@ -2548,6 +2580,7 @@ fun EditorScreen(
                     size = PANEL_BUTTON_SIZE,
                     icon = _Icons.Scarf,
                     contentDescription = if (isLandscapeForced) "Switch to Portrait" else "Switch to Landscape",
+                    helpId = "xed.orientation",
                     testTag = "editor_orientation_toggle",
                     tint = FLOAT_TINT_ORIENTATION,
                     isActive = isLandscapeForced,
@@ -2571,6 +2604,7 @@ fun EditorScreen(
                     size = PANEL_BUTTON_SIZE,
                     icon = Icons.Filled.Explore,
                     contentDescription = if (isExplorerVisible) "Hide workspace panel" else "Show workspace panel",
+                    helpId = "xed.workspace",
                     testTag = "editor_explorer_toggle",
                     tint = FLOAT_TINT_NEUTRAL,
                     isActive = isExplorerVisible,
@@ -2648,7 +2682,7 @@ fun EditorScreen(
                  */
                 FloatingCompileButton(
                     enabled = !activeFilePath.isNullOrBlank(),
-                    onClick = {
+                    onClick = buttonInfoAction("xed.compile", "Compile active file") {
                         dismissAutoCompletion()
                         val target = activeFilePath.orEmpty()
                         if (target.isBlank()) {
@@ -2906,7 +2940,7 @@ private fun EditorAboutDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(onClick = buttonInfoAction("xed.about.close", "Close", onDismiss)) {
                 Text(localizer.get("editor.about.close", language, "Close"))
             }
         }
@@ -2949,12 +2983,12 @@ private fun EmptyWorkspaceView(
             )
             Spacer(modifier = Modifier.height(16.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                FilledTonalButton(onClick = onBrowseExplorer) {
+                FilledTonalButton(onClick = buttonInfoAction("workspace.browse_files", "Browse workspace files", onBrowseExplorer)) {
                     Icon(Icons.Filled.Explore, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
                     Text("Explorer")
                 }
-                FilledTonalButton(onClick = onOpenFolder) {
+                FilledTonalButton(onClick = buttonInfoAction("workspace.open_folder", "Open workspace folder", onOpenFolder)) {
                     Icon(_Icons.FolderRect, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(6.dp))
                     Text("Open Folder")
@@ -3190,7 +3224,16 @@ private fun ToolBarEntry(
     tint: Color = Color.Unspecified
 ) {
     IconButton(
-        onClick = onClick,
+        onClick = buttonInfoAction(
+            when (testTag) {
+                "editor_floating_search" -> "xed.search"
+                "editor_floating_open_workspace" -> "workspace.open_folder"
+                "editor_floating_save" -> "xed.save"
+                else -> "xed.save_all"
+            },
+            contentDescription,
+            onClick
+        ),
         enabled = enabled,
         modifier = Modifier
             .size(46.dp)
@@ -3220,6 +3263,7 @@ private fun FloatingRoundAction(
     size: Dp,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     contentDescription: String,
+    helpId: String,
     testTag: String,
     isActive: Boolean = false,
     reservedBelow: Dp = 0.dp,
@@ -3269,7 +3313,7 @@ private fun FloatingRoundAction(
         }
 
         Surface(
-            onClick = {
+            onClick = buttonInfoAction(helpId, contentDescription) {
                 hideAutoCompletion(editor)
                 onClick()
             },
@@ -3381,7 +3425,11 @@ private fun EditorTabStrip(
                                 MaterialTheme.colorScheme.surfaceContainer
                             }
                         )
-                        .clickable { onSelectTab(document.file) }
+                        .clickable(
+                            onClick = buttonInfoAction("xed.select_tab.${document.name}", "Open ${document.name}") {
+                                onSelectTab(document.file)
+                            }
+                        )
                         .padding(start = 12.dp, end = 4.dp)
                         .testTag("editor_tab_${document.name}")
                 ) {
@@ -3436,7 +3484,9 @@ private fun EditorTabStrip(
                             )
                         }
                         IconButton(
-                            onClick = { onCloseTab(document.file) },
+                            onClick = buttonInfoAction("xed.close_tab.${document.name}", "Close ${document.name}") {
+                                onCloseTab(document.file)
+                            },
                             modifier = Modifier.size(26.dp)
                         ) {
                             Icon(
@@ -3451,7 +3501,7 @@ private fun EditorTabStrip(
             }
 
             IconButton(
-                onClick = onNewTabClick,
+                onClick = buttonInfoAction("xed.toggle_workspace_panel", "Toggle workspace panel", onNewTabClick),
                 modifier = Modifier
                     .size(TAB_STRIP_HEIGHT)
                     .testTag("editor_tab_explorer_toggle")
@@ -3464,7 +3514,7 @@ private fun EditorTabStrip(
             }
             Box {
                 IconButton(
-                    onClick = { showAddMenu = true },
+                    onClick = buttonInfoAction("xed.add_file_menu", "Add or open a file") { showAddMenu = true },
                     modifier = Modifier
                         .size(TAB_STRIP_HEIGHT)
                         .testTag("editor_tab_open_file")
@@ -3481,21 +3531,21 @@ private fun EditorTabStrip(
                 ) {
                     DropdownMenuItem(
                         text = { Text("Open workspace folder") },
-                        onClick = {
+                        onClick = buttonInfoAction("workspace.open_folder", "Open workspace folder") {
                             showAddMenu = false
                             onOpenFileClick()
                         }
                     )
                     DropdownMenuItem(
                         text = { Text("Open a file") },
-                        onClick = {
+                        onClick = buttonInfoAction("workspace.open_file", "Open a file") {
                             showAddMenu = false
                             onOpenPawnFileClick()
                         }
                     )
                     DropdownMenuItem(
                         text = { Text("New Pawn file") },
-                        onClick = {
+                        onClick = buttonInfoAction("workspace.create_file", "New Pawn file") {
                             showAddMenu = false
                             onCreateFileClick()
                         }
@@ -3726,14 +3776,16 @@ private fun QuickSymbolBar(
                 ) {
                     QuickSymbolKey(
                         label = "TAB",
-                        onClick = onTabClick,
+                        onClick = buttonInfoAction("xed.insert_tab", "Insert tab", onTabClick),
                         modifier = Modifier.testTag("editor_tab_button")
                     )
 
                     symbols.forEach { sym ->
                         QuickSymbolKey(
                             label = sym,
-                            onClick = { onSymbolClick(sym) },
+                            onClick = buttonInfoAction("xed.insert_symbol.$sym", "Insert $sym") {
+                                onSymbolClick(sym)
+                            },
                             modifier = if (sym == "{") Modifier.testTag("editor_symbol_brace_open") else Modifier
                         )
                     }
@@ -3759,7 +3811,9 @@ private fun QuickSymbolBar(
                     },
                     modifier = Modifier
                         .weight(1f)
-                        .clickable { symbolsVisible = !symbolsVisible }
+                        .clickable(onClick = buttonInfoAction("xed.toggle_symbol_keys", if (symbolsVisible) "Hide extra keys" else "Show extra keys") {
+                            symbolsVisible = !symbolsVisible
+                        })
                         .testTag("editor_symbols_toggle")
                 ) {
                     Box(
@@ -3791,7 +3845,9 @@ private fun QuickSymbolBar(
                         color = MaterialTheme.colorScheme.surfaceContainerLowest,
                         modifier = Modifier
                             .weight(1f)
-                            .clickable { onSymbolClick(d) }
+                            .clickable(onClick = buttonInfoAction("xed.insert_digit.$d", "Insert $d") {
+                                onSymbolClick(d)
+                            })
                     ) {
                         Box(
                             modifier = Modifier.fillMaxWidth(),
@@ -3838,7 +3894,7 @@ private fun FloatingCompileButton(
                 .roundToInt()
         )
         Surface(
-            onClick = onClick,
+            onClick = buttonInfoAction("xed.compile", "Compile active file", onClick),
             enabled = enabled,
             shape = CircleShape,
             color = if (enabled) {
