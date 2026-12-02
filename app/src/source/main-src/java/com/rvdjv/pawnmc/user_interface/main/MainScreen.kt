@@ -147,19 +147,22 @@ internal val CardShape = RoundedCornerShape(20.dp)
 internal val PillShape = RoundedCornerShape(28.dp)
 internal val ActionButtonHeight = 48.dp
 internal const val OUTPUT_PLACEHOLDER =
-    "00401000  55                PUSH EBP\n" +
-    "00401001  8B EC             MOV EBP, ESP\n" +
-    "00401003  83 EC 10          SUB ESP, 0x10\n" +
-    "00401006  31 C0             XOR EAX, EAX\n" +
-    "00401008  85 C9             TEST ECX, ECX\n" +
-    "0040100A  74 12             JE 0x0040101E\n\n" +
-    "0040100C  8B 45 08          MOV EAX, [EBP+0x08]\n" +
-    "0040100F  89 45 F0          MOV [EBP-0x10], EAX\n" +
-    "00401012  E8 19 00 00 00    CALL 0x00401030\n" +
-    "00401017  EB 05             JMP 0x0040101E\n\n" +
-    "0040101E  8B E5             MOV ESP, EBP\n" +
-    "00401020  5D                POP EBP\n" +
-    "00401021  C3                RET"
+    ".section .data\n" +
+    "    message:\n" +
+    "        .ascii \"Hello, World!\\n\"\n\n" +
+    ".section .text\n" +
+    ".global _start\n\n" +
+    "_start:\n" +
+    "    // write(1, message, 14)\n" +
+    "    mov x0, #1\n" +
+    "    adr x1, message\n" +
+    "    mov x2, #14\n" +
+    "    mov x8, #64\n" +
+    "    svc #0\n\n" +
+    "    // exit(0)\n" +
+    "    mov x0, #0\n" +
+    "    mov x8, #93\n" +
+    "    svc #0\n"
 internal val OutputPanelHeight = 240.dp
 internal fun shouldRestoreLastSelectedFile(workspaceAvailable: Boolean): Boolean = !workspaceAvailable
 
