@@ -44,13 +44,18 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
 import androidx.compose.foundation.layout.offset
 
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -415,16 +420,46 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                         .pointerInput(railBounds, railSize) {
-                            detectDragGestures { change, dragAmount ->
-                                change.consume()
-                                railOffset = clampFloatingRailOffset(
-                                    IntOffset(
-                                        railOffset.x + dragAmount.x.roundToInt(),
-                                        railOffset.y + dragAmount.y.roundToInt()
-                                    ),
-                                    railSize,
-                                    railBounds
+                            awaitEachGesture {
+                                val down = awaitFirstDown(
+                                    requireUnconsumed = false,
+                                    pass = PointerEventPass.Initial
                                 )
+                                val drag = awaitTouchSlopOrCancellation(
+                                    pointerId = down.id,
+                                    pass = PointerEventPass.Initial
+                                ) { change, overSlop ->
+                                    change.consume()
+                                    railOffset = clampFloatingRailOffset(
+                                        IntOffset(
+                                            railOffset.x + overSlop.x.roundToInt(),
+                                            railOffset.y + overSlop.y.roundToInt()
+                                        ),
+                                        railSize,
+                                        railBounds
+                                    )
+                                }
+                                if (drag != null) {
+                                    drag.consume()
+                                    while (true) {
+                                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                                        val change = event.changes.firstOrNull { it.id == down.id }
+                                            ?: break
+                                        if (!change.pressed) break
+                                        val delta = change.positionChange()
+                                        if (delta != Offset.Zero) {
+                                            railOffset = clampFloatingRailOffset(
+                                                IntOffset(
+                                                    railOffset.x + delta.x.roundToInt(),
+                                                    railOffset.y + delta.y.roundToInt()
+                                                ),
+                                                railSize,
+                                                railBounds
+                                            )
+                                            change.consume()
+                                        }
+                                    }
+                                }
                             }
                         }
                         .clip(RoundedCornerShape(14.dp))
