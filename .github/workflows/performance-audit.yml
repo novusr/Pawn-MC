@@ -116,7 +116,7 @@ jobs:
           emulator-boot-timeout: 900
           disable-animations: true
           script: |
-            set -uo pipefail
+            bash -euo pipefail <<'PERFORMANCE_AUDIT_SCRIPT'
             AUDIT_DIR="$GITHUB_WORKSPACE/performance-audit"
             mkdir -p "$AUDIT_DIR"
             TEST_EXIT=0
@@ -225,6 +225,7 @@ jobs:
             } >> "$GITHUB_STEP_SUMMARY"
 
             exit "$TEST_EXIT"
+            PERFORMANCE_AUDIT_SCRIPT
 
       - name: Upload audit diagnostics
         if: always()
