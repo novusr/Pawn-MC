@@ -392,7 +392,7 @@ class MainViewModel(
      * starter source when missing, and opens it after the last workspace is closed.
      */
     fun ensureAndOpenBlankPawn() {
-        val blank = AppStorage.protectedBlankPawnTemplateFile()
+        val blank = AppStorage.blankPawnTemplateFile()
         val templateDirectory = blank.parentFile
         if (templateDirectory == null) {
             selectionError = "Could not determine the blank Pawn template directory."

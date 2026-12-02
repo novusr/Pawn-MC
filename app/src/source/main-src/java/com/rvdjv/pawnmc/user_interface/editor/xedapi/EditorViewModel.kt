@@ -17,6 +17,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
+internal fun resolveEditorActiveFilePath(
+    workspaceFilePath: String?,
+    standaloneFilePath: String,
+    standaloneFileVisible: Boolean,
+    workspaceOpen: Boolean
+): String? = workspaceFilePath
+    ?: standaloneFilePath.takeIf { standaloneFileVisible || !workspaceOpen }
+
 class EditorViewModel(
     initialFilePath: String,
     context: Context? = null,
@@ -43,10 +51,6 @@ class EditorViewModel(
 
     val file: File get() = File(filePath)
     val fileName: String get() = file.name
-    var isProtectedTemplate by mutableStateOf(
-        AppStorage.isProtectedBlankPawnTemplate(initialFilePath)
-    )
-        private set
 
     /**
      * Name shown for the open file when it differs from the path on disk.
@@ -157,7 +161,6 @@ class EditorViewModel(
             config?.n_last_selected_file_uri = null
         }
         filePath = path
-        isProtectedTemplate = AppStorage.isProtectedBlankPawnTemplate(path)
         isTemporaryFile =
             activeDocumentUri == null &&
                 appContext?.let { AppStorage.isInternalTemporaryPawnFile(it, path) } == true
@@ -254,18 +257,12 @@ class EditorViewModel(
     }
 
     fun onContentChanged(newContent: String) {
-        if (isProtectedTemplate) return
         latestEditorContent = newContent
         val original = lastSavedContent ?: ""
         hasUnsavedChanges = !isTemporaryFile && newContent != original
     }
 
     fun saveFile(contentToSave: String, onSaved: (Boolean) -> Unit = {}) {
-        if (isProtectedTemplate) {
-            statusMessage = "The PocketSAMP template is read-only."
-            onSaved(false)
-            return
-        }
         if (isTemporaryFile) {
             statusMessage = "The internal temporary file cannot be saved. Use Save As to create a Pawn file."
             onSaved(false)
@@ -298,10 +295,6 @@ class EditorViewModel(
     }
 
     suspend fun saveFileSync(currentContent: String): Boolean {
-        if (isProtectedTemplate) {
-            statusMessage = "The PocketSAMP template is read-only."
-            return false
-        }
         if (isTemporaryFile) {
             statusMessage = "The internal temporary file cannot be saved. Use Save As to create a Pawn file."
             return false
@@ -371,7 +364,6 @@ class EditorViewModel(
 
                 activeDocumentUri = uri
                 filePath = mirrorFile.absolutePath
-                isProtectedTemplate = false
                 loadedFilePath = filePath
                 isTemporaryFile = false
                 fileContent = content
@@ -392,7 +384,6 @@ class EditorViewModel(
     }
 
     private fun writeContent(content: String) {
-        check(!isProtectedTemplate) { "The PocketSAMP template is read-only." }
         activeDocumentUri?.let { uri ->
             val context = appContext ?: error("File access is unavailable")
             val output = context.contentResolver.openOutputStream(uri, "wt")

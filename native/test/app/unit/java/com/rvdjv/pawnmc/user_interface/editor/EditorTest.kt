@@ -17,6 +17,7 @@ import com.rvdjv.pawnmc.apps_data.data_config.AppStorage
 import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
 import com.rvdjv.pawnmc.user_interface.editor.xedapi.LINE_COLUMN_SEPARATOR
 import com.rvdjv.pawnmc.user_interface.editor.xedapi.cursorPositionLabel
+import com.rvdjv.pawnmc.user_interface.editor.xedapi.resolveEditorActiveFilePath
 import com.rvdjv.pawnmc.user_interface.editor.xedapi.resolveJumpColumn
 import com.rvdjv.pawnmc.user_interface.main.shouldRestoreLastSelectedFile
 import kotlinx.coroutines.Dispatchers as CoroutineDispatchers
@@ -265,6 +266,74 @@ class EditorTest {
         val diskContent = testFile.readText()
         assertEquals(updatedContent, diskContent)
         assertFalse(viewModel.hasUnsavedChanges)
+    }
+
+    @Test
+    fun `shared blank pawn template can be edited and saved`() {
+        val templateFile = AppStorage.blankPawnTemplateFile(tempFolder.root)
+        templateFile.parentFile?.mkdirs()
+        templateFile.writeText("main() { print(\"starter\"); }")
+
+        val viewModel = EditorViewModel(templateFile.absolutePath)
+        val editedContent = "main() { print(\"edited starter\"); }"
+        viewModel.onContentChanged(editedContent)
+
+        assertTrue(viewModel.hasUnsavedChanges)
+        runBlocking {
+            assertTrue(viewModel.saveFileSync(editedContent))
+        }
+        assertEquals(editedContent, templateFile.readText())
+    }
+
+    @Test
+    fun `workspace blank pawn template can be edited and saved`() {
+        val templateFile = AppStorage.blankPawnTemplateFile(tempFolder.root)
+        templateFile.parentFile?.mkdirs()
+        templateFile.writeText("main() { print(\"starter\"); }")
+        val document = OpenDocument(templateFile)
+        val editedContent = "main() { print(\"workspace edit\"); }"
+
+        document.updateContent(editedContent)
+        assertTrue(document.isDirty)
+        runBlocking {
+            assertTrue(WorkspaceSession().saveDocument(document))
+        }
+
+        assertEquals(editedContent, templateFile.readText())
+        assertFalse(document.isDirty)
+    }
+
+    @Test
+    fun `visible standalone template remains the active compile source with a workspace open`() {
+        val templatePath = AppStorage.blankPawnTemplateFile(tempFolder.root).absolutePath
+        val workspaceFilePath = File(tempFolder.root, "workspace/main.pwn").absolutePath
+
+        assertEquals(
+            templatePath,
+            resolveEditorActiveFilePath(
+                workspaceFilePath = null,
+                standaloneFilePath = templatePath,
+                standaloneFileVisible = true,
+                workspaceOpen = true
+            )
+        )
+        assertEquals(
+            workspaceFilePath,
+            resolveEditorActiveFilePath(
+                workspaceFilePath = workspaceFilePath,
+                standaloneFilePath = templatePath,
+                standaloneFileVisible = true,
+                workspaceOpen = true
+            )
+        )
+        assertNull(
+            resolveEditorActiveFilePath(
+                workspaceFilePath = null,
+                standaloneFilePath = templatePath,
+                standaloneFileVisible = false,
+                workspaceOpen = true
+            )
+        )
     }
 
     @Test

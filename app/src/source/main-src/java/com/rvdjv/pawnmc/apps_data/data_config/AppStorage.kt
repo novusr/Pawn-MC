@@ -17,7 +17,7 @@ internal object AppStorage {
     @set:JvmSynthetic
     internal var documentsRootOverride: (() -> File?)? = null
 
-    /** Test seam for the shared-storage root used to recognize the protected template. */
+    /** Test seam for the shared-storage root used by the default Pawn template. */
     @get:JvmSynthetic
     @set:JvmSynthetic
     internal var sharedStorageRootOverride: (() -> File)? = null
@@ -112,25 +112,13 @@ internal object AppStorage {
         }
     }
 
-    /** True only for the shared read-only blank Pawn template, never by basename alone. */
-    fun isProtectedBlankPawnTemplate(path: String): Boolean =
-        isProtectedBlankPawnTemplate(
-            path,
+    /** Shared template used by Xed when the user has no other file open. */
+    fun blankPawnTemplateFile(): File =
+        blankPawnTemplateFile(
             sharedStorageRootOverride?.invoke() ?: Environment.getExternalStorageDirectory()
         )
 
-    internal fun isProtectedBlankPawnTemplate(path: String, sharedStorageRoot: File): Boolean {
-        val candidate = canonicalPath(File(path))
-        return candidate == canonicalPath(protectedBlankPawnTemplateFile(sharedStorageRoot))
-    }
-
-    /** Shared template used by Xed as its read-only default Pawn source. */
-    fun protectedBlankPawnTemplateFile(): File =
-        protectedBlankPawnTemplateFile(
-            sharedStorageRootOverride?.invoke() ?: Environment.getExternalStorageDirectory()
-        )
-
-    internal fun protectedBlankPawnTemplateFile(sharedStorageRoot: File): File =
+    internal fun blankPawnTemplateFile(sharedStorageRoot: File): File =
         File(sharedStorageRoot, "$DOWNLOAD_DIRECTORY_NAME/.Pawn-MC/template/blank.pwn")
 
     /** One-time migration of the user tree from the old app-scoped location. */

@@ -145,7 +145,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.rvdjv.pawnmc.apps_data.data_compiler.Compiler
 import com.rvdjv.pawnmc.apps_data.data_compiler.DiagnosticsStore
-import com.rvdjv.pawnmc.apps_data.data_config.AppStorage
 import com.rvdjv.pawnmc.user_interface._Icons
 import com.rvdjv.pawnmc.user_interface.editor.xedapi.ExplainInjector
 import com.rvdjv.pawnmc.apps_data.data_config.AppLocalization
@@ -461,12 +460,13 @@ fun EditorScreen(
     val workspaceDocument = workspace.activeDocument
     val standaloneFile = workspaceDocument == null && viewModel.showsStandaloneFile
     val activeDocument = workspaceDocument
-    val activeFilePath = activeDocument?.file?.absolutePath
-        ?: if (standaloneFile || !workspace.isWorkspaceOpen) viewModel.filePath else null
-    val isProtectedTemplate = remember(activeFilePath) {
-        activeFilePath?.let { AppStorage.isProtectedBlankPawnTemplate(it) } == true
-    }
-    val editorEditable = !isReadOnly && !isProtectedTemplate
+    val activeFilePath = resolveEditorActiveFilePath(
+        workspaceFilePath = activeDocument?.file?.absolutePath,
+        standaloneFilePath = viewModel.filePath,
+        standaloneFileVisible = standaloneFile,
+        workspaceOpen = workspace.isWorkspaceOpen
+    )
+    val editorEditable = !isReadOnly
 
     // The workspace lists are plain scans, so a document being registered or a folder
     // being opened never invalidated this screen by itself: the tab strip followed the
@@ -616,9 +616,7 @@ fun EditorScreen(
     /** Saves the file shown in the editor, in whichever mode is active. */
     val saveActiveFile: () -> Unit = {
         val document = workspace.activeDocument
-        if (isProtectedTemplate) {
-            Toast.makeText(context, "The PocketSAMP template is read-only.", Toast.LENGTH_SHORT).show()
-        } else if (document != null) {
+        if (document != null) {
             scope.launch {
                 val saved = workspace.saveDocument(document)
                 workspace.refreshTree()
@@ -670,9 +668,7 @@ fun EditorScreen(
 
     /** Replaces inside the file currently open. */
     val runReplacePerFile: (Boolean) -> Unit = { allOccurrences ->
-        if (isProtectedTemplate) {
-            Toast.makeText(context, "The PocketSAMP template is read-only.", Toast.LENGTH_SHORT).show()
-        } else if (toolFind.isNotEmpty()) {
+        if (toolFind.isNotEmpty()) {
             val editor = editorRef
             val document = workspace.activeDocument
             if (document == null) {
@@ -1893,30 +1889,22 @@ fun EditorScreen(
                             DropdownMenuItem(
                                 text = {
                                     Text(
-                                        if (isProtectedTemplate) "Protected template (read-only)"
-                                        else if (isReadOnly) "Enable Editing"
-                                        else "Read-Only Mode"
+                                        if (isReadOnly) "Enable Editing" else "Read-Only Mode"
                                     )
                                 },
                                 leadingIcon = {
                                     Icon(
-                                        imageVector = if (isReadOnly && !isProtectedTemplate) {
-                                            Icons.Filled.EditNote
-                                        } else {
-                                            Icons.Filled.Visibility
-                                        },
+                                        imageVector = if (isReadOnly) Icons.Filled.EditNote
+                                        else Icons.Filled.Visibility,
                                         contentDescription = null,
                                         tint = XED_MENU_ICON_TINT
                                     )
                                 },
-                                enabled = !isProtectedTemplate,
                                 onClick = {
-                                    if (!isProtectedTemplate) {
-                                        dismissAutoCompletion()
-                                        showMenu = false
-                                        isReadOnly = !isReadOnly
-                                        editorRef?.editable = !isReadOnly && !isProtectedTemplate
-                                    }
+                                    dismissAutoCompletion()
+                                    showMenu = false
+                                    isReadOnly = !isReadOnly
+                                    editorRef?.editable = !isReadOnly
                                 }
                             )
                             DropdownMenuItem(
@@ -2653,18 +2641,10 @@ fun EditorScreen(
                  * always where the thumb already is.
                  */
                 FloatingCompileButton(
-                    enabled = if (workspace.isWorkspaceOpen) {
-                        activeDocument != null
-                    } else {
-                        viewModel.filePath.isNotBlank()
-                    },
+                    enabled = !activeFilePath.isNullOrBlank(),
                     onClick = {
                         dismissAutoCompletion()
-                        val target = if (workspace.isWorkspaceOpen) {
-                            activeDocument?.file?.path.orEmpty()
-                        } else {
-                            viewModel.filePath
-                        }
+                        val target = activeFilePath.orEmpty()
                         if (target.isBlank()) {
                             Toast.makeText(context, "Open a file first", Toast.LENGTH_SHORT).show()
                         } else {
@@ -2700,11 +2680,7 @@ fun EditorScreen(
             }
 
                 if (isPawnTerminalVisible) {
-                    val terminalSource = if (workspace.isWorkspaceOpen) {
-                        activeDocument?.file
-                    } else {
-                        viewModel.filePath.takeIf { it.isNotBlank() }?.let { File(it) }
-                    }
+                    val terminalSource = activeFilePath?.takeIf { it.isNotBlank() }?.let(::File)
                     DeveloperPortal(
                         context = context,
                         language = appLanguage,
@@ -2721,8 +2697,11 @@ fun EditorScreen(
                                     val dirtyCount = openWorkspace.documents.count { it.isDirty }
                                     if (workspace.saveAll(openWorkspace) != dirtyCount) allSaved = false
                                 }
-                            } else if (viewModel.hasUnsavedChanges) {
-                                allSaved = viewModel.saveFileSync(editorRef?.text?.toString() ?: "")
+                            }
+                            if (activeDocument == null && viewModel.hasUnsavedChanges) {
+                                val standaloneSaved =
+                                    viewModel.saveFileSync(editorRef?.text?.toString() ?: "")
+                                allSaved = allSaved && standaloneSaved
                             }
 
                             if (!allSaved) {

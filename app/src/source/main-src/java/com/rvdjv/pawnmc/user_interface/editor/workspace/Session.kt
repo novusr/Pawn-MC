@@ -9,7 +9,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.rvdjv.pawnmc.apps_data.data_config.AppStorage
 import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
 import com.rvdjv.pawnmc.apps_data.data_config.ContentConfigFile
 import com.rvdjv.pawnmc.apps_data.data_config.PathStore
@@ -206,9 +205,6 @@ class Workspace(
  * `pawnmc-open-<nano>.<ext>` staging file in the cache.
  */
 class OpenDocument(val file: File, displayName: String? = null) {
-    val isProtectedTemplate: Boolean =
-        AppStorage.isProtectedBlankPawnTemplate(file.absolutePath)
-
     var content by mutableStateOf("")
         private set
 
@@ -235,10 +231,8 @@ class OpenDocument(val file: File, displayName: String? = null) {
         if (clean != null && clean != displayName) displayName = clean
     }
 
-    fun updateContent(text: String): Boolean {
-        if (isProtectedTemplate) return false
+    fun updateContent(text: String) {
         content = text
-        return true
     }
 
     fun markSaved(contentWritten: String = content) {
@@ -1209,9 +1203,7 @@ class WorkspaceSession(
 
     fun updateContent(file: File, text: String, workspace: Workspace? = activeWorkspace) {
         val document = workspace?.documentFor(file) ?: return
-        if (!document.updateContent(text)) {
-            statusMessage = "The PocketSAMP template is read-only."
-        }
+        document.updateContent(text)
     }
 
     // ------------------------------------------------------------------
@@ -1220,10 +1212,6 @@ class WorkspaceSession(
 
     /** Writes one document back to disk. */
     suspend fun saveDocument(document: OpenDocument): Boolean {
-        if (document.isProtectedTemplate) {
-            statusMessage = "The PocketSAMP template is read-only."
-            return false
-        }
         val contentToWrite = document.content
         return try {
             withContext(Dispatchers.IO) {
@@ -1268,10 +1256,6 @@ class WorkspaceSession(
         workspace: Workspace? = activeWorkspace
     ): Int = withContext(Dispatchers.IO) {
         if (find.isEmpty() || !file.isFile) return@withContext 0
-        if (AppStorage.isProtectedBlankPawnTemplate(file.absolutePath)) {
-            statusMessage = "The PocketSAMP template is read-only."
-            return@withContext 0
-        }
         try {
             val document = workspace?.documentFor(file)
             // A document with unsaved edits must not be overwritten from disk: writing
@@ -1325,13 +1309,8 @@ class WorkspaceSession(
         val target = workspace ?: return 0
         if (find.isEmpty()) return 0
         var touched = 0
-        var skippedTemplate = false
         withContext(Dispatchers.IO) {
             forEachWorkspaceFile(target.tree) { file ->
-                if (AppStorage.isProtectedBlankPawnTemplate(file.absolutePath)) {
-                    skippedTemplate = true
-                    return@forEachWorkspaceFile
-                }
                 try {
                     val original = file.readText()
                     val updated = original.replace(find, replace)
@@ -1365,7 +1344,6 @@ class WorkspaceSession(
             }
         }
         statusMessage = when {
-            skippedTemplate -> "Skipped the read-only PocketSAMP template; replaced in $touched file(s)."
             touched > 0 -> "Replaced in $touched file(s)"
             else -> "No matches found"
         }
