@@ -95,7 +95,7 @@ object _DirectoryManager {
     }
 
     /**
-     * `Downloads/.Pawn-MC/template/`, where the extracted r_samp.tar.gz base
+     * `Download/.Pawn-MC/template/`, where the extracted r_samp.tar.gz base
      * project lives.
      *
      * Moved out of `Documents/PawnMC/storage/template/`: several system folder
@@ -120,7 +120,7 @@ object _DirectoryManager {
         return target
     }
 
-    /** The current template location, `Downloads/.Pawn-MC/template`. */
+    /** The current template location, `Download/.Pawn-MC/template`. */
     fun templateDirectory(): File {
         val extStorage = Environment.getExternalStorageDirectory()
             ?: return File("/storage/emulated/0/Download/.Pawn-MC/template")

@@ -388,17 +388,39 @@ class MainViewModel(
     }
 
     /**
-     * Ensures `Documents/PawnMC/blank.pwn` exists (creating it from the bundled
-     * starter when missing) and opens it as the active single file. Used after the
-     * last workspace is closed so the user is never left staring at a stale editor.
+     * Ensures `Download/.Pawn-MC/template/blank.pwn` exists, creating it from the
+     * starter source when missing, and opens it after the last workspace is closed.
      */
     fun ensureAndOpenBlankPawn() {
-        val appCtx = context ?: return
-        val documents = AppStorage.dataRoot(appCtx)
-        val blank = File(documents, "blank.pwn")
-        if (!blank.exists()) {
-            documents.mkdirs()
-            blank.writeText(TEMPORARY_FILE_CONTENT.trimIndent())
+        val blank = AppStorage.protectedBlankPawnTemplateFile()
+        val templateDirectory = blank.parentFile
+        if (templateDirectory == null) {
+            selectionError = "Could not determine the blank Pawn template directory."
+            return
+        }
+        val stagedFile = File(templateDirectory, ".${TEMPORARY_FILE_NAME}.tmp")
+        try {
+            if (!templateDirectory.isDirectory && !templateDirectory.mkdirs() && !templateDirectory.isDirectory) {
+                throw IOException(
+                    "Could not create the blank Pawn template directory: ${templateDirectory.absolutePath}"
+                )
+            }
+            if (!blank.exists()) {
+                FileOutputStream(stagedFile).bufferedWriter().use {
+                    it.write(TEMPORARY_FILE_CONTENT.trimIndent())
+                }
+                if (!stagedFile.renameTo(blank) && !blank.isFile) {
+                    throw IOException("Could not create blank Pawn template: ${blank.absolutePath}")
+                }
+            }
+        } catch (error: IOException) {
+            selectionError = error.message ?: "Could not create the blank Pawn template."
+            return
+        } catch (error: SecurityException) {
+            selectionError = error.message ?: "Could not access the blank Pawn template directory."
+            return
+        } finally {
+            if (stagedFile.exists()) stagedFile.delete()
         }
         selectFile(blank.absolutePath, openedFromIntent = false)
         workspaceAvailable = false

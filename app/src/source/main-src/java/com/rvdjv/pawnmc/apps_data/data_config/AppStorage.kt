@@ -112,7 +112,7 @@ internal object AppStorage {
         }
     }
 
-    /** True only for PocketSAMP's shared template gamemode, never by basename alone. */
+    /** True only for the shared read-only blank Pawn template, never by basename alone. */
     fun isProtectedBlankPawnTemplate(path: String): Boolean =
         isProtectedBlankPawnTemplate(
             path,
@@ -121,12 +121,17 @@ internal object AppStorage {
 
     internal fun isProtectedBlankPawnTemplate(path: String, sharedStorageRoot: File): Boolean {
         val candidate = canonicalPath(File(path))
-        val template = File(
-            File(sharedStorageRoot, DOWNLOADS_DIRECTORY_NAME),
-            ".Pawn-MC/template/gamemodes/blank.pwn"
-        )
-        return candidate == canonicalPath(template)
+        return candidate == canonicalPath(protectedBlankPawnTemplateFile(sharedStorageRoot))
     }
+
+    /** Shared template used by Xed as its read-only default Pawn source. */
+    fun protectedBlankPawnTemplateFile(): File =
+        protectedBlankPawnTemplateFile(
+            sharedStorageRootOverride?.invoke() ?: Environment.getExternalStorageDirectory()
+        )
+
+    internal fun protectedBlankPawnTemplateFile(sharedStorageRoot: File): File =
+        File(sharedStorageRoot, "$DOWNLOAD_DIRECTORY_NAME/.Pawn-MC/template/blank.pwn")
 
     /** One-time migration of the user tree from the old app-scoped location. */
     fun migrateLegacyDataRoot(context: Context) {
@@ -168,5 +173,5 @@ internal object AppStorage {
     private fun canonicalPath(file: File): String =
         runCatching { file.canonicalPath }.getOrElse { file.absolutePath }
 
-    private const val DOWNLOADS_DIRECTORY_NAME = "Download"
+    private const val DOWNLOAD_DIRECTORY_NAME = "Download"
 }

@@ -36,7 +36,7 @@ class ThirdExtractor(private val context: Context) {
         val mariadbDir = File(context.filesDir, "mariadb")
 
         val marker = File(context.filesDir, "runtime.ready")
-        // The samp template now lives in Downloads/.Pawn-MC/template (the shared
+        // The samp template now lives in Download/.Pawn-MC/template (the shared
         // template location moved out of Documents, see _DirectoryManager).
         val templateDir = _DirectoryManager.templateDirectory()
         installedVersion == CURRENT_VERSION &&
@@ -58,7 +58,7 @@ class ThirdExtractor(private val context: Context) {
 
         onProgress(t("log.x.samp"))
         // r_samp.tar.gz is unpacked into the shared storage template area
-        // (Downloads/.Pawn-MC/template/), so the base gamemode project is
+        // (Download/.Pawn-MC/template/), so the base gamemode project is
         // user-visible and reusable; the File Manager defaults there when no
         // folder has been picked yet.
         val templateDir = _DirectoryManager.templateDirectory().apply { mkdirs() }
