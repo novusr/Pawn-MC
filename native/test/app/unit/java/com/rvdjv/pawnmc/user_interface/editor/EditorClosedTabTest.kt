@@ -1,5 +1,6 @@
 package com.rvdjv.pawnmc.user_interface.editor
 
+import androidx.lifecycle.ViewModelStore
 import com.rvdjv.pawnmc.apps_data.data_config.AppStorage
 import com.rvdjv.pawnmc.user_interface.editor.xedapi.EditorViewModel
 import kotlinx.coroutines.Dispatchers as CoroutineDispatchers
@@ -33,6 +34,7 @@ class EditorClosedTabTest {
     val tempFolder = TemporaryFolder()
 
     private lateinit var viewModel: EditorViewModel
+    private val viewModelStore = ViewModelStore()
 
     @Before
     fun setUp() {
@@ -43,10 +45,13 @@ class EditorClosedTabTest {
         CoroutineDispatchers.setMain(CoroutineDispatchers.Unconfined)
         AppStorage.sharedStorageRootOverride = { tempFolder.root }
         viewModel = EditorViewModel("")
+        viewModelStore.put("editor", viewModel)
+        viewModelStore.put("workspace", viewModel.workspace)
     }
 
     @After
     fun tearDown() {
+        viewModelStore.clear()
         runCatching { CoroutineDispatchers.resetMain() }
         runCatching { com.rvdjv.pawnmc.apps_data.data_config.ContentConfig.resetInstanceForTest() }
         AppStorage.sharedStorageRootOverride = null
