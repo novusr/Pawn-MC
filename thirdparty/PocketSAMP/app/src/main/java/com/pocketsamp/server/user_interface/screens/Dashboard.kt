@@ -66,6 +66,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import com.pocketsamp.server.Locales
+import com.pocketsamp.server.user_interface.pocketButtonInfoAction
 import com.pocketsamp.server.configuration.Reader
 import com.pocketsamp.server.configuration._DirectoryManager
 import com.pocketsamp.server.service_handler.Status
@@ -242,14 +243,21 @@ fun _Dashboard(
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Button(
-                        onClick = onOpenDatabase,
+                        onClick = pocketButtonInfoAction(
+                            "dashboard.database",
+                            t("db.manage"),
+                            onOpenDatabase
+                        ),
                         modifier = Modifier.weight(1f).height(48.dp),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Text(t("db.manage"), maxLines = 1)
                     }
                     OutlinedButton(
-                        onClick = { showphpMyAdmin = true },
+                        onClick = pocketButtonInfoAction(
+                            "dashboard.phpmyadmin",
+                            t("db.phpmyadmin")
+                        ) { showphpMyAdmin = true },
                         enabled = isDbRunning,
                         modifier = Modifier.weight(1f).height(48.dp),
                         shape = RoundedCornerShape(12.dp)
@@ -326,7 +334,12 @@ fun _Dashboard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(8.dp))
-                        .clickable { showAntiDcGuide = !showAntiDcGuide }
+                        .clickable(
+                            onClick = pocketButtonInfoAction(
+                                "dashboard.antidc_guide",
+                                t("guide.antidc.title")
+                            ) { showAntiDcGuide = !showAntiDcGuide }
+                        )
                         .padding(vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -346,7 +359,12 @@ fun _Dashboard(
                             )
                         }
                     }
-                    TextButton(onClick = { showAntiDcGuide = !showAntiDcGuide }) {
+                    TextButton(
+                        onClick = pocketButtonInfoAction(
+                            "dashboard.antidc_toggle",
+                            if (showAntiDcGuide) t("perm.close") else t("perm.guide")
+                        ) { showAntiDcGuide = !showAntiDcGuide }
+                    ) {
                         Text(if (showAntiDcGuide) t("perm.close") else t("perm.guide"))
                     }
                     Icon(
@@ -392,7 +410,10 @@ fun _Dashboard(
                         overflow = TextOverflow.Ellipsis
                     )
                     IconButton(
-                        onClick = {
+                        onClick = pocketButtonInfoAction(
+                            "dashboard.copy_server_path",
+                            t("copy.path.description")
+                        ) {
                             copyToClipboard(
                                 context = context,
                                 label = "Server Path",
@@ -486,7 +507,12 @@ fun _Dashboard(
             }
         }
         Button(
-            onClick = { if (isRunning) onStopServer() else onStartServer() },
+            onClick = pocketButtonInfoAction(
+                "dashboard.server_toggle",
+                if (isRunning) t("action.stop") else t("action.start")
+            ) {
+                if (isRunning) onStopServer() else onStartServer()
+            },
             enabled = !isBusy,
             modifier = Modifier.fillMaxWidth().height(52.dp),
             shape = RoundedCornerShape(14.dp),
@@ -592,7 +618,10 @@ private fun ConnectionAddress(
                 color = SampThemeColors.textSecondary
             )
             IconButton(
-                onClick = {
+                onClick = pocketButtonInfoAction(
+                    "dashboard.copy_address",
+                    copyLabel
+                ) {
                     copyToClipboard(context, "SA-MP Server IP", address, "$copiedMessage $address")
                 }
             ) {
@@ -734,7 +763,9 @@ private fun NoticeSurface(
                 style = MaterialTheme.typography.bodySmall,
                 color = SampThemeColors.textPrimary
             )
-            TextButton(onClick = onAction) { Text(action) }
+            TextButton(
+                onClick = pocketButtonInfoAction("dashboard.action", action, onAction)
+            ) { Text(action) }
         }
     }
 }

@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import com.pocketsamp.server.Locales
+import com.pocketsamp.server.user_interface.pocketButtonInfoAction
 import com.pocketsamp.server.user_interface.theme.*
 import java.io.File
 import java.text.SimpleDateFormat
@@ -67,7 +68,7 @@ fun _Console(
         modifier = Modifier
             .fillMaxSize()
             .background(SampThemeColors.bg)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .padding(horizontal = 14.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Row(
@@ -77,13 +78,6 @@ fun _Console(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = t("console.title"),
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = SampThemeColors.textPrimary,
-                    maxLines = 1
-                )
-                Text(
                     text = t("console.buffered").replace("{count}", logs.size.toString()),
                     fontSize = 12.sp,
                     color = SampThemeColors.textSecondary,
@@ -92,13 +86,13 @@ fun _Console(
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy((-8).dp)) {
-                ConsoleIconButton(Icons.Default.ContentCopy) {
+                ConsoleIconButton(Icons.Default.ContentCopy, "Copy logs", "console.copy") {
                     val joined = logs.joinToString("\n")
                     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                     cm.setPrimaryClip(ClipData.newPlainText("PocketSAMP log", joined))
                     Toast.makeText(context, t("copy.done"), Toast.LENGTH_SHORT).show()
                 }
-                ConsoleIconButton(Icons.Filled.ArrowDownward) {
+                ConsoleIconButton(Icons.Filled.ArrowDownward, "Download logs", "console.download") {
                     val dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS)
                     val name = "pocketsamp-console-${SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT).format(Date())}.txt"
                     runCatching {
@@ -111,7 +105,7 @@ fun _Console(
                         Toast.makeText(context, t("files.operation.failed"), Toast.LENGTH_SHORT).show()
                     }
                 }
-                ConsoleIconButton(Icons.Default.Close) { onClearLogs() }
+                ConsoleIconButton(Icons.Default.Close, "Clear logs", "console.clear") { onClearLogs() }
             }
         }
 
@@ -250,10 +244,15 @@ fun _Console(
 }
 
 @Composable
-private fun ConsoleIconButton(icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
+private fun ConsoleIconButton(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    id: String,
+    onClick: () -> Unit
+) {
     // Bare icon button: no default label text is rendered, only the glyph.
     IconButton(
-        onClick = onClick,
+        onClick = pocketButtonInfoAction(id, label, onClick),
         modifier = Modifier.size(30.dp)
     ) {
         Icon(

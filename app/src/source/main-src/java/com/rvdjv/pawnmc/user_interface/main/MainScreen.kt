@@ -18,6 +18,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -650,7 +651,7 @@ fun MainScreen(
                     }
                 ) {
                     Text(
-                        text = "Z",
+                        text = "E",
                         fontWeight = FontWeight.Bold,
                         fontSize = 20.sp
                     )
@@ -1070,7 +1071,11 @@ internal fun ScreenHeader(
             Text(
                 text = localizer?.get("app.name", appLanguage, "PawnMC") ?: "PawnMC",
                 style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onBackground,
+                color = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) {
+                    Color(0xFF81C784)
+                } else {
+                    Color(0xFF2E7D32)
+                },
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

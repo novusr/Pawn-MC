@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -109,13 +110,27 @@ fun _Configuration() {
         modifier = Modifier
             .fillMaxSize()
             .background(SampThemeColors.bg)
-            .padding(horizontal = 14.dp, vertical = 10.dp)
+            .padding(horizontal = 14.dp, vertical = 6.dp)
             .verticalScroll(scrollState),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Text(t("config.title"), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = SampThemeColors.textPrimary, maxLines = 1)
-            Text(t("config.subtitle.info"), fontSize = 12.sp, color = SampThemeColors.textSecondary)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Spacer(
+                modifier = Modifier
+                    .width(3.dp)
+                    .heightIn(min = 28.dp)
+                    .background(SampThemeColors.textMuted, CircleShape)
+            )
+            Text(
+                text = t("config.subtitle.info"),
+                modifier = Modifier.padding(start = 10.dp, end = 4.dp),
+                fontSize = 12.sp,
+                color = SampThemeColors.textMuted,
+                fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
+            )
         }
 
         if (!fileExists) {

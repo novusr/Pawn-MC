@@ -71,6 +71,13 @@ tl = "Kinakansela ang kasalukuyang compilation.\nGamitin ito kung nagkamali o ma
 ru = "Otmenyaet tekushchuyu kompilyatsiyu.\nIspolzuyte, esli sborka zapushchena oshibochno ili slishkom dolgo vypolnyaetsya.\nOstanavlivaetsya tolko aktivnaya kompilyatsiya; iskhodnye fayly ne udalyayutsya."
 es = "Cancela la compilacion en curso.\nUsalo si la compilacion se inicio por error o tarda demasiado.\nSolo se detiene la compilacion activa; no se eliminan los archivos fuente."
 
+[button.info.action.main.archive_amx]
+id = "Mengemas file AMX hasil kompilasi menjadi arsip ZIP.\nMemudahkan menyimpan atau membagikan output kompilasi.\nPastikan file AMX yang aktif adalah hasil yang ingin diarsipkan."
+en = "Packages the compiled AMX file into a ZIP archive.\nMakes the compilation output easier to store or share.\nMake sure the active AMX file is the one you want to archive."
+tl = "Ini-archive sa ZIP ang na-compile na AMX file.\nMas madaling i-store o ibahagi ang compilation output.\nTiyaking ang aktibong AMX file ang gusto mong i-archive."
+ru = "Upakovyvaet skompilirovannyy fayl AMX v ZIP-arkhiv.\nPozvolyaet udobno sokhranit ili peredat rezultat kompilyatsii.\nProver'te, chto aktivnyy fayl AMX nuzhno arkhivirovat."
+es = "Empaqueta el archivo AMX compilado en un ZIP.\nFacilita guardar o compartir el resultado de la compilacion.\nAsegurate de que el AMX activo sea el que quieres archivar."
+
 [button.info.action.main.select_file]
 id = "Membuka pemilih berkas agar kamu dapat memilih sumber Pawn.\nMemudahkan berpindah ke file proyek lain sebelum kompilasi.\nPastikan file yang dipilih adalah file sumber yang ingin diuji."
 en = "Opens the file picker so you can choose a Pawn source.\nLets you switch to another project file before compiling.\nMake sure you choose the source file you intend to build."

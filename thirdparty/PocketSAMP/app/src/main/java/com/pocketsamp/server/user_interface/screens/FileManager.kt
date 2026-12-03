@@ -67,6 +67,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import com.pocketsamp.server.Locales
+import com.pocketsamp.server.user_interface.pocketButtonInfoAction
 import com.pocketsamp.server.configuration.Reader
 import com.pocketsamp.server.configuration._DirectoryManager
 import com.pocketsamp.server.engine_handler.ArchiveExtractor
@@ -532,12 +533,11 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
         modifier = Modifier
             .fillMaxSize()
             .background(SampThemeColors.bg)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .padding(horizontal = 14.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(t("files.title"), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = SampThemeColors.textPrimary)
                 Text(
                     if (selectedFolder != null) selectedFolder!!.absolutePath else currentDirectory.absolutePath,
                     fontSize = 11.sp,
@@ -550,7 +550,10 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
             // Search: opens the query field for the folder tree currently open. The
             // toggle sits left of Refresh, so the row reads search / refresh / back / open.
             IconButton(
-                onClick = {
+                onClick = pocketButtonInfoAction(
+                    "files.search",
+                    t("files.search")
+                ) {
                     if (searchActive) {
                         showSearchDialog = false
                         searchQuery = ""
@@ -569,7 +572,9 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
                     tint = SampThemeColors.accent
                 )
             }
-            IconButton(onClick = { refreshToken++ }) {
+            IconButton(
+                onClick = pocketButtonInfoAction("files.refresh", t("files.refresh")) { refreshToken++ }
+            ) {
                 Icon(Icons.Default.Refresh, contentDescription = t("files.refresh"), tint = SampThemeColors.accent)
             }
             // Return-to-startpoint: re-points the server folder at the template
@@ -577,7 +582,9 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
             // working folder is left behind.
             IconButton(
                 enabled = !serverActive,
-                onClick = { showResetConfirm = true }
+                onClick = pocketButtonInfoAction("files.reset_root", t("files.reset.root")) {
+                    showResetConfirm = true
+                }
             ) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = t("files.reset.root"), tint = SampThemeColors.accent)
             }
@@ -586,7 +593,7 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
             // exactly as before.
             IconButton(
                 enabled = !serverActive,
-                onClick = {
+                onClick = pocketButtonInfoAction("files.choose_root", t("files.choose.root")) {
                     if (pocketsampThirdPartyPickers(context).isNotEmpty()) {
                         showPickerSource = true
                     } else {
@@ -630,7 +637,10 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
                 )
                 if (!serverConfigExists) {
                     TextButton(
-                        onClick = {
+                        onClick = pocketButtonInfoAction(
+                            "files.create_default_config",
+                            t("files.create.defaults")
+                        ) {
                             scope.launch {
                                 val created = withContext(Dispatchers.IO) {
                                     runCatching { Reader.ensureDefaultConfig(root) }.isSuccess
@@ -653,7 +663,7 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(
                 enabled = currentDirectory.absolutePath != root.absolutePath,
-                onClick = {
+                onClick = pocketButtonInfoAction("files.parent", t("files.parent")) {
                     currentDirectory.parentFile?.let { parent ->
                         if (isWithin(root.canonicalFile, parent.canonicalFile)) {
                             currentDirectory = parent
@@ -668,19 +678,31 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
                 Spacer(Modifier.size(6.dp))
                 Text(t("files.parent"), maxLines = 1)
             }
-            OutlinedButton(onClick = { startCreate(FileAction.CREATE_FOLDER) }, modifier = Modifier.weight(1f)) {
+            OutlinedButton(
+                onClick = pocketButtonInfoAction("files.new_folder", t("files.new.folder")) {
+                    startCreate(FileAction.CREATE_FOLDER)
+                },
+                modifier = Modifier.weight(1f)
+            ) {
                 Icon(Icons.Default.CreateNewFolder, contentDescription = null)
                 Spacer(Modifier.size(6.dp))
                 Text(t("files.new.folder"), maxLines = 1)
             }
-            OutlinedButton(onClick = { startCreate(FileAction.CREATE_FILE) }, modifier = Modifier.weight(1f)) {
+            OutlinedButton(
+                onClick = pocketButtonInfoAction("files.new_file", t("files.new.file")) {
+                    startCreate(FileAction.CREATE_FILE)
+                },
+                modifier = Modifier.weight(1f)
+            ) {
                 Icon(Icons.AutoMirrored.Filled.NoteAdd, contentDescription = null)
                 Spacer(Modifier.size(6.dp))
                 Text(t("files.new.file"), maxLines = 1)
             }
         }
         OutlinedButton(
-            onClick = { fileUploader.launch(arrayOf("*/*")) },
+            onClick = pocketButtonInfoAction("files.upload", t("files.upload")) {
+                fileUploader.launch(arrayOf("*/*"))
+            },
             modifier = Modifier.fillMaxWidth()
         ) {
             Icon(Icons.Default.UploadFile, contentDescription = null)
@@ -730,10 +752,13 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clickable {
+                                    .clickable(onClick = pocketButtonInfoAction(
+                                        "files.search_result",
+                                        hit.file.name
+                                    ) {
                                         selectedEntry = hit.file
                                         selectedFolder = if (isDir) hit.file else null
-                                    }
+                                    })
                                     .padding(horizontal = 10.dp, vertical = 6.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -828,16 +853,25 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
                     ) {
                         if (selected.isDirectory) {
                             OutlinedButton(
-                                onClick = { currentDirectory = selectedFile; selectedEntry = null; selectedFolder = selectedFile },
+                                onClick = pocketButtonInfoAction("files.browse", t("files.browse")) {
+                                    currentDirectory = selectedFile
+                                    selectedEntry = null
+                                    selectedFolder = selectedFile
+                                },
                                 modifier = Modifier.weight(1f)
                             ) { Text(t("files.browse"), maxLines = 1) }
                             OutlinedButton(
-                                onClick = { openXed(selectedFile, workspace = true) },
+                                onClick = pocketButtonInfoAction(
+                                    "files.open_workspace",
+                                    t("files.open.workspace")
+                                ) { openXed(selectedFile, workspace = true) },
                                 modifier = Modifier.weight(1f)
                             ) { Text(t("files.open.workspace"), maxLines = 1) }
                         } else {
                             OutlinedButton(
-                                onClick = { openXed(selectedFile, workspace = false) },
+                                onClick = pocketButtonInfoAction("files.edit", t("files.edit")) {
+                                    openXed(selectedFile, workspace = false)
+                                },
                                 modifier = Modifier.weight(1f)
                             ) {
                                 Icon(Icons.Default.Edit, contentDescription = null)
@@ -848,7 +882,9 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
                         // Archives get their own quick action; plain files keep Edit.
                         if (ArchiveExtractor.isSupported(selectedFile)) {
                             OutlinedButton(
-                                onClick = { extractTarget = selectedFile },
+                                onClick = pocketButtonInfoAction("files.extract", t("files.extract")) {
+                                    extractTarget = selectedFile
+                                },
                                 modifier = Modifier.weight(1f)
                             ) {
                                 Icon(Icons.Default.Unarchive, contentDescription = null)
@@ -857,14 +893,18 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
                             }
                         }
                         IconButton(
-                            onClick = {
+                            onClick = pocketButtonInfoAction("files.rename", t("files.rename")) {
                                 name = selectedFile.name
                                 action = FileAction.RENAME
                             }
                         ) {
                             Icon(Icons.Default.DriveFileRenameOutline, contentDescription = t("files.rename"))
                         }
-                        IconButton(onClick = { action = FileAction.DELETE }) {
+                        IconButton(
+                            onClick = pocketButtonInfoAction("files.delete", t("files.delete")) {
+                                action = FileAction.DELETE
+                            }
+                        ) {
                             Icon(Icons.Default.Delete, contentDescription = t("files.delete"), tint = SampThemeColors.danger)
                         }
                     }
@@ -884,7 +924,10 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
                 Text(t("files.reset.text").replace("{dir}", selectedFolder?.absolutePath ?: currentDirectory.absolutePath))
             },
             confirmButton = {
-                TextButton(onClick = {
+                TextButton(onClick = pocketButtonInfoAction(
+                    "files.reset_confirm",
+                    t("files.reset.confirm")
+                ) {
                     showResetConfirm = false
                     val reset = _DirectoryManager.resetToDefaultDirectory(context)
                     selectedFolder = reset
@@ -893,7 +936,9 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
                 }) { Text(t("files.reset.confirm")) }
             },
             dismissButton = {
-                TextButton(onClick = { showResetConfirm = false }) { Text(t("perm.close")) }
+                TextButton(onClick = pocketButtonInfoAction("files.reset_cancel", t("perm.close")) {
+                    showResetConfirm = false
+                }) { Text(t("perm.close")) }
             }
         )
     }
@@ -924,7 +969,10 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
                     )
                     OutlinedButton(
                         enabled = !extracting,
-                        onClick = {
+                        onClick = pocketButtonInfoAction(
+                            "files.extract.new_folder",
+                            t("files.extract.method.new_folder")
+                        ) {
                             extractTarget = null
                             extractArchive(archive, ArchiveExtractor.Method.NEW_FOLDER, customName)
                         },
@@ -934,7 +982,10 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
                     }
                     OutlinedButton(
                         enabled = !extracting,
-                        onClick = {
+                        onClick = pocketButtonInfoAction(
+                            "files.extract.archive_folder",
+                            t("files.extract.method.archive_name")
+                        ) {
                             extractTarget = null
                             extractArchive(archive, ArchiveExtractor.Method.ARCHIVE_FOLDER)
                         },
@@ -944,7 +995,10 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
                     }
                     OutlinedButton(
                         enabled = !extracting,
-                        onClick = {
+                        onClick = pocketButtonInfoAction(
+                            "files.extract.direct",
+                            t("files.extract.method.direct")
+                        ) {
                             extractTarget = null
                             extractArchive(archive, ArchiveExtractor.Method.DIRECT)
                         },
@@ -956,7 +1010,12 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
             },
             confirmButton = {},
             dismissButton = {
-                TextButton(enabled = !extracting, onClick = { extractTarget = null }) { Text(t("files.cancel")) }
+                TextButton(
+                    enabled = !extracting,
+                    onClick = pocketButtonInfoAction("files.extract.cancel", t("files.cancel")) {
+                        extractTarget = null
+                    }
+                ) { Text(t("files.cancel")) }
             }
         )
     }
@@ -1018,7 +1077,14 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
             },
             confirmButton = {
                 TextButton(
-                    onClick = {
+                    onClick = pocketButtonInfoAction(
+                        "files.search.apply",
+                        if (!serverActive && replaceQuery.isNotEmpty()) {
+                            t("files.search.btn.replace")
+                        } else {
+                            t("files.search.btn.search")
+                        }
+                    ) {
                         showSearchDialog = false
                         if (!serverActive && replaceQuery.isNotEmpty()) {
                             performSearchAndReplace()
@@ -1035,7 +1101,7 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
                 }
             },
             dismissButton = {
-                TextButton(onClick = {
+                TextButton(onClick = pocketButtonInfoAction("files.search.cancel", t("files.cancel")) {
                     showSearchDialog = false
                     searchQuery = ""
                     replaceQuery = ""
@@ -1084,7 +1150,15 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
             },
             confirmButton = {
                 TextButton(
-                    onClick = {
+                    onClick = pocketButtonInfoAction(
+                        "files.action.confirm.${activeAction.name.lowercase()}",
+                        when (activeAction) {
+                            FileAction.CREATE_FILE -> t("files.new.file")
+                            FileAction.CREATE_FOLDER -> t("files.new.folder")
+                            FileAction.RENAME -> t("files.rename")
+                            FileAction.DELETE -> t("files.delete")
+                        }
+                    ) {
                         val target = selectedEntry
                         val requestedName = name.trim()
                         val safeRoot = root
@@ -1145,7 +1219,13 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
                     }
                 ) { Text(if (deleting) t("files.delete") else t("files.save")) }
             },
-            dismissButton = { TextButton(onClick = { action = null }) { Text(t("files.cancel")) } }
+            dismissButton = {
+                TextButton(
+                    onClick = pocketButtonInfoAction("files.action.cancel", t("files.cancel")) {
+                        action = null
+                    }
+                ) { Text(t("files.cancel")) }
+            }
         )
     }
 }
@@ -1182,14 +1262,23 @@ private fun FileEntry(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(start = (depth * 16).dp)
-                .clickable(onClick = onSelect)
+                .clickable(
+                    onClick = pocketButtonInfoAction(
+                        "files.select_entry",
+                        if (entry.isDirectory) folderLabel else file.name
+                    ) { onSelect() }
+                )
                 .background(if (highlight) SampThemeColors.accent.copy(alpha = 0.12f) else Color.Transparent)
                 .padding(start = 8.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (entry.isDirectory) {
                 IconButton(
-                    onClick = onToggle,
+                    onClick = pocketButtonInfoAction(
+                        "files.toggle_folder",
+                        if (expanded) collapseLabel else expandLabel,
+                        onToggle
+                    ),
                     modifier = Modifier.size(26.dp)
                 ) {
                     Icon(
@@ -1218,7 +1307,11 @@ private fun FileEntry(
                 )
             }
             Box {
-                IconButton(onClick = { showActions = true }) {
+                IconButton(
+                    onClick = pocketButtonInfoAction("files.actions", "More file actions") {
+                        showActions = true
+                    }
+                ) {
                     Icon(Icons.Default.MoreVert, contentDescription = null, tint = SampThemeColors.textSecondary)
                 }
                 DropdownMenu(
@@ -1235,12 +1328,18 @@ private fun FileEntry(
                                     contentDescription = null
                                 )
                             },
-                            onClick = { showActions = false; onToggle() }
+                            onClick = pocketButtonInfoAction(
+                                "files.menu.toggle_folder",
+                                if (expanded) collapseLabel else expandLabel
+                            ) { showActions = false; onToggle() }
                         )
                         DropdownMenuItem(
                             text = { Text(workspaceLabel) },
                             leadingIcon = { Icon(_Icons.FolderRect, contentDescription = null) },
-                            onClick = { showActions = false; onOpenWorkspace() }
+                            onClick = pocketButtonInfoAction(
+                                "files.menu.open_workspace",
+                                workspaceLabel
+                            ) { showActions = false; onOpenWorkspace() }
                         )
                     } else if (extractSupported) {
                         // An archive gets the extraction entry instead of Edit:
@@ -1250,24 +1349,36 @@ private fun FileEntry(
                             leadingIcon = {
                                 Icon(Icons.Default.Unarchive, contentDescription = null)
                             },
-                            onClick = { showActions = false; onExtract() }
+                            onClick = pocketButtonInfoAction(
+                                "files.menu.extract",
+                                extractLabel
+                            ) { showActions = false; onExtract() }
                         )
                     } else {
                         DropdownMenuItem(
                             text = { Text(editLabel) },
                             leadingIcon = { Icon(Icons.Default.Edit, contentDescription = null) },
-                            onClick = { showActions = false; onEdit() }
+                            onClick = pocketButtonInfoAction(
+                                "files.menu.edit",
+                                editLabel
+                            ) { showActions = false; onEdit() }
                         )
                     }
                     DropdownMenuItem(
                         text = { Text(renameLabel) },
                         leadingIcon = { Icon(Icons.Default.DriveFileRenameOutline, contentDescription = null) },
-                        onClick = { showActions = false; onRename() }
+                        onClick = pocketButtonInfoAction(
+                            "files.menu.rename",
+                            renameLabel
+                        ) { showActions = false; onRename() }
                     )
                     DropdownMenuItem(
                         text = { Text(deleteLabel) },
                         leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null) },
-                        onClick = { showActions = false; onDelete() }
+                        onClick = pocketButtonInfoAction(
+                            "files.menu.delete",
+                            deleteLabel
+                        ) { showActions = false; onDelete() }
                     )
                 }
             }
@@ -1395,12 +1506,19 @@ private fun PocketSampPickerSourceDialog(
         text = {
             Column {
                 androidx.compose.material3.TextButton(
-                    onClick = onSystemPick,
+                    onClick = pocketButtonInfoAction(
+                        "files.picker.system",
+                        "System folder picker",
+                        onSystemPick
+                    ),
                     modifier = Modifier.fillMaxWidth()
                 ) { Text("System picker") }
                 targets.forEach { target ->
                     androidx.compose.material3.TextButton(
-                        onClick = { onPackagePick(target.packageName) },
+                        onClick = pocketButtonInfoAction(
+                            "files.picker.third_party",
+                            target.label
+                        ) { onPackagePick(target.packageName) },
                         modifier = Modifier.fillMaxWidth()
                     ) { Text(target.label) }
                 }
@@ -1408,7 +1526,9 @@ private fun PocketSampPickerSourceDialog(
         },
         confirmButton = {},
         dismissButton = {
-            androidx.compose.material3.TextButton(onClick = onDismiss) { Text("Cancel") }
+            androidx.compose.material3.TextButton(
+                onClick = pocketButtonInfoAction("files.picker.cancel", "Cancel", onDismiss)
+            ) { Text("Cancel") }
         }
     )
 }

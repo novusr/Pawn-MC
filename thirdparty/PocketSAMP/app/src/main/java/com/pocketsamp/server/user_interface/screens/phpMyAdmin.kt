@@ -30,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pocketsamp.server.Locales
+import com.pocketsamp.server.user_interface.pocketButtonInfoAction
 import com.pocketsamp.server.user_interface.theme.SampThemeColors
 
 /**
@@ -77,7 +78,10 @@ fun _phpMyAdmin(
                 .padding(horizontal = 4.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onClose, modifier = Modifier.size(38.dp)) {
+            IconButton(
+                onClick = pocketButtonInfoAction("phpmyadmin.back", t("back.to.pawnmc"), onClose),
+                modifier = Modifier.size(38.dp)
+            ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = t("back.to.pawnmc"),
@@ -139,7 +143,10 @@ fun _phpMyAdmin(
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(
-                        onClick = {
+                        onClick = pocketButtonInfoAction(
+                            "phpmyadmin.external",
+                            t("db.open.phpmyadmin.browser")
+                        ) {
                             try {
                                 context.startActivity(
                                     android.content.Intent(android.content.Intent.ACTION_VIEW).apply {
@@ -162,7 +169,7 @@ fun _phpMyAdmin(
                         Text(t("db.open.phpmyadmin.browser"), fontSize = 12.sp)
                     }
                     TextButton(
-                        onClick = onClose,
+                        onClick = pocketButtonInfoAction("phpmyadmin.close", t("back.to.pawnmc"), onClose),
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
                     ) {
                         Text(t("back.to.pawnmc"), fontSize = 12.sp)

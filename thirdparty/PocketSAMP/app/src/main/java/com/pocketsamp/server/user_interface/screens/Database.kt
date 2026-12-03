@@ -36,6 +36,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pocketsamp.server.Locales
+import com.pocketsamp.server.user_interface.pocketButtonInfoAction
 import com.pocketsamp.server.database_handler.DatabaseManager
 import com.pocketsamp.server.database_handler.QueryResult
 import com.pocketsamp.server.user_interface.theme.*
@@ -159,7 +160,7 @@ fun _Database(
             .fillMaxSize()
             .background(SampThemeColors.bg)
             .verticalScroll(pageScroll)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .padding(horizontal = 14.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         /*
@@ -171,13 +172,6 @@ fun _Database(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = t("db.title"),
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = SampThemeColors.textPrimary,
-                    maxLines = 1
-                )
                 Text(
                     text = if (isDbRunning) t("db.connected") else t("db.offline"),
                     fontSize = 12.sp,
@@ -191,7 +185,7 @@ fun _Database(
                  * Refresh Button
                  */
                 IconButton(
-                    onClick = { refreshDbs() },
+                    onClick = pocketButtonInfoAction("database.refresh", t("db.refresh")) { refreshDbs() },
                     enabled = isDbRunning,
                     modifier = Modifier
                         .size(38.dp)
@@ -271,7 +265,12 @@ fun _Database(
                             maxLines = 1
                         )
                     }
-                    TextButton(onClick = { lastCreatedDb = null }) {
+                    TextButton(
+                        onClick = pocketButtonInfoAction(
+                            "database.dismiss_created",
+                            t("perm.close")
+                        ) { lastCreatedDb = null }
+                    ) {
                         Text(t("perm.close"), fontSize = 12.sp, color = SampThemeColors.textMuted)
                     }
                 }
@@ -288,7 +287,7 @@ fun _Database(
                     val isSelected = db == selectedDb
                     FilterChip(
                         selected = isSelected,
-                        onClick = {
+                        onClick = pocketButtonInfoAction("database.select", db) {
                             selectedDb = db
                             lastCreatedDb = null
                             scope.launch { tables = dbManager.listTables(db) }
@@ -311,7 +310,9 @@ fun _Database(
                 item {
                     FilterChip(
                         selected = false,
-                        onClick = { showCreateDialog = true },
+                        onClick = pocketButtonInfoAction("database.create", t("db.new")) {
+                            showCreateDialog = true
+                        },
                         label = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
@@ -342,7 +343,11 @@ fun _Database(
                 item {
                     FilterChip(
                         selected = false,
-                        onClick = onOpenphpMyAdmin,
+                        onClick = pocketButtonInfoAction(
+                            "database.open_phpmyadmin_chip",
+                            t("db.phpmyadmin"),
+                            onOpenphpMyAdmin
+                        ),
                         label = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
@@ -391,7 +396,9 @@ fun _Database(
                     maxLines = 1
                 )
                 TextButton(
-                    onClick = { importLauncher.launch(arrayOf("*/*")) },
+                    onClick = pocketButtonInfoAction("database.import", t("db.import")) {
+                        importLauncher.launch(arrayOf("*/*"))
+                    },
                     enabled = selectedDb != null,
                     contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
                 ) {
@@ -417,7 +424,7 @@ fun _Database(
                 keyboardActions = KeyboardActions(onDone = { runQuery() }),
                 trailingIcon = {
                     IconButton(
-                        onClick = { runQuery() },
+                        onClick = pocketButtonInfoAction("database.run_query", t("sql.run")) { runQuery() },
                         enabled = !isExecuting && sqlQuery.isNotBlank()
                     ) {
                         if (isExecuting) {
@@ -528,7 +535,11 @@ fun _Database(
                 modifier = Modifier.fillMaxWidth()
             ) {
             Button(
-                onClick = onOpenphpMyAdmin,
+                onClick = pocketButtonInfoAction(
+                    "database.open_phpmyadmin",
+                    t("db.open.phpmyadmin"),
+                    onOpenphpMyAdmin
+                ),
                 modifier = Modifier
                     .weight(1f)
                     .height(40.dp),
@@ -553,7 +564,10 @@ fun _Database(
                 )
             }
                 OutlinedButton(
-                    onClick = {
+                    onClick = pocketButtonInfoAction(
+                        "database.open_external_phpmyadmin",
+                        t("db.open.phpmyadmin.browser")
+                    ) {
                         runCatching {
                             val intent = android.content.Intent(android.content.Intent.ACTION_VIEW)
                                 .apply {
@@ -670,7 +684,10 @@ fun _Database(
             },
             confirmButton = {
                 TextButton(
-                    onClick = { create() },
+                    onClick = pocketButtonInfoAction(
+                        "database.create.confirm",
+                        t("db.new.create")
+                    ) { create() },
                     enabled = canCreate
                 ) {
                     if (isCreating) {
@@ -686,7 +703,13 @@ fun _Database(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showCreateDialog = false }, enabled = !isCreating) {
+                TextButton(
+                    onClick = pocketButtonInfoAction(
+                        "database.create.cancel",
+                        t("perm.close")
+                    ) { showCreateDialog = false },
+                    enabled = !isCreating
+                ) {
                     Text(t("perm.close"), color = SampThemeColors.textSecondary)
                 }
             }

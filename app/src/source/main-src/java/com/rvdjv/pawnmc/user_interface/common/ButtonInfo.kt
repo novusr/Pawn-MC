@@ -3,10 +3,13 @@ package com.rvdjv.pawnmc.user_interface.common
 import android.content.Context
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.Button
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -116,27 +119,38 @@ private class ButtonInfoController(
                 }
             },
             confirmButton = {
-                TextButton(
+                Button(
                     onClick = {
                         ButtonInfoSession.acknowledged += help.id
                         pending = null
                         help.action()
-                    }
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                    ),
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.padding(start = 4.dp)
                 ) {
                     Text(localizer.get("button.info.continue", language, "Continue"))
                 }
             },
             dismissButton = {
-                TextButton(
+                Button(
                     onClick = {
                         ButtonInfoSession.acknowledged += help.id
                         pending = null
-                    }
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        contentColor = MaterialTheme.colorScheme.onSurface
+                    ),
+                    shape = RoundedCornerShape(10.dp)
                 ) {
                     Text(localizer.get("button.info.close", language, "Close"))
                 }
             },
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.76f)
         )
     }
 

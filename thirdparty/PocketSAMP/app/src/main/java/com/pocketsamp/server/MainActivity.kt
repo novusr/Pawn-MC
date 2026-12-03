@@ -36,6 +36,8 @@ import androidx.compose.material.icons.filled.Monitor
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Storage
 import com.pocketsamp.server.user_interface._Icons
+import com.pocketsamp.server.user_interface.PocketButtonInfoHost
+import com.pocketsamp.server.user_interface.pocketButtonInfoAction
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -306,14 +308,19 @@ class MainActivity : ComponentActivity() {
                     window.statusBarColor = statusBarBackground.toArgb()
                     WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !isDark
                 }
-                if (hasAllFilesAccess.value) {
-                    MainAppLayout()
-                } else {
-                    StorageGate(
-                        onRequestAccess = {
-                            runCatching { startActivity(_DirectoryManager.getManageStorageIntent(this)) }
-                        }
-                    )
+                PocketButtonInfoHost {
+                    if (hasAllFilesAccess.value) {
+                        MainAppLayout()
+                    } else {
+                        StorageGate(
+                            onRequestAccess = pocketButtonInfoAction(
+                                "storage.request_access",
+                                Locales.text(Locales.current, "storage.gate.button")
+                            ) {
+                                startActivity(_DirectoryManager.getManageStorageIntent(this))
+                            }
+                        )
+                    }
                 }
             }
         }
@@ -348,6 +355,22 @@ class MainActivity : ComponentActivity() {
                     else -> AppTab.DASHBOARD
                 }
             )
+        }
+        fun selectTab(tab: AppTab) {
+            android.widget.Toast.makeText(
+                this@MainActivity,
+                when (tab) {
+                    AppTab.HELP -> "Guide"
+                    AppTab.DASHBOARD -> "Home"
+                    AppTab.CONSOLE -> "Console"
+                    AppTab.FILES -> "File Manager"
+                    AppTab.DATABASE -> "Database"
+                    AppTab.CRASHES -> "Crash Logs"
+                    AppTab.CONFIG -> "Configuration"
+                },
+                android.widget.Toast.LENGTH_SHORT
+            ).show()
+            currentTab = tab
         }
         LaunchedEffect(assetExtractorInitialised, openFilesManager.value) {
             if (!assetExtractorInitialised && !openFilesManager.value) currentTab = AppTab.CONSOLE
@@ -397,7 +420,7 @@ class MainActivity : ComponentActivity() {
                     key.startsWith(RAIL_TAB_PREFIX) -> {
                         AppTab.values()
                             .firstOrNull { "$RAIL_TAB_PREFIX${it.name}" == key }
-                            ?.let { currentTab = it }
+                            ?.let(::selectTab)
                     }
                 }
             }
@@ -507,7 +530,7 @@ class MainActivity : ComponentActivity() {
                             onStartServer = { startServerService() },
                             onStopServer = { stopServerService() },
                             lang = lang,
-                            onOpenDatabase = { currentTab = AppTab.DATABASE },
+                            onOpenDatabase = { selectTab(AppTab.DATABASE) },
                             onNavigateBack = {
                                 val callback = onNavigateBack
                                 if (callback != null) callback() else finish()
@@ -563,16 +586,20 @@ class MainActivity : ComponentActivity() {
                         if (!isphpMyAdminVisible) {
                             // Leave-PocketSAMP button, parked at the very top of the
                             // rail above Help so the exit gesture is always reachable.
+                            val onBackClick = pocketButtonInfoAction(
+                                "rail.back",
+                                "Return to PawnMC"
+                            ) {
+                                val callback = onNavigateBack
+                                if (callback != null) callback() else finish()
+                            }
                             Box(
                                 modifier = floatingRailItemModifier(
                                     RAIL_BACK_KEY, railItemOffsets, railItemBounds, rootPositionState, railBoundsState
                                 )
                                     .size(36.dp)
                                     .clip(RoundedCornerShape(10.dp))
-                                    .clickable {
-                                        val callback = onNavigateBack
-                                        if (callback != null) callback() else finish()
-                                    },
+                                    .clickable(onClick = onBackClick),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
@@ -588,6 +615,12 @@ class MainActivity : ComponentActivity() {
                                 .forEach { tab ->
                                     val selected = tab == currentTab
                                     val itemKey = "$RAIL_TAB_PREFIX${tab.name}"
+                                    val onTabClick = pocketButtonInfoAction(
+                                        "rail.tab.${tab.name.lowercase()}",
+                                        tab.label
+                                    ) {
+                                        selectTab(tab)
+                                    }
                                     Box(
                                         modifier = floatingRailItemModifier(
                                             itemKey, railItemOffsets, railItemBounds, rootPositionState, railBoundsState
@@ -595,7 +628,7 @@ class MainActivity : ComponentActivity() {
                                             .size(36.dp)
                                             .clip(RoundedCornerShape(10.dp))
                                             .background(if (selected) SampThemeColors.card else Color.Transparent)
-                                            .clickable { currentTab = tab },
+                                            .clickable(onClick = onTabClick),
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Icon(
@@ -607,6 +640,12 @@ class MainActivity : ComponentActivity() {
                                     }
                                 }
                         }
+                        val onCollapseClick = pocketButtonInfoAction(
+                            "rail.collapse",
+                            if (railCollapsed) "Show all pages" else "Hide other pages"
+                        ) {
+                            railCollapsed = !railCollapsed
+                        }
                         Box(
                             modifier = floatingRailItemModifier(
                                 RAIL_COLLAPSE_KEY, railItemOffsets, railItemBounds, rootPositionState, railBoundsState
@@ -617,7 +656,7 @@ class MainActivity : ComponentActivity() {
                                     if (railCollapsed) FloatingRailAccent.copy(alpha = 0.16f)
                                     else Color.Transparent
                                 )
-                                .clickable { railCollapsed = !railCollapsed },
+                                .clickable(onClick = onCollapseClick),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(

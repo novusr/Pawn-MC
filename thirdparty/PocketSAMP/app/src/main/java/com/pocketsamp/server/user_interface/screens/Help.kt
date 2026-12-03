@@ -333,15 +333,9 @@ fun _Help(lang: Locales.Lang) {
             .fillMaxSize()
             .background(SampThemeColors.bg)
             .verticalScroll(scrollState)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text(
-            text = t("help.title"),
-            fontSize = 18.sp,
-            fontWeight = FontWeight.Bold,
-            color = SampThemeColors.textPrimary
-        )
         Text(
             text = HelpContent.intro(lang),
             style = MaterialTheme.typography.bodySmall,

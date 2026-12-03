@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.sp
 import com.pocketsamp.server.Locales
 import com.pocketsamp.server.crash_handler.Manager
 import com.pocketsamp.server.crash_handler.Report
+import com.pocketsamp.server.user_interface.pocketButtonInfoAction
 import com.pocketsamp.server.user_interface.theme.*
 
 @Composable
@@ -70,7 +71,7 @@ fun _CrashInfo(
         modifier = Modifier
             .fillMaxSize()
             .background(SampThemeColors.bg)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .padding(horizontal = 14.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Card(
@@ -88,13 +89,15 @@ fun _CrashInfo(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = if (isCrashDialog) t("crash.title.dialog") else t("crash.title"),
-                        color = SampThemeColors.textPrimary,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 2
-                    )
+                    if (isCrashDialog) {
+                        Text(
+                            text = t("crash.title.dialog"),
+                            color = SampThemeColors.textPrimary,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 2
+                        )
+                    }
                     Text(
                         text = if (isCrashDialog) t("crash.desc.dialog") else t("crash.desc"),
                         color = SampThemeColors.textSecondary,
@@ -112,12 +115,16 @@ fun _CrashInfo(
         ) {
             Tab(
                 selected = activeSubTab == 0,
-                onClick = { activeSubTab = 0 },
+                onClick = pocketButtonInfoAction("crashes.details", t("crash.tab.detail")) {
+                    activeSubTab = 0
+                },
                 text = { Text(t("crash.tab.detail"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
             )
             Tab(
                 selected = activeSubTab == 1,
-                onClick = { activeSubTab = 1 },
+                onClick = pocketButtonInfoAction("crashes.history", t("crash.tab.history")) {
+                    activeSubTab = 1
+                },
                 text = {
                     Text(
                         t("crash.tab.history").replace("{count}", crashes.size.toString()),
@@ -199,7 +206,7 @@ private fun CrashDetailView(
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Button(
-                onClick = onCopy,
+                onClick = pocketButtonInfoAction("crashes.copy", t("crash.copy"), onCopy),
                 colors = ButtonDefaults.buttonColors(containerColor = SampThemeColors.accent, contentColor = SampThemeColors.bg),
                 shape = RoundedCornerShape(8.dp),
                 modifier = Modifier.weight(1f)
@@ -209,7 +216,7 @@ private fun CrashDetailView(
 
             if (isCrashDialog && onRestart != null) {
                 Button(
-                    onClick = onRestart,
+                    onClick = pocketButtonInfoAction("crashes.restart", t("crash.reopen"), onRestart),
                     colors = ButtonDefaults.buttonColors(containerColor = SampThemeColors.success, contentColor = SampThemeColors.bg),
                     shape = RoundedCornerShape(8.dp),
                     modifier = Modifier.weight(1f)
@@ -218,7 +225,7 @@ private fun CrashDetailView(
                 }
             } else {
                 OutlinedButton(
-                    onClick = onDelete,
+                    onClick = pocketButtonInfoAction("crashes.delete", t("crash.delete"), onDelete),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = SampThemeColors.danger),
                     border = androidx.compose.foundation.BorderStroke(1.dp, SampThemeColors.danger.copy(alpha = 0.5f)),
                     shape = RoundedCornerShape(8.dp)
@@ -330,7 +337,7 @@ private fun CrashHistoryList(
                 fontSize = 14.sp
             )
             TextButton(
-                onClick = onClearAll,
+                onClick = pocketButtonInfoAction("crashes.delete_all", t("crash.delete.all"), onClearAll),
                 colors = ButtonDefaults.textButtonColors(contentColor = SampThemeColors.danger)
             ) {
                 Text(t("crash.delete.all"), fontSize = 14.sp)
@@ -346,7 +353,12 @@ private fun CrashHistoryList(
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { onSelect(report) },
+                        .clickable(
+                            onClick = pocketButtonInfoAction(
+                                "crashes.select",
+                                report.exceptionClass.substringAfterLast('.')
+                            ) { onSelect(report) }
+                        ),
                     colors = CardDefaults.cardColors(
                         containerColor = if (isSelected) SampThemeColors.card.copy(alpha = 0.9f) else SampThemeColors.surface
                     ),
