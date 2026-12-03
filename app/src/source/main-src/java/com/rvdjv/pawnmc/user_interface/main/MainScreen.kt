@@ -650,7 +650,7 @@ fun MainScreen(
                     }
                 ) {
                     Text(
-                        text = "E",
+                        text = "@",
                         fontWeight = FontWeight.Bold,
                         fontSize = 20.sp
                     )
