@@ -75,7 +75,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.filled.ArrowDownward
-import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.ArrowUpward
 import com.rvdjv.pawnmc.user_interface._Icons
 import com.rvdjv.pawnmc.user_interface.common.buttonInfoAction
 import java.io.File
@@ -453,7 +453,7 @@ private fun OutputHeaderRow(
                 onBeforeAction()
                 onJumpClick()
             },
-            icon = _Icons.Jump,
+            icon = Icons.Filled.ArrowUpward,
             contentDescription = "Jump to line",
             tint = when {
                 isCompiling -> (if (hasCompiled) MaterialTheme.colorScheme.primary
@@ -498,7 +498,7 @@ private fun OutputHeaderRow(
                 clipboard.setPrimaryClip(ClipData.newPlainText("Compilation Result", outputText))
                 Toast.makeText(context, "Copied to clipboard", Toast.LENGTH_SHORT).show()
             },
-            icon = Icons.Filled.ContentCopy,
+            icon = _Icons.CopySlash,
             contentDescription = "Copy output",
             tint = if (!isCompiling) MaterialTheme.colorScheme.onSurfaceVariant
             else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
@@ -756,7 +756,7 @@ private fun SectionHeader(
             modifier = Modifier.size(32.dp).testTag("workspace_panel_expand")
         ) {
             Icon(
-                imageVector = _Icons.ExpandGlass,
+                imageVector = Icons.Filled.ArrowUpward,
                 contentDescription = if (isExpanded) "Collapse workspace panel" else "Expand workspace panel",
                 tint = if (isExpanded) {
                     MaterialTheme.colorScheme.primary
@@ -771,7 +771,7 @@ private fun SectionHeader(
             modifier = Modifier.size(32.dp)
         ) {
             Icon(
-                imageVector = _Icons.FolderRectOpen,
+                imageVector = Icons.Filled.ArrowUpward,
                 contentDescription = "Open workspace folder",
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(16.dp)

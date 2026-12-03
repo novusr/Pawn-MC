@@ -29,7 +29,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.ContentCopy
+
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.OpenInBrowser
 import androidx.compose.material.icons.filled.PlayArrow
@@ -67,6 +67,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import com.pocketsamp.server.Locales
 import com.pocketsamp.server.user_interface.pocketButtonInfoAction
+import com.pocketsamp.server.user_interface._Icons
 import com.pocketsamp.server.configuration.Reader
 import com.pocketsamp.server.configuration._DirectoryManager
 import com.pocketsamp.server.service_handler.Status
@@ -423,7 +424,7 @@ fun _Dashboard(
                         }
                     ) {
                         Icon(
-                            imageVector = Icons.Default.ContentCopy,
+                            imageVector = _Icons.CopySlash,
                             contentDescription = t("copy.path.description"),
                             tint = SampThemeColors.accent
                         )
@@ -626,7 +627,7 @@ private fun ConnectionAddress(
                 }
             ) {
                 Icon(
-                    imageVector = Icons.Default.ContentCopy,
+                    imageVector = _Icons.CopySlash,
                     contentDescription = copyLabel,
                     tint = SampThemeColors.accent
                 )

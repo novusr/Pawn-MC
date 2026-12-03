@@ -863,6 +863,42 @@ object _Icons {
         }.build()
     }
 
+    /** Copy-with-slash icon: a letter C pierced by a forward slash from right to left,
+     * replacing the generic two-boxes copy glyph everywhere a copy action appears.
+     */
+    val CopySlash: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "_Icons.CopySlash",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        ).apply {
+            // Letter C: open curve on the right, thick hand-drawn stroke.
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.9f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
+                moveTo(15.6f, 9.0f)
+                curveTo(14.4f, 7.4f, 11.6f, 7.0f, 9.8f, 8.4f)
+                curveTo(8.0f, 9.8f, 8.0f, 14.2f, 9.8f, 15.6f)
+                curveTo(11.6f, 17.0f, 14.4f, 16.6f, 15.6f, 15.0f)
+            }
+            // Forward slash piercing the C from top-right down to bottom-left.
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.7f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
+                moveTo(19.6f, 4.4f)
+                lineTo(4.4f, 19.6f)
+            }
+        }.build()
+    }
+
     /** Jump-to-line icon: a small figure leaping with both arms raised. */
     val Jump: ImageVector by lazy {
         ImageVector.Builder(

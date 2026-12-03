@@ -19,7 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDownward
-import androidx.compose.material.icons.filled.ContentCopy
+
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -41,6 +41,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import com.pocketsamp.server.Locales
 import com.pocketsamp.server.user_interface.pocketButtonInfoAction
+import com.pocketsamp.server.user_interface._Icons
 import com.pocketsamp.server.user_interface.theme.*
 import java.io.File
 import java.text.SimpleDateFormat
@@ -86,7 +87,7 @@ fun _Console(
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy((-8).dp)) {
-                ConsoleIconButton(Icons.Default.ContentCopy, "Copy logs", "console.copy") {
+                ConsoleIconButton(_Icons.CopySlash, "Copy logs", "console.copy") {
                     val joined = logs.joinToString("\n")
                     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                     cm.setPrimaryClip(ClipData.newPlainText("PocketSAMP log", joined))

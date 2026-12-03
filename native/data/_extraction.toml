@@ -155,6 +155,146 @@ tl = "Binubuksan ang Developer Portal na may docs at built-in commands.\nGamitin
 ru = "Otkryvaet Developer Portal so vstroennoy dokumentatsiey i komandami.\nPozvolyaet zapuskat pawncc i dostupnye instrumenty razrabotki.\nPortal ne yavlyaetsya obolochkoy Android; rabotayut tolko podderzhivaemye komandy."
 es = "Abre el Developer Portal con documentacion y comandos integrados.\nPermite ejecutar pawncc y las herramientas disponibles en el portal.\nNo es una shell de Android: solo se ejecutan comandos compatibles."
 
+[button.info.action.main.scroll_to_guide]
+id = "Gulir ke panduan pengaturan di bawah layar, atau kembali ke atas jika sudah berada di paling bawah.\\nTombol ini berputar dua arah: satu arah menuju panduan, arah lain kembali ke atas layar utama.\\nGunakan untuk mencari opsi pengaturan dengan cepat tanpa harus gulir manual."
+en = "Scrolls to the settings guide at the bottom of the screen, or back to the top if already at the bottom.\\nThis button toggles two ways: one direction goes to the guide, the other returns to the top of the main screen.\\nUse it to find settings options quickly without manual scrolling."
+tl = "Nagscroll sa pandyan ng setting sa ibaba ng screen, o bumalik sa itas kung nasa huli na.\\nAng button na ito ay nag-iiba ng dalawang direksyon: isa papunta sa pandyan, isa naman papatlik sa itas ng main screen.\\nGamitin ito para mahanap nang mabilis ang mga opsi ng setting nang walang manual na scrolling."
+ru = "Прокручивает до руководства по настройкам в низу экрана, или возвращает в верх, если уже внизу.\\nКнопка работает в обе стороны: одно направление ведет к руководству, другое возвращает в верх главного экрана.\\nИспользуйте для быстрого поиска опций настроек без ручной прокрутки."
+es = "Desplazase hasta la guía de configuración en la parte inferior de la pantalla, o vuelve arriba si ya está en el fondo.\\nEste botón alterna en dos direcciones: una va a la guía, la otra regresa al inicio de la pantalla principal.\\nÚsalo para encontrar opciones de configuración rápidamente sin desplazamiento manual."
+
+[button.info.action.main.toggle_actions]
+id = "Menampilkan atau menyembunyikan baris aksi di header layar utama.\\nMenampilkan tombol kompilasi, pengaturan, PocketSAMP, dan editor saat diperlukan.\\nSembunyikan untuk mendapatkan layar yang lebih bersih dan terbuka."
+en = "Shows or hides the action row on the main screen header.\\nReveals compile, settings, PocketSAMP, and editor buttons when needed.\\nHide it for a cleaner, more open screen."
+tl = "Ipapakita o itatago ang row ng aksyon sa header ng main screen.\\nNaipapakita ang mga button ng compile, settings, PocketSAMP, at editor kapag kinakailangan.\\nItago para sa mas malinis at bukas na screen."
+ru = "Показывает или скрывает строку действий в заголовке главного экрана.\\nОткрывает кнопки компиляции, настроек, PocketSAMP и редактора при необходимости.\\nСкрывайте для более чистого и открытого экрана."
+es = "Muestra u oculta la fila de acciones en el encabezado de la pantalla principal.\\nRevela los botones de compilación, configuración, PocketSAMP y editor cuando se necesiten.\\nOcúltalo para una pantalla más limpia y abierta."
+
+[button.info.action.navigation.back]
+id = "Kembali dari layar pengaturan ke antarmuka utama PawnMC.\\nSemua perubahan pengaturan yang sudah disimpan akan diterapkan saat kembali.\\nGunakan ini untuk menyelesaikan pengaturan dan melanjutkan ke tugas utama."
+en = "Returns from the Settings screen to the PawnMC main interface.\\nAny saved settings changes are applied when you go back.\\nUse this to finish settings and continue with your main task."
+tl = "Nanabik mula sa screen ng Settings papuntang main interface ng PawnMC.\\nAng lahat ng nai-save na pagbabago ng setting ay naa-aplikate kapag bumalik.\\nGamitin ito para tapusin ang settings at magpatuloy sa pangunahing takda."
+ru = "Возвращает с экрана настроек к основному интерфейсу PawnMC.\\nВсе сохраненные изменения настроек применяются при возврате.\\nИспользуйте это, чтобы закончить настройки и продолжить основную задачу."
+es = "Regresa desde la pantalla de Configuración a la interfaz principal de PawnMC.\\nCualquier cambio guardado en la configuración se aplica al volver.\\nÚsalo para terminar la configuración y continuar con tu tarea principal."
+
+[button.info.action.settings.scroll]
+id = "Gulir layar pengaturan ke paling bawah atau kembali ke paling atas.\\nTombol ini berputar: satu tap menuju bawah, satu tap lagi kembali ke atas.\\nMudah untuk mencapai opsi di akhir daftar pengaturan yang panjang."
+en = "Scrolls the Settings screen to the bottom, or back to the top.\\nThis button toggles: one tap goes down, the next tap returns up.\\nMakes it easy to reach options at the end of a long settings list."
+tl = "Nagseset ng screen ng Settings sa ibaba o bumalik sa itas.\\nAng button na ito ay nag-iiba: isang tap pababa, susunod na tap naman pabalik sa itas.\\nMadaling maabot ang mga opsi sa huli ng mahabang listahan ng setting."
+ru = "Прокручивает экран настроек вниз, или возвращает в верх.\\nКнопка переключается: один тап вниз, следующий тап возвращает вверх.\\nОблегчает достижение опций в конце длинного списка настроек."
+es = "Desplaza la pantalla de Configuración al fondo, o vuelve arriba.\\nEste botón alterna: un toque va abajo, el siguiente toca vuelve arriba.\\nFacilita alcanzar opciones al final de una larga lista de configuración."
+
+[button.info.action.settings.language]
+id = "Mengubah bahasa antarmuka aplikasi, termasuk pesan compiler dan uraian pengaturan.\\nPemilihan bahasa akan diterapkan segera setelah dialog ditutup.\\nAntarmuka akan berubah ke bahasa yang dipilih tanpa perlu memulai ulang aplikasi."
+en = "Changes the interface language of the app, including compiler messages and settings descriptions.\\nThe language choice is applied as soon as the dialog is closed.\\nThe interface switches to the chosen language without restarting the app."
+tl = "Nagbabago ng wika ng interface ng app, kasama ang mga mensahe ng compiler at paglalarawan ng setting.\\nAng pili ng wika ay naa-aplikate agad pagkatapos isara ang dialog.\\nAng interface ay magbabago sa pili ng wika nang walang pag-restart ng app."
+ru = "Изменяет язык интерфейса приложения, включая сообщения компилятора и описания настроек.\\nВыбор языка применяется сразу после закрытия диалога.\\nИнтерфейс переключается на выбранный язык без перезапуска приложения."
+es = "Cambia el idioma de la interfaz de la aplicación, incluidos los mensajes del compilador y las descripciones de la configuración.\\nLa elección de idioma se aplica tan pronto como se cierra el diálogo.\\nLa interfaz cambia al idioma elegido sin reiniciar la aplicación."
+
+[button.info.action.settings.compiler.version]
+id = "Mengubah versi pawncc yang digunakan untuk kompilasi.\\nBerpindah versi memuat ulang pustaka compiler, jadi aplikasi perlu dimulai ulang setelah perubahan diterapkan.\\nPilih antara Pawn 3.10.7 (stabil) atau 3.10.11 (lebih baru)."
+en = "Changes the pawncc version used for compilation.\\nSwitching versions reloads the compiler library, so the app must restart after the change is applied.\\nChoose between Pawn 3.10.7 (stable) or 3.10.11 (newer)."
+tl = "Nagbabago ng bersyon ng pawncc na ginagamit sa kompilasyon.\\nAng pagpapalit ng bersyon ay nagre-reload ng compiler library, kaya kailangang i-restart ang app pagkatapos ng pagbabago.\\nPumili sa pagitan ng Pawn 3.10.7 (stable) o 3.10.11 (mas bagong)."
+ru = "Изменяет версию pawncc, используемую для компиляции.\\nСмена версии перезагружает библиотеку компилятора, поэтому приложение должно перезапуститься после применения изменения.\\nВыберите между Pawn 3.10.7 (стабильная) или 3.10.11 (новее)."
+es = "Cambia la versión de pawncc utilizada para la compilación.\\nCambiar de versión recarga la biblioteca del compilador, así que la aplicación debe reiniciarse después de aplicar el cambio.\\nElige entre Pawn 3.10.7 (estable) o 3.10.11 (más nueva)."
+
+[button.info.action.settings.toggle_compiler_mode]
+id = "Mengubah mode compiler antara forced dan auto.\\nForced: versi yang dipilih selalu digunakan. Auto: compiler di samping file yang diedit diprioritaskan jika versinya cocok.\\nPerubahan ini memerlukan memulai ulang aplikasi."
+en = "Toggles the compiler mode between forced and automatic.\\nForced: the selected version is always used. Auto: a compiler next to the file being edited is preferred when its version matches.\\nThis change requires restarting the application."
+tl = "Nag-iiba ng mode ng compiler pagitan ng forced at automatic.\\nForced: laging ginagamit ang napiling bersyon. Auto: mas pinipili ang compiler na katabi ng file na ine-edit kung tugma ang bersyon nito.\\nAng pagbabagong ito ay nangangailangan ng pag-restart ng app."
+ru = "Переключает режим компилятора между принудительным и автоматическим.\\nПринудительно: всегда используется выбранная версия. Авто: компилятор рядом с редактируемым файлом предпочитается, когда его версия совпадает.\\nЭто изменение требует перезапуска приложения."
+es = "Alterna el modo del compilador entre forzado y automático.\\nForzado: siempre se usa la versión seleccionada. Automático: se prefiere el compilador junto al archivo que se está editando cuando su versión coincide.\\nEste cambio requiere reiniciar la aplicación."
+
+[button.info.action.settings.theme]
+id = "Mengubah tema tampilan aplikasi antara sistem, terang, atau gelap.\\nPilihan ini juga menentukan latar belakang editor PawnMC.\\nTema akan diterapkan segera ke seluruh antarmuka."
+en = "Changes the app's display theme between system, light, or dark.\\nThis choice also determines the PawnMC editor background.\\nThe theme is applied immediately to the whole interface."
+tl = "Nagbabago ng tema ng interface ng app pagitan ng sistema, maliwanag, o madilim.\\nAng pili na ito rin ang basehan ng background ng editor.\\nAng tema ay naa-aplikate agad sa buong interface."
+ru = "Изменяет тему отображения приложения между системной, светлой или темной.\\nЭтот выбор также определяет фон редактора PawnMC.\\nТема применяется немедленно ко всему интерфейсу."
+es = "Cambia el tema de visualización de la aplicación entre sistema, claro u oscuro.\\nEsta elección también determina el fondo del editor de PawnMC.\\nEl tema se aplica inmediatamente a toda la interfaz."
+
+[button.info.action.settings.editor.background]
+id = "Mengubah latar belakang kanvas editor PawnMC.\\nPilih warna latar yang sesuai untuk kenyamanan membaca kode.\\nPilihan default mengikuti tema aplikasi, sementara pilihan custom menggantinya sepenuhnya."
+en = "Changes the background canvas of the PawnMC editor.\\nChoose a background color suitable for comfortable code reading.\\nThe default follows the app theme, while a custom choice replaces it completely."
+tl = "Nagbabago ng background ng canvas ng editor ng PawnMC.\\nPumili ng kulay ng background na angkop para sa komportableng pagbabasa ng code.\\nAng default ay sumusunod sa tema ng app, habang ang custom na pili ay nagpapalitan nang lubusan."
+ru = "Изменяет фон холста редактора PawnMC.\\nВыберите цвет фона, подходящий для комфортного чтения кода.\\nЗначение по умолчанию следует за темой приложения, а кастомный выбор заменяет его полностью."
+es = "Cambia el fondo del lienzo del editor de PawnMC.\\nElige un color de fondo adecuado para una lectura cómoda del código.\\nEl predeterminado sigue el tema de la aplicación, mientras que una elección personalizada lo reemplaza por completo."
+
+[button.info.action.settings.editor.background.reset]
+id = "Mengembalikan latar belakang editor ke pengaturan default.\\nMenghapus pilihan warna custom yang sebelumnya telah ditetapkan.\\nEditor akan kembali mengikuti tema aplikasi secara otomatis."
+en = "Resets the editor background to the default setting.\\nRemoves any custom color choice that was previously set.\\nThe editor will follow the app theme automatically again."
+tl = "I-reset ang background ng editor sa default setting.\\nInaalisan ang anumang custom na kulay na nakalagay noong nakaraan.\\nAng editor ay mamunong sa tema ng app nang awtomatikong muli."
+ru = "Сбрасывает фон редактора к настройке по умолчанию.\\nУдаляет любой кастомный выбор цвета, который был установлен ранее.\\nРедактор снова будет следовать теме приложения автоматически."
+es = "Restablece el fondo del editor a la configuración predeterminada.\\nElimina cualquier opción de color personalizada que se haya establecido previamente.\\nEl editor seguirá el tema de la aplicación automáticamente de nuevo."
+
+[button.info.action.settings.editor.autoclose]
+id = "Mengaktifkan atau menonaktifkan penutupan otomatis kurung kurawal saat mengetik.\\nKurung kurawal akan ditutup secara otomatis setelah dibuka.\\nCocok untuk mencegah kurung yang tidak sepasang di kode Pawn."
+en = "Enables or disables automatic closing of curly brackets while typing.\\nCurly brackets are automatically closed after being opened.\\nSuitable for preventing unmatched brackets in Pawn code."
+tl = "Nagpapaganah o nagpapatay ng awtomatikong pag-sara ng curly brackets habang nagt-type.\\nAng curly brackets ay awtomatikong isinasara pagkatapos buksan.\\nAngkop para iwasan ang hindi magkakatugmang brackets sa code ng Pawn."
+ru = "Включает или выключает автоматическое закрытие фигурных скобок при вводе.\\nФигурные скобки закрываются автоматически после открытия.\\nПодходит для предотвращения несопоставленных скобок в коде Pawn."
+es = "Habilita o deshabilita el cierre automático de llaves al escribir.\\nLas llaves se cierran automáticamente después de ser abiertas.\\nAdecuado para evitar llaves no emparejadas en el código de Pawn."
+
+[button.info.action.settings.option.semicolons]
+id = "Mengaktifkan atau menonaktifkan persyaratan titik koma di akhir setiap pernyataan.\\nSaat diaktifkan, setiap pernyataan harus diakhiri dengan titik koma.\\nMembantu mencegah error sintaksis akibat titik koma yang hilang."
+en = "Enables or disables the requirement for semicolons at the end of statements.\\nWhen enabled, every statement must end with a semicolon.\\nHelps prevent syntax errors caused by missing semicolons."
+tl = "Nagpapaganah o nagpapatay ng kinakailangan ng semicolon sa dulo ng bawat statement.\\nKapag na-activate, kailangang tapusin ng semicolon ang bawat statement.\\nTutulungan upang maiwasan ang syntax errors dahil sa nawawalang semicolon."
+ru = "Включает или выключает требование точек с запятой в конце операторов.\\nКогда включено, каждый оператор должен заканчиваться точкой с запятой.\\nПомогает предотвратить синтаксические ошибки, вызванные отсутствием точек с запятой."
+es = "Habilita o deshabilita el requisito de puntos y coma al final de las sentencias.\\nCuando está habilitado, cada sentencia debe terminar con un punto y coma.\\nAyuda a prevenir errores de sintaxis causados por puntos y coma faltantes."
+
+[button.info.action.settings.option.parentheses]
+id = "Mengaktifkan atau menonaktifkan persyaratan tanda kurung pada pernyataan kontrol.\\nSaat diaktifkan, pernyataan kontrol seperti if dan while harus menggunakan kurung.\\nMembantu mencegah error sintaksis akibat kurung yang hilang."
+en = "Enables or disables the requirement for parentheses in control statements.\\nWhen enabled, control statements such as if and while must use parentheses.\\nHelps prevent syntax errors caused by missing parentheses."
+tl = "Nagpapaganah o nagpapatay ng kinakailangan ng parenthesis sa control statements.\\nKapag na-activate, control statements tulad ng if at while ay kailangang gamitin ang parenthesis.\\nTutulungan upang maiwasan ang syntax errors dahil sa nawawalang parenthesis."
+ru = "Включает или выключает требование скобок в управляющих операторах.\\nКогда включено, управляющие операторы, такие как if и while, должны использовать скобки.\\nПомогает предотвратить синтаксические ошибки, вызванные отсутствием скобок."
+es = "Habilita o deshabilita el requisito de paréntesis en sentencias de control.\\nCuando está habilitado, sentencias de control como if y while deben usar paréntesis.\\nAyuda a prevenir errores de sintaxis causados por paréntesis faltantes."
+
+[button.info.action.settings.option.debug]
+id = "Mengatur tingkat informasi debug dan pemeriksaan runtime yang dihasilkan compiler.\\nTingkat yang lebih tinggi menambah pemeriksaan tetapi memperlambat kompilasi dan memperbesar file output.\\nPilih dari Nonaktif, Validasi Runtime, Debug Lengkap, atau Debug Maksimal."
+en = "Sets the debug level, controlling how much debug information and runtime checking the compiler generates.\\nHigher levels add more checks at the cost of build time and a larger output file.\\nChoose from Disabled, Runtime Validation, Full Debugging, or Maximum Debug."
+tl = "Nagtatakda ng antas ng debug, na nagtutukoy kung gaano karaming debug information at runtime checks ang gagawin ng compiler.\\nMas mataas na antas, mas maraming check, pero mas matagal ang build at mas malaki ang output.\\nPumili sa Nonaktif, Runtime Validation, Full Debugging, o Maximum Debug."
+ru = "Устанавливает уровень отладки, определяя, сколько отладочной информации и проверок во время выполнения генерирует компилятор.\\nБолее высокие уровни добавляют больше проверок за счет времени сборки и размера выходного файла.\\nВыберите из Отключено, Проверка во время выполнения, Полная отладка или Максимальная отладка."
+es = "Establece el nivel de depuración, controlando cuánta información de depuración y comprobación en tiempo de ejecución genera el compilador.\\nLos niveles más altos agregan más comprobaciones a costa del tiempo de compilación y un archivo de salida más grande.\\nElige entre Desactivado, Validación en tiempo de ejecución, Depuración completa o Depuración máxima."
+
+[button.info.action.settings.option.optimization]
+id = "Mengatur seberapa agresif compiler menyederhanakan bytecode.\\nOptimasi yang lebih tinggi menghasilkan AMX yang lebih kecil dan lebih cepat, tetapi menyulitkan penelusuran debug.\\nPilih antara Nonaktif, Seimbang, atau Agresif."
+en = "Sets how aggressively the compiler simplifies the bytecode.\\nHigher optimization levels yield a smaller and faster AMX, but make debugging traces harder to follow.\\nChoose from Disabled, Balanced, or Aggressive."
+tl = "Nagtatakda kung gaano kalakas ang pagpapasimple ng compiler sa bytecode.\\nMas mataas na antas ng optimization, mas maliit at mas mabilis ang AMX, pero mas mahirap sundan ang debugging trace.\\nPumili sa Nonaktif, Balanse, o Masyadong Malakas."
+ru = "Устанавливает, насколько агрессивно компилятор упрощает байткод.\\nБолее высокие уровни оптимизации дают меньший и быстрый AMX, но затрудняют следование трассировке отладки.\\nВыберите из Отключено, Сбалансировано или Агрессивно."
+es = "Establece cuán agresivamente el compilador simplifica el bytecode.\\nLos niveles de optimización más altos producen un AMX más chico y más rápido, pero hacen más difícil seguir una traza de depuración.\\nElige entre Desactivado, Equilibrado o Agresivo."
+
+
+[button.info.action.settings.option.ignorecase]
+id = "Mengaktifkan atau menonaktifkan konversi case secara manual untuk filesystem.\\nOpsi ini tidak pernah diaktifkan secara otomatis oleh sistem.\\nGunakan untuk memperbaiki error 'cannot read from file' akibat perbedaan format filesystem Android dan Windows."
+en = "Toggles manual case conversion for the filesystem.\\nThis option is never activated automatically by the system.\\nUse it to fix 'cannot read from file' errors caused by differences between Android and Windows filesystem formats."
+tl = "Nag-iiba ng manual na case conversion para sa filesystem.\\nAng opsi na ito ay hindi kailanman awtomatikong ina-activate ng sistema.\\nGamitin ito upang maayos ang 'cannot read from file' errors dahil sa pagkakaiba ng format ng filesystem ng Android at Windows."
+ru = "Переключает ручное преобразование регистра для файловой системы.\\nЭта опция никогда не активируется автоматически системой.\\nИспользуйте для исправления ошибок 'cannot read from file', вызванных различиями в форматах файловых систем Android и Windows."
+es = "Alternar la conversión de mayúsculas y minúsculas manualmente para el sistema de archivos.\\nEl sistema nunca activa esta opción automáticamente.\\nÚsalo para corregir errores 'cannot read from file' causados por diferencias entre los formatos de los sistemas de archivos de Android y Windows."
+
+[button.info.action.settings.option.explain]
+id = "Menambahkan penjelasan yang mudah dipahami di samping peringatan, pesan error, dan pesan fatal dari log compiler.\\nPenjelasan membantu memahami penyebab error dan cara memperbaikinya.\\nAktifkan untuk mendapatkan panduan tambahan saat mengkompilasi."
+en = "Adds human-readable explanations next to warnings, errors, and fatal messages from the compiler log.\\nExplanations help understand the cause of errors and how to fix them.\\nEnable it to get extra guidance while compiling."
+tl = "Nagdagdag ng paliwanag sa simpleng salita sa tabi ng bawat warning, error, at fatal na mensahe mula sa compiler log.\\nAng paliwanag ay tumutulong na maintindihan ang sanhi ng error at paano ito itayo.\\nI-activate ito para makakuha ng dagdag na gabay habang nag-e-ecompile."
+ru = "Добавляет понятные пояснения рядом с предупреждениями, ошибками и фатальными сообщениями из журнала компилятора.\\nПояснения помогают понять причину ошибок и как их исправить.\\nВключите для получения дополнительных подсказок при компиляции."
+es = "Agrega explicaciones legibles junto a advertencias, errores y mensajes fatales del registro del compilador.\\nLas explicaciones ayudan a entender la causa de los errores y cómo corregirlos.\\nActívalo para obtener orientación adicional mientras compilas."
+
+[button.info.action.settings.option.customflags]
+id = "Mengatur parameter compiler tambahan yang dipisahkan dengan spasi.\\nFlag yang ditulis akan diteruskan langsung ke pawncc saat kompilasi.\\nGunakan untuk opsi compiler yang tidak tersedia di menu pengaturan standar."
+en = "Sets additional compiler parameters separated by spaces.\\nFlags written here are passed straight through to pawncc during compilation.\\nUse it for compiler options not available in the standard settings menu."
+tl = "Nagtatakda ng karagdagang parameter ng compiler na hiwalayin ng space.\\nAng mga flag na nakasulat ay direktang ipinapasa sa pawncc habang nag-e-ecompile.\\nGamitin ito para sa mga opsi ng compiler na hindi available sa standard na menu ng setting."
+ru = "Устанавливает дополнительные параметры компилятора, разделенные пробелами.\\nФлаги, записанные здесь, передаются напрямую в pawncc во время компиляции.\\nИспользуйте для опций компилятора, недоступных в стандартном меню настроек."
+es = "Establece parámetros adicionales del compilador separados por espacios.\\nLas banderas escritas aquí se pasan directamente a pawncc durante la compilación.\\nÚsalo para opciones del compilador no disponibles en el menú de configuración estándar."
+
+[button.info.action.settings.update]
+id = "Memeriksa pembaruan aplikasi di GitHub dan mengunduh paket terbaru.\\nSetelah ZIP diekstrak, pemasangan dilakukan melalui dialog sistem Android.\\nAplikasi lama tidak dihapus secara otomatis."
+en = "Checks for app updates on GitHub and downloads the latest package.\\nAfter extracting the ZIP, installation is handled by Android's system installer.\\nThe existing app is never uninstalled automatically."
+tl = "Tinitingnan ang mga update ng app sa GitHub at dina-download ang pinakabagong package.\\nPagkatapos i-extract ang ZIP, ang system installer ng Android ang bahala sa pag-install.\\nHindi awtomatikong ia-uninstall ang kasalukuyang app."
+ru = "Проверяет наличие обновлений приложения на GitHub и загружает последний пакет.\\nПосле извлечения ZIP установка выполняется системным установщиком Android.\\nСуществующее приложение никогда не удаляется автоматически."
+es = "Busca actualizaciones de la aplicación en GitHub y descarga el paquete más reciente.\\nDespués de extraer el ZIP, la instalación la gestiona el instalador del sistema Android.\\nLa aplicación existente nunca se desinstala automáticamente."
+
+[button.info.action.settings.include.paths]
+id = "Mengelola daftar folder yang ditelusuri compiler saat menyelesaikan #include.\\nTambahkan, ubah, atau hapus folder include agar compiler dapat menemukan file header.\\nPath yang tidak ada lagi akan dibuang otomatis saat aplikasi dibuka."
+en = "Manages the list of folders the compiler searches when resolving #include.\\nAdd, change, or remove include folders so the compiler can find header files.\\nPaths that no longer exist are pruned automatically on app start."
+tl = "Nangangasiwa ng listahan ng folder na hinahanap ng compiler kapag nire-resolve ang #include.\\nMagdagdag, baguhin, o tanggalin ang mga include folder para makahanap ng header files ng compiler.\\nAng mga path na wala na ay awtomatikong tinatanggal kapag binuksan ang app."
+ru = "Управляет списком папок, которые компилятор просматривает при разрешении #include.\\nДобавляйте, меняйте или удаляйте папки include, чтобы компилятор мог найти заголовочные файлы.\\nНесуществующие пути автоматически удаляются при запуске приложения."
+es = "Gestiona la lista de carpetas que el compilador busca al resolver los #include.\\nAgrega, cambia o elimina carpetas de inclusión para que el compilador pueda encontrar archivos de encabezado.\\nLas rutas que ya no existen se eliminan automáticamente al iniciar la aplicación."
 [editor.jump.shadow.line]
 id = "nomor baris"
 en = "line number"
@@ -257,30 +397,79 @@ es = "Idioma"
 id = "Bahasa untuk semua teks antarmuka, termasuk pesan compiler dan uraian pengaturan."
 en = "Language used for every piece of interface text, including compiler messages and settings descriptions."
 tl = "Wikang gagamitin sa lahat ng teksto ng interface, kasama ang mga mensahe ng compiler at paglalarawan ng setting."
+
+[button.info.action.workspace.expand]
+id = "Memperluas panel workspace agar menampilkan seluruh layar, atau mengecilkannya kembali ke ukuran floating.\\nSaat diperluas, panel workspace menutupi layar utama untuk memudahkan menjelajahi file dan folder.\\nKembalikan ke ukuran normal untuk kembali melihat antarmuka utama sambil tetap membuka panel."
+en = "Expands the workspace panel to full screen, or shrinks it back to floating size.\\nWhen expanded, the workspace panel covers the main screen to make browsing files and folders easier.\\nReturn to normal size to see the main interface again while keeping the panel open."
+tl = "Nalalaking ang workspace panel sa buong screen, o pababaginya muli sa floating size.\\nKapag nalalaki, ang workspace panel ay takbuhin ang main screen para mas madaling mag-browse ng file at folder.\\nBumalik sa normal na size para muli na makita ang main interface habang bukas pa ang panel."
+ru = "Разворачивает панель workspace на весь экран, или возвращает её к плавающему размеру.\\nКогда развернута, панель workspace покрывает главный экран, чтобы облегчить просмотр файлов и папок.\\nВернитесь к обычному размеру, чтобы снова увидеть главный интерфейс, оставив панель открытой."
+es = "Expande el panel del workspace a pantalla completa, o lo encoge de vuelta al tamaño flotante.\\nCuando está expandido, el panel del workspace cubre la pantalla principal para facilitar la navegación por archivos y carpetas.\\nVuelve al tamaño normal para ver la interfaz principal nuevamente manteniendo el panel abierto."
 ru = "Yazyk dlya vsego teksta interfejsa, vklyuchaya soobshcheniya kompilyatora i opisaniya nastroek."
 es = "Idioma que se usa para todo el texto de la interfaz, incluidos los mensajes del compilador y las descripciones de la configuracion."
 
 [settings.language.option.id.label]
+
+[button.info.action.workspace.open_folder]
+id = "Membuka pemilih folder untuk memilih folder sebagai workspace baru.\\nWorkspace memungkinkan Anda membuka banyak file sekaligus dalam satu panel.\\nPilih folder yang berisi proyek Pawn Anda untuk mulai menjelajahi dan mengedit file."
+en = "Opens the folder picker to choose a folder as the new workspace.\\nWorkspace lets you open multiple files at once in one panel.\\nChoose the folder containing your Pawn project to start exploring and editing files."
+tl = "Binubuksan ang file picker para pumili ng folder bilang bagong workspace.\\nAng workspace ay nagpapahintulot sa iyo na buksan ang maramihang file nang sabay-sa isa sa isa lamang na panel.\\nPumili ng folder na naglalaman ng proyektong Pawn mo para magsimulang mag-browse at mag-edit ng mga file."
+ru = "Открывает выбор папки для выбора папки в качестве нового workspace.\\nWorkspace позволяет открывать несколько файлов одновременно в одной панели.\\nВыберите папку с вашим проектом Pawn, чтобы начать исследовать и редактировать файлы."
+es = "Abre el selector de carpetas para elegir una carpeta como nuevo workspace.\\nEl workspace te permite abrir varios archivos a la vez en un solo panel.\\nElige la carpeta que contiene tu proyecto Pawn para comenzar a explorar y editar archivos."
 id = "Bahasa Indonesia"
 en = "Indonesian"
 tl = "Indonesian"
 ru = "Indonezijskij"
+
+[button.info.action.workspace.close]
+id = "Menutup panel workspace atau workspace yang sedang aktif.\\nMenutup workspace tidak akan menghapus file, hanya menutup tampilan panelnya.\\nAnda dapat membuka kembali workspace lain kapan saja."
+en = "Closes the workspace panel or the currently active workspace.\\nClosing the workspace does not delete files, it only closes the panel view.\\nYou can open another workspace at any time."
+tl = "Isinasara ang workspace panel o ang kasalukuyang bukas na workspace.\\nAng pag-isara ng workspace ay hindi babura ng file, pinag-iisara lang ang view ng panel.\\nMaari kang magbukas ng ibang workspace sa anumang oras."
+ru = "Закрывает панель workspace или текущий активный workspace.\\nЗакрытие workspace не удаляет файлы, оно только закрывает вид панели.\\nВы можете открыть другой workspace в любое время."
+es = "Cierra el panel del workspace o el workspace actualmente activo.\\nCerrar el workspace no elimina archivos, solo cierra la vista del panel.\\nPuedes abrir otro workspace en cualquier momento."
 es = "Indonesio"
 
 [settings.language.option.id.desc]
 id = "Gunakan Bahasa Indonesia untuk antarmuka aplikasi."
+
+[button.info.action.workspace.open_file]
+id = "Membuka file yang dipilih dari daftar file atau workspace.\\nFile akan dimuat ke dalam editor agar dapat diedit atau dikompilasi.\\nPilih file yang ingin Anda buka dari daftar yang tersedia."
+en = "Opens the selected file from the file list or workspace.\\nThe file will be loaded into the editor for editing or compiling.\\nSelect the file you want to open from the available list."
+tl = "Binubuksan ang napiling file mula sa listahan ng file o workspace.\\nAng file ay load sa editor para sa pag-edit o pag-compile.\\nPumili ng file na gusto mong bukas mula sa listahan ng available."
+ru = "Открывает выбранный файл из списка файлов или workspace.\\nФайл будет загружен в редактор для редактирования или компиляции.\\nВыберите файл, который хотите открыть, из доступного списка."
+es = "Abre el archivo seleccionado desde la lista de archivos o del workspace.\\nEl archivo se cargará en el editor para editarlo o compilarlo.\\nSelecciona el archivo que quieres abrir de la lista disponible."
 en = "Use Indonesian for the app interface."
 tl = "Gamitin ang Indonesian para sa interface ng app."
 ru = "Ispolzovat indonezijskij dlya interfejsa prilozheniya."
 es = "Usar indonesio para la interfaz de la app."
 
+[button.info.action.workspace.toggle_folder]
+id = "Memperluas atau menyusutkan folder dalam daftar workspace.\\nSaat diperluas, isi folder akan ditampilkan; saat disusutkan, isi folder disembunyikan.\\nGunakan untuk menjaga daftar workspace tetap rapi dan terorganisir."
+en = "Expands or collapses a folder in the workspace list.\\nWhen expanded, the folder contents are shown; when collapsed, the folder contents are hidden.\\nUse it to keep the workspace list tidy and organized."
+tl = "Nalalaki o pababagin ang folder sa listahan ng workspace.\\nKapag nalalaki, ang nilalaman ng folder ay ipapakita; kapag pababagin, ang nilalaman ng folder ay itatago.\\nGamitin ito para maintindihan ang listahan ng workspace na malinis at maayos."
+ru = "Разворачивает или свертывает папку в списке workspace.\\nКогда развернута, содержимое папки отображается; когда свернута, содержимое папки скрыто.\\nИспользуйте, чтобы поддерживать список workspace в порядке и организованным."
+es = "Expande o colapsa una carpeta en la lista del workspace.\\nCuando está expandida, se muestran los contenidos de la carpeta; cuando está colapsada, los contenidos de la carpeta se ocultan.\\nÚsalo para mantener la lista del workspace ordenada y organizada."
+
 [settings.language.option.en.label]
 id = "Bahasa Inggris"
 en = "English (EN/US)"
+
+[button.info.action.workspace.create_file]
+id = "Membuat file Pawn baru di dalam folder yang dipilih.\\nFile baru akan ditambahkan ke dalam workspace dan dapat langsung diedit.\\nBerikan nama file yang sesuai sebelum membuatnya."
+en = "Creates a new Pawn file inside the selected folder.\\nThe new file will be added to the workspace and can be edited immediately.\\nGive the file a suitable name before creating it."
+tl = "Lilikha ng bagong file ng Pawn sa loob ng napiling folder.\\nAng bagong file ay idadagdag sa workspace at maaari nang i-edit agad.\\nBigyan ng pangalan ang file bago lumikha."
+ru = "Создает новый файл Pawn внутри выбранной папки.\\nНовый файл будет добавлен в workspace и сможет быть отредактирован немедленно.\\nДайте файлу подходящее имя перед созданием."
+es = "Crea un nuevo archivo Pawn dentro de la carpeta seleccionada.\\nEl nuevo archivo se agregará al workspace y se podrá editar de inmediato.\\nDale al archivo un nombre adecuado antes de crearlo."
 tl = "English (EN/US)"
 ru = "Anglijskij (EN/US)"
 es = "Ingles (EN/US)"
 
+
+[button.info.action.workspace.create_folder]
+id = "Membuat folder baru di dalam folder yang dipilih.\\nFolder baru akan ditambahkan ke dalam daftar workspace untuk mengorganisir file.\\nBerikan nama folder yang sesuai sebelum membuatnya."
+en = "Creates a new folder inside the selected folder.\\nThe new folder will be added to the workspace list to organize files.\\nGive the folder a suitable name before creating it."
+tl = "Lilikha ng bagong folder sa loob ng napiling folder.\\nAng bagong folder ay idadagdag sa listahan ng workspace para mag-organisa ng mga file.\\nBigyan ng pangalan ang folder bago lumikha."
+ru = "Создает новую папку внутри выбранной папки.\\nНовая папка будет добавлена в список workspace для организации файлов.\\nДайте папке подходящее имя перед созданием."
+es = "Crea una nueva carpeta dentro de la carpeta seleccionada.\\nLa nueva carpeta se agregará a la lista del workspace para organizar archivos.\\nDale a la carpeta un nombre adecuado antes de crearla."
 [settings.language.option.en.desc]
 id = "Gunakan Bahasa Inggris untuk antarmuka aplikasi."
 en = "Use English for the app interface."
