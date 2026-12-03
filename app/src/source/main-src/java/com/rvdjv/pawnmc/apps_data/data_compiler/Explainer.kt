@@ -157,10 +157,11 @@ object Explainer {
         val explanationMatch = COMPILER_MESSAGE_REGEX.find(rendered)
         val explanationCode = explanationMatch?.groupValues?.get(2)?.toIntOrNull()
         if (sourceCode != null && sourceCode == explanationCode) {
-            val firstSentenceEnd = rendered.indexOf(". ")
-            if (firstSentenceEnd >= 0) {
-                return rendered.substring(firstSentenceEnd + 2).trim()
-            }
+            val stripped = rendered.replaceFirst(
+                Regex("""^(?i)(warning|error|fatal)\s+\d+:\s*"""),
+                ""
+            )
+            return stripped.trim()
         }
         return rendered
     }
