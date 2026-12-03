@@ -2,6 +2,7 @@ package com.rvdjv.pawnmc.apps_data.data_compiler
 
 import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
 import java.io.File
+import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * Human readable explanation of raw compiler output.
@@ -9,7 +10,9 @@ import java.io.File
 object Explainer {
 
     private const val MISSING_STRING_VALUE = "\u0000"
-    private val COMPILER_MESSAGE_REGEX = Regex("""(?i)(warning|error|fatal)\s+(\d+)""")
+    // `fatal error` comes first: without it the alternation matches the `error` of
+    // `fatal error 100`, and a fatal line would be marked as a plain error.
+    private val COMPILER_MESSAGE_REGEX = Regex("""(?i)(fatal\s+error|warning|error|fatal)\s+(\d+)""")
     private val ARGUMENT_INDEX_REGEX = Regex("""(?i)\bargument\s+(\d+)\b""")
     private val LINE_INDEX_REGEX = Regex("""(?i)\bstarted\s+at\s+line\s+(\d+)\b""")
     private val VALUE_NUMBER_REGEX = Regex("""(?i)\bvalue\s+(-?\d+)\b""")
@@ -27,7 +30,7 @@ object Explainer {
      * a stored explainer with the line the user is on.
      */
     private val DIAGNOSTIC_LOCATION_REGEX = Regex(
-        """(?i)^\s*(.+?)\((\d+)\)\s*:?\s*(warning|error|fatal)\s+(\d+)"""
+        """(?i)^\s*(.+?)\((\d+)\)\s*:?\s*(fatal\s+error|warning|error|fatal)\s+(\d+)"""
     )
 
     /**
@@ -68,18 +71,26 @@ object Explainer {
             kind = match.groupValues[3].lowercase(),
             code = code,
             message = line.trim(),
-            explainer = "$marker ${explanationText(line, explanation)}"
+            explainer = explainerText(match.groupValues[3], line, explanation, marker)
         )
     }
 
-    /** The `[cause]` marker prefix, localised per app language. */
-    private val EXPLAIN_PREFIX = mapOf(
-        ContentConfig.AppLanguage.ID to "[alasan]",
-        ContentConfig.AppLanguage.EN to "[cause]",
-        ContentConfig.AppLanguage.ES to "[explicar]",
-        ContentConfig.AppLanguage.RU to "[obyasnenie]",
-        ContentConfig.AppLanguage.TL to "[paliwanag]",
+    /**
+     * Markers a hint carried before the severity markers replaced them.
+     *
+     * Kept only so an older injected comment or an older log is still recognised as a
+     * hint; nothing writes these any more.
+     */
+    private val LEGACY_EXPLAIN_PREFIX = listOf(
+        "[alasan]", "[cause]", "[explicar]", "[obyasnenie]", "[paliwanag]",
     )
+
+    /** True when [text] starts with a marker this app can recognise as a hint. */
+    internal fun isHintMarker(text: String): Boolean {
+        val n_text = text.trimStart()
+        if (KIND_MARKERS.values.any { n_text.startsWith(it) }) return true
+        return LEGACY_EXPLAIN_PREFIX.any { n_text.startsWith(it) }
+    }
 
     /**
      * Quote patterns used to identify undefined symbols consistently for
@@ -101,11 +112,36 @@ object Explainer {
     )
 
     private fun noLocalExplanation(language: ContentConfig.AppLanguage): String = when (language) {
-        ContentConfig.AppLanguage.ID -> "Belum ada penjelasan lokal untuk pesan ini. Cek referensi error Pawn untuk detailnya."
-        ContentConfig.AppLanguage.ES -> "¡Vaya! Aún no tenemos una explicación para este mensaje. Consulta la referencia de errores de Pawn."
-        ContentConfig.AppLanguage.RU -> "Poka ne nashli obyasnenie dlya etogo soobshcheniya. Podrobnosti est v spravochnike oshibok Pawn."
-        ContentConfig.AppLanguage.TL -> "Wala pang paliwanag para sa mensaheng ito. Tingnan ang Pawn error reference para sa detalye."
-        ContentConfig.AppLanguage.EN -> "No explanation for this one yet! Check the Pawn error reference for details."
+        ContentConfig.AppLanguage.ID -> "Penyebabnya belum terpetakan. Buka baris tersebut dan cek token di sekitarnya."
+        ContentConfig.AppLanguage.ES -> "La causa no esta mapeada. Abre la linea y revisa los tokens cercanos."
+        ContentConfig.AppLanguage.RU -> "Prichina ne opisana. Otkrojte stroku i proverte tokeny ryadom."
+        ContentConfig.AppLanguage.TL -> "Hindi pa naka-map ang dahilan. Buksan ang linya at tingnan ang mga token sa paligid."
+        ContentConfig.AppLanguage.EN -> "The cause is not mapped yet. Open the line and check the tokens around it."
+    }
+
+    /**
+     * Prefix of every explanation, picked by the compiler's own severity word.
+     *
+     * These are not translated: the compiler prints `warning`, `error` and `fatal
+     * error`, and the log that carries the hint already uses those words, so a reader
+     * can match a hint to its line at a glance in every app language. The brackets are
+     * doubled so the marker can never be confused with a Pascal `(*..*)` comment.
+     */
+    private val KIND_MARKERS = mapOf(
+        "warning" to "<<warning>>",
+        "fatal" to "<<fatal error>>",
+        "error" to "<<error>>",
+    )
+
+    /** Marker for the severity word [kind] the compiler printed on a line. */
+    internal fun kindMarker(kind: String): String {
+        val n_kind = kind.trim().lowercase()
+        return when {
+            n_kind.startsWith("fatal") -> "<<fatal error>>"
+            n_kind == "warning" -> "<<warning>>"
+            n_kind == "error" -> "<<error>>"
+            else -> "<<cause>>"
+        }
     }
 
     /**
@@ -123,8 +159,8 @@ object Explainer {
         val byteCount = BYTE_COUNT_REGEX.find(line)?.groupValues?.get(1).orEmpty()
         var quotedValueIndex = 0
 
-        val rendered = FORMAT_PLACEHOLDER_REGEX.replace(explanation) { match ->
-            when (match.groupValues[1]) {
+        val n_rendered = FORMAT_PLACEHOLDER_REGEX.replace(explanation) { match ->
+            val filled = when (match.groupValues[1]) {
                 "s" -> quotedValues.getOrNull(quotedValueIndex++)
                     ?: quotedValues.lastOrNull()
                     ?: MISSING_STRING_VALUE
@@ -144,7 +180,17 @@ object Explainer {
                 "ld" -> byteCount
                 else -> ""
             }
-        }.replace(Regex("""\(\s*(?:argument|value|started at line)\s*\)"""), "")
+            // The value a placeholder stands for is the thing the user has to read
+            // off the message, so every filled one is wrapped and painted gold. A
+            // placeholder that found no value stays empty, as before - there is
+            // nothing to read and therefore nothing to mark.
+            when (filled) {
+                MISSING_STRING_VALUE, "" -> filled
+                else -> wrapPlaceholder(filled)
+            }
+        }
+        val rendered = n_rendered
+            .replace(Regex("""\(\s*(?:argument|value|started at line)\s*\)"""), "")
             .replace(Regex("""\(\s*bytes\s*\)"""), "")
             .replace("\"$MISSING_STRING_VALUE\"", "")
             .replace("'$MISSING_STRING_VALUE'", "")
@@ -153,12 +199,21 @@ object Explainer {
             .replace(Regex("\\s+([.,;])"), "$1")
             .trim()
 
-        val sourceCode = COMPILER_MESSAGE_REGEX.find(line)?.groupValues?.get(2)?.toIntOrNull()
+        // Codes are compared numerically so "017", "17" and the table's "001"
+        // all match the code the compiler printed; neither side may be padded.
+        val sourceCode = COMPILER_MESSAGE_REGEX.find(line)
+            ?.groupValues?.get(2)
+            ?.trimStart('0')
+            ?.toIntOrNull()
         val explanationMatch = COMPILER_MESSAGE_REGEX.find(rendered)
-        val explanationCode = explanationMatch?.groupValues?.get(2)?.toIntOrNull()
+        val explanationCode = explanationMatch
+            ?.groupValues?.get(2)
+            ?.substringAfterLast(' ')
+            ?.trimStart('0')
+            ?.toIntOrNull()
         if (sourceCode != null && sourceCode == explanationCode) {
             val stripped = rendered.replaceFirst(
-                Regex("""^(?i)(warning|error|fatal)\s+\d+:\s*"""),
+                Regex("""^(?i)(?:fatal\s+error|warning|error)\s+\d+:\s*"""),
                 ""
             )
             return stripped.trim()
@@ -166,9 +221,74 @@ object Explainer {
         return rendered
     }
 
-    /** Localised `[cause]` marker for [language]. */
-    internal fun explainMarker(language: ContentConfig.AppLanguage): String =
-        EXPLAIN_PREFIX[language] ?: "[cause]"
+
+
+    /** `<<kind>>` prefix plus the rendered explanation, as printed and stored. */
+    internal fun explainerText(
+        kind: String,
+        line: String,
+        explanation: String,
+        marker: String? = null
+    ): String = (marker ?: kindMarker(kind)) + " " + explanationText(line, explanation)
+
+    /**
+     * Gold the filled `%d` / `%ld` / `%s` values are painted with.
+     *
+     * Two shades because one hue cannot clear contrast on both canvases: the bright gold
+     * belongs to a dark surface, the deeper one to a white surface. They live here so the
+     * output panel and the editor scheme paint the same value the same colour.
+     */
+    object Gold {
+        /** Gold for a dark canvas; leads the eye without glowing. */
+        const val ON_DARK = 0xFFFFD27A.toInt()
+
+        /** Gold for a light canvas, deepened so it still clears 3:1 on white. */
+        const val ON_LIGHT = 0xFFA16207.toInt()
+    }
+
+    private val paletteListeners = CopyOnWriteArrayList<(Boolean) -> Unit>()
+
+    /** `true` while the dark-canvas gold applies; `null` before any interface reported. */
+    @Volatile
+    private var darkPalette: Boolean? = null
+
+    /** Called with the current reading, and again whenever it changes. */
+    internal fun onPaletteReady(observer: (Boolean) -> Unit) {
+        paletteListeners += observer
+        darkPalette?.let(observer)
+    }
+
+    /**
+     * Publishes the canvas the compiler output is read on, as reported by the theme.
+     *
+     * Both the output panel and the editor scheme report here, so a value filled into an
+     * explanation is the same gold wherever it is read. The last report wins: it comes
+     * from the interface that is actually on screen.
+     */
+    fun applyPalette(dark: Boolean) {
+        if (darkPalette == dark) return
+        darkPalette = dark
+        for (observer in paletteListeners) {
+            runCatching { observer(dark) }
+        }
+    }
+
+    /**
+     * Characters that bracket a filled value in the plain explanation text.
+     *
+     * Compiler output is also copied and downloaded, so the bracket must survive the
+     * output panel's own `[cause]` split unchanged - a real `[` would be read as the
+     * start of a marker. `\u276E` / `\u276F` are not brackets for that regex, no Pawn
+     * source types them, and they still read as angle brackets to a user.
+     */
+    internal val PLACEHOLDER_OPEN_TEXT = "\u276E"
+    internal val PLACEHOLDER_CLOSE_TEXT = "\u276F"
+
+    /** Wraps one filled value so every renderer can paint it gold. */
+    internal fun wrapPlaceholder(value: String): String {
+        if (value.isEmpty()) return ""
+        return "$PLACEHOLDER_OPEN_TEXT$value$PLACEHOLDER_CLOSE_TEXT"
+    }
 
     /**
      * True when [output] carries an `undefined symbol` hit naming [symbol].
@@ -229,7 +349,6 @@ object Explainer {
         }
 
         val n_language = ContentConfig.getInstanceOrNull()?.n_app_language ?: language
-        val marker = explainMarker(n_language)
         val outputCache = File(cacheDir, "compiler_output_cache_${System.nanoTime()}.log")
         outputCache.writeText(rawText)
 
@@ -238,10 +357,11 @@ object Explainer {
         outputCache.useLines { lines ->
             lines.forEach { line ->
                 builder.appendLine(line)
-                // Every located error/warning also goes to the JSON the xed
-                // editor later reads, so its `[cause]` hints match this run.
-                locatedDiagnostic(line, n_language, marker)?.let { located.add(it) }
                 val match = COMPILER_MESSAGE_REGEX.find(line)
+                // Every located error/warning also goes to the JSON the xed
+                // editor later reads, so its hints match this run.
+                locatedDiagnostic(line, n_language, kindMarker(match?.groupValues?.get(1).orEmpty()))
+                    ?.let { located.add(it) }
                 if (match != null) {
                     val rawCode = match.groupValues[2]
                     val code = rawCode.trimStart('0').ifEmpty { "0" }
@@ -249,10 +369,9 @@ object Explainer {
                         ?: Explanations.explanationFor(rawCode, n_language)
                         ?: noLocalExplanation(n_language)
                     val renderedExplanation = explanationText(line, explanation)
-                    // Marker with explicit padding so interfaces that colourise the
-                    // token by substring keep matching it even when the hint text is
-                    // long enough to wrap.
-                    builder.appendLine("    $marker $renderedExplanation")
+                    // The severity marker sits in brackets on its own, so a reader can
+                    // tell a hint at a glance without the hint being localised.
+                    builder.appendLine("    ${kindMarker(match.groupValues[1])} $renderedExplanation")
                 }
             }
         }

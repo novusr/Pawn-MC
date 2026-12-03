@@ -38,17 +38,23 @@ internal object ExplainInjector {
     /** How often one cycle waits before re-reading the JSON, in milliseconds. */
     const val CYCLE_INTERVAL_MS: Long = 6L * 60L * 1000L
 
-    /** Matches a previously injected hint at the end of a line, // or //// style. */
-    private val HINT_TAIL = Regex("""\s*////?\s*\[[^\]]*]\s*:.*$""")
+    /**
+     * Matches a previously injected hint at the end of a line, `//` or `////` style.
+     *
+     * The hint itself now starts with a severity marker (`<<error>>`, `<<warning>>`,
+     * `<<fatal error>>`) instead of the old localised `[cause]`, and the older spelling
+     * is still matched so a file saved by an earlier build loses its hint on Discard.
+     */
+    private val HINT_TAIL = Regex("""\s*////?\s*(<<[^<>]*>>|\[[^\]]*])\s*:?.*$""")
 
     /** Where an injected hint starts on a line. */
-    private val HINT_START = Regex("""////\s*\[[^\]]*]\s*:""")
+    private val HINT_START = Regex("""////\s*(<<[^<>]*>>|\[[^\]]*])""")
 
     /** A wrapped continuation line of a hint comment (`//// ...`, possibly indented). */
     private val HINT_CONTINUATION = Regex("""^\s*////""")
 
     /** True when the line already carries an injected hint. */
-    internal fun hasHint(lineText: String): Boolean = HINT_TAIL.containsMatchIn(lineText)
+    internal fun hasHint(lineText: String): Boolean = HINT_START.containsMatchIn(lineText)
 
     /** Strips any injected hint from [lineText]. */
     internal fun stripHint(lineText: String): String =

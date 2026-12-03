@@ -1,5 +1,6 @@
 package com.rvdjv.pawnmc.user_interface.editor.syntax
 
+import com.rvdjv.pawnmc.apps_data.data_compiler.Explainer
 import com.rvdjv.pawnmc.apps_data.data_syntax.PawnRegistry
 import io.github.rosemoe.sora.lang.analysis.SimpleAnalyzeManager
 import io.github.rosemoe.sora.lang.styling.CodeBlock
@@ -17,6 +18,15 @@ import io.github.rosemoe.sora.widget.schemes.EditorColorScheme
  * editor scheme fills with a bright yellow.
  */
 internal const val HIGHLIGHT_COMMENT_ID = 256
+
+/**
+ * Custom color id for a filled `%d` / `%ld` / `%s` value inside an injected explainer.
+ *
+ * The next free id of the same custom pool. [Explainer] wraps every value it fills in
+ * `\u276E` / `\u276F`, and this analyzer paints what lies between them gold, so the
+ * number or symbol the message is about is the first thing the eye finds in the hint.
+ */
+internal const val PLACEHOLDER_ID = 257
 
 /** Analyzes source and publishes syntax styles. */
 internal class CodeAnalyzer(
@@ -90,6 +100,8 @@ internal class CodeAnalyzer(
         Comment(TextStyle.makeStyle(EditorColorScheme.COMMENT)),
         // `////` four-slash highlight comment: its own custom slot, painted bright.
         HighlightComment(TextStyle.makeStyle(HIGHLIGHT_COMMENT_ID)),
+        // A filled `%d` / `%ld` / `%s` value of an injected explainer: gold.
+        Placeholder(TextStyle.makeStyle(PLACEHOLDER_ID)),
         CommentKeyword(TextStyle.makeStyle(EditorColorScheme.KEYWORD)),
         Operator(TextStyle.makeStyle(EditorColorScheme.OPERATOR)),
         // `()` `{}` `[]`: the dense-orange slot, separate from the operators.
@@ -180,6 +192,20 @@ internal class CodeAnalyzer(
         private fun skipHighlightLineComment() {
             emit(Span(line, column, SpanKind.HighlightComment))
             while (hasMore() && text[index] != '\n' && text[index] != '\r') {
+                // The values the explainer filled into the message are marked off
+                // between two characters no Pawn source types; they get their own
+                // span so the number or symbol stands out in gold from the comment.
+                if (text[index] == Explainer.PLACEHOLDER_OPEN_TEXT.first()) {
+                    val startColumn = column
+                    while (hasMore() && text[index] != '\n' && text[index] != '\r') {
+                        val c = text[index]
+                        index++
+                        column++
+                        if (c == Explainer.PLACEHOLDER_CLOSE_TEXT.first()) break
+                    }
+                    emit(Span(line, startColumn, SpanKind.Placeholder))
+                    continue
+                }
                 index++
                 column++
             }

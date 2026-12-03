@@ -107,6 +107,7 @@ import com.rvdjv.pawnmc.apps_data.data_config.AppStorage
 import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
 import com.rvdjv.pawnmc.user_interface.common.buttonInfoAction
 import com.rvdjv.pawnmc.apps_data.data_compiler.AmxArchive
+import com.rvdjv.pawnmc.apps_data.data_compiler.Explainer
 import com.rvdjv.pawnmc.apps_data.data_runtime.PocketSampGateway
 import com.rvdjv.pawnmc.BuildConfig
 
@@ -1596,7 +1597,7 @@ internal fun OutputPanel(
 
 
 /**
- * Colour of the `[cause]` marker inside compiler output.
+ * Colour of the `<<error>>` / `<<warning>>` / `<<fatal error>>` marker in compiler output.
  *
  * The `0xFFF0F070` value comes straight from the palette the workspace panel and the
  * main-screen output panel both reference, so the two interfaces agree on the exact
@@ -1605,13 +1606,27 @@ internal fun OutputPanel(
  */
 val ExplainMarkerColor = Color(0xFFF0F070)
 
-// The brackets are escaped so they are literals, not a character class — an
-// unescaped `[...]` matched every single letter of the marker alphabet and
-// painted random words of the console output yellow.
-private val EXPLAIN_MARKER_REGEX = Regex("\\[[a-z]+\\]", RegexOption.IGNORE_CASE)
+// The brackets are escaped so they are literals, not a character class - an
+// unescaped `[...]` matched every single letter of the marker alphabet.
+// `<<...>>` is the marker the compiler layer writes now; the `[...]` alternative still
+// matches a hint printed by an older build, so an old log or a log pasted from an older
+// version keeps its colour. Only the severity words count: an `<<` and `>>` that a
+// message happens to print itself must never swallow the text between them.
+private val EXPLAIN_MARKER_REGEX =
+    Regex("""<<(?:fatal error|error|warning|cause)>>|\[[a-z]+\]""", RegexOption.IGNORE_CASE)
 
 /**
- * Splits [outputText] into plain runs and `[cause]` markers.
+ * Gold a filled `%d` / `%ld` / `%s` value of an explanation is painted with on [dark].
+ *
+ * One definition for every surface that prints a compiler hint, so the same value cannot
+ * shift hue between the main-screen output, the workspace panel and the editor tips.
+ */
+internal fun explainPlaceholderColor(dark: Boolean): Color =
+    Color(if (dark) Explainer.Gold.ON_DARK else Explainer.Gold.ON_LIGHT)
+
+/**
+ * Splits [outputText] into plain runs and `<<error>>` / `<<warning>>` / `<<fatal error>>`
+ * markers (plus an older `[cause]`-style marker, still recognised).
  *
  * Returned pairs carry the text and whether that text is a marker; interfaces render
  * the marker runs in [ExplainMarkerColor] (bright and important), and everything else
@@ -1638,18 +1653,132 @@ internal fun splitExplainMarkers(outputText: String): List<Pair<String, Boolean>
 }
 
 /**
- * Builds an [AnnotatedString] of [outputText] with every `[cause]` marker painted
- * in [ExplainMarkerColor] and bold, so the hint stands out from the raw compiler
- * log around it while the rest of the text keeps the panel's normal styling.
+ * Splits [text] into plain runs and the filled values [Explainer] wrapped in
+ * [Explainer.PLACEHOLDER_OPEN_TEXT] / [Explainer.PLACEHOLDER_CLOSE_TEXT].
+ *
+ * A run marked `true` is the value between the brackets, not the text with them; the
+ * caller paints it and puts the brackets back in its own style. An unterminated opening
+ * bracket is kept as plain text rather than swallowing the rest of the line.
  */
-internal fun explainHighlightedText(outputText: String): AnnotatedString = buildAnnotatedString {
-    for ((text, isMarker) in splitExplainMarkers(outputText)) {
-        if (isMarker) {
-            pushStyle(SpanStyle(color = ExplainMarkerColor, fontWeight = FontWeight.Bold))
-            append(text)
-            pop()
-        } else {
-            append(text)
+internal fun splitPlaceholderValues(text: String): List<Pair<String, Boolean>> {
+    val open = Explainer.PLACEHOLDER_OPEN_TEXT
+    val close = Explainer.PLACEHOLDER_CLOSE_TEXT
+    if (text.isEmpty() || !text.contains(open)) return listOf(text to false)
+    val runs = mutableListOf<Pair<String, Boolean>>()
+    var cursor = 0
+    while (cursor < text.length) {
+        val start = text.indexOf(open, cursor)
+        if (start < 0) {
+            runs += text.substring(cursor) to false
+            break
+        }
+        val end = text.indexOf(close, start + open.length)
+        if (end < 0) {
+            runs += text.substring(cursor) to false
+            break
+        }
+        if (start > cursor) runs += text.substring(cursor, start) to false
+        runs += text.substring(start + open.length, end) to true
+        cursor = end + close.length
+    }
+    return if (runs.isEmpty()) listOf(text to false) else runs
+}
+
+/**
+ * `(12)` of a line origin, but never the `(...)` inside a file name: [splitLineNumber]
+ * rejects a bracket whose tail still carries a path separator or whose own path part
+ * already holds a bracket, so `foo(bar).pwn` and `mod(x)/a.pwn` stay untouched.
+ */
+private val LINE_NUMBER_REGEX = Regex("""\(\s*(\d{1,6})\s*\)""")
+
+/**
+ * Splits the origin of a compiler line - `/path/file.pwn(12) : error 017: ...` - into
+ * plain runs and the `12`, which is painted gold like the filled placeholders.
+ *
+ * The number is what the user has to jump to, so it gets the same treatment as the
+ * argument number of an explanation. Only a bracket that is not part of a path is
+ * taken: `foo(bar).pwn` and the numeric tail of a folder name are file data, not a
+ * line number, and an over-eager match would paint part of the file name gold.
+ */
+internal fun splitLineNumber(text: String): List<Pair<String, Boolean>> {
+    val match = LINE_NUMBER_REGEX.find(text) ?: return listOf(text to false)
+    val number = match.groups[1]!!
+    val pathBefore = text.take(match.range.first)
+    val after = text.drop(match.range.last + 1)
+    if (after.any { it == '/' || it == '\\' }) return listOf(text to false)
+    if (pathBefore.substringAfterLast('/').substringAfterLast('\\').contains('(')) {
+        return listOf(text to false)
+    }
+    val runs = mutableListOf<Pair<String, Boolean>>()
+    if (match.range.first > 0) runs += pathBefore to false
+    runs += "(" to false
+    runs += number.value to true
+    runs += ")" to false
+    if (after.isNotEmpty()) runs += after to false
+    return runs
+}
+
+/**
+ * Builds an [AnnotatedString] of [outputText] with every `<<error>>` / `<<warning>>` /
+ * `<<fatal error>>` marker painted in [ExplainMarkerColor] and bold, every filled
+ * `%d` / `%ld` / `%s` value in gold and bold, and the `(12)` line number of a log line
+ * in the same gold, so the hint, the value and the line it points at all stand out from
+ * the raw compiler output around them.
+ *
+ * [darkCanvas] picks the gold: the bright one reads on a dark surface, while the
+ * deeper one is the only one that keeps its contrast on a white one. [colorLineNumber]
+ * is on for the main output panel only; the workspace panel keeps the origin lines
+ * exactly as the compiler printed them.
+ */
+@Composable
+internal fun explainHighlightedText(
+    outputText: String,
+    darkCanvas: Boolean = isDarkSurface(),
+    colorLineNumber: Boolean = true,
+): AnnotatedString {
+    val markerColor = ExplainMarkerColor
+    val gold = explainPlaceholderColor(darkCanvas)
+    return buildAnnotatedString {
+        for ((chunk, isMarker) in splitExplainMarkers(outputText)) {
+            if (isMarker) {
+                pushStyle(SpanStyle(color = markerColor, fontWeight = FontWeight.Bold))
+                append(chunk)
+                pop()
+                continue
+            }
+            for ((text, isValue) in splitPlaceholderValues(chunk)) {
+                if (isValue) {
+                    // The brackets are re-inserted on purpose: while the value is bold and
+                    // the sentence around it is not, the brackets land in the regular font
+                    // and are drawn grey from the base colour. Those two thin grey tips are
+                    // enough for the eye to find a gold value, and the text stays a plain
+                    // `String` in every state - copy, download and the editor buffer included.
+                    pushStyle(SpanStyle(color = gold, fontWeight = FontWeight.Bold))
+                    append(Explainer.PLACEHOLDER_OPEN_TEXT)
+                    append(text)
+                    append(Explainer.PLACEHOLDER_CLOSE_TEXT)
+                    pop()
+                } else {
+                    if (!colorLineNumber) {
+                        append(text)
+                        continue
+                    }
+                    for ((piece, isLineNumber) in splitLineNumber(text)) {
+                        if (isLineNumber) {
+                            pushStyle(SpanStyle(color = gold, fontWeight = FontWeight.Bold))
+                            append(piece)
+                            pop()
+                        } else {
+                            append(piece)
+                        }
+                    }
+                }
+            }
         }
     }
 }
+
+/** True when the current app surface is dark enough for the bright gold. */
+@Composable
+internal fun isDarkSurface(): Boolean =
+    MaterialTheme.colorScheme.surface.luminance() < 0.5f

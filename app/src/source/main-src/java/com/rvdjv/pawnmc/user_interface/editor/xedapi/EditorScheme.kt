@@ -1,6 +1,8 @@
 ﻿package com.rvdjv.pawnmc.user_interface.editor.xedapi
 
+import com.rvdjv.pawnmc.apps_data.data_compiler.Explainer
 import com.rvdjv.pawnmc.user_interface.editor.syntax.HIGHLIGHT_COMMENT_ID
+import com.rvdjv.pawnmc.user_interface.editor.syntax.PLACEHOLDER_ID
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -74,7 +76,7 @@ internal fun buildEditorScheme(
     val darkCanvas = isDarkCanvas(background)
     val base: EditorColorScheme = if (darkCanvas) SchemeDarcula() else SchemeEclipse()
 
-    applyVividSyntaxPalette(base, darkCanvas)
+    applyVividSyntaxPalette(base, darkCanvas, customArgb == null)
 
     base.setColor(EditorColorScheme.WHOLE_BACKGROUND, background)
     base.setColor(EditorColorScheme.LINE_NUMBER_BACKGROUND, lineNumberBackground)
@@ -103,7 +105,7 @@ internal fun buildEditorScheme(
  * The assignment is stable per token kind, so a given line never changes colour
  * between re-analyses (the analyzer runs asynchronously on every keystroke).
  */
-private fun applyVividSyntaxPalette(scheme: EditorColorScheme, darkCanvas: Boolean) {
+private fun applyVividSyntaxPalette(scheme: EditorColorScheme, darkCanvas: Boolean, appCanvas: Boolean) {
     val p = if (darkCanvas) DarkPalette else LightPalette
 
     scheme.setColor(EditorColorScheme.KEYWORD, p.keyword)
@@ -116,6 +118,12 @@ private fun applyVividSyntaxPalette(scheme: EditorColorScheme, darkCanvas: Boole
     // The four-slash highlight comment (`////`) paints through this custom id (the same
     // offset the analyzer uses) with a bright yellow that stays readable on both canvases.
     scheme.setColor(HIGHLIGHT_COMMENT_ID, p.highlightComment)
+    // The filled `%d` / `%ld` / `%s` values of an injected explainer, in gold.
+    scheme.setColor(PLACEHOLDER_ID, p.placeholder)
+    // The same values are read in the compiler output panel, so both sides take their
+    // gold from here. A user-pinned canvas colour is not a theme reading, so it must
+    // not decide the gold of the compiler output.
+    if (appCanvas) Explainer.applyPalette(darkCanvas)
     scheme.setColor(EditorColorScheme.LINE_NUMBER, p.lineNumber)
 
     // `BRACKET`, `STRING`, `NUMBER` and `COMMENT_KEYWORD` do not exist in the bundled sora
@@ -151,6 +159,7 @@ private data class SyntaxPalette(
     val annotation: Int,
     val comment: Int,
     val highlightComment: Int,
+    val placeholder: Int,
     val lineNumber: Int,
     val tag: Int
 )
@@ -158,11 +167,23 @@ private data class SyntaxPalette(
 /**
  * Custom color id for the four-slash highlight comment.
  *
- * Offset 256, the id pool the [EditorColorScheme] documentation recommends for custom
+ * Offset 256 is the id pool the [EditorColorScheme] documentation recommends for custom
  * languages; the analyzer emits [io.github.rosemoe.sora.lang.styling.TextStyle] against
  * the same id, so the slot is shared by exactly one producer and one consumer.
  */
 internal const val HIGHLIGHT_COMMENT_ID = 256
+
+/** Custom color id for a filled `%d` / `%ld` / `%s` value of an explainer: gold. */
+internal const val PLACEHOLDER_ID = 257
+
+/**
+ * Gold a filled `%d` / `%ld` / `%s` value is painted with on [darkCanvas].
+ *
+ * Both golds live in [Explainer.Gold] so the editor token palette and the compiler output
+ * panel cannot drift apart: the value is the same text in both places.
+ */
+internal fun placeholderGold(darkCanvas: Boolean): Int =
+    if (darkCanvas) Explainer.Gold.ON_DARK else Explainer.Gold.ON_LIGHT
 
 /**
  * Warm dark palette.
@@ -185,6 +206,8 @@ private val DarkPalette = SyntaxPalette(
     // Bright yellow for `////` highlight comments - clearly a comment, unmistakably
     // not the muted grey of a normal one.
     highlightComment = 0xFFFFE45E.toInt(),
+    // The explainer's filled values: the palette's gold, bright enough to lead the eye.
+    placeholder = Explainer.Gold.ON_DARK,
     lineNumber = 0xFF9C8B72.toInt(),
     tag = 0xFFFFA94D.toInt()
 )
@@ -213,6 +236,8 @@ private val LightPalette = SyntaxPalette(
     comment = 0xFF7A7166.toInt(),
     // Saturated yellow tuned for a white canvas: still bright, still >= 3:1 contrast.
     highlightComment = 0xFFB45309.toInt(),
+    // Same gold family, deepened so a value still clears 3:1 on a white canvas.
+    placeholder = Explainer.Gold.ON_LIGHT,
     lineNumber = 0xFF8A7A66.toInt(),
     tag = 0xFFB45309.toInt()
 )

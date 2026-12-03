@@ -610,6 +610,7 @@ fun SettingsScreen(
                 Column {
                     NavigationRow(
                         title = languageTitle,
+                        helpId = "settings.language",
                         subtitle = localizer.get(
                             "settings.language.option.${viewModel.n_app_language.value}.label",
                             appLanguage,
@@ -631,6 +632,7 @@ fun SettingsScreen(
 
                     CompilerVersionRow(
                         title = compilerTitle,
+                        helpId = "settings.compiler.version",
                         version = localizer.get(
                             "settings.compiler.version.${viewModel.n_compiler_version.value.filter(Char::isDigit)}.label",
                             appLanguage,
@@ -665,6 +667,7 @@ fun SettingsScreen(
 
                     NavigationRow(
                         title = themeTitle,
+                        helpId = "settings.theme",
                         subtitle = localizer.get(
                             "settings.theme.option.${viewModel.n_app_theme.value}.label",
                             appLanguage,
@@ -699,6 +702,7 @@ fun SettingsScreen(
                 Column {
                     NavigationRow(
                         title = localizer.get("settings.editor.background", appLanguage, "Editor Background"),
+                        helpId = "settings.editor.background",
                         subtitle = viewModel.n_editor_background_color
                             ?: localizer.get("settings.editor.background.default", appLanguage, "Default"),
                         description = localizer.get(
@@ -715,6 +719,7 @@ fun SettingsScreen(
                     )
                     ActionRow(
                         text = localizer.get("settings.editor.background.reset", appLanguage, "Reset to default"),
+                        helpId = "settings.editor.background.reset",
                         icon = Icons.Default.Refresh,
                         onClick = { viewModel.updateEditorBackgroundColor(null) }
                     )
@@ -725,6 +730,7 @@ fun SettingsScreen(
                     )
                     NavigationRow(
                         title = localizer.get("settings.editor.autoclose", appLanguage, "Bracket Auto-Close"),
+                        helpId = "settings.editor.autoclose",
                         subtitle = viewModel.n_editor_auto_close.label,
                         description = localizer.get(
                             "settings.editor.autoclose.desc",
@@ -760,6 +766,7 @@ fun SettingsScreen(
                 Column {
                     SwitchRow(
                         title = localizer.get("settings.option.semicolons", appLanguage, "Mandatory Semicolons"),
+                        helpId = "settings.option.semicolons",
                         description = localizer.get("settings.option.semicolons.desc", appLanguage, "Require semicolons at the end of statements"),
                         checked = viewModel.n_mandatory_semicolons,
                         onCheckedChange = { viewModel.updateMandatorySemicolons(it) }
@@ -772,6 +779,7 @@ fun SettingsScreen(
 
                     SwitchRow(
                         title = localizer.get("settings.option.parentheses", appLanguage, "Mandatory Parentheses"),
+                        helpId = "settings.option.parentheses",
                         description = localizer.get("settings.option.parentheses.desc", appLanguage, "Require parentheses in control statements"),
                         checked = viewModel.n_mandatory_parentheses,
                         onCheckedChange = { viewModel.updateMandatoryParentheses(it) }
@@ -791,8 +799,10 @@ fun SettingsScreen(
                         val maxIndex = (entries.size - 1).coerceAtLeast(1)
                         val currentIndex = entries.indexOf(viewModel.n_debug_level).coerceIn(0, maxIndex)
 
+                        val debugTitle = localizer.get("settings.option.debug", appLanguage, "Debug Level")
+                        val debugHelp = buttonInfoAction("settings.option.debug", debugTitle) {}
                         Text(
-                            text = localizer.get("settings.option.debug", appLanguage, "Debug Level") + ": " +
+                            text = debugTitle + ": " +
                                 localizer.get(
                                     "settings.option.debug.level.${viewModel.n_debug_level.value}.label",
                                     appLanguage,
@@ -812,7 +822,8 @@ fun SettingsScreen(
                                 viewModel.n_debug_level.description
                             ),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.clickable(onClick = debugHelp)
                         )
 
                         Spacer(modifier = Modifier.height(8.dp))
@@ -846,15 +857,22 @@ fun SettingsScreen(
                         val maxIndex = (entries.size - 1).coerceAtLeast(1)
                         val currentIndex = entries.indexOf(selectedOptimizationLevel).coerceIn(0, maxIndex)
 
+                        val optimizationTitle = localizer.get(
+                            "settings.option.optimization",
+                            appLanguage,
+                            "Optimization Level"
+                        )
+                        val optimizationHelp = buttonInfoAction("settings.option.optimization", optimizationTitle) {}
                         Text(
-                            text = localizer.get("settings.option.optimization", appLanguage, "Optimization Level") + ": " +
+                            text = optimizationTitle + ": " +
                                 localizer.get(
                                     "settings.option.optimization.level.${selectedOptimizationLevel.value}.label",
                                     appLanguage,
                                     selectedOptimizationLevel.label
                                 ),
                             style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.clickable(onClick = optimizationHelp)
                         )
                         Text(
                             text = localizer.get(
@@ -867,7 +885,8 @@ fun SettingsScreen(
                                 selectedOptimizationLevel.description
                             ),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.clickable(onClick = optimizationHelp)
                         )
                         if (viewModel.n_compiler_version == ContentConfig.CompilerVersion.V3107) {
                             Text(
@@ -902,6 +921,7 @@ fun SettingsScreen(
                     SwitchRow(
                         modifier = Modifier.sectionOffset(sectionOffsets, SettingsTarget.Filesystem),
                         title = localizer.get("settings.option.ignorecase", appLanguage, "Filesystem"),
+                        helpId = "settings.option.ignorecase",
                         description = localizer.get("settings.option.ignorecase.desc", appLanguage, "Toggle manually to enable. This option is never activated automatically by the system. Attempts to fix the root cause of 'cannot read from file: ...' errors caused by differences between Android and Windows filesystem formats."),
                         checked = viewModel.n_ignore_case,
                         onCheckedChange = { viewModel.updateIgnoreCase(it) }
@@ -915,6 +935,7 @@ fun SettingsScreen(
                     SwitchRow(
                         modifier = Modifier.sectionOffset(sectionOffsets, SettingsTarget.Explanations),
                         title = localizer.get("settings.option.explain", appLanguage, "Explain Output"),
+                        helpId = "settings.option.explain",
                         description = localizer.get("settings.option.explain.desc", appLanguage, "Add human-readable explanations next to warnings, errors, and fatal messages extracted from the compiler log."),
                         checked = viewModel.n_explain_output,
                         onCheckedChange = { viewModel.updateExplainOutput(it) }
@@ -1126,6 +1147,7 @@ fun SettingsScreen(
                 Column {
                     CompilerVersionRow(
                         title = localizer.get("settings.include.paths", appLanguage, "Include Paths"),
+                        helpId = "settings.include.paths",
                         version = if (viewModel.n_forced_include_path_auto) "Forced" else "Auto",
                         forced = viewModel.n_forced_include_path_auto,
                         onToggleForced = { viewModel.updateForcedIncludePathAuto(it) },
@@ -1231,6 +1253,7 @@ fun SettingsScreen(
                     )
                     ActionRow(
                         text = localizer.get("settings.include.add", appLanguage, "Add Include Path"),
+                        helpId = "settings.include.add",
                         icon = Icons.Default.Add,
                         onClick = { editingIncludePathIndex = null; openIncludeFolderPicker() }
                     )
@@ -1305,6 +1328,7 @@ fun SettingsScreen(
                     }
                     ActionRow(
                         text = localizer.get("settings.about.github", appLanguage, "View on GitHub"),
+                        helpId = "settings.about.github",
                         icon = Icons.AutoMirrored.Filled.OpenInNew,
                         onClick = {
                             val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/novusr/Pawn-MC"))
@@ -1333,6 +1357,7 @@ fun SettingsScreen(
                     }
                     ActionRow(
                         text = localizer.get("settings.about.restart", appLanguage, "Restart Application"),
+                        helpId = "settings.about.restart",
                         icon = Icons.Default.Refresh,
                         onClick = { showManualRestartDialog = true }
                     )
@@ -1399,31 +1424,10 @@ fun SettingsScreen(
                 TextButton(
                     onClick = buttonInfoAction("settings.install_update", "Install update") {
                         showReleaseNotesDialog = false
-                        if (downloadedApk == null || downloadedApk?.isFile != true) {
-                            refreshUpdateStatus()
-                            return@buttonInfoAction
-                        }
-                        if (!updateManager.canRequestUnknownSources()) {
-                            pendingInstallAfterPermission = true
-                            updateCheckOnResume = true
-                            val unknownSources = updateManager.buildUnknownSourcesIntent()
-                            permissionLauncher.launch(unknownSources)
-                            return@buttonInfoAction
-                        }
-
-                        val packageFile = downloadedApk ?: return@buttonInfoAction
-                        coroutineScope.launch {
-                            runCatching {
-                                val apkFile = withContext(Dispatchers.IO) {
-                                    updateManager.extractUpdateApk(packageFile)
-                                }
-                                installLauncher.launch(updateManager.buildInstallIntent(apkFile))
-                            }.onFailure { error ->
-                                if (error is kotlinx.coroutines.CancellationException) throw error
-                                updateStatus = error.localizedMessage?.let { "Update failed: $it" } ?: "Unable to prepare update"
-                                updateReady = false
-                            }
-                        }
+                        // The dialog only closes here; the actual install runs from the
+                        // update card, so the permission and download handling lives in
+                        // exactly one place instead of being duplicated in the dialog.
+                        refreshUpdateStatus()
                     }
                 ) {
                     Text("Install")
@@ -1451,6 +1455,7 @@ fun SettingsScreen(
                                 appLanguage,
                                 theme.label
                             ),
+                            helpId = "settings.theme.option.${theme.value}",
                             selected = viewModel.n_app_theme == theme,
                             onClick = {
                                 val changed = viewModel.n_app_theme != theme
@@ -1493,6 +1498,7 @@ fun SettingsScreen(
                                 appLanguage,
                                 language.label
                             ),
+                            helpId = "settings.language.option.${language.value}",
                             selected = viewModel.n_app_language == language,
                             onClick = {
                                 viewModel.updateAppLanguage(language)
@@ -1533,6 +1539,7 @@ fun SettingsScreen(
                     ContentConfig.EditorAutoClose.entries.forEach { mode ->
                         RadioButtonRow(
                             text = mode.label,
+                            helpId = "settings.editor.autoclose.option.${mode.value}",
                             selected = viewModel.n_editor_auto_close == mode,
                             onClick = {
                                 viewModel.updateEditorAutoClose(mode)
@@ -1650,10 +1657,14 @@ fun SettingsScreen(
                                 appLanguage,
                                 version.label
                             ),
+                            helpId = "settings.compiler.version.option.${version.value.filter(Char::isDigit)}",
                             selected = viewModel.n_compiler_version == version,
                             onClick = {
                                 viewModel.updateCompilerVersion(version)
                                 showVersionDialog = false
+                                // Picking the version that is already loaded changes
+                                // nothing, so the restart prompt would only be noise.
+                                if (version == viewModel.getLoadedVersion()) return@RadioButtonRow
                                 // Every version is its own library in
                                 // Documents/PawnMC/library/<abi>/, and the native bridge
                                 // resolves it once per process. Restarting whenever the
@@ -1793,14 +1804,16 @@ fun CompilerVersionRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     description: String? = null,
-    forcedDescription: String? = null
+    forcedDescription: String? = null,
+    /** Stable help id; the compiler row and the include-path row share this widget. */
+    helpId: String = "settings.compiler_version"
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
             .clickable(
                 onClick = buttonInfoAction(
-                    "settings.compiler_version",
+                    helpId,
                     title,
                     onClick
                 )
@@ -1916,18 +1929,20 @@ fun RadioButtonRow(
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    @Suppress("UNUSED_PARAMETER") description: String? = null
+    @Suppress("UNUSED_PARAMETER") description: String? = null,
+    /** Stable help id; the option labels are localized, so they cannot name an entry. */
+    helpId: String = "settings.option.$text"
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = buttonInfoAction("settings.option.$text", text, onClick))
+            .clickable(onClick = buttonInfoAction(helpId, text, onClick))
             .padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         RadioButton(
             selected = selected,
-            onClick = buttonInfoAction("settings.option.$text", text, onClick)
+            onClick = buttonInfoAction(helpId, text, onClick)
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
@@ -1944,9 +1959,11 @@ fun SwitchRow(
     description: String?,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Stable help id; the title is localisable, so it cannot name the entry itself. */
+    helpId: String? = null
 ) {
-    val toggleAction = buttonInfoAction("settings.toggle.$title", title) {
+    val toggleAction = buttonInfoAction(helpId ?: "settings.toggle.$title", title) {
         onCheckedChange(!checked)
     }
     Row(
@@ -1983,12 +2000,14 @@ fun ActionRow(
     text: String,
     icon: ImageVector,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Stable help id; falls back to the label for a row without a dedicated entry. */
+    helpId: String? = null
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = buttonInfoAction("settings.action.$text", text, onClick))
+            .clickable(onClick = buttonInfoAction(helpId ?: "settings.action.$text", text, onClick))
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -2017,7 +2036,7 @@ fun PathRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = buttonInfoAction("settings.include.$path", "Open include path", onClick))
+            .clickable(onClick = buttonInfoAction("settings.include.path", "Open include path", onClick))
             .padding(horizontal = 16.dp, vertical = 1.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -2037,7 +2056,7 @@ fun PathRow(
             overflow = TextOverflow.Ellipsis
         )
         IconButton(
-            onClick = buttonInfoAction("settings.remove_include.$path", "Remove include path", onRemoveClick)
+            onClick = buttonInfoAction("settings.include.remove", "Remove include path", onRemoveClick)
         ) {
             Icon(
                 imageVector = Icons.Default.Close,
@@ -2054,12 +2073,14 @@ fun NavigationRow(
     subtitle: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    description: String? = null
+    description: String? = null,
+    /** Stable help id; every caller passes its own, so a localized title still hits. */
+    helpId: String = "settings.navigation.$title"
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = buttonInfoAction("settings.navigation.$title", title, onClick))
+            .clickable(onClick = buttonInfoAction(helpId, title, onClick))
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

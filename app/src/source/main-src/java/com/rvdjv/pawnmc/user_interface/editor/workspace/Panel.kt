@@ -54,6 +54,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
@@ -235,6 +236,10 @@ fun WorkspacePanel(
             onToggleExpand = { isExpanded = !isExpanded }
         )
 
+        // The log is drawn on `surfaceContainerLow`, one step below the app surface,
+        // so its own canvas - not the main screen's - decides the gold of a value.
+        val darkCanvas = MaterialTheme.colorScheme.surfaceContainerLow.luminance() < 0.5f
+
         LazyColumn(
             state = explorerListState,
             modifier = Modifier
@@ -349,7 +354,7 @@ fun WorkspacePanel(
                                 .padding(start = 12.dp, end = 28.dp, top = 8.dp, bottom = 8.dp)
                         ) {
                             Text(
-                                text = explainHighlightedText(outputText),
+                                text = explainHighlightedText(outputText, darkCanvas = darkCanvas, colorLineNumber = false),
                                 fontFamily = FontFamily.Monospace,
                                 fontSize = 11.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,

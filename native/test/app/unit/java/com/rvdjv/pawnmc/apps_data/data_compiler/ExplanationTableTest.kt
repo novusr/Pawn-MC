@@ -16,7 +16,13 @@ import java.io.File
  * (`source/compiler/sc5.c`): 001-093 are errors, 100-111 are fatal, 200-239 are
  * warnings. [Explainer] looks a code up with its leading zeros stripped first and
  * then padded to three digits, so both spellings have to work.
+ *
+ * Some test names spell the placeholder itself (`%s`, `%d`, `%ld`), which is the clearest
+ * name for what the test covers; the compiler warns that `%` is awkward in a Windows
+ * file name. The names are descriptive only and never used as paths, so the warning is
+ * silenced here instead of dropping the character from every name.
  */
+@Suppress("WindowsFileNameProblem", "NameContainsProblemCharacters", "IllegalIdentifier")
 class ExplanationTableTest {
 
     private val explainer get() = Explainer
@@ -67,10 +73,12 @@ class ExplanationTableTest {
 
     @Test
     fun `existing Spanish Russian and Tagalog explanations remain localized`() {
+        // The table was shortened to one cause per line, so each language is checked for
+        // a phrase only its own translation carries (English does not contain any of them).
         val translations = mapOf(
-            ContentConfig.AppLanguage.ES to "Símbolo no definido",
-            ContentConfig.AppLanguage.RU to "ne opredelyon",
-            ContentConfig.AppLanguage.TL to "Hindi defined ang symbol",
+            ContentConfig.AppLanguage.ES to "Sin declarar",
+            ContentConfig.AppLanguage.RU to "Ne obyavleno",
+            ContentConfig.AppLanguage.TL to "Wala pang declaration",
         )
         translations.forEach { (language, expected) ->
             val explanation = Explanations.resolve(parsed, "017", language).orEmpty()
@@ -106,7 +114,40 @@ class ExplanationTableTest {
             "Expected %s but found %s."
         )
 
-        assertEquals("Expected ) but found -identifier-.", rendered)
+        // The text is unchanged once the gold markers are removed: marking a value must
+        // never alter what the user reads.
+        assertEquals("Expected ) but found -identifier-.", strip(rendered))
+    }
+
+    /** Removes the gold markers from [text], leaving the plain explanation. */
+    private fun strip(text: String): String = text
+        .replace(Explainer.PLACEHOLDER_OPEN_TEXT, "")
+        .replace(Explainer.PLACEHOLDER_CLOSE_TEXT, "")
+
+    /** [value] as the renderer prints it: wrapped in the gold markers. */
+    private fun marker(value: String): String =
+        Explainer.PLACEHOLDER_OPEN_TEXT + value + Explainer.PLACEHOLDER_CLOSE_TEXT
+
+    @Test
+    fun `filled values are marked so a renderer can paint them gold`() {
+        // Every value a placeholder stands for is wrapped; the brackets are what the
+        // output panel and the editor analyzer look for when they colour it gold.
+        val rendered = Explainer.explanationText(
+            "mode.pwn(4) : error 35: argument type mismatch (argument 1)",
+            parsed["035.en"].orEmpty()
+        )
+
+        assertTrue(rendered.contains("${Explainer.PLACEHOLDER_OPEN_TEXT}1${Explainer.PLACEHOLDER_CLOSE_TEXT}"))
+    }
+
+    @Test
+    fun `a placeholder without a value is left empty instead of marked`() {
+        // Nothing to point at means nothing to paint: the old "no value" behaviour must
+        // not turn into an empty pair of gold brackets.
+        val rendered = Explainer.explanationText("mode.pwn(1) : error 35", "Argument %d has the wrong type.")
+
+        assertFalse(rendered.contains(Explainer.PLACEHOLDER_OPEN_TEXT))
+        assertFalse(rendered.contains(Explainer.PLACEHOLDER_CLOSE_TEXT))
     }
 
     @Test
@@ -118,7 +159,9 @@ class ExplanationTableTest {
 
         assertFalse(rendered.contains("%d"))
         assertFalse(rendered.startsWith("Error 035:"))
-        assertTrue(rendered.contains("Argument 1"))
+        // The cause is written in lower case so it reads as part of the sentence; the
+        // filled argument index is the part that must survive.
+        assertTrue(strip(rendered).contains("argument 1"))
     }
 
     @Test
@@ -132,10 +175,10 @@ class ExplanationTableTest {
             "Symbol %s is longer than %d characters."
         )
 
-        assertTrue(startedLine.contains("line 2"))
+        assertTrue(strip(startedLine).contains("line 2"))
         assertFalse(startedLine.contains("%d"))
         assertTrue(truncatedName.contains("veryLongName"))
-        assertTrue(truncatedName.contains("31 characters"))
+        assertTrue(strip(truncatedName).contains("31 characters"))
         assertFalse(truncatedName.contains("%d"))
     }
 
@@ -150,15 +193,24 @@ class ExplanationTableTest {
         assertTrue(Explanations.resolve(parsed, "013", ContentConfig.AppLanguage.ID).orEmpty().isNotBlank())
     }
 
+    // One statement per entry is the point of the table: the built-in message plus a
+    // single clause naming the cause. This keeps a regression to prose, or to a line that
+    // only repeats the code, from slipping back in.
+    private val maxExplanationLength = 160
+
     @Test
     fun `explanations state the cause instead of only repeating the code`() {
-        // The old table had a handful of vague lines; every entry now has to carry
-        // more than the bare "Error NNN: <message>" prefix.
-        val thin = compilerCodes.filter { code ->
-            val text = parsed["${padded(code)}.en"].orEmpty()
-            text.length < 80
+        // The old table carried whole paragraphs; every entry now has to stay a single
+        // cause line after the code prefix, and still say more than the message alone.
+        val tooLong = compilerCodes.filter { code ->
+            parsed["${padded(code)}.en"].orEmpty().length > maxExplanationLength
         }
-        assertTrue("explanations too short: ${thin.map { padded(it) }}", thin.isEmpty())
+        assertTrue("explanations too long: ${tooLong.map { padded(it) }}", tooLong.isEmpty())
+
+        val tooShort = compilerCodes.filter { code ->
+            parsed["${padded(code)}.en"].orEmpty().length < 40
+        }
+        assertTrue("explanations too short: ${tooShort.map { padded(it) }}", tooShort.isEmpty())
     }
 
     @Test
@@ -174,11 +226,17 @@ class ExplanationTableTest {
     }
 
     @Test
-    fun `fatal codes say the build stops`() {
+    fun `fatal codes are marked as fatal errors`() {
+        // Fatal messages no longer end in a "compilation stops here" sentence: the
+        // severity marker (`<<fatal error>>`) carries that, so what has to hold is that
+        // every fatal code is tagged as one and still explains its cause.
         val missing = (100..111).filter { code ->
-            !parsed["${padded(code)}.en"].orEmpty().contains("stops", ignoreCase = true)
+            val text = parsed["${padded(code)}.en"].orEmpty()
+            !text.startsWith("Fatal error $code:") || text.length < 40
         }
-        assertTrue("fatal codes without a stop notice: $missing", missing.isEmpty())
+        assertTrue("fatal codes without a cause: $missing", missing.isEmpty())
+        assertEquals("<<fatal error>>", Explainer.kindMarker("fatal"))
+        assertEquals("<<fatal error>>", Explainer.kindMarker("fatal error"))
     }
 
 
@@ -188,6 +246,35 @@ class ExplanationTableTest {
         // more lines than the old cap covered, and the editor prints eleven
         // hints without any trouble.
         assertEquals(11, DiagnosticsStore.MAX_ENTRIES_PER_FILE)
+    }
+
+    @Test
+    fun `hints are prefixed by the severity word instead of a localized marker`() {
+        // The marker follows the compiler itself: `<<warning>>`, `<<error>>`,
+        // `<<fatal error>>`. It is the same in every app language, so a hint and the
+        // line it explains always share a word, and no `[cause]`/`[alasan]` remains.
+        assertEquals("<<warning>>", Explainer.kindMarker("warning"))
+        assertEquals("<<error>>", Explainer.kindMarker("error"))
+        assertEquals("<<fatal error>>", Explainer.kindMarker("fatal"))
+
+        val hint = Explainer.explainerText(
+            "fatal",
+            """mode.pwn(1) : fatal error 100: cannot read from file: "foo.pwn"""",
+            parsed["100.en"].orEmpty()
+        )
+        assertTrue(hint.startsWith("<<fatal error>> "))
+        assertFalse(hint.contains("[cause]"))
+        assertTrue(hint.contains(marker("foo.pwn")))
+    }
+
+    @Test
+    fun `an older localized marker is still recognised as a hint`() {
+        // Files saved by an earlier build carry `//// [alasan] ...`; Discard has to find
+        // it so the old comment can still be removed.
+        assertTrue(Explainer.isHintMarker("<<error>> something"))
+        assertTrue(Explainer.isHintMarker("[cause] something"))
+        assertTrue(Explainer.isHintMarker("[alasan] something"))
+        assertFalse(Explainer.isHintMarker("SetPlayerHealth(playerid, 100);"))
     }
 
     @Test
@@ -214,7 +301,7 @@ class ExplanationTableTest {
             parsed["035.en"].orEmpty()
         )
         assertFalse("rendered must not contain raw %d", rendered.contains("%d"))
-        assertTrue("must contain the argument number", rendered.contains("argument 1"))
+        assertTrue("must contain the argument number", strip(rendered).contains("argument 1"))
         assertTrue("must keep the first sentence (argument type mismatch)", rendered.contains("argument type mismatch"))
         assertFalse("must not start with the redundant code prefix", rendered.startsWith("Error 035:"))
     }
@@ -229,7 +316,7 @@ class ExplanationTableTest {
             parsed["111.en"].orEmpty()
         )
         assertFalse("rendered must not contain raw %s", rendered.contains("%s"))
-        assertTrue("must contain the user error value", rendered.contains("out of bounds"))
+        assertTrue("must contain user error value", rendered.contains(marker("out of bounds")))
         assertTrue("must keep the first sentence (user error)", rendered.contains("user error"))
         assertFalse("must not start with the redundant code prefix", rendered.startsWith("Fatal error 111:"))
     }
@@ -260,8 +347,10 @@ class ExplanationTableTest {
             parsed["001.en"].orEmpty()
         )
         assertFalse("rendered must not contain raw %s", rendered.contains("%s"))
-        assertTrue("must contain first quoted token", rendered.contains("\")\""))
-        assertTrue("must contain second quoted token", rendered.contains("\"-identifier-\""))
+        // `%s` is the bare token and the table supplies its own quotes, so the marker
+        // sits inside them: the value is gold, the quotes around it are not.
+        assertTrue("must contain first quoted token", rendered.contains("\"${marker(")")}\""))
+        assertTrue("must contain second quoted token", rendered.contains("\"${marker("-identifier-")}\""))
         assertTrue("must keep first sentence", rendered.contains("expected token"))
         assertFalse("must not start with code prefix", rendered.startsWith("Error 001:"))
     }
@@ -405,7 +494,7 @@ class ExplanationTableTest {
             parsed["100.en"].orEmpty()
         )
         assertFalse("rendered must not contain raw %s", rendered.contains("%s"))
-        assertTrue("must contain file name", rendered.contains("foo.pwn"))
+        assertTrue("must contain file name", rendered.contains(marker("foo.pwn")))
         assertTrue("must keep first sentence", rendered.contains("cannot read from file"))
         assertFalse("must not start with code prefix", rendered.startsWith("Fatal error 100:"))
     }
@@ -417,7 +506,7 @@ class ExplanationTableTest {
             parsed["101.en"].orEmpty()
         )
         assertFalse("rendered must not contain raw %s", rendered.contains("%s"))
-        assertTrue("must contain file name", rendered.contains("output.amx"))
+        assertTrue("must contain file name", rendered.contains(marker("output.amx")))
         assertTrue("must keep first sentence", rendered.contains("cannot write to file"))
         assertFalse("must not start with code prefix", rendered.startsWith("Fatal error 101:"))
     }
@@ -429,7 +518,7 @@ class ExplanationTableTest {
             parsed["110.en"].orEmpty()
         )
         assertFalse("rendered must not contain raw %s", rendered.contains("%s"))
-        assertTrue("must contain assertion value", rendered.contains("x > 0"))
+        assertTrue("must contain assertion value", rendered.contains(marker("x > 0")))
         assertTrue("must keep first sentence", rendered.contains("assertion failed"))
         assertFalse("must not start with code prefix", rendered.startsWith("Fatal error 110:"))
     }
@@ -441,7 +530,7 @@ class ExplanationTableTest {
             parsed["111.en"].orEmpty()
         )
         assertFalse("rendered must not contain raw %s", rendered.contains("%s"))
-        assertTrue("must contain user error value", rendered.contains("out of bounds"))
+        assertTrue("must contain user error value", rendered.contains(marker("out of bounds")))
         assertTrue("must keep first sentence", rendered.contains("user error"))
         assertFalse("must not start with code prefix", rendered.startsWith("Fatal error 111:"))
     }

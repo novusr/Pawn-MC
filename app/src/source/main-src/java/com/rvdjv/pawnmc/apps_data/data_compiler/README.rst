@@ -35,8 +35,21 @@ Berkas
 ``Explainer.kt`` / ``Explanations.kt``
     Mengubah baris
     ``file.pwn(12) : error 017: undefined symbol "x"``
-    menjadi ``[cause] ...`` dalam lima bahasa, dan menyerahkan record ke
-    ``DiagnosticsStore``.
+    menjadi ``<<error>> ...`` (atau ``<<warning>>`` / ``<<fatal error>>``) dalam lima
+    bahasa, dan menyerahkan record ke ``DiagnosticsStore``.
+
+    Penanda ``<<...>>`` TIDAK diterjemahkan: ia mengikuti kata yang dicetak kompiler,
+    jadi hint dan baris yang dijelaskannya berbagi kata yang sama. Prefix lama
+    (``[cause]``, ``[alasan]``, dst.) hanya dipertahankan agar komentar yang sudah
+    tertulis di berkas lama tetap dikenali saat *Discard*.
+
+    Setiap placeholder ``%d`` / ``%ld`` / ``%s`` yang terisi dibungkus ``\u276E`` / ``\u276F``
+    (``Explainer.PLACEHOLDER_OPEN_TEXT`` / ``PLACEHOLDER_CLOSE_TEXT``). Nilai di antaranya
+    dicat emas + bold saat dirender (``splitPlaceholderValues`` untuk kedua panel Compose,
+    span ``PLACEHOLDER_ID`` di ``CodeAnalyzer`` untuk editor), sedangkan penandanya sendiri
+    tetap tampil abu-abu biasa - jadi teks yang dikopi atau diunduh tidak pernah kehilangan
+    penanda dan bisa diwarnai ulang. Placeholder yang tidak menemukan nilai dibiarkan kosong,
+    tanpa penanda.
 
 ``DiagnosticsStore.kt``
     Penulis ``compiler/injector_data.json``. Per baris menyimpan
