@@ -771,7 +771,7 @@ private fun SectionHeader(
             modifier = Modifier.size(32.dp)
         ) {
             Icon(
-                imageVector = Icons.Filled.ArrowUpward,
+                imageVector = _Icons.FolderRectOpen,
                 contentDescription = "Open workspace folder",
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(16.dp)
