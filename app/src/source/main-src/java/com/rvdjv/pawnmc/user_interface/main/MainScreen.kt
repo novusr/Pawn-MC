@@ -363,17 +363,17 @@ fun MainScreen(
             }
             val savedFailure = saveFailure
             if (savedFailure != null) {
-                Log.e("AmxArchive", "Could not save the AMX archive.", savedFailure)
+                Log.e("AmxArchive", "Could not save the .amx archive.", savedFailure)
                 Toast.makeText(
                     context,
-                    "Failed to save AMX archive: ${savedFailure.message ?: "unknown error"}",
+                    "Failed to save .amx archive: ${savedFailure.message ?: "unknown error"}",
                     Toast.LENGTH_LONG
                 ).show()
             } else {
-                Toast.makeText(context, "AMX archive saved successfully", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, ".amx archive saved successfully", Toast.LENGTH_SHORT).show()
             }
             if (cleanupFailure != null) {
-                Log.e("AmxArchive", "Could not remove the temporary AMX archive.", cleanupFailure)
+                Log.e("AmxArchive", "Could not remove the temporary .amx archive.", cleanupFailure)
             }
             isAmxArchiveFlowActive = false
         }
@@ -407,10 +407,10 @@ fun MainScreen(
                 }
                 isAmxArchiveFlowActive = false
                 if (error is CancellationException) throw error
-                Log.e("AmxArchive", "Could not create the AMX archive.", error)
+                Log.e("AmxArchive", "Could not create the .amx archive.", error)
                 Toast.makeText(
                     context,
-                    "Failed to create AMX archive: ${error.message ?: "unknown error"}",
+                    "Failed to create .amx archive: ${error.message ?: "unknown error"}",
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -631,11 +631,11 @@ fun MainScreen(
                     viewModel.archiveableAmxOutput != null &&
                     !isAmxArchiveFlowActive
                 SmallFloatingActionButton(
-                    onClick = buttonInfoAction("main.archive_amx", "Archive compiled AMX") {
+                    onClick = buttonInfoAction("main.archive_amx", "Archive compiled .amx") {
                         if (canArchiveAmx) archiveCompiledAmx()
                     },
                     modifier = Modifier.semantics {
-                        contentDescription = "Archive compiled AMX"
+                        contentDescription = "Archive compiled .amx"
                         if (!canArchiveAmx) disabled()
                     },
                     containerColor = if (canArchiveAmx) {

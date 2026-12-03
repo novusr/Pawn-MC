@@ -11,7 +11,7 @@
  *
  * `VERSION_INT` is the packed form (`major << 8 | minor`) that `sc1.c` prints in the
  * banner and compares against. `VERSION_STR` is what ends up in that banner, in the
- * `-v` report, and in the AMX header's compiler-version field.
+ * `-v` report, and in the .amx header's compiler-version field.
  *
  * VERSION_BUILD, VERSION_STR and VERSION_INT are redefined per target by CMakeLists.txt
  * (`-DVERSION_STR=...` etc. on the command line where it already passes them); this file

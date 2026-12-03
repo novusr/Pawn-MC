@@ -29,12 +29,12 @@ internal object AmxArchive {
 
     fun createZip(amxFile: File, cacheDir: File): File {
         if (!isValidOutput(amxFile)) {
-            throw IOException("The compiled AMX output is missing or empty.")
+            throw IOException("The compiled .amx output is missing or empty.")
         }
 
         val workDir = File(cacheDir, "amx-archive-${System.nanoTime()}")
         if (!workDir.mkdirs() && !workDir.isDirectory) {
-            throw IOException("Could not create temporary AMX archive directory.")
+            throw IOException("Could not create temporary .amx archive directory.")
         }
         val archive = File(workDir, "${amxFile.name}.zip")
         val staged = File(workDir, ".${archive.name}.tmp")
@@ -50,10 +50,10 @@ internal object AmxArchive {
                 zip.closeEntry()
             }
             if (copied != sourceLength || !isValidOutput(amxFile)) {
-                throw IOException("The AMX output changed while the archive was being created.")
+                throw IOException("The .amx output changed while the archive was being created.")
             }
             if (staged.length() <= 0L || !staged.renameTo(archive)) {
-                throw IOException("Could not finish the AMX archive.")
+                throw IOException("Could not finish the .amx archive.")
             }
             return archive
         } catch (failure: Exception) {

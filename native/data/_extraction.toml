@@ -72,11 +72,11 @@ ru = "Otmenyaet tekushchuyu kompilyatsiyu.\nIspolzuyte, esli sborka zapushchena 
 es = "Cancela la compilacion en curso.\nUsalo si la compilacion se inicio por error o tarda demasiado.\nSolo se detiene la compilacion activa; no se eliminan los archivos fuente."
 
 [button.info.action.main.archive_amx]
-id = "Mengemas file AMX hasil kompilasi menjadi arsip ZIP.\nMemudahkan menyimpan atau membagikan output kompilasi.\nPastikan file AMX yang aktif adalah hasil yang ingin diarsipkan."
-en = "Packages the compiled AMX file into a ZIP archive.\nMakes the compilation output easier to store or share.\nMake sure the active AMX file is the one you want to archive."
-tl = "Ini-archive sa ZIP ang na-compile na AMX file.\nMas madaling i-store o ibahagi ang compilation output.\nTiyaking ang aktibong AMX file ang gusto mong i-archive."
-ru = "Upakovyvaet skompilirovannyy fayl AMX v ZIP-arkhiv.\nPozvolyaet udobno sokhranit ili peredat rezultat kompilyatsii.\nProver'te, chto aktivnyy fayl AMX nuzhno arkhivirovat."
-es = "Empaqueta el archivo AMX compilado en un ZIP.\nFacilita guardar o compartir el resultado de la compilacion.\nAsegurate de que el AMX activo sea el que quieres archivar."
+id = "Mengemas file .amx hasil kompilasi menjadi arsip ZIP.\nMemudahkan menyimpan atau membagikan output kompilasi.\nPastikan file .amx yang aktif adalah hasil yang ingin diarsipkan."
+en = "Packages the compiled .amx file into a ZIP archive.\nMakes the compilation output easier to store or share.\nMake sure the active .amx file is the one you want to archive."
+tl = "Ini-archive sa ZIP ang na-compile na .amx file.\nMas madaling i-store o ibahagi ang compilation output.\nTiyaking ang aktibong .amx file ang gusto mong i-archive."
+ru = "Upakovyvaet skompilirovannyy fayl .amx v ZIP-arkhiv.\nPozvolyaet udobno sokhranit ili peredat rezultat kompilyatsii.\nProver'te, chto aktivnyy fayl .amx nuzhno arkhivirovat."
+es = "Empaqueta el archivo .amx compilado en un ZIP.\nFacilita guardar o compartir el resultado de la compilacion.\nAsegurate de que el .amx activo sea el que quieres archivar."
 
 [button.info.action.main.select_file]
 id = "Membuka pemilih berkas agar kamu dapat memilih sumber Pawn.\nMemudahkan berpindah ke file proyek lain sebelum kompilasi.\nPastikan file yang dipilih adalah file sumber yang ingin diuji."
@@ -254,11 +254,11 @@ ru = "Устанавливает уровень отладки, определя
 es = "Establece el nivel de depuración, controlando cuánta información de depuración y comprobación en tiempo de ejecución genera el compilador.\\nLos niveles más altos agregan más comprobaciones a costa del tiempo de compilación y un archivo de salida más grande.\\nElige entre Desactivado, Validación en tiempo de ejecución, Depuración completa o Depuración máxima."
 
 [button.info.action.settings.option.optimization]
-id = "Mengatur seberapa agresif compiler menyederhanakan bytecode.\\nOptimasi yang lebih tinggi menghasilkan AMX yang lebih kecil dan lebih cepat, tetapi menyulitkan penelusuran debug.\\nPilih antara Nonaktif, Seimbang, atau Agresif."
-en = "Sets how aggressively the compiler simplifies the bytecode.\\nHigher optimization levels yield a smaller and faster AMX, but make debugging traces harder to follow.\\nChoose from Disabled, Balanced, or Aggressive."
-tl = "Nagtatakda kung gaano kalakas ang pagpapasimple ng compiler sa bytecode.\\nMas mataas na antas ng optimization, mas maliit at mas mabilis ang AMX, pero mas mahirap sundan ang debugging trace.\\nPumili sa Nonaktif, Balanse, o Masyadong Malakas."
-ru = "Устанавливает, насколько агрессивно компилятор упрощает байткод.\\nБолее высокие уровни оптимизации дают меньший и быстрый AMX, но затрудняют следование трассировке отладки.\\nВыберите из Отключено, Сбалансировано или Агрессивно."
-es = "Establece cuán agresivamente el compilador simplifica el bytecode.\\nLos niveles de optimización más altos producen un AMX más chico y más rápido, pero hacen más difícil seguir una traza de depuración.\\nElige entre Desactivado, Equilibrado o Agresivo."
+id = "Mengatur seberapa agresif compiler menyederhanakan bytecode.\\nOptimasi yang lebih tinggi menghasilkan .amx yang lebih kecil dan lebih cepat, tetapi menyulitkan penelusuran debug.\\nPilih antara Nonaktif, Seimbang, atau Agresif."
+en = "Sets how aggressively the compiler simplifies the bytecode.\\nHigher optimization levels yield a smaller and faster .amx, but make debugging traces harder to follow.\\nChoose from Disabled, Balanced, or Aggressive."
+tl = "Nagtatakda kung gaano kalakas ang pagpapasimple ng compiler sa bytecode.\\nMas mataas na antas ng optimization, mas maliit at mas mabilis ang .amx, pero mas mahirap sundan ang debugging trace.\\nPumili sa Nonaktif, Balanse, o Masyadong Malakas."
+ru = "Устанавливает, насколько агрессивно компилятор упрощает байткод.\\nБолее высокие уровни оптимизации дают меньший и быстрый .amx, но затрудняют следование трассировке отладки.\\nВыберите из Отключено, Сбалансировано или Агрессивно."
+es = "Establece cuán agresivamente el compilador simplifica el bytecode.\\nLos niveles de optimización más altos producen un .amx más chico y más rápido, pero hacen más difícil seguir una traza de depuración.\\nElige entre Desactivado, Equilibrado o Agresivo."
 
 
 [button.info.action.settings.option.ignorecase]
@@ -716,11 +716,11 @@ ru = "Uroven optimizatsii"
 es = "Nivel de optimizacion"
 
 [settings.option.optimization.desc]
-id = "Menentukan seberapa agresif compiler menyederhanakan bytecode. Optimasi lebih tinggi menghasilkan AMX yang lebih kecil dan lebih cepat, tetapi menyulitkan penelusuran debug."
-en = "Determines how aggressively the compiler simplifies the bytecode. Higher levels yield a smaller and faster AMX, but make debugging traces harder to follow."
-tl = "Tinutukoy kung gaano kalakas ang pagpapasimple ng compiler sa bytecode. Mas mataas na antas, mas maliit at mas mabilis ang AMX, pero mas mahirap sundan ang debugging trace."
-ru = "Opredelyaet, naskolko agressivno kompilyator uproshchaet bajtkod. Bolee vysokie urovni dayut menshij i bystryj AMX, no zatrudnyayut razbor otladochnykh trass."
-es = "Define que tan agresivamente el compilador simplifica el bytecode. Los niveles mas altos producen un AMX mas chico y mas rapido, pero hacen mas dificil seguir una traza de depuracion."
+id = "Menentukan seberapa agresif compiler menyederhanakan bytecode. Optimasi lebih tinggi menghasilkan .amx yang lebih kecil dan lebih cepat, tetapi menyulitkan penelusuran debug."
+en = "Determines how aggressively the compiler simplifies the bytecode. Higher levels yield a smaller and faster .amx, but make debugging traces harder to follow."
+tl = "Tinutukoy kung gaano kalakas ang pagpapasimple ng compiler sa bytecode. Mas mataas na antas, mas maliit at mas mabilis ang .amx, pero mas mahirap sundan ang debugging trace."
+ru = "Opredelyaet, naskolko agressivno kompilyator uproshchaet bajtkod. Bolee vysokie urovni dayut menshij i bystryj .amx, no zatrudnyayut razbor otladochnykh trass."
+es = "Define que tan agresivamente el compilador simplifica el bytecode. Los niveles mas altos producen un .amx mas chico y mas rapido, pero hacen mas dificil seguir una traza de depuracion."
 
 [settings.option.optimization.level.0.label]
 id = "Nonaktif (-O0)"
