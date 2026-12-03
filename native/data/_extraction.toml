@@ -996,7 +996,7 @@ ru = "PawnRMC"
 es = "PawnESMC"
 
 [app.tagline]
-id = "X"
+id = "Twitter"
 en = "Telegram"
 tl = "WhatsApp"
 ru = "Instagram"
