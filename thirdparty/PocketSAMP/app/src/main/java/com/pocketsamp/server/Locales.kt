@@ -1199,11 +1199,11 @@ object Locales {
         Lang.RU to "Ne udalos pereimenovat element.",
         ),
         "dash.local.title" to mapOf(
-        Lang.ID to "Paket X | Satu Perangkat",
-        Lang.EN to "Package X | Single Device",
-        Lang.TL to "Package X | Isang Device",
-        Lang.ES to "Paquete X | Un solo dispositivo",
-        Lang.RU to "Paket X | Odno ustroystvo",
+        Lang.ID to "X | Satu Perangkat",
+        Lang.EN to "X | Single Device",
+        Lang.TL to "X | Isang Device",
+        Lang.ES to "X | Un solo dispositivo",
+        Lang.RU to "X | Odno ustroystvo",
         ),
         "dash.local.note" to mapOf(
         Lang.ID to "127.0.0.1: Adalah alamat IPv4 loopback standar yang merujuk ke perangkat itu sendiri (localhost).",
@@ -1220,11 +1220,11 @@ object Locales {
         Lang.RU to "Ne udalos prochitat konfiguratsiyu servera",
         ),
         "dash.lan.title" to mapOf(
-        Lang.ID to "Paket Z | Penggunaan bersama",
-        Lang.EN to "Package Z | Shared Use",
-        Lang.TL to "Package Z | Pinagsasaluhang Paggamit",
-        Lang.ES to "Paquete Z | Uso compartido",
-        Lang.RU to "Paket Z | Sovmestnoe ispolzovanie",
+        Lang.ID to "Z | Penggunaan bersama",
+        Lang.EN to "Z | Shared Use",
+        Lang.TL to "Z | Pinagsasaluhang Paggamit",
+        Lang.ES to "Z | Uso compartido",
+        Lang.RU to "Z | Sovmestnoe ispolzovanie",
         ),
         "dash.lan.note" to mapOf(
         Lang.ID to "192.168.1.186: Adalah alamat IPv4 privat (lokal) yang hanya digunakan di dalam jaringan internal seperti Wi-Fi rumah atau kantor, bukan di internet publik.",
