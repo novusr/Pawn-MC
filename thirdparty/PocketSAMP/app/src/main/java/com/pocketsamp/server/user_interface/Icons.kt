@@ -193,7 +193,7 @@ object _Icons {
                 curveTo(12f + k, 3f, 21f, 12f - k, 21f, 12f)
                 close()
             }
-            // Letter in the centre (same baseline, same size so all three read as a family).
+            // Filled letters (same baseline, same size so the family reads as one set).
             path(
                 fill = SolidColor(Color.Black),
                 pathFillType = PathFillType.NonZero
@@ -226,6 +226,61 @@ object _Icons {
                         lineTo(12.6f, 15.6f)
                         lineTo(11.4f, 15.6f)
                         close()
+                    }
+                }
+            }
+            // Outlined letters, drawn with strokes in the same outlined style as the circle.
+            if (letter in setOf("A", "C", "D", "E", "F", "G", "H", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z")) {
+                path(
+                    stroke = SolidColor(Color.Black),
+                    strokeLineWidth = 1.6f,
+                    strokeLineCap = StrokeCap.Round,
+                    strokeLineJoin = StrokeJoin.Round
+                ) {
+                    when (letter) {
+                        "A" -> {
+                            moveTo(9.6f, 16.0f)
+                            lineTo(12.0f, 8.0f)
+                            lineTo(14.4f, 16.0f)
+                            moveTo(10.6f, 13.4f)
+                            lineTo(13.4f, 13.4f)
+                        }
+                        "C" -> {
+                            moveTo(15.6f, 9.0f)
+                            curveTo(14.4f, 7.4f, 11.6f, 7.0f, 9.8f, 8.4f)
+                            curveTo(8.0f, 9.8f, 8.0f, 14.2f, 9.8f, 15.6f)
+                            curveTo(11.6f, 17.0f, 14.4f, 16.6f, 15.6f, 15.0f)
+                        }
+                        "D" -> {
+                            moveTo(9.8f, 8.4f)
+                            lineTo(12.2f, 8.4f)
+                            curveTo(15.6f, 8.4f, 15.6f, 15.6f, 12.2f, 15.6f)
+                            lineTo(9.8f, 15.6f)
+                            close()
+                        }
+                        "E" -> {
+                            moveTo(15.6f, 8.4f)
+                            lineTo(9.8f, 8.4f)
+                            lineTo(9.8f, 15.6f)
+                            lineTo(15.6f, 15.6f)
+                            moveTo(9.8f, 12.0f)
+                            lineTo(14.4f, 12.0f)
+                        }
+                        "F" -> {
+                            moveTo(15.6f, 8.4f)
+                            lineTo(9.8f, 8.4f)
+                            lineTo(9.8f, 15.6f)
+                            moveTo(9.8f, 12.0f)
+                            lineTo(14.4f, 12.0f)
+                        }
+                        "G" -> {
+                            moveTo(15.6f, 9.0f)
+                            curveTo(14.4f, 7.4f, 11.6f, 7.0f, 9.8f, 8.4f)
+                            curveTo(8.0f, 9.8f, 8.0f, 14.2f, 9.8f, 15.6f)
+                            curveTo(11.6f, 17.0f, 14.4f, 16.6f, 15.6f, 15.0f)
+                            lineTo(15.6f, 12.4f)
+                            lineTo(12.8f, 12.4f)
+                        }
                     }
                 }
             }
@@ -270,8 +325,26 @@ object _Icons {
         }.build()
     }
 
+    /** Circled uppercase A. */
+    val CircledA: ImageVector by lazy { CircledLetter("A") }
+
     /** Circled uppercase B — replaces the bicycle icon on the Leave-PocketSAMP button. */
     val CircledB: ImageVector by lazy { CircledLetter("B") }
+
+    /** Circled uppercase C. */
+    val CircledC: ImageVector by lazy { CircledLetter("C") }
+
+    /** Circled uppercase D. */
+    val CircledD: ImageVector by lazy { CircledLetter("D") }
+
+    /** Circled uppercase E. */
+    val CircledE: ImageVector by lazy { CircledLetter("E") }
+
+    /** Circled uppercase F. */
+    val CircledF: ImageVector by lazy { CircledLetter("F") }
+
+    /** Circled uppercase G. */
+    val CircledG: ImageVector by lazy { CircledLetter("G") }
 
     /** Circled lowercase i — replaces the question-mark help icon. */
     val CircledI: ImageVector by lazy { CircledLetter("i") }

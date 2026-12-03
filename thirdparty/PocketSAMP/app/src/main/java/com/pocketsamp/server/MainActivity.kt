@@ -81,14 +81,15 @@ import com.pocketsamp.server.user_interface.screens._phpMyAdmin
 import com.pocketsamp.server.user_interface.theme.*
 
 enum class AppTab(val label: String, val icon: ImageVector) {
-    // The help entry sits first so the rail reads as "learn, then use".
-    HELP("Help", _Icons.CircledI),
-    DASHBOARD("Dashboard", Icons.Default.Home),
-    CONSOLE("Console", Icons.Default.Monitor),
-    FILES("Files", _Icons.FolderRectOpen),
-    DATABASE("Database", Icons.Default.Storage),
-    CRASHES("Crash Logs", _Icons.CircledBigI),
-    CONFIG("Config", Icons.Default.Settings)
+    // Every rail icon is a circled letter so the menu reads in alphabetical order:
+    // A = Help, B = Dashboard, C = Console, D = Files, E = Database, F = Crash Logs, G = Config.
+    HELP("Help", _Icons.CircledA),
+    DASHBOARD("Dashboard", _Icons.CircledB),
+    CONSOLE("Console", _Icons.CircledC),
+    FILES("Files", _Icons.CircledD),
+    DATABASE("Database", _Icons.CircledE),
+    CRASHES("Crash Logs", _Icons.CircledF),
+    CONFIG("Config", _Icons.CircledG)
 }
 
 private const val RAIL_BACK_KEY = "rail.back"
