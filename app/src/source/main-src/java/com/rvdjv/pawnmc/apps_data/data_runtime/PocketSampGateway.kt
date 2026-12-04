@@ -52,7 +52,7 @@ object PocketSampGateway {
                 Class.forName("com.pocketsamp.server.NougatPocketSampHook")
                     .getField("INSTANCE")
                     .get(null)
-            }.onFailure { Log.w(TAG, "Nougat hook not available", it) }.getOrNull()
+            }.onFailure { Log.w(TAG, "Nougat hook not available", it) }.getOrNull() as? PocketSampHook
         }
         return runCatching {
             Class.forName("com.pocketsamp.server.PocketSampRuntimeMarkerKt")
