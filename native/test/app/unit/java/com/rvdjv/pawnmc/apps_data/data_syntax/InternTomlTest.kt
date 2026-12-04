@@ -143,7 +143,7 @@ class InternTomlTest {
             "chatlogging", "messageholelimit", "playertimeout", "db_logging",
             "db_log_queries", "onfoot_rate", "incar_rate", "stream_rate", "stream_distance",
             "sleep", "connseedtime", "conncookies", "cookielogging", "useartwork",
-            "artpath", "artwork", "version"
+            "artpath", "artwork", "version", "echo"
         )
         val missing = requested.filterNot { ServerConfig.isDirective(it) }
         assertTrue("missing from ServerConfig: $missing", missing.isEmpty())

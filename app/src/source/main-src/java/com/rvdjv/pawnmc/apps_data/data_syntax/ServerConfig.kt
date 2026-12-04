@@ -67,6 +67,7 @@ object ServerConfig {
         "artpath" to "path",
         "artwork" to "archive.zip",
         "version" to "\"0.3.7-R2\"",
+        "echo" to "Executing Server Config..",
     )
 
     private val DESCRIPTIONS: Map<String, String> = mapOf(
@@ -117,6 +118,7 @@ object ServerConfig {
         "artpath" to "Directory that serves the artwork archive.",
         "artwork" to "Artwork archive downloaded by clients; needs artpath and useartwork.",
         "version" to "Informational version marker written by the configured server.",
+        "echo" to "What samp-server.exe prints in the server console when executing server.cfg. There is no need to change this at all as you'll be the only one who sees the console.",
     )
 
     private val INDONESIAN: Map<String, String> = mapOf(
@@ -167,6 +169,7 @@ object ServerConfig {
         "artpath" to "Folder yang menyajikan arsip artwork.",
         "artwork" to "Arsip artwork yang diunduh client; butuh artpath dan useartwork.",
         "version" to "Penanda versi informatif yang ditulis server.",
+        "echo" to "Teks yang ditampilkan oleh samp-server.exe di konsol server saat menjalankan server.cfg. Tidak perlu mengubahnya sama sekali karena hanya Anda yang dapat melihat konsol tersebut.",
     )
 
     /** Every directive, in the order the completion popup should offer them. */
