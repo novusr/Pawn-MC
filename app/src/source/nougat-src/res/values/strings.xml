@@ -1,5 +1,5 @@
 <resources>
-    <string name=\"app_name\">PawnMC Nougat</string>
+    <string name="app_name">PawnMC Nougat</string>
 
     <!-- Error message shown when PocketSAMP cannot be used due to API level -->
     <string name="pocketsamp_api_error">PocketSAMP requires %1$s or newer. Your device is running %2$s</string>
