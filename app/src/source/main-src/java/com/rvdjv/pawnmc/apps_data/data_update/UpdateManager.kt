@@ -38,6 +38,10 @@ private const val NOUGAT_VERSION_SUFFIX = "-nougat"
 private const val PREVIOUS_LEGACY_VERSION_SUFFIX = "-legacy"
 private const val NOUGAT_ASSET_NAME = "app-android-7-8-nougat.zip"
 private const val NEWER_ASSET_NAME = "app-android-8-15-newer.zip"
+// CI archive names (`app-<label>-release` artifact zipped): the newer package must never
+// fall back to the nougat one, because the two flavors have different application ids.
+private const val NOUGAT_CI_PREFIX = "app-android-7-8"
+private const val NEWER_CI_PREFIX = "app-android-8-15"
 
 private const val _MC_LATEST = GITHUB_API_RELEASES_URL
 
@@ -73,11 +77,17 @@ internal fun parseGitHubRelease(releaseJson: JSONObject): GitHubRelease {
             val filename = asset.optString("name", "").lowercase(Locale.US)
             val downloadUrl = asset.optString("browser_download_url", "").takeIf { it.isNotBlank() }
             when {
+                // Matching is exclusive per flavor. Previously any `pawnmc-*.zip` (and the
+                // shared APK fallback) landed in *both* slots, so a legacy-only publish was
+                // offered to the newer build as well - and failed its package check on install.
+                filename == NEWER_ASSET_NAME || filename == "app-android-8-15-debug.zip" ||
+                    (filename.startsWith(NEWER_CI_PREFIX) && filename.endsWith(ZIP_FILE_EXTENSION)) -> {
+                    if (newerArchiveUrl == null) newerArchiveUrl = downloadUrl
+                }
                 filename == NOUGAT_ASSET_NAME || filename == "app-android-7-8-debug.zip" ||
-                    (filename.startsWith("pawnmc-") && filename.endsWith(ZIP_FILE_EXTENSION)) -> {
+                    filename.startsWith(NOUGAT_CI_PREFIX) -> {
                     if (nougatArchiveUrl == null) nougatArchiveUrl = downloadUrl
                 }
-                filename == NEWER_ASSET_NAME || filename == "app-android-8-15-debug.zip" -> newerArchiveUrl = downloadUrl
                 filename.endsWith(APK_FILE_EXTENSION) &&
                     !filename.endsWith("-7-8.apk") &&
                     !filename.endsWith("-8-15.apk") && fallbackApkUrl == null -> fallbackApkUrl = downloadUrl
@@ -310,7 +320,8 @@ class UpdateManager(private val context: Context) {
         val releasePackageName = "app-$packageLabel.zip"
         val isNougatSharedPackage = nougatBuild && assetName.startsWith("pawnmc-")
         require(!isZip || isNougatSharedPackage || assetName.equals(releasePackageName, ignoreCase = true) ||
-            assetName == "app-android-7-8-debug.zip" || assetName == "app-android-8-15-debug.zip") {
+            assetName == "app-android-7-8-debug.zip" || assetName == "app-android-8-15-debug.zip" ||
+            (assetName.startsWith("app-android-") && assetName.endsWith(ZIP_FILE_EXTENSION))) {
             "Release archive does not match the installed PawnMC Android flavor."
         }
         val safeAssetName = if (isZip) assetName else "pawnmc-$safeVersion-$packageLabel-update.apk"

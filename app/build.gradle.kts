@@ -25,11 +25,13 @@ android {
             val keystoreFile = rootProject.file("release-key.jks")
             val storePass = localProperties.getProperty("RELEASE_STORE_PASSWORD")
             val keyPass = localProperties.getProperty("RELEASE_KEY_PASSWORD")
+            // Defaults to the historical alias; CI passes it explicitly as a secret.
+            val alias = localProperties.getProperty("RELEASE_KEY_ALIAS")?.takeIf { it.isNotBlank() } ?: "novusr"
             
             if (keystoreFile.exists() && !storePass.isNullOrEmpty() && !keyPass.isNullOrEmpty()) {
                 storeFile = keystoreFile
                 storePassword = storePass
-                keyAlias = "novusr"
+                keyAlias = alias
                 keyPassword = keyPass
             }
         }

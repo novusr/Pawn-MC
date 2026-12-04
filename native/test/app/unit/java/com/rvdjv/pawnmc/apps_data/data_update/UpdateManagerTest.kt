@@ -7,6 +7,59 @@ import org.junit.Test
 
 class UpdateManagerTest {
     @Test
+    fun parseGitHubRelease_keepsLegacyAndNewerArchivesApart() {
+        // A release that only publishes the legacy package must not be offered to the
+        // newer build: the two APKs have different application ids and installing the
+        // wrong one fails. This is the "legacy always updates, newer never does" bug.
+        val json = JSONObject(
+            """
+            {
+              "tag_name": "v1.5.100",
+              "assets": [
+                {
+                  "name": "app-android-7-8-nougat.zip",
+                  "browser_download_url": "https://example.com/app-android-7-8-nougat.zip"
+                }
+              ]
+            }
+            """.trimIndent()
+        )
+
+        val release = parseGitHubRelease(json)
+
+        assertEquals("https://example.com/app-android-7-8-nougat.zip", release.archiveUrl(isNougatBuild = true))
+        assertEquals(null, release.archiveUrl(isNougatBuild = false))
+    }
+
+    @Test
+    fun parseGitHubRelease_readsCiReleaseArchives() {
+        // CI uploads `app-android-<label>-release` artifacts; a zip of those assets must
+        // still resolve per flavor instead of being treated as legacy-only.
+        val json = JSONObject(
+            """
+            {
+              "tag_name": "v1.5.100",
+              "assets": [
+                {
+                  "name": "app-android-7-8-nougat.zip",
+                  "browser_download_url": "https://example.com/app-android-7-8-nougat.zip"
+                },
+                {
+                  "name": "app-android-8-15-newer.zip",
+                  "browser_download_url": "https://example.com/app-android-8-15-newer.zip"
+                }
+              ]
+            }
+            """.trimIndent()
+        )
+
+        val release = parseGitHubRelease(json)
+
+        assertEquals("https://example.com/app-android-7-8-nougat.zip", release.archiveUrl(isNougatBuild = true))
+        assertEquals("https://example.com/app-android-8-15-newer.zip", release.archiveUrl(isNougatBuild = false))
+    }
+
+    @Test
     fun compareVersions_handlesGitHubVersionFormats() {
         assertTrue(UpdateManager.compareVersions("1.5.1", "1.4.2") > 0)
         assertTrue(UpdateManager.compareVersions("v1.4.0", "1.4.0") == 0)

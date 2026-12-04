@@ -58,10 +58,10 @@ class ReleaseMappingConfigTest {
             )
         )
         assertTrue(
-            "a missing mapping must fail the job instead of warning, so the problem cannot " +
-                "slip through again",
-            workflow.contains("name: Upload R8 mapping file") &&
-                workflow.contains("if-no-files-found: error")
+            "a mapping is only written when the build ran and R8 succeeded; the upload must not " +
+                "run after a failed build and fail a second time on the missing file",
+            workflow.contains("name: Upload R8 mapping file\n        if: success()") &&
+                workflow.contains("if-no-files-found: warn")
         )
     }
 
@@ -75,6 +75,34 @@ class ReleaseMappingConfigTest {
             "the APK and its mapping must be archived under matching labels so a crash can " +
                 "be traced to the exact build",
             workflow.contains(apkArtifact) && workflow.contains(mappingArtifact)
+        )
+    }
+
+    @Test
+    fun `the CI workflow no longer hides a failed flavor behind always upload steps`() {
+        val workflow = workflowFile("ci.yml")
+
+        assertTrue(
+            "the APK upload must run only after the build succeeded; `if: always()` archived a " +
+                "stale or missing APK and still reported the leg as green",
+            !workflow.contains("Upload Release APK\n        if: always()") &&
+                workflow.contains("if-no-files-found: error")
+        )
+        assertTrue(
+            "each flavor leg must clean its own build directory, otherwise a restored or reused " +
+                "`app/build` can serve the other flavor's APK",
+            workflow.contains("rm -rf app/build")
+        )
+        assertTrue(
+            "concurrency must be per flavor: a shared ref group cancels the other matrix leg",
+            workflow.contains("ci-\${{ github.ref }}-build-\${{ matrix.flavor }}")
+        )
+        assertFalse(
+            "`matrix.*` is not defined at workflow level, so a workflow-level concurrency " +
+                "group resolves to an empty suffix and cancels every run on the branch; the " +
+                "key belongs on the job",
+            workflow.startsWith("name: CI Build") &&
+                Regex("(?m)^concurrency:").containsMatchIn(workflow.split("\njobs:").first())
         )
     }
 

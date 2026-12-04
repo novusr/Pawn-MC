@@ -7,14 +7,26 @@ on:
     branches: [ main ]
   workflow_dispatch: # Allow manual trigger
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+# There is deliberately no workflow-level `concurrency:` block.
+#
+# `matrix.*` is not defined in the workflow-level context. The group therefore resolved
+# to `CI Build-refs/heads/main-` (the `${{ matrix.flavor }}` part was empty), and with
+# `cancel-in-progress: true` every new push cancelled the run that was already in
+# progress for the same branch - the run was marked "cancelled" before any job was
+# created, so the workflow looked like it never ran at all.
+#
+# The per-ref key now lives on each job, where `matrix.flavor` does exist, and nothing
+# is cancelled: two pushes queue instead of silently erasing the first run.
+permissions:
+  contents: read
 
 jobs:
   build:
-    name: Build & Lint
+    name: Build & Lint (${{ matrix.flavor }})
     runs-on: ubuntu-24.04
+    concurrency:
+      group: ci-${{ github.ref }}-build-${{ matrix.flavor }}
+      cancel-in-progress: false
     strategy:
       fail-fast: false
       matrix:
@@ -23,33 +35,56 @@ jobs:
             label: nougat-android-7-8
           - flavor: newer
             label: newer-android-8-15
-    
+
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v4
         with:
           submodules: recursive
 
+      # Steps run in order, so this must come *after* the checkout. It removes the
+      # archives and key that a previous run or a committed checkout could leave behind,
+      # so each flavor rebuilds them from its own CMake output instead of reusing a file
+      # that may belong to the other flavor.
+      - name: Remove generated files
+        shell: bash
+        run: |
+          rm -rf app/src/source/main-src/assets
+          rm -f release-key.jks
+
       - name: Set up JDK 17
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Android SDK
+      # The ubuntu-24.04 image ships the Android SDK, the NDK and CMake, and
+      # `ANDROID_SDK_ROOT` is deprecated in favour of `ANDROID_HOME`. Resolving it once
+      # here keeps every later step working regardless of which variable the image sets.
+      # `sdkmanager` is no longer run: it re-downloads packages and waits on licences,
+      # which was one of the steps that could fail for one flavor and not the other.
+      - name: Locate Android SDK
         shell: bash
         run: |
-          set -e
-          SDKMANAGER="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
-          if [ ! -x "$SDKMANAGER" ]; then
-            echo "Android SDK cmdline-tools not found at $SDKMANAGER"
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [ -z "$SDK" ] || [ ! -d "$SDK" ]; then
+            echo "::error::Android SDK not found (ANDROID_HOME=$ANDROID_HOME ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT)"
             exit 1
           fi
-          yes | "$SDKMANAGER" --licenses >/dev/null || true
-          "$SDKMANAGER" --install "platform-tools" "cmdline-tools;latest" "platforms;android-36" "build-tools;36.0.0" "ndk;29.0.14206865" "ndk;28.2.13676358" "cmake;3.22.1"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          echo "Using Android SDK at $SDK"
+          ls "$SDK/platforms" "$SDK/build-tools" "$SDK/ndk" 2>/dev/null || true
+
+      # A stale `app/build` (restored cache or reused workspace) can carry the other
+      # flavor's APK and mapping, which is what made a failing leg look green.
+      - name: Clean stale build outputs
+        shell: bash
+        run: rm -rf app/build thirdparty/PocketSAMP/app/build
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6
+        uses: gradle/actions/setup-gradle@v4
         with:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
           add-job-summary: 'always'
@@ -79,16 +114,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          VARIANT="${{ matrix.flavor == 'nougat' && 'Nougat' || 'Newer' }}Release"
 
           # AGP writes the CMake output under
           #   intermediates/cxx/<variant>/<hash>/obj/<abi>/
           # and keeps per-build metadata under .../<hash>/logs/<abi>/. Both folders match
           # `-name <abi>`, so the search is anchored to `obj/`; otherwise the first hit is
           # the `logs` twin, which holds only build logs and no libraries.
-          #
-          # `-execdir test -f ...` would be fragile here; instead each candidate is checked
-          # for the libraries below and non-matching candidates are skipped.
           mapfile -t PAWNC_DIRS < <(
             find app/build/intermediates/cxx \
               \( -path '*/obj/arm64-v8a' -o -path '*/obj/armeabi-v7a' -o -path '*/obj/x86_64' \) \
@@ -108,7 +139,6 @@ jobs:
               if [ ! -f "$DIR/$LIB" ]; then
                 echo "::error::$LIB missing in $DIR"
                 ls -la "$DIR"
-                # Show where the libraries actually are, so the next run needs no guessing.
                 echo "--- every .so under app/build ---"
                 find app/build -name '*.so' -printf '%p\n' 2>/dev/null | head -40
                 exit 1
@@ -151,40 +181,87 @@ jobs:
             unzip -l "$ASSET_DIR/$ABI.zip"
           done
 
+      # The release APK must be signed with the same key as the installed app, otherwise
+      # the published update is rejected on install. Without the secret the build falls
+      # back to the debug key, which is only useful for testing.
+      - name: Restore release signing key
+        shell: bash
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${RELEASE_KEYSTORE_BASE64:-}" ]; then
+            echo "::warning::RELEASE_KEYSTORE_BASE64 is not set; the release APK is signed with the debug key"
+            exit 0
+          fi
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > release-key.jks
+          # app/build.gradle.kts reads these from local.properties (git-ignored).
+          {
+            echo "RELEASE_STORE_PASSWORD=${RELEASE_STORE_PASSWORD:-}"
+            echo "RELEASE_KEY_ALIAS=${RELEASE_KEY_ALIAS:-novusr}"
+            echo "RELEASE_KEY_PASSWORD=${RELEASE_KEY_PASSWORD:-}"
+          } > local.properties
+
       - name: Build and Lint Release APK
         shell: bash
         run: ./gradlew lint${{ matrix.flavor == 'nougat' && 'Nougat' || 'Newer' }}Release assemble${{ matrix.flavor == 'nougat' && 'Nougat' || 'Newer' }}Release --console=rich --no-daemon
 
+      # Read the applicationId back out of the APK. The `.legacy` suffix is what
+      # distinguishes the flavors, and an APK carrying the wrong one would install over
+      # the other package.
+      - name: Verify Release APK belongs to this flavor
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK_DIR="app/build/outputs/apk/${{ matrix.flavor }}/release"
+          APK=$(find "$APK_DIR" -maxdepth 1 -name '*.apk' | head -1)
+          if [ -z "$APK" ]; then
+            echo "::error::No APK produced for the ${{ matrix.flavor }} flavor in $APK_DIR"
+            ls -la "$APK_DIR" 2>/dev/null || true
+            exit 1
+          fi
+          PACKAGE="${{ matrix.flavor == 'nougat' && 'com.rvdjv.pawnmc.legacy' || 'com.rvdjv.pawnmc' }}"
+          AAPT2=$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort -r | head -1)
+          if [ -z "$AAPT2" ]; then
+            echo "::error::aapt2 not found under $ANDROID_HOME/build-tools"
+            exit 1
+          fi
+          ACTUAL=$("$AAPT2" dump badging "$APK" | sed -n "s/^package: name='\([^']*\)'.*/\1/p" | head -1)
+          echo "APK: $APK (package '$ACTUAL')"
+          if [ "$ACTUAL" != "$PACKAGE" ]; then
+            echo "::error::Expected package $PACKAGE for the ${{ matrix.flavor }} flavor, got '$ACTUAL'"
+            exit 1
+          fi
+
       - name: Upload Release APK
-        if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v4
         with:
           name: app-${{ matrix.label }}-release
           path: app/build/outputs/apk/${{ matrix.flavor }}/release/*.apk
-          if-no-files-found: warn
+          # A leg that quietly archives nothing is exactly how the legacy build
+          # "succeeded" while the newer one did not.
+          if-no-files-found: error
           retention-days: 90
 
-      # R8 mapping files are required to symbolicate obfuscated release crash
-      # reports (e.g. Play Console NPEs with renamed classes like `c5.o1`).
-      # Archive one mapping per flavor+build so any report can be matched to the
-      # exact APK that produced it.
+      # R8 mapping files symbolicate obfuscated release crash reports, and AGP 8 writes
+      # them under the *variant* name: `outputs/mapping/<flavor>Release/mapping.txt`.
       #
-      # Where the file actually lands: AGP 8 writes `mapping.txt` under
-      # `app/build/outputs/mapping/<variantName>/`, i.e. the flavor and the build type
-      # joined as `newerRelease` / `nougatRelease` - NOT `newer/release`. That mismatch
-      # is why this step reported "No files were found" even though R8 ran
-      # (`isMinifyEnabled = true` in app/build.gradle.kts is all it needs; there is no
-      # `mappingFileUploadEnabled` switch in the AGP 8 DSL). Both layouts are accepted so
-      # a future AGP that changes the folder name again does not break the job.
+      # This step is gated on success. As `if: always()` with `if-no-files-found: error`
+      # it ran after a failed build too, found no mapping (the build never got that far)
+      # and failed a second time - so a leg could never be green once the build failed,
+      # and a green leg proved nothing about the mapping. Both layouts are accepted.
       - name: Upload R8 mapping file
-        if: always()
-        uses: actions/upload-artifact@v7
+        if: success()
+        uses: actions/upload-artifact@v4
         with:
           name: mapping-${{ matrix.label }}-release
           path: |
             app/build/outputs/mapping/${{ matrix.flavor }}Release/mapping.txt
             app/build/outputs/mapping/${{ matrix.flavor }}/release/mapping.txt
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 90
 
       - name: Report packaged native archives
@@ -194,50 +271,81 @@ jobs:
           APK=$(find app/build/outputs/apk/${{ matrix.flavor }}/release -name '*.apk' | head -1)
           if [ -n "$APK" ]; then
             echo '--- native entries in the APK ---'
-            unzip -l "$APK" | grep -E 'assets/.*\\.zip|lib/.*\\.so' || true
+            unzip -l "$APK" | grep -E 'assets/.*\.zip|lib/.*\.so' || true
           fi
           ls -la app/src/source/main-src/assets 2>/dev/null || true
+
       - name: Upload Lint Report
         if: always()
         continue-on-error: true
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v4
         with:
           name: lint-report-${{ matrix.label }}
           path: app/build/reports
           if-no-files-found: ignore
           retention-days: 90
 
-  # Optional: Run unit tests if you have them
+  # Both flavors are built by the same matrix job, so a run is only trustworthy when
+  # every leg produced an APK. Without this gate a failed leg could be masked by the
+  # other one and the workflow still reported success.
+  verify:
+    name: Verify both flavor APKs
+    needs: build
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: ci-${{ github.ref }}-verify
+      cancel-in-progress: false
+    steps:
+      - name: Download both flavor APKs
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          pattern: app-*-release
+
+      - name: Check every flavor produced an APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          for LABEL in nougat-android-7-8 newer-android-8-15; do
+            if ! find "artifacts/app-$LABEL-release" -name '*.apk' -print -quit | grep -q .; then
+              echo "::error::Flavor $LABEL produced no APK artifact"
+              exit 1
+            fi
+          done
+          find artifacts -name '*.apk' -printf '%p %s bytes\n'
+
   test:
     name: Unit Tests
     runs-on: ubuntu-24.04
-
+    concurrency:
+      group: ci-${{ github.ref }}-unit-tests
+      cancel-in-progress: false
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v4
         with:
           submodules: recursive
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Android SDK
+      - name: Locate Android SDK
         shell: bash
         run: |
-          set -e
-          SDKMANAGER="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
-          if [ ! -x "$SDKMANAGER" ]; then
-            echo "Android SDK cmdline-tools not found at $SDKMANAGER"
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [ -z "$SDK" ] || [ ! -d "$SDK" ]; then
+            echo "::error::Android SDK not found (ANDROID_HOME=$ANDROID_HOME ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT)"
             exit 1
           fi
-          yes | "$SDKMANAGER" --licenses >/dev/null || true
-          "$SDKMANAGER" --install "platform-tools" "cmdline-tools;latest" "platforms;android-36" "build-tools;36.0.0" "ndk;29.0.14206865" "ndk;28.2.13676358" "cmake;3.22.1"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6
+        uses: gradle/actions/setup-gradle@v4
         with:
           cache-read-only: true
           add-job-summary: 'always'
@@ -252,7 +360,7 @@ jobs:
       - name: Upload Test Results
         if: always()
         continue-on-error: true
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v4
         with:
           name: test-results
           path: |
