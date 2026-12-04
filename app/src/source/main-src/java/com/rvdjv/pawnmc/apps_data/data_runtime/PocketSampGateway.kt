@@ -45,8 +45,15 @@ object PocketSampGateway {
      */
     private fun resolveHook(): PocketSampHook? {
         hook?.let { return it }
-        // The Nougat flavor has no runtime: its hook only reports the API requirement.
-        if (com.rvdjv.pawnmc.BuildConfig.APPLICATION_ID.endsWith(".legacy")) return null
+        // Check for nougat/legacy flavor; its hook may have API level awareness
+        if (com.rvdjv.pawnmc.BuildConfig.APPLICATION_ID.endsWith(".legacy")) {
+            // Attempt to load NougatPocketSampHook from the nougat flavor source set
+            return runCatching {
+                Class.forName("com.pocketsamp.server.NougatPocketSampHook")
+                    .getField("INSTANCE")
+                    .get(null)
+            }.onFailure { Log.w(TAG, "Nougat hook not available", it) }.getOrNull()
+        }
         return runCatching {
             Class.forName("com.pocketsamp.server.PocketSampRuntimeMarkerKt")
                 .getDeclaredMethod("registerNewerPocketSampHook")

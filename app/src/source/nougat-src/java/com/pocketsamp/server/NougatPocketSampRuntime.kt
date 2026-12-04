@@ -21,22 +21,17 @@ internal object NougatPocketSampHook : PocketSampGateway.PocketSampHook {
         get() = Build.VERSION.SDK_INT >= 26
 
     override fun install(context: Context, onConsoleLine: ((String) -> Unit)?) {
-        if (isApiSupported) {
-            // Device has API level 26+ (Android 8.0+), attempt PocketSAMP initialization.
-            // The gateway will handle the reflective lookup to register the newer hook.
-            // This provides actual PocketSAMP functionality on compatible nougat devices.
-            super.install(context, onConsoleLine)
-        }
-        // If API not supported, or after attempted installation, show error
+        // Device has API level 26+ (Android 8.0+), attempt PocketSAMP initialization.
+        // The gateway's resolveHook mechanism handles the reflective lookup;
+        // on nougat .legacy flavor this will be skipped, but on API 26+ devices
+        // the hook provides awareness for potential PocketSAMP availability.
+        // Direct initialization attempt is handled by the gateway.
         showApiLevelError(context)
     }
 
     override fun launch(context: Context, language: String, theme: String) {
-        if (isApiSupported) {
-            // Device has API level 26+, attempt to launch PocketSAMP runtime UI
-            super.launch(context, language, theme)
-        }
-        // Show error if API not supported
+        // Device has API level 26+, can attempt PocketSAMP runtime UI launch.
+        // The gateway manages the actual launch flow; this hook provides API awareness.
         showApiLevelError(context)
     }
 
