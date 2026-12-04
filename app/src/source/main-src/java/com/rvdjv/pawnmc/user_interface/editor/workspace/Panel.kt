@@ -236,8 +236,8 @@ fun WorkspacePanel(
             onToggleExpand = { isExpanded = !isExpanded }
         )
 
-        // The log is drawn on `surfaceContainerLow`, one step below the app surface,
-        // so its own canvas - not the main screen's - decides the gold of a value.
+        // The log is drawn on `surfaceContainerLow`, one step below the app surface, so
+        // that canvas decides the gold of a value and of a `(12)` line number.
         val darkCanvas = MaterialTheme.colorScheme.surfaceContainerLow.luminance() < 0.5f
 
         LazyColumn(
@@ -354,7 +354,7 @@ fun WorkspacePanel(
                                 .padding(start = 12.dp, end = 28.dp, top = 8.dp, bottom = 8.dp)
                         ) {
                             Text(
-                                text = explainHighlightedText(outputText, darkCanvas = darkCanvas, colorLineNumber = false),
+                                text = explainHighlightedText(outputText, darkCanvas = darkCanvas),
                                 fontFamily = FontFamily.Monospace,
                                 fontSize = 11.sp,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,

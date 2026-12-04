@@ -1726,15 +1726,13 @@ internal fun splitLineNumber(text: String): List<Pair<String, Boolean>> {
  * the raw compiler output around them.
  *
  * [darkCanvas] picks the gold: the bright one reads on a dark surface, while the
- * deeper one is the only one that keeps its contrast on a white one. [colorLineNumber]
- * is on for the main output panel only; the workspace panel keeps the origin lines
- * exactly as the compiler printed them.
+ * deeper one is the only one that keeps its contrast on a white one. Both output panels
+ * (main screen and workspace) paint the same way, so a line reads identically in either.
  */
 @Composable
 internal fun explainHighlightedText(
     outputText: String,
     darkCanvas: Boolean = isDarkSurface(),
-    colorLineNumber: Boolean = true,
 ): AnnotatedString {
     val markerColor = ExplainMarkerColor
     val gold = explainPlaceholderColor(darkCanvas)
@@ -1759,10 +1757,6 @@ internal fun explainHighlightedText(
                     append(Explainer.PLACEHOLDER_CLOSE_TEXT)
                     pop()
                 } else {
-                    if (!colorLineNumber) {
-                        append(text)
-                        continue
-                    }
                     for ((piece, isLineNumber) in splitLineNumber(text)) {
                         if (isLineNumber) {
                             pushStyle(SpanStyle(color = gold, fontWeight = FontWeight.Bold))

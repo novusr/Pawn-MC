@@ -21,7 +21,7 @@
 # strings; it is added by Explainer from the severity word on the compiler line.
 
 [explain."001"]
-es = "Error 001: expected token: \"%s\", but found \"%s\". Falta o sobra un cierre: ";", ")", "}" o "]" mal escrito."
+es = "Error 001: expected token: \"%s\", but found \"%s\". Falta o sobra ';', ')', '}' o ']' acá."
 ru = "Error 001: expected token: \"%s\", but found \"%s\". Pervym delom prover ili lishnyuyu zakryvayushchuyu skobku ili tokuyu zapyatuyu."
 tl = "Error 001: expected token: \"%s\", but found \"%s\". Karaniwang kulang o sobrang closing symbol gaya ng ';', ')', '}' o ']'."
 en = "Error 001: expected token: \"%s\", but found \"%s\". Usually a missing or doubled closing symbol: ';', ')', '}' or ']'."
@@ -273,11 +273,11 @@ en = "Error 036: empty statement. A doubled ';' left an empty statement in the m
 id = "Error 036: empty statement. ';' berlebih meninggalkan pernyataan kosong di tengah ekspresi."
 
 [explain."037"]
-es = "Error 037: invalid string (possibly non-terminated string). Falta la comilla de cierre o un '" ' dentro no está escapado."
-ru = "Error 037: invalid string (possibly non-terminated string). Net zakryvayushchej kavychki ili '" ' vnutri ne ekranirovana."
-tl = "Error 037: invalid string (possibly non-terminated string). Kulang ang closing quote o hindi naka-escape ang '" ' sa loob."
-en = "Error 037: invalid string (possibly non-terminated string). The closing quote is missing, or a '"' inside is not escaped."
-id = "Error 037: invalid string (possibly non-terminated string). Kutip penutup hilang, atau '"' di dalamnya gak di-escape."
+es = "Error 037: invalid string (possibly non-terminated string). Falta la comilla de cierre o una comilla doble interna no esta escapada."
+ru = "Error 037: invalid string (possibly non-terminated string). Net zakryvayushchej kavychki ili vnutrennyaya kavychka ne ekranirovana."
+tl = "Error 037: invalid string (possibly non-terminated string). Kulang ang closing quote o hindi naka-escape ang quote sa loob."
+en = "Error 037: invalid string (possibly non-terminated string). The closing quote is missing, or a quote inside is not escaped."
+id = "Error 037: invalid string (possibly non-terminated string). Kutip penutup hilang, atau ada kutip di dalamnya yang gak di-escape."
 
 [explain."038"]
 es = "Error 038: extra characters on line. Falta el ';' de la instrucción anterior y el resto se leyó como sobrante."
@@ -755,6 +755,20 @@ tl = "Fatal error 111: user error: %s. Galing ito sa '#error' o '#pragma error' 
 en = "Fatal error 111: user error: %s. The script itself raised it with '#error' or '#pragma error'."
 id = "Fatal error 111: user error: %s. Skrip sendiri yang memicunya lewat '#error' atau '#pragma error'."
 
+[explain."112"]
+en = "user error: %s. Raised by a '#error' line in the script; the text after the colon is the message you wrote."
+id = "user error: %s. Berasal dari baris '#error' di skrip; teks setelah titik dua adalah pesan yang kamu tulis."
+tl = "user error: %s. Galing sa '#error' na linya sa script; ang teksto pagkatapos ng colon ang mensaheng isinulat mo."
+es = "user error: %s. Lo genera una linea '#error' del script; el texto despues de los dos puntos es el mensaje que escribiste."
+ru = "user error: %s. Eto porozhdaet stroka '#error' v skripte; tekst posle dvoetochiya - napisannoe vami soobshchenie."
+
+[explain."240"]
+en = "user warning: %s. Raised by a '#warning' line in the script; the text after the colon is the message you wrote."
+id = "user warning: %s. Berasal dari baris '#warning' di skrip; teks setelah titik dua adalah pesan yang kamu tulis."
+tl = "user warning: %s. Galing sa '#warning' na linya sa script; ang teksto pagkatapos ng colon ang mensaheng isinulat mo."
+es = "user warning: %s. Lo genera una linea '#warning' del script; el texto despues de los dos puntos es el mensaje que escribiste."
+ru = "user warning: %s. Eto porozhdaet stroka '#warning' v skripte; tekst posle dvoetochiya - napisannoe vami soobshchenie."
+
 [explain."200"]
 en = "Warning 200: symbol \"%s\" is truncated to %d characters. The name is too long; Pawn keeps only %d characters of it."
 id = "Warning 200: symbol \"%s\" is truncated to %d characters. Nama terlalu panjang; Pawn hanya menyimpan %d karakternya."
@@ -1029,7 +1043,7 @@ en = "Warning 238: meaningless combination of class specifiers (%s). '%s' carrie
 id = "Warning 238: meaningless combination of class specifiers (%s). '%s' memuat dua 'new' atau penentu dobel lain."
 
 [explain."239"]
-es = "Warning 239: literal array/string passed to a non-const parameter. 'SetName(id, "Budi")' copia el literal en cada llamada."
+es = "Warning 239: literal array/string passed to a non-const parameter. 'SetName(id, \"Budi\")' copia el literal en cada llamada."
 ru = "Warning 239: literal array/string passed to a non-const parameter. 'SetName(id, \"Budi\")' kopiruet literal pri kazhdom vyzove."
 tl = "Warning 239: literal array/string passed to a non-const parameter. Kinokopya ng 'SetName(id, \"Budi\")' ang literal bawat tawag."
 en = "Warning 239: literal array/string passed to a non-const parameter. 'SetName(id, \"Budi\")' copies the literal on every call."

@@ -151,8 +151,12 @@ object Compiler {
     fun hasLocatedDiagnostics(output: String): Boolean =
         output.lineSequence().any { line -> LOCATED_DIAGNOSTIC.containsMatchIn(line) }
 
+    /**
+     * A located diagnostic: `file.pwn(12) : error 017:` or the codeless
+     * `file.pwn(12) : user error:` shape `#error` prints.
+     */
     private val LOCATED_DIAGNOSTIC =
-        Regex("""\(\d+\)\s*:?\s*(?i:warning|error|fatal)\s+\d+""")
+        Regex("""\(\d+\)\s*:?\s*(?i:(?:user\s+)?warning|(?:user\s+|fatal\s+)?error|fatal)(?:\s+\d+)?""")
 
     /**
      * Returns the last captured compiler errors from the native layer.

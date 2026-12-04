@@ -12,7 +12,13 @@ object Explainer {
     private const val MISSING_STRING_VALUE = "\u0000"
     // `fatal error` comes first: without it the alternation matches the `error` of
     // `fatal error 100`, and a fatal line would be marked as a plain error.
-    private val COMPILER_MESSAGE_REGEX = Regex("""(?i)(fatal\s+error|warning|error|fatal)\s+(\d+)""")
+    // `user error` / `user warning` are the codeless shapes the compiler prints for
+    // `#error` and `#warning`: they carry no number, so the code group is optional.
+    private val COMPILER_MESSAGE_REGEX =
+        Regex("""(?i)(user\s+warning|user\s+error|fatal\s+error|warning|error|fatal)(?:\s+(\d+))?""")
+
+    /** The text a codeless `user error:` line carries after its severity word. */
+    private val USER_MESSAGE_REGEX = Regex("""(?i)user\s+(?:error|warning)\s*:\s*(.*)$""")
     private val ARGUMENT_INDEX_REGEX = Regex("""(?i)\bargument\s+(\d+)\b""")
     private val LINE_INDEX_REGEX = Regex("""(?i)\bstarted\s+at\s+line\s+(\d+)\b""")
     private val VALUE_NUMBER_REGEX = Regex("""(?i)\bvalue\s+(-?\d+)\b""")
@@ -30,7 +36,7 @@ object Explainer {
      * a stored explainer with the line the user is on.
      */
     private val DIAGNOSTIC_LOCATION_REGEX = Regex(
-        """(?i)^\s*(.+?)\((\d+)\)\s*:?\s*(fatal\s+error|warning|error|fatal)\s+(\d+)"""
+        """(?i)^\s*(.+?)\((\d+)\)\s*:?\s*(user\s+warning|user\s+error|fatal\s+error|warning|error|fatal)(?:\s+(\d+))?"""
     )
 
     /**
@@ -52,6 +58,31 @@ object Explainer {
      */
     private const val EXEMPT_CODE_NO_ENTRY_POINT = "13"
 
+    /** Code used for the codeless `user error:` shape `#error` and `#pragma error` print. */
+    private const val USER_ERROR_CODE = "112"
+
+    /** Code used for the codeless `user warning:` shape `#warning` prints. */
+    private const val USER_WARNING_CODE = "240"
+
+    /**
+     * Table key for [kind], or `null` when no explanation exists for it.
+     *
+     * The compiler writes `error 017:`, but it writes `user error: msg` for `#error`
+     * without any number; that shape maps to its own entry so the two are not confused.
+     */
+    private fun codeFor(kind: String, rawCode: String?): String? {
+        if (rawCode != null) return rawCode
+        return when (kind.trim().lowercase().replace(Regex("\\s+"), " ")) {
+            "user error" -> USER_ERROR_CODE
+            "user warning" -> USER_WARNING_CODE
+            else -> null
+        }
+    }
+
+    /** The text after `user error:` / `user warning:`, or empty when there is none. */
+    private fun userMessage(line: String): String =
+        USER_MESSAGE_REGEX.find(line)?.groupValues?.get(1)?.trim().orEmpty()
+
     /** Turns a raw compiler line into a record for [DiagnosticsStore]. */
     internal fun locatedDiagnostic(
         line: String,
@@ -59,19 +90,20 @@ object Explainer {
         marker: String
     ): LocatedDiagnostic? {
         val match = DIAGNOSTIC_LOCATION_REGEX.find(line) ?: return null
-        val rawCode = match.groupValues[4]
-        val code = rawCode.trimStart('0').ifEmpty { "0" }
+        val kind = match.groupValues[3]
+        val resolvedCode = codeFor(kind, match.groups[4]?.value) ?: return null
+        val code = resolvedCode.trimStart('0').ifEmpty { "0" }
         if (code == EXEMPT_CODE_NO_ENTRY_POINT) return null
         val explanation = Explanations.explanationFor(code, language)
-            ?: Explanations.explanationFor(rawCode, language)
+            ?: Explanations.explanationFor(resolvedCode, language)
             ?: noLocalExplanation(language)
         return LocatedDiagnostic(
             file = match.groupValues[1].trim(),
             line = match.groupValues[2].toIntOrNull() ?: return null,
-            kind = match.groupValues[3].lowercase(),
+            kind = kind.lowercase(),
             code = code,
             message = line.trim(),
-            explainer = explainerText(match.groupValues[3], line, explanation, marker)
+            explainer = explainerText(kind, line, explanation, marker)
         )
     }
 
@@ -129,17 +161,20 @@ object Explainer {
      */
     private val KIND_MARKERS = mapOf(
         "warning" to "<<warning>>",
+        "user warning" to "<<warning>>",
         "fatal" to "<<fatal error>>",
+        "fatal error" to "<<fatal error>>",
         "error" to "<<error>>",
+        "user error" to "<<error>>",
     )
 
     /** Marker for the severity word [kind] the compiler printed on a line. */
     internal fun kindMarker(kind: String): String {
-        val n_kind = kind.trim().lowercase()
+        val n_kind = kind.trim().lowercase().replace(Regex("\\s+"), " ")
         return when {
             n_kind.startsWith("fatal") -> "<<fatal error>>"
-            n_kind == "warning" -> "<<warning>>"
-            n_kind == "error" -> "<<error>>"
+            n_kind == "warning" || n_kind == "user warning" -> "<<warning>>"
+            n_kind == "error" || n_kind == "user error" -> "<<error>>"
             else -> "<<cause>>"
         }
     }
@@ -157,12 +192,19 @@ object Explainer {
         val value = VALUE_NUMBER_REGEX.find(line)?.groupValues?.get(1).orEmpty()
         val characterCount = CHARACTER_COUNT_REGEX.find(line)?.groupValues?.get(1).orEmpty()
         val byteCount = BYTE_COUNT_REGEX.find(line)?.groupValues?.get(1).orEmpty()
+        // `#error hello` prints `user error: hello` with no quotes at all, so the text
+        // after the colon is the only place the value can come from.
+        val userText = userMessage(line)
         var quotedValueIndex = 0
 
         val n_rendered = FORMAT_PLACEHOLDER_REGEX.replace(explanation) { match ->
             val filled = when (match.groupValues[1]) {
                 "s" -> quotedValues.getOrNull(quotedValueIndex++)
                     ?: quotedValues.lastOrNull()
+                    // An empty `user error:` message must fall through to the sentinel too:
+                    // the table writes `"%s"`, so leaving the value empty would print `""`
+                    // instead of letting the cleanup below drop the quotes with it.
+                    ?: userText.takeIf { it.isNotEmpty() }
                     ?: MISSING_STRING_VALUE
                 "d" -> {
                     val context = (
@@ -201,19 +243,18 @@ object Explainer {
 
         // Codes are compared numerically so "017", "17" and the table's "001"
         // all match the code the compiler printed; neither side may be padded.
-        val sourceCode = COMPILER_MESSAGE_REGEX.find(line)
-            ?.groupValues?.get(2)
-            ?.trimStart('0')
-            ?.toIntOrNull()
-        val explanationMatch = COMPILER_MESSAGE_REGEX.find(rendered)
-        val explanationCode = explanationMatch
-            ?.groupValues?.get(2)
-            ?.substringAfterLast(' ')
-            ?.trimStart('0')
-            ?.toIntOrNull()
-        if (sourceCode != null && sourceCode == explanationCode) {
+        // A codeless `user error:` line has no number to compare, so it is matched by the
+        // same severity word the table entry opens with.
+        fun stripKey(source: String): String? {
+            val m = COMPILER_MESSAGE_REGEX.find(source) ?: return null
+            val kind = m.groupValues[1].trim().lowercase().replace(Regex("\\s+"), " ")
+            val number = m.groups[2]?.value?.trimStart('0')?.ifEmpty { "0" }
+            return if (number != null) "$kind#$number" else kind
+        }
+        val sourceKey = stripKey(line)
+        if (sourceKey != null && sourceKey == stripKey(rendered)) {
             val stripped = rendered.replaceFirst(
-                Regex("""^(?i)(?:fatal\s+error|warning|error)\s+\d+:\s*"""),
+                Regex("""^(?i)(?:user\s+)?(?:fatal\s+error|warning|error)(?:\s+\d+)?:\s*"""),
                 ""
             )
             return stripped.trim()
@@ -363,15 +404,18 @@ object Explainer {
                 locatedDiagnostic(line, n_language, kindMarker(match?.groupValues?.get(1).orEmpty()))
                     ?.let { located.add(it) }
                 if (match != null) {
-                    val rawCode = match.groupValues[2]
-                    val code = rawCode.trimStart('0').ifEmpty { "0" }
-                    val explanation = Explanations.explanationFor(code, n_language)
-                        ?: Explanations.explanationFor(rawCode, n_language)
-                        ?: noLocalExplanation(n_language)
-                    val renderedExplanation = explanationText(line, explanation)
-                    // The severity marker sits in brackets on its own, so a reader can
-                    // tell a hint at a glance without the hint being localised.
-                    builder.appendLine("    ${kindMarker(match.groupValues[1])} $renderedExplanation")
+                    val kind = match.groupValues[1]
+                    val rawCode = codeFor(kind, match.groups[2]?.value)
+                    if (rawCode != null) {
+                        val code = rawCode.trimStart('0').ifEmpty { "0" }
+                        val explanation = Explanations.explanationFor(code, n_language)
+                            ?: Explanations.explanationFor(rawCode, n_language)
+                            ?: noLocalExplanation(n_language)
+                        val renderedExplanation = explanationText(line, explanation)
+                        // The severity marker sits in brackets on its own, so a reader can
+                        // tell a hint at a glance without the hint being localised.
+                        builder.appendLine("    ${kindMarker(kind)} $renderedExplanation")
+                    }
                 }
             }
         }
@@ -397,8 +441,14 @@ object Explainer {
             currentSourcePath()?.let { path -> DiagnosticsStore.record(context, path, emptyList()) }
             return
         }
-        val grouped = located.groupBy { it.file }
+        // Hints are printed into the file the user has open, so a diagnostic found
+        // inside an `#include` (`.../pawno/include/3DTryg.inc(120) : error 017`) has to be
+        // recorded against the edited script. Keyed by the include path it would land in
+        // a record no open tab ever asks for, and the hint silently never appeared.
+        val target = currentSourcePath()?.takeIf { it.isNotBlank() }
+        val grouped = located.groupBy { entry -> target ?: entry.file }
         for ((file, entries) in grouped) {
+            val fromInclude = entries.any { it.file != file }
             DiagnosticsStore.record(
                 context,
                 file,
@@ -407,7 +457,13 @@ object Explainer {
                         line = entry.line,
                         code = entry.code,
                         kind = entry.kind,
-                        message = entry.message,
+                        // Keep the message readable when it came from another file: the
+                        // hint then still names where the compiler actually stopped.
+                        message = if (fromInclude && entry.file != file) {
+                            "${entry.message} [${entry.file.substringAfterLast('/').substringAfterLast('\\')}]"
+                        } else {
+                            entry.message
+                        },
                         explainer = entry.explainer,
                         at = System.currentTimeMillis()
                     )
