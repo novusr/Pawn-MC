@@ -80,58 +80,58 @@ Fitur yang Jarang Diketahui
 
 **Indonesia**
 
-* **Lompat ke Baris / Kolom** — menu "Jump to Line..." menerima nomor baris dan, lewat "Tampilkan Kolom", nomor kolom. Nomor berbasis satu (baris 1 adalah baris pertama).
-* **Tutup Otomatis Kurung** — opsi "Enable/Disable auto-close brackets" tepat di bawah "Jump to Line...". Saat *mati* (bawaan), mengetik ``(``, ``{``, ``[`` tidak pernah menyisipkan penutupnya, jadi ``()`` atau ``{}`` cepat tidak pernah berlipat. Saat *nyala*, pasangan disisipkan otomatis dan mengetik penutup tepat setelahnya melewati penutup yang sudah ada alih-alih menambah yang baru.
-* **Lompat ke Kurung Berpasangan** — menu "Jump to Matching Bracket" melompat ke pasangan ``()``/``{}``/``[]`` dari posisi kursor.
-* **Quick Keys** — bilah simbol cepat di bawah kanvas untuk karakter yang jarang ada di keyboard ponsel (``;``, ``(``, ``"``, dan lain-lain); bisa disembunyikan lewat menu.
-* **Nomor Baris + Kolom** — gutter menampilkan ``baris-kolom`` dengan label yang mengikuti kursor.
-* **Pencarian & Ganti seluruh workspace** — dari panel workspace, pencarian dan replace berjalan di semua file dalam folder yang terbuka.
-* **Hash Generator** — menu "Hash Generator" menghitung hash (SHA-256 dan lainnya) untuk teks yang ditulis atau file yang dipilih.
-* **Developer Portal** — terminal mini (perintah ``help``, ``docs``, ``pawncc``, ``switch``, ``ls``, ``time``, ``deviceinfo``) untuk kompilasi cepat tanpa meninggalkan editor.
-* **Tombol Mengambang** — gunakan opsi "Sembunyikan tombol mengambang" di menu untuk menyembunyikan seluruh kontrol mengambang agar kanvas kode bersih; pilih "Tampilkan tombol mengambang" untuk mengembalikan portal, workspace, toolbar, dan tombol kompilasi.
-* **Word Wrap / Read-Only / Line Numbers** — ketiganya bisa di-toggle dari menu dan hanya berlaku untuk sesi ini.
-* **Ikon Menu Oranye** — setiap ikon di menu opsi editor (Select All, Jump to Line, Word Wrap, dan lain-lain) kini memakai satu warna oranye (``#FF8A00``) yang sama, tidak lagi hitam/putih yang mengikuti tema, jadi tiap baris menu punya aksen tetap.
+* **Lompat ke Baris / Kolom**: menu "Jump to Line..." menerima nomor baris dan, lewat "Tampilkan Kolom", nomor kolom. Nomor berbasis satu (baris 1 adalah baris pertama).
+* **Tutup Otomatis Kurung**: opsi "Enable/Disable auto-close brackets" tepat di bawah "Jump to Line...". Saat *mati* (bawaan), mengetik ``(``, ``{``, ``[`` tidak pernah menyisipkan penutupnya, jadi ``()`` atau ``{}`` cepat tidak pernah berlipat. Saat *nyala*, pasangan disisipkan otomatis dan mengetik penutup tepat setelahnya melewati penutup yang sudah ada alih-alih menambah yang baru.
+* **Lompat ke Kurung Berpasangan**: menu "Jump to Matching Bracket" melompat ke pasangan ``()``/``{}``/``[]`` dari posisi kursor.
+* **Quick Keys**: bilah simbol cepat di bawah kanvas untuk karakter yang jarang ada di keyboard ponsel (``;``, ``(``, ``"``, dan lain-lain); bisa disembunyikan lewat menu.
+* **Nomor Baris + Kolom**: gutter menampilkan ``baris-kolom`` dengan label yang mengikuti kursor.
+* **Pencarian & Ganti seluruh workspace**: dari panel workspace, pencarian dan replace berjalan di semua file dalam folder yang terbuka.
+* **Hash Generator**: menu "Hash Generator" menghitung hash (SHA-256 dan lainnya) untuk teks yang ditulis atau file yang dipilih.
+* **Developer Portal**: terminal mini (perintah ``help``, ``docs``, ``pawncc``, ``switch``, ``ls``, ``time``, ``deviceinfo``) untuk kompilasi cepat tanpa meninggalkan editor.
+* **Tombol Mengambang**: gunakan opsi "Sembunyikan tombol mengambang" di menu untuk menyembunyikan seluruh kontrol mengambang agar kanvas kode bersih; pilih "Tampilkan tombol mengambang" untuk mengembalikan portal, workspace, toolbar, dan tombol kompilasi.
+* **Word Wrap / Read-Only / Line Numbers**: ketiganya bisa di-toggle dari menu dan hanya berlaku untuk sesi ini.
+* **Ikon Menu Oranye**: setiap ikon di menu opsi editor (Select All, Jump to Line, Word Wrap, dan lain-lain) kini memakai satu warna oranye (``#FF8A00``) yang sama, tidak lagi hitam/putih yang mengikuti tema, jadi tiap baris menu punya aksen tetap.
 
 **English (US)**
 
-* **Jump to Line / Column** — the "Jump to Line..." menu item accepts a line number and, via "Show Column", a column number. Numbers are one-based (line 1 is the first line).
-* **Auto-close Brackets** — the "Enable/Disable auto-close brackets" option right below "Jump to Line...". When *off* (the default), typing ``(``, ``{``, ``[`` never inserts its closer, so a fast ``()`` or ``{}`` never doubles. When *on*, the pair is inserted automatically and typing the closer right after it steps over the existing one instead of adding another.
-* **Jump to Matching Bracket** — "Jump to Matching Bracket" jumps to the matching ``()``/``{}``/``[]`` from the cursor.
-* **Quick Keys** — the quick symbol bar under the canvas for characters the phone keyboard hides (``;``, ``(``, ``"``, and so on); hide it from the menu.
-* **Line + Column Numbers** — the gutter shows ``line-column`` with a label that follows the cursor.
-* **Workspace-wide Search & Replace** — from the workspace panel, search and replace run over every file in the open folder.
-* **Hash Generator** — the "Hash Generator" menu computes hashes (SHA-256 and friends) for typed text or a picked file.
-* **Developer Portal** — a mini terminal (``help``, ``docs``, ``pawncc``, ``switch``, ``ls``, ``time``, ``deviceinfo``) for quick compiles without leaving the editor.
-* **Floating Buttons** — choose "Hide floating buttons" in the overflow menu for a clear code canvas, then "Show floating buttons" to restore the portal, workspace, toolbar, and compile controls. This toggle lasts for the editor session.
-* **Orange Menu Icons** — every icon in the editor options menu (Select All, Jump to Line, Word Wrap, and so on) now shares one orange tint (``#FF8A00``) instead of the theme's black/white, so each row keeps a constant accent.
-* **Word Wrap / Read-Only / Line Numbers** — all three toggle from the menu and only last for the session.
+* **Jump to Line / Column**: the "Jump to Line..." menu item accepts a line number and, via "Show Column", a column number. Numbers are one-based (line 1 is the first line).
+* **Auto-close Brackets**: the "Enable/Disable auto-close brackets" option right below "Jump to Line...". When *off* (the default), typing ``(``, ``{``, ``[`` never inserts its closer, so a fast ``()`` or ``{}`` never doubles. When *on*, the pair is inserted automatically and typing the closer right after it steps over the existing one instead of adding another.
+* **Jump to Matching Bracket**: "Jump to Matching Bracket" jumps to the matching ``()``/``{}``/``[]`` from the cursor.
+* **Quick Keys**: the quick symbol bar under the canvas for characters the phone keyboard hides (``;``, ``(``, ``"``, and so on); hide it from the menu.
+* **Line + Column Numbers**: the gutter shows ``line-column`` with a label that follows the cursor.
+* **Workspace-wide Search & Replace**: from the workspace panel, search and replace run over every file in the open folder.
+* **Hash Generator**: the "Hash Generator" menu computes hashes (SHA-256 and friends) for typed text or a picked file.
+* **Developer Portal**: a mini terminal (``help``, ``docs``, ``pawncc``, ``switch``, ``ls``, ``time``, ``deviceinfo``) for quick compiles without leaving the editor.
+* **Floating Buttons**: choose "Hide floating buttons" in the overflow menu for a clear code canvas, then "Show floating buttons" to restore the portal, workspace, toolbar, and compile controls. This toggle lasts for the editor session.
+* **Orange Menu Icons**: every icon in the editor options menu (Select All, Jump to Line, Word Wrap, and so on) now shares one orange tint (``#FF8A00``) instead of the theme's black/white, so each row keeps a constant accent.
+* **Word Wrap / Read-Only / Line Numbers**: all three toggle from the menu and only last for the session.
 
 **Tagalog**
 
-* **Jump to Line / Column** — tinatanggap ng "Jump to Line..." ang line number at, sa "Show Column", ang column number.
-* **Auto-close Brackets** — ang "Enable/Disable auto-close brackets" option pagkatapos ng "Jump to Line...". Kapag *off* (default), walang auto-insert na closing bracket; kapag *on*, awtomatikong mailalagay ang pair.
-* **Quick Keys** — mabilisang simbol bar para sa mga karakter na madalang sa phone keyboard.
-* **Search & Replace** — tumatakbo sa lahat ng file ng bukas na folder.
-* **Hash Generator** — kalkulado ng hash para sa teksto o file.
-* **Developer Portal** — maliit na terminal para sa mabilisang compile.
+* **Jump to Line / Column**: tinatanggap ng "Jump to Line..." ang line number at, sa "Show Column", ang column number.
+* **Auto-close Brackets**: ang "Enable/Disable auto-close brackets" option pagkatapos ng "Jump to Line...". Kapag *off* (default), walang auto-insert na closing bracket; kapag *on*, awtomatikong mailalagay ang pair.
+* **Quick Keys**: mabilisang simbol bar para sa mga karakter na madalang sa phone keyboard.
+* **Search & Replace**: tumatakbo sa lahat ng file ng bukas na folder.
+* **Hash Generator**: kalkulado ng hash para sa teksto o file.
+* **Developer Portal**: maliit na terminal para sa mabilisang compile.
 
 **Español**
 
-* **Ir a línea / columna** — "Jump to Line..." acepta número de línea y, con "Show Column", número de columna (base 1).
-* **Cierre automático de llaves** — la opción "Enable/Disable auto-close brackets" justo debajo de "Jump to Line...". Desactivada (por defecto) nunca inserta el cierre; activada, inserta el par y escribir el cierre salta sobre el existente.
-* **Quick Keys** — barra de símbolos rápidos bajo el lienzo.
-* **Búsqueda y reemplazo** — sobre todos los archivos de la carpeta abierta.
-* **Hash Generator** — calcula hashes de texto o archivo.
-* **Developer Portal** — terminal mínimo para compilar rápido.
+* **Ir a línea / columna**: "Jump to Line..." acepta número de línea y, con "Show Column", número de columna (base 1).
+* **Cierre automático de llaves**: la opción "Enable/Disable auto-close brackets" justo debajo de "Jump to Line...". Desactivada (por defecto) nunca inserta el cierre; activada, inserta el par y escribir el cierre salta sobre el existente.
+* **Quick Keys**: barra de símbolos rápidos bajo el lienzo.
+* **Búsqueda y reemplazo**: sobre todos los archivos de la carpeta abierta.
+* **Hash Generator**: calcula hashes de texto o archivo.
+* **Developer Portal**: terminal mínimo para compilar rápido.
 
 **Русский**
 
-* **Переход к строке / колонке** — "Jump to Line..." принимает номер строки и, через "Show Column", номер колонки (нумерация с 1).
-* **Автозакрытие скобок** — опция "Enable/Disable auto-close brackets" сразу под "Jump to Line...". Выключена (по умолчанию) — закрывающая скобка никогда не вставляется сама; включена — пара вставляется, а ввод закрывающей перескакивает через уже стоящую.
-* **Quick Keys** — панель быстрых символов под областью кода.
-* **Поиск и замена** — по всем файлам открытой папки.
-* **Hash Generator** — вычисляет хэш текста или файла.
-* **Developer Portal** — мини-терминал для быстрой компиляции.
+* **Переход к строке / колонке**: "Jump to Line..." принимает номер строки и, через "Show Column", номер колонки (нумерация с 1).
+* **Автозакрытие скобок**: опция "Enable/Disable auto-close brackets" сразу под "Jump to Line...". Выключена (по умолчанию) — закрывающая скобка никогда не вставляется сама; включена — пара вставляется, а ввод закрывающей перескакивает через уже стоящую.
+* **Quick Keys**: панель быстрых символов под областью кода.
+* **Поиск и замена**: по всем файлам открытой папки.
+* **Hash Generator**: вычисляет хэш текста или файла.
+* **Developer Portal**: мини-терминал для быстрой компиляции.
 
 Menyimpan dan Kompilasi
 -----------------------
@@ -155,26 +155,3 @@ Ang "Save" ay nagsusulat sa aktibong file; ang "Save All" sa lahat ng nabago. Ba
 **Русский**
 
 "Save" записывает активный файл; "Save All" — все изменённые во всех открытых workspace. Перед компиляцией всё сохраняется — при ошибке сохранения компиляция отменяется. Временный ``blank.pwn`` сохранить нельзя: используйте "Save As".
-
-Pintasan Keyboard
------------------
-
-**Indonesia**
-
-Dengan keyboard fisik: ``Ctrl+A`` pilih semua, ``Ctrl+C`` salin, ``Ctrl+X`` potong, ``Ctrl+V`` tempel, ``Delete`` di awal baris kosong menghapus satu tingkat indentasi.
-
-**English (US)**
-
-With a hardware keyboard: ``Ctrl+A`` select all, ``Ctrl+C`` copy, ``Ctrl+X`` cut, ``Ctrl+V`` paste, ``Delete`` at an empty indent removes one indent level.
-
-**Tagalog**
-
-Sa physical keyboard: ``Ctrl+A`` piliin lahat, ``Ctrl+C`` kopyahin, ``Ctrl+X`` i-cut, ``Ctrl+V`` i-paste.
-
-**Español**
-
-Con teclado físico: ``Ctrl+A`` seleccionar todo, ``Ctrl+C`` copiar, ``Ctrl+X`` cortar, ``Ctrl+V`` pegar.
-
-**Русский**
-
-С аппаратной клавиатурой: ``Ctrl+A`` — выделить всё, ``Ctrl+C`` — копировать, ``Ctrl+X`` — вырезать, ``Ctrl+V`` — вставить.

@@ -41,8 +41,11 @@ PawnMC Basic Usage
 Open a (``.pawn`` - ``.pwn`` - ``.p``) script within the application and you are ready to
 compile.
 
-.. image:: https://raw.githubusercontent.com/machijine/mdl-content/refs/heads/main/PAWNMC.png
-   :alt: A Pawn script open in PawnMC
+.. image:: https://raw.githubusercontent.com/machijine/mdl-content/refs/heads/main/MC.png
+
+.. image:: https://raw.githubusercontent.com/machijine/mdl-content/refs/heads/main/MC2.png
+
+.. image:: https://raw.githubusercontent.com/machijine/mdl-content/refs/heads/main/MC3.png
 
 Custom Flags
 ------------

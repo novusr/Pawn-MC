@@ -7,21 +7,13 @@ link: `Android 7/8 <https://github.com/novusr/Pawn-MC/actions/runs/47308278301/a
 **New Updates** (Commit: `07169c0d319bd4 <https://github.com/novusr/Pawn-MC/commit/07169c0d319bd4f5819ac7ed9aea131282c24226>`_)
 link: `Android 8-15 <https://github.com/novusr/Pawn-MC/actions/runs/47308278301/artifacts/15827512246>`_
 
-*PawnMC* expands the workflow of the Pawn scripting language with a complete, native
-compilation environment for your mobile device.
+*PawnMC* brings easier access to Pawn development tools and features that were previously difficult to access on mobile devices.
 
-With this application, you can use on-the-go development techniques, manage local
-libraries, and build your projects directly on Android to make programming in Pawn more
-accessible, flexible, and efficient.
+*PawnMC* supports compiling Pawn scripts in `.pawn`, `.pwn`, and `.p` formats.
 
-*PawnMC* introduces a fully portable workspace, supporting standard libraries, custom
-includes, and complex project directories. Code can be compiled entirely offline with high
-execution speed and instant error reporting. The compiler can be used to iterate on your
-game modes and filterscripts wherever you are, without relying on a desktop workspace and
-without interrupting your creative flow.
+In addition to compilation, *PawnMC* also provides a built-in editor for opening and editing code in these formats directly.
 
-The underlying engine utilizes the native architecture of your Android device, removing
-the need to transfer files to a PC just to verify your code in most cases.
+*PawnMC* is designed to make various other development tools and features more accessible, allowing users to manage and develop their Pawn projects directly on Android devices.
 
 Indonesia | Tutorial
 ---------------------
@@ -94,85 +86,16 @@ Jika membutuhkan bantuan, `buat Issue <https://github.com/novusr/Pawn-MC/issues/
 di repositori PawnMC dan isi formulir yang tersedia agar kami dapat memahami serta
 menindaklanjuti kebutuhan Anda.
 
-Documentation
--------------
-
-We do not ask for donations or other financial support. If you use assets provided by PawnMC,
-including the Pawn compiler builds distributed with the app, please preserve the appropriate
-credit to their creators. Credit may be included in your source code or shown outside the
-source, such as in your project's output or documentation. That is more than enough to help
-others discover and recognize the work behind PawnMC and the assets it provides.
-
-See the `configuration folder <//github.com/novusr/Pawn-MC/tree/main/configuration>`_ for
-documentation and guides on how to use this application and set up your mobile workspace.
-
-See the project roadmap in ``ROADMAP.rst`` for a full architecture overview, feature
-breakdown, and file-by-file analysis of the current codebase.
-
 User-Interface
 ------------
 
 .. image:: https://raw.githubusercontent.com/machijine/mdl-content/refs/heads/main/MC.png
-
-Image 1 — Main Interface
-~~~~~~~~~~~~~~~~~~~~~~~~
-
-The main screen is the PawnMC launcher hub. From top to bottom it exposes:
-
-* **Shopping / PocketSAMP button** — opens the embedded thirdparty PocketSAMP
-  server runtime (SA-MP server manager with dashboard, console, files, database,
-  crashes, and config tabs).
-* **Browse File button** — opens the system file picker to select a Pawn source
-  file or project folder.
-* **Compile button** — starts the Pawn compiler pipeline for the currently open
-  file.
-* **Xed Editor button** — opens the built-in code editor (Xed) with syntax
-  highlighting, tabbed documents, and a floating toolbar.
-
-.. image:: https://raw.githubusercontent.com/machijine/mdl-content/refs/heads/main/MC2.png
-
-Image 2 — Promo / Settings List
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-The settings list screen groups project and compiler configuration:
-
-* **Language** — selects the UI locale (Indonesian, English, Tagalog, Spanish,
-  Russian).
-* **Compiler Version** — chooses the Pawn compiler binary to use.
-* **Compiler Options** — free-form flags passed to the compiler.
-* **Include Paths** — directories searched for ``#include`` directives.
-* **Explain Output** — toggles verbose compiler explanation output.
-
-.. image:: https://raw.githubusercontent.com/machijine/mdl-content/refs/heads/main/MC3.png
-
-Image 3 — Floating Action Buttons (Xed Editor Toolbar)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-When the Xed Editor is active, a floating toolbar appears with the following
-buttons:
-
-* **Xed Editor** — refocuses the editor canvas.
-* **Hotspot / Wi-Fi Compile** — compiles over the local hotspot/Wi-Fi link.
-* **Developer Portal** — opens the PawnMC developer portal page.
-* **Screen Rotation** — toggles portrait / landscape orientation.
-* **Panel Workspace** — shows/hides the workspace folder panel.
-* **Find** — opens the search/find-in-files dialog.
-* **Save** — floppy-disk icon; saves the currently open file.
-* **Save As / Save All** — the same button behaves contextually:
-
-  * If **no folder is opened as workspace**, it acts as **Save As** and prompts
-    for a destination.
-  * If a **folder is opened in the workspace panel**, it acts as **Save All**
-    and writes all modified open documents.
-  * A cross overlay appears when the contextual save-all target is not available.
 
 Installation
 ------------
 
 Download the latest `release <//github.com/novusr/Pawn-MC/releases/latest>`_ for your
 Android device and install the provided APK.
-
-.. image:: https://raw.githubusercontent.com/machijine/mdl-content/refs/heads/main/PAWNMC.png
 
 Configuration
 -------------
@@ -182,37 +105,7 @@ as specific compiler versions, custom include paths, and build flags. These are 
 adjustable directly within the app interface to ensure compatibility with different SA-MP
 or open.mp project structures.
 
-See: https://github.com/novusr/Pawn-MC/tree/main/configuration
-
-Settings and the starter workspace are stored on the app's shared directory, in the
-``PawnMC`` folder, so they can be inspected and edited outside the app and survive an
-update. See `Where PawnMC keeps your files`_ below.
-
-Where PawnMC keeps your files
------------------------------
-
-.. list-table::
-   :header-rows: 1
-   :widths: 30 70
-
-   * - Location
-     - Contents
-   * - ``Android/data/com.rvdjv.pawnmc/files/PawnMC/config``
-     - The ``compiler_config.json`` mirror of every setting: compiler version and mode,
-       debug and optimization level, include paths, code style, theme, language, and the
-       editor canvas colour. Written on every settings change and read back on the next
-       launch, so a manual reinstall behaves like an update.
-   * - ``Android/data/com.rvdjv.pawnmc/files/PawnMC/workspace``
-     - The starter script (``blank.pwn``) created when you open the editor without having
-       chosen a file yet. It is a normal editable file: any tool on the device can open,
-       copy or replace it.
-   * - ``Android/data/com.rvdjv.pawnmc/files/.pawnmc``
-     - App-private state (the update version marker).
-       Not user editable, and removed when the app is uninstalled.
-
-Android deletes the whole ``Android/data/com.rvdjv.pawnmc`` tree when the app is
-uninstalled, so anything you want to keep should be copied out of the ``PawnMC`` folder
-first. The app never removes that folder on its own.
+See: https://github.com/novusr/Pawn-MC/blob/main/HELPFUL.rst
 
 Testing
 -------
