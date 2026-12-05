@@ -391,17 +391,24 @@ class PlayerOccupancyTrackerTest {
     @Test
     fun `offset never advances past an incomplete line`() {
         writeConfig(maxPlayers = 20)
+        // First write a complete line so a baseline state with a real offset exists.
+        consoleAppend("[join] A has joined the server (0:1)")
+        tracker.inspect()
+        val before = tracker.loadState()
+        assertNotNull(before)
+        assertTrue(before!!.offset > 0L)
+
+        // The engine is mid-write on the next line.
         RandomAccessFile(logFile, "rw").use { raf ->
             raf.seek(raf.length())
-            raf.write("[join] A has joined the server (0:1)".toByteArray(Charsets.UTF_8))
+            raf.write("[join] B has joined the serv".toByteArray(Charsets.UTF_8))
         }
-        val before = tracker.loadState()
-        tracker.inspect()
-        val after = tracker.loadState()
+        val after = tracker.inspect()
 
-        // No persisted offset jump: the partial line stays unprocessed.
-        assertEquals(0L, after?.offset)
-        assertEquals(before?.offset, after?.offset)
+        // The partial line stays unprocessed: count unchanged, offset unchanged.
+        assertEquals(1, after.active)
+        assertEquals(1, after.occupiedCells)
+        assertEquals(before.offset, tracker.loadState()!!.offset)
     }
 
     // ----- missing, empty and failing files ----------------------------------
