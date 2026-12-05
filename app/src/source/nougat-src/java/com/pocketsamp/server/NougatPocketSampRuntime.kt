@@ -21,18 +21,21 @@ internal object NougatPocketSampHook : PocketSampGateway.PocketSampHook {
         get() = Build.VERSION.SDK_INT >= 26
 
     override fun install(context: Context, onConsoleLine: ((String) -> Unit)?) {
-        // Device has API level 26+ (Android 8.0+), attempt PocketSAMP initialization.
-        // The gateway's resolveHook mechanism handles the reflective lookup;
-        // on nougat .legacy flavor this will be skipped, but on API 26+ devices
-        // the hook provides awareness for potential PocketSAMP availability.
-        // Direct initialization attempt is handled by the gateway.
-        showApiLevelError(context)
+        // This flavor does not embed the :pocketsamp runtime module, so there is
+        // nothing to initialize. install() is deliberately silent: it is called
+        // once at app startup and must not nag the user — the toast belongs to
+        // an explicit launch attempt only.
     }
 
     override fun launch(context: Context, language: String, theme: String) {
-        // Device has API level 26+, can attempt PocketSAMP runtime UI launch.
-        // The gateway manages the actual launch flow; this hook provides API awareness.
-        showApiLevelError(context)
+        // Even on a Nougat (API 24/25) device this build simply does not ship
+        // the runtime, so an honest "not embedded" message is more accurate
+        // than an API-level claim.
+        if (!isApiSupported) {
+            showApiLevelError(context)
+            return
+        }
+        showNotEmbeddedMessage(context)
     }
 
     private fun showApiLevelError(context: Context) {
@@ -42,6 +45,14 @@ internal object NougatPocketSampHook : PocketSampGateway.PocketSampHook {
             "Android ${Build.VERSION.SDK_INT}"
         )
         Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+    }
+
+    private fun showNotEmbeddedMessage(context: Context) {
+        Toast.makeText(
+            context,
+            context.getString(com.rvdjv.pawnmc.R.string.pocketsamp_not_embedded),
+            Toast.LENGTH_LONG
+        ).show()
     }
 }
 

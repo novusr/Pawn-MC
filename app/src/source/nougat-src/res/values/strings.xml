@@ -3,4 +3,6 @@
 
     <!-- Error message shown when PocketSAMP cannot be used due to API level -->
     <string name="pocketsamp_api_error">PocketSAMP requires %1$s or newer. Your device is running %2$s</string>
+
+    <string name="pocketsamp_not_embedded">PocketSAMP is not embedded in this Nougat build. Use the standard PawnMC build.</string>
 </resources>

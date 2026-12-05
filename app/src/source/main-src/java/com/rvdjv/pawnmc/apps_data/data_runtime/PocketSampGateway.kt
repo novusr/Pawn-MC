@@ -47,12 +47,16 @@ object PocketSampGateway {
         hook?.let { return it }
         // Check for nougat/legacy flavor; its hook may have API level awareness
         if (com.rvdjv.pawnmc.BuildConfig.APPLICATION_ID.endsWith(".legacy")) {
-            // Attempt to load NougatPocketSampHook from the nougat flavor source set
+            // The hook lives in this flavor's own source set and is compiled in;
+            // resolve it by its registration entry point like the modern flavor
+            // does, so the object's own install/launch code stays the only thing
+            // that knows whether PocketSAMP can actually run here.
             return runCatching {
                 Class.forName("com.pocketsamp.server.NougatPocketSampHook")
                     .getField("INSTANCE")
-                    .get(null)
-            }.onFailure { Log.w(TAG, "Nougat hook not available", it) }.getOrNull() as? PocketSampHook
+                    .get(null) as? PocketSampHook
+                    ?: throw IllegalStateException("Nougat hook instance missing")
+            }.onFailure { Log.w(TAG, "Nougat hook not available: ${it.message}") }.getOrNull()
         }
         return runCatching {
             Class.forName("com.pocketsamp.server.PocketSampRuntimeMarkerKt")
