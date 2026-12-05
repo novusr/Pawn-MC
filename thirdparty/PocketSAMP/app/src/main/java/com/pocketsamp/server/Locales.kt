@@ -1374,11 +1374,11 @@ object Locales {
         Lang.RU to "Esli chasto poyavlyaetsya «Lost Connection» pri perekhode v polnoekrannuyu igru, nazhmite «Resheniya» dlya shagov stabilizatsii.",
         ),
         "folder.has.cfg" to mapOf(
-        Lang.ID to "Konfigurasi disini keliatan meyakinkan. tapi gua sendiri ga yakin.",
-        Lang.EN to "The configuration here looks convincing. But honestly, I'm not so sure.",
-        Lang.TL to "Mukhang maayos ang configuration dito. Pero sa totoo lang, hindi rin ako sigurado.",
-        Lang.ES to "La configuración de aquí parece convincente. Pero, sinceramente, ni yo estoy seguro.",
-        Lang.RU to "Konfiguratsiya zdes vygljadit ubeditelno. No chestno, ya i sam ne uveren.",
+        Lang.ID to "Konfigurasi disini keliatan meyakinkan.",
+        Lang.EN to "The configuration here looks convincing.",
+        Lang.TL to "Mukhang maayos ang configuration dito.",
+        Lang.ES to "La configuración de aquí parece convincente.",
+        Lang.RU to "Konfiguratsiya zdes vygljadit ubeditelno.",
         ),
         "folder.no.cfg" to mapOf(
         Lang.ID to "Belum ada server cfg di sini. Taruh gamemode lo, atau atur dari tab Config.",
