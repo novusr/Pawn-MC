@@ -73,17 +73,17 @@ object PlayerOccupancyMonitor {
         val cfg = File(_DirectoryManager.getServerDirectory(context), "server.cfg")
         if (!cfg.isFile) return null
         return try {
+            var found: Int? = null
             cfg.forEachLine { line ->
                 val trimmed = line.trim()
                 if (trimmed.startsWith("#")) return@forEachLine
                 val parts = trimmed.split(Regex("\\s+"), limit = 2)
                 if (parts.size == 2 && parts[0].equals("maxplayers", ignoreCase = true)) {
-                    parts[1].trim().toIntOrNull()?.let { value ->
-                        if (value in 1..1000) return value
-                    }
+                    val value = parts[1].trim().toIntOrNull()
+                    if (value != null && value in 1..1000) found = value
                 }
             }
-            null
+            found
         } catch (e: Exception) {
             Log.w(TAG, "Notice: could not read server.cfg maxplayers: ${e.message}")
             null
