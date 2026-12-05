@@ -153,11 +153,11 @@ object Locales {
         Lang.RU to "Monitoring server_log.txt kazhnye 2 minuty.",
         ),
         "progress.monitoring.idle" to mapOf(
-        Lang.ID to "Pemantauan idle — nyalakan server dulu.",
-        Lang.EN to "Monitoring idle — start the server first.",
-        Lang.TL to "Monitoring idle — simulan muna ang server.",
-        Lang.ES to "Monitoreo inactivo — inicia el servidor primero.",
-        Lang.RU to "Monitoring ozhidayet — zapustite server.",
+        Lang.ID to "Upss... tidak bisa memuat pemantauan. Kita butuh server yang menyala dulu...",
+        Lang.EN to "Oops... couldn't load monitoring. We need the server running first...",
+        Lang.TL to "Oops... dili ma-load ang monitoring. Kinahanglan una nga nakaandar ang server...",
+        Lang.ES to "¡Ups!... No se pudo cargar el monitoreo. Primero necesitamos que el servidor esté en marcha...",
+        Lang.RU to "Ups... ne udalos zagruzit monitoring. Snachala nuzhno zapustit server...",
         ),
         "progress.last.check" to mapOf(
         Lang.ID to "Pemeriksaan log terakhir: {time}",
@@ -258,11 +258,11 @@ object Locales {
         Lang.RU to "Sbrosit",
         ),
         "folder.current" to mapOf(
-        Lang.ID to "{dir} — Jangan banyak tanya! ganti di tab File Manager.",
-        Lang.EN to "{dir} — Don't ask so many questions! Change it in the File Manager tab.",
-        Lang.TL to "{dir} — Huwag nang maraming tanong! Palitan sa File Manager tab.",
-        Lang.ES to "{dir} — ¡No preguntes tanto! Cámbiala en la pestaña del Administrador de archivos.",
-        Lang.RU to "{dir} — Ne zadavay stolko voprosov! Smeni vkladke File Manager.",
+        Lang.ID to "{dir}",
+        Lang.EN to "{dir}",
+        Lang.TL to "{dir}",
+        Lang.ES to "{dir}",
+        Lang.RU to "{dir}",
         ),
         "folder.reset.done" to mapOf(
         Lang.ID to "Udah balik ke folder awal",
@@ -2066,13 +2066,6 @@ object Locales {
         Lang.ES to "Todavía no se calentó",
         Lang.RU to "Eshchyo ne progret",
         ),
-        "db.engine" to mapOf(
-        Lang.ID to "MariaDB (MySQL/phpMyAdmin)",
-        Lang.EN to "MariaDB (MySQL/phpMyAdmin)",
-        Lang.TL to "MariaDB (MySQL/phpMyAdmin)",
-        Lang.ES to "MariaDB (MySQL/phpMyAdmin)",
-        Lang.RU to "MariaDB (MySQL/phpMyAdmin)",
-        ),
         "dash.copy.local" to mapOf(
         Lang.ID to "Salin IP localhost",
         Lang.EN to "Copy localhost IP",
@@ -2093,13 +2086,6 @@ object Locales {
         Lang.TL to "Kopyahin ang path",
         Lang.ES to "Copiar ruta",
         Lang.RU to "Skopirovat put",
-        ),
-        "spec.arch.title" to mapOf(
-        Lang.ID to "TERJEMAHAN ARSITEKTUR",
-        Lang.EN to "ARCH TRANSLATION",
-        Lang.TL to "PAGSASALIN NG ARKITEKTURA",
-        Lang.ES to "TRADUCCIÓN DE ARQUITECTURA",
-        Lang.RU to "TRANSLYaTsIYa ARKhITEKTURY",
         ),
         "spec.arch.note" to mapOf(
         Lang.ID to "ARM64 ke x86",

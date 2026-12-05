@@ -226,7 +226,7 @@ fun _Dashboard(
             }
         }
 
-        SectionLabel(t("db.engine"))
+        SectionLabel("MySQL/phpMyAdminn")
         CardSurface {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(
@@ -283,7 +283,7 @@ fun _Dashboard(
         SectionLabel(t("section.runtime"))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             RuntimeMetric(
-                title = t("spec.arch.title"),
+                title = "TRANSLATOR",
                 value = "QEMU-i386",
                 detail = t("spec.arch.note"),
                 modifier = Modifier.weight(1f)
@@ -837,7 +837,7 @@ private fun PlayerOccupancyCard(lang: Locales.Lang, isRunning: Boolean) {
     CardSurface {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                text = "Progress",
+                text = "PROGRESS - PLAYER LIST",
                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                 color = SampThemeColors.textPrimary
             )
