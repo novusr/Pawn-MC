@@ -71,8 +71,13 @@ import com.pocketsamp.server.user_interface._Icons
 import com.pocketsamp.server.configuration.Reader
 import com.pocketsamp.server.configuration._DirectoryManager
 import com.pocketsamp.server.service_handler.Status
+import com.pocketsamp.server.player_occupancy.PlayerOccupancyMonitor
 import com.pocketsamp.server.user_interface.theme.SampThemeColors
 import kotlinx.coroutines.delay
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.collectAsState
+import androidx.compose.foundation.layout.aspectRatio
 import java.io.File
 
 @Composable
@@ -473,6 +478,8 @@ fun _Dashboard(
             }
         }
 
+        PlayerOccupancyCard(lang = lang, isRunning = isRunning)
+
         Spacer(Modifier.height(2.dp))
         // Simple notice right above the start button: when a start is refused
         // (busy, missing runtime, no folder) the user sees a short reason instead
@@ -805,5 +812,119 @@ private fun pocketsampFolderPickerIntent(): Intent = Intent(Intent.ACTION_OPEN_D
             android.provider.DocumentsContract.EXTRA_INITIAL_URI,
             Uri.parse("content://com.android.externalstorage.documents/document/primary%3ADownload")
         )
+    }
+}
+
+/**
+ * Live player occupancy card.
+ *
+ * The grid mirrors `server.cfg` `maxplayers` exactly (never hardcoded) and the
+ * blue/grey split is driven by real `[join]` / `[part]` lines from the
+ * running engine's `server_log.txt`, tracked by [PlayerOccupancyMonitor].
+ */
+@Composable
+private fun PlayerOccupancyCard(lang: Locales.Lang, isRunning: Boolean) {
+    fun t(key: String): String = Locales.text(lang, key)
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val occupancy by PlayerOccupancyMonitor.occupancy.collectAsState()
+
+    // One immediate pass on entry so the card is never stale while the poller
+    // waits for its next 120-second tick.
+    androidx.compose.runtime.LaunchedEffect(isRunning) {
+        PlayerOccupancyMonitor.inspectNow(context)
+    }
+
+    CardSurface {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                text = "Progress",
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                color = SampThemeColors.textPrimary
+            )
+
+            if (occupancy.max > 0) {
+                OccupancyGrid(occupied = occupancy.slots)
+            } else {
+                Text(
+                    text = t("progress.no.maxplayers"),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = SampThemeColors.textSecondary
+                )
+            }
+
+            Text(
+                text = "${occupancy.active} / ${occupancy.max} players slot",
+                style = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Monospace),
+                color = SampThemeColors.accent
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(7.dp)
+                        .clip(CircleShape)
+                        .background(
+                            when {
+                                occupancy.monitoring && isRunning -> SampThemeColors.success
+                                else -> SampThemeColors.textMuted
+                            }
+                        )
+                )
+                Text(
+                    text = when {
+                        occupancy.monitoring && isRunning -> t("progress.monitoring.active")
+                        else -> t("progress.monitoring.idle")
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = SampThemeColors.textSecondary,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            if (occupancy.lastInspectionMs > 0L) {
+                Text(
+                    text = t("progress.last.check").replace(
+                        "{time}",
+                        java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault())
+                            .format(java.util.Date(occupancy.lastInspectionMs))
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = SampThemeColors.textMuted
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun OccupancyGrid(occupied: List<Boolean>) {
+    // Responsive: rows wrap to the card width without scrolling, cells share
+    // the space evenly via weight.
+    val rows = occupied.chunked(10)
+    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        rows.forEach { row ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                row.forEach { isOccupied ->
+                    val cellColor by animateColorAsState(
+                        targetValue = if (isOccupied) SampThemeColors.accent else SampThemeColors.cardBorder,
+                        animationSpec = tween(durationMillis = 300),
+                        label = "cellColor"
+                    )
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .aspectRatio(1f)
+                            .clip(RoundedCornerShape(3.dp))
+                            .background(cellColor)
+                    )
+                }
+            }
+        }
     }
 }
