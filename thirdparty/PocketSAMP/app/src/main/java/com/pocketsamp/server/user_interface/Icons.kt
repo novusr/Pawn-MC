@@ -281,6 +281,20 @@ object _Icons {
                             lineTo(15.6f, 12.4f)
                             lineTo(12.8f, 12.4f)
                         }
+                        "H" -> {
+                            moveTo(10.0f, 8.4f)
+                            lineTo(10.0f, 15.6f)
+                            moveTo(14.0f, 8.4f)
+                            lineTo(14.0f, 15.6f)
+                            moveTo(10.0f, 12.0f)
+                            lineTo(14.0f, 12.0f)
+                        }
+                        "X" -> {
+                            moveTo(9.8f, 8.4f)
+                            lineTo(14.2f, 15.6f)
+                            moveTo(14.2f, 8.4f)
+                            lineTo(9.8f, 15.6f)
+                        }
                     }
                 }
             }
@@ -381,6 +395,12 @@ object _Icons {
 
     /** Circled uppercase G. */
     val CircledG: ImageVector by lazy { CircledLetter("G") }
+
+    /** Circled uppercase H. */
+    val CircledH: ImageVector by lazy { CircledLetter("H") }
+
+    /** Circled uppercase X — marks the hide/show-rail button. */
+    val CircledX: ImageVector by lazy { CircledLetter("X") }
 
     /** Circled lowercase i — replaces the question-mark help icon. */
     val CircledI: ImageVector by lazy { CircledLetter("i") }

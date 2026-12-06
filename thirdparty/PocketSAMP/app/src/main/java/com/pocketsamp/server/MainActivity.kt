@@ -28,13 +28,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.FolderOpen
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Monitor
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Storage
 import com.pocketsamp.server.user_interface._Icons
 import com.pocketsamp.server.user_interface.PocketButtonInfoHost
 import com.pocketsamp.server.user_interface.pocketButtonInfoAction
@@ -83,15 +76,17 @@ import com.pocketsamp.server.user_interface.screens._phpMyAdmin
 import com.pocketsamp.server.user_interface.theme.*
 
 enum class AppTab(val label: String, val icon: ImageVector) {
-    // Every rail icon is a circled letter so the menu reads in alphabetical order:
-    // A = Help, B = Dashboard, C = Console, D = Files, E = Database, F = Crash Logs, G = Config.
-    HELP("Help", _Icons.CircledA),
-    DASHBOARD("Dashboard", _Icons.CircledB),
-    CONSOLE("Console", _Icons.CircledC),
-    FILES("Files", _Icons.CircledD),
-    DATABASE("Database", _Icons.CircledE),
-    CRASHES("Crash Logs", _Icons.CircledF),
-    CONFIG("Config", _Icons.CircledG)
+    // Every rail icon is a circled letter so the whole rail reads in alphabetical
+    // order top to bottom: A = Return-to-PawnMC back button, then B = Help, C = Dashboard,
+    // D = Console, E = Files, F = Database, G = Crash Logs, H = Config. The
+    // hide/show button keeps its own letter (X) so it never joins the sequence.
+    HELP("Help", _Icons.CircledB),
+    DASHBOARD("Dashboard", _Icons.CircledC),
+    CONSOLE("Console", _Icons.CircledD),
+    FILES("Files", _Icons.CircledE),
+    DATABASE("Database", _Icons.CircledF),
+    CRASHES("Crash Logs", _Icons.CircledG),
+    CONFIG("Config", _Icons.CircledH)
 }
 
 private const val RAIL_BACK_KEY = "rail.back"
@@ -603,7 +598,7 @@ class MainActivity : ComponentActivity() {
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
-                                    imageVector = _Icons.CircledB,
+                                    imageVector = _Icons.CircledA,
                                     contentDescription = t("back.to.pawnmc"),
                                     tint = SampThemeColors.textSecondary,
                                     modifier = Modifier.size(20.dp)
@@ -660,7 +655,7 @@ class MainActivity : ComponentActivity() {
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Close,
+                                imageVector = _Icons.CircledX,
                                 contentDescription = t(
                                     if (railCollapsed) "rail.expand" else "rail.collapse"
                                 ),

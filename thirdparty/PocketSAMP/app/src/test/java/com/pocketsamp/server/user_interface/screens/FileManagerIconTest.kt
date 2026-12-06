@@ -8,6 +8,8 @@ import org.junit.Test
 
 /** Verifies the new PocketSAMP File Manager icons, folder open/closed selection logic,
  * and the floating-action-bar circled-letter icon family (B, i, I). */
+ * The rail reads A..H top to bottom (A = Return-to-PawnMC, B = Help, ..., H = Config);
+ * the hide/show button keeps the letter X. */
 class FileManagerIconTest {
 
     @Test
@@ -50,6 +52,14 @@ class FileManagerIconTest {
     fun circledBIconsIsNotNull() {
         assertNotNull("_Icons.CircledB should be created", _Icons.CircledB)
         assertEquals("_Icons.CircledB", _Icons.CircledB.name)
+    }
+
+    @Test
+    fun circledHAndXIconsAreNotNull() {
+        assertNotNull("_Icons.CircledH should be created", _Icons.CircledH)
+        assertEquals("_Icons.CircledH", _Icons.CircledH.name)
+        assertNotNull("_Icons.CircledX should be created", _Icons.CircledX)
+        assertEquals("_Icons.CircledX", _Icons.CircledX.name)
     }
 
     @Test
