@@ -10,7 +10,7 @@ import java.io.IOException
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
-internal object AmxArchive {
+internal object amxArchive {
     fun outputFileFor(sourcePath: String, options: List<String>): File {
         val source = File(sourcePath).absoluteFile
         val outputPath = explicitOutputPath(options)
