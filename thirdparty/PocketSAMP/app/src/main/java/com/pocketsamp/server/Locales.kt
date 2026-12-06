@@ -390,6 +390,13 @@ object Locales {
         Lang.ES to "Continuar",
         Lang.RU to "Prodolzhit",
         ),
+        "button.info.disable_notifications" to mapOf(
+        Lang.ID to "Jangan beri tahu",
+        Lang.EN to "Don't notify",
+        Lang.TL to "Huweg magpaabiso",
+        Lang.RU to "Ne uvedomlyat",
+        Lang.ES to "No avisar",
+        ),
         "button.info.close" to mapOf(
         Lang.ID to "Tutup",
         Lang.EN to "Close",

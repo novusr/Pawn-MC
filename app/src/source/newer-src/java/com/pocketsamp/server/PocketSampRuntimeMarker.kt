@@ -52,3 +52,13 @@ internal object NewerPocketSampHook : PocketSampGateway.PocketSampHook {
 internal fun registerNewerPocketSampHook() {
     PocketSampGateway.install(NewerPocketSampHook)
 }
+
+/**
+ * Called from PocketSAMP's own button-info dialog: creates the
+ * `Documents/PawnMC/_disnotify` marker using the host app's storage rules.
+ */
+fun createDisnotifyMarker(context: Context): Boolean {
+    return runCatching {
+        com.rvdjv.pawnmc.apps_data.data_config.AppStorage.toggleButtonHelpNotifications(context)
+    }.getOrDefault(false)
+}

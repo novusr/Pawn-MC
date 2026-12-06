@@ -42,6 +42,13 @@ tl = "Isara"
 ru = "Zakryt"
 es = "Cerrar"
 
+[button.info.disable_notifications]
+id = "Jangan beri tahu"
+en = "Don't notify"
+tl = "Huweg magpaabiso"
+ru = "Ne uvedomlyat"
+es = "No avisar"
+
 [button.info.generic.details]
 id = "Tombol ini menjalankan tindakan yang ditunjukkan pada layar saat ini.\nGunakan untuk menyelesaikan langkah terkait di aplikasi.\nPeriksa pilihan dan file aktif sebelum melanjutkan."
 en = "This button performs the action shown on the current screen.\nUse it to complete the related step in the app.\nCheck the active file and selection before continuing."

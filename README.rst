@@ -86,11 +86,6 @@ Jika membutuhkan bantuan, `buat Issue <https://github.com/novusr/Pawn-MC/issues/
 di repositori PawnMC dan isi formulir yang tersedia agar kami dapat memahami serta
 menindaklanjuti kebutuhan Anda.
 
-User-Interface
-------------
-
-.. image:: https://raw.githubusercontent.com/machijine/mdl-content/refs/heads/main/MC.png
-
 Installation
 ------------
 

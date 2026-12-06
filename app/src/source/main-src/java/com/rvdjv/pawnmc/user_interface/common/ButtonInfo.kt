@@ -116,6 +116,31 @@ private class ButtonInfoController(
                         localizer.get("button.info.disclaimer.label", language, "Note"),
                         disclaimer
                     )
+                    // Middle action, shown between "Close" and "Continue": creates
+                    // the `Documents/PawnMC/_disnotify` marker so no further
+                    // button-help dialog appears this session or later.
+                    Button(
+                        onClick = {
+                            // Idempotent: only creates the marker, never toggles it
+                            // off, so this button always means "stop notifying".
+                            val marker = AppStorage.disnotifyMarker(context)
+                            val created = runCatching {
+                                marker != null && (marker.isFile || marker.createNewFile())
+                            }.getOrDefault(false)
+                            if (created) {
+                                ButtonInfoSession.acknowledged.clear()
+                                pending = null
+                            }
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                        ),
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.padding(top = 4.dp)
+                    ) {
+                        Text(localizer.get("button.info.disable_notifications", language, "Don't notify"))
+                    }
                 }
             },
             confirmButton = {

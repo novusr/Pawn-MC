@@ -1,5 +1,7 @@
 package com.pocketsamp.server.user_interface
 
+import com.pocketsamp.server.DisnotifyBridge
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -61,7 +63,7 @@ private class ButtonInfoController {
     private var pending by mutableStateOf<PendingButtonInfo?>(null)
 
     fun onClick(id: String, label: String, action: () -> Unit) {
-        if (id in ButtonInfoSession.acknowledged) {
+        if (DisnotifyBridge.isSuppressed() || id in ButtonInfoSession.acknowledged) {
             action()
         } else {
             pending = PendingButtonInfo(id, label, action)
@@ -97,6 +99,28 @@ private class ButtonInfoController {
                         Locales.text(lang, "button.info.note"),
                         Locales.text(lang, "button.info.note.generic")
                     )
+                    // Middle action, shown between "Close" and "Continue": asks the
+                    // host (PawnMC) to create the `Documents/PawnMC/_disnotify`
+                    // marker so no further button-help dialog appears.
+                    Button(
+                        onClick = {
+                            runCatching {
+                                com.pocketsamp.server.DisnotifyBridge.createMarker()
+                            }.onSuccess { created ->
+                                if (created) {
+                                    ButtonInfoSession.acknowledged.clear()
+                                    pending = null
+                                }
+                            }
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = SampThemeColors.surface,
+                            contentColor = SampThemeColors.accent
+                        ),
+                        shape = RoundedCornerShape(10.dp)
+                    ) {
+                        Text(Locales.text(lang, "button.info.disable_notifications"))
+                    }
                 }
             },
             confirmButton = {
