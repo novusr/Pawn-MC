@@ -7,14 +7,6 @@
 # reads the [settings.general] table below.
 #
 
-[button.info.title]
-id = "Informasi tombol"
-en = "Button information"
-tl = "Impormasyon ng button"
-ru = "Informatsiya o knopke"
-es = "Informacion del boton"
-# Leaves are the interface languages: id, en, ru, es, tl.
-
 [button.info.information.label]
 id = "Fungsi"
 en = "What it does"

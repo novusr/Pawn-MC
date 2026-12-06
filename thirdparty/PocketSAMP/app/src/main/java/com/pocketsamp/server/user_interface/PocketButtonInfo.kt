@@ -82,7 +82,7 @@ private class ButtonInfoController {
             },
             title = {
                 Text(
-                    text = Locales.text(lang, "button.info.title"),
+                    text = Locales.text(lang, "Hey!"),
                     color = SampThemeColors.textPrimary
                 )
             },

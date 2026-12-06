@@ -341,13 +341,6 @@ object Locales {
         Lang.ES to "Mostrar todos los botones",
         Lang.RU to "Pokazat vse knopki",
         ),
-        "button.info.title" to mapOf(
-        Lang.ID to "Informasi tombol",
-        Lang.EN to "Button information",
-        Lang.TL to "Impormasyon ng button",
-        Lang.ES to "Informacion del boton",
-        Lang.RU to "Informatsiya o knopke",
-        ),
         "button.info.action" to mapOf(
         Lang.ID to "Tindakan ini: {action}.",
         Lang.EN to "This action: {action}.",
@@ -994,13 +987,6 @@ object Locales {
         Lang.TL to "Magulang na folder",
         Lang.ES to "Carpeta superior",
         Lang.RU to "Roditelskaya papka",
-        ),
-        "files.new.folder" to mapOf(
-        Lang.ID to "Folder",
-        Lang.EN to "Folder",
-        Lang.TL to "Folder",
-        Lang.ES to "Carpeta",
-        Lang.RU to "Papka",
         ),
         "files.new.file" to mapOf(
         Lang.ID to "File",
