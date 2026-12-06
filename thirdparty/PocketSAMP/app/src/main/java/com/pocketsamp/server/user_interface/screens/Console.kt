@@ -271,11 +271,11 @@ private fun DeviceInfoConsole() {
     fun t(key: String): String = Locales.text(lang, key)
 
     val details = listOf(
-        "model" to "${Build.MANUFACTURER} ${Build.MODEL}",
-        "android" to "API ${Build.VERSION.SDK_INT} (${Build.VERSION.RELEASE})",
-        "app" to "PocketSAMP module · PawnMC host",
-        "abi" to Build.SUPPORTED_ABIS.joinToString("/"),
-        "date" to SimpleDateFormat("EEEE, dd MMMM yyyy — HH:mm:ss z", Locale.getDefault()).format(Date())
+        "MODEL?" to "${Build.MANUFACTURER} ${Build.MODEL}",
+        "ANDROID?" to "API ${Build.VERSION.SDK_INT} (${Build.VERSION.RELEASE})",
+        "APP?" to "PocketSAMP module · PawnMC host",
+        "ABI?" to Build.SUPPORTED_ABIS.joinToString("/"),
+        "DATE?" to SimpleDateFormat("EEEE, dd MMMM yyyy — HH:mm:ss z", Locale.getDefault()).format(Date())
     )
 
     /*
