@@ -345,7 +345,7 @@ fun _Database(
                         selected = false,
                         onClick = pocketButtonInfoAction(
                             "database.open_phpmyadmin_chip",
-                            t("db.phpmyadmin"),
+                            "Upravlenie",
                             onOpenphpMyAdmin
                         ),
                         label = {
@@ -357,7 +357,7 @@ fun _Database(
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Text(
-                                    text = t("db.phpmyadmin"),
+                                    text = "Upravlenie",
                                     fontSize = 12.sp,
                                     color = SampThemeColors.textPrimary,
                                     modifier = Modifier.padding(start = 4.dp)

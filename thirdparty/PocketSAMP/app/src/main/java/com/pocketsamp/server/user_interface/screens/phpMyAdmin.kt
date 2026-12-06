@@ -91,7 +91,7 @@ fun _phpMyAdmin(
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = t("db.phpmyadmin"),
+                    text = "Upravlenie",
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = SampThemeColors.textPrimary

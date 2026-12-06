@@ -262,7 +262,7 @@ fun _Dashboard(
                     OutlinedButton(
                         onClick = pocketButtonInfoAction(
                             "dashboard.phpmyadmin",
-                            t("db.phpmyadmin")
+                            "Upravlenie"
                         ) { showphpMyAdmin = true },
                         enabled = isDbRunning,
                         modifier = Modifier.weight(1f).height(48.dp),
@@ -274,7 +274,7 @@ fun _Dashboard(
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(Modifier.size(8.dp))
-                        Text(t("db.phpmyadmin"), maxLines = 1)
+                        Text("Upravlenie", maxLines = 1)
                     }
                 }
             }

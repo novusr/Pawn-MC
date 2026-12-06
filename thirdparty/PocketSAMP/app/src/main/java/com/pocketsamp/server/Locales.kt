@@ -593,13 +593,6 @@ object Locales {
         Lang.ES to "Gestionar",
         Lang.RU to "Upravlyat",
         ),
-        "db.phpmyadmin" to mapOf(
-        Lang.ID to "Control",
-        Lang.EN to "Control",
-        Lang.TL to "Control",
-        Lang.ES to "Control",
-        Lang.RU to "Upravlenie",
-        ),
         "db.open.phpmyadmin" to mapOf(
         Lang.ID to "Buka phpMyAdmin",
         Lang.EN to "Open phpMyAdmin",
