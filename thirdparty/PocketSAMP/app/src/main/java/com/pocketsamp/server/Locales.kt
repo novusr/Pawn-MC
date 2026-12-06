@@ -363,7 +363,7 @@ object Locales {
         Lang.RU to "Chto delaet",
         ),
         "button.info.benefit" to mapOf(
-        Lang.ID to "Manfaat",
+        Lang.ID to "Membantu",
         Lang.EN to "Benefit",
         Lang.TL to "Pakinabang",
         Lang.ES to "Beneficio",

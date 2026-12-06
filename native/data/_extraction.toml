@@ -23,7 +23,7 @@ ru = "Chto delaet"
 es = "Funcion"
 
 [button.info.benefit.label]
-id = "Manfaat"
+id = "Membantu"
 en = "Benefit"
 tl = "Pakinabang"
 ru = "Polza"
