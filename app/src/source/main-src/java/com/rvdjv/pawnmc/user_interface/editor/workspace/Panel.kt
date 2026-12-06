@@ -761,7 +761,7 @@ private fun SectionHeader(
             modifier = Modifier.size(32.dp).testTag("workspace_panel_expand")
         ) {
             Icon(
-                imageVector = Icons.Filled.ArrowUpward,
+                imageVector = _Icons.ExpandGlass,
                 contentDescription = if (isExpanded) "Collapse workspace panel" else "Expand workspace panel",
                 tint = if (isExpanded) {
                     MaterialTheme.colorScheme.primary
