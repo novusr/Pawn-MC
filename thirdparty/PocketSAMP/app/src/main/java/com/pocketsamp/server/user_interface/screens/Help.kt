@@ -100,30 +100,32 @@ internal object HelpContent {
             HelpSection(
                 "dashboard",
                 "Halaman Utama",
-                "Mulai atau hentikan server di sini.\n\n" +
-                    "- Salin alamat Local untuk main di perangkat ini\n\n" +
-                    "- Salin alamat LAN untuk pemain di Wi-Fi yang sama"
+                "Mulai atau hentikan server di halaman ini.\n\n" +
+                    "- alamat Local untuk main di satu perangkat yang menjalankan PocketSAMP.\n\n" +
+                    "- alamat LAN...untuk bermain dengan pemain lain yang sedang berada di Wi-Fi yang sama."
             ),
             HelpSection(
                 "console",
                 "Console",
-                "Pesan startup, plugin, dan error server tampil di sini.\n\n" +
-                    "- Bersihkan tampilan tanpa menghapus log tersimpan"
+                "Berbagai informasi seperti startup, plugin, dan error ataupun warning server tampil di sini.\n\n" +
+                    "- bisa menyalin informasi\n" +
+                    "- bisa mengunduh informasi\n" +
+                    "- bisa menghapus seluruh informasi"
             ),
             HelpSection(
                 "files",
                 "File Manager",
-                "Kelola file server dan subfolder di sini.\n\n" +
-                    "- Pilih folder untuk membuat file baru\n\n" +
-                    "- Edit: buka file di Xed\n\n" +
-                    "- Open workspace: buka sebagai workspace"
+                "Kelola file server dan anak-anakan folder nya di sini.\n\n" +
+                    "- bisa memilih folder mana yang mau di buka\n" +
+                    "- bisa mencari file dari tombol pencarian di sana\n" +
+                    "- bisa membuat folder dan file baru di sana\n" +
+                    "- bisa membuka file yang di pilih untuk di buka di editor"
             ),
             HelpSection(
                 "database",
                 "Database",
                 "MariaDB berjalan bersama server.\n\n" +
-                    "- Buat database, lihat tabel, jalankan SQL, impor .sql\n\n" +
-                    "- Sesuaikan akun jika gamemode memerlukan"
+                    "- ..."
             ),
             HelpSection(
                 "crashes",

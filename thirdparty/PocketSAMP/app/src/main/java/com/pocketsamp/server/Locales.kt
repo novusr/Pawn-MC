@@ -1234,7 +1234,7 @@ object Locales {
         Lang.RU to "Ne udalos prochitat konfiguratsiyu servera",
         ),
         "dash.lan.title" to mapOf(
-        Lang.ID to "Z | Penggunaan bersama",
+        Lang.ID to "Z | Satu untuk semua",
         Lang.EN to "Z | Shared Use",
         Lang.TL to "Z | Pinagsasaluhang Paggamit",
         Lang.ES to "Z | Uso compartido",
