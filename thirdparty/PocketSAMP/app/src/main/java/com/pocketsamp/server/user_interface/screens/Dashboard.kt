@@ -226,7 +226,7 @@ fun _Dashboard(
             }
         }
 
-        SectionLabel("MySQL/phpMyAdminn")
+        SectionLabel("MySQL/phpMyAdmin")
         CardSurface {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(
