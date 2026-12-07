@@ -7,8 +7,8 @@ import org.junit.Assert.assertNotNull
 import org.junit.Test
 
 /** Verifies the new PocketSAMP File Manager icons, folder open/closed selection logic,
- * and the floating-action-bar circled-letter icon family (B, i, I). */
- * The rail reads A..H top to bottom (A = Return-to-PawnMC, B = Help, ..., H = Config);
+ * and the floating-action-bar circled-letter icon family (B, i, I).
+ * The rail reads A..G top to bottom (A = Return-to-PawnMC, B = Help, ..., G = Config);
  * the hide/show button keeps the letter X. */
 class FileManagerIconTest {
 
