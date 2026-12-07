@@ -100,7 +100,7 @@ private class ButtonInfoController {
                         Locales.text(lang, "button.info.note.generic")
                     )
                     // Middle action, shown between "Close" and "Continue": asks the
-                    // host (PawnMC) to create the `Documents/PawnMC/_disnotify`
+                    // host (PawnMC) to create the `Documents/PawnMC/._DISABLE_BUTTON_INFO`
                     // marker so no further button-help dialog appears.
                     Button(
                         onClick = {

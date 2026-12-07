@@ -33,7 +33,7 @@ This console runs the bundled **native pawncc** plus a set of built-in commands.
 - `pawncc <file> [flags...]` compiles the explicitly named file. Bare `pawncc` only prints usage.
 - `switch [3.10.7|3.10.11]` selects the compiler version; without an argument, it toggles the console version.
 - `clear` removes console history; the spelling `celar` is also accepted.
-- `disnotify` toggles button-help dialogs. The `Documents/PawnMC/_disnotify` marker disables them until the command removes it.
+- `disnotify` toggles button-help dialogs. The `Documents/PawnMC/._DISABLE_BUTTON_INFO` marker disables them until the command removes it.
 - `ls` lists the files and folders of the active workspace.
 - `whoami`, `time`, `date`, `version`, `deviceinfo`, `github` print the console user name, clock, date, PawnMC version, device information, and the repository link.
 - `which <command>` shows the location of a program or the name of a built-in command.
@@ -66,7 +66,7 @@ Console ini menjalankan **pawncc native** dan sekumpulan perintah bawaan. Input 
 - `pawncc <file> [flag...]` mengompilasi file yang disebut secara eksplisit. Perintah `pawncc` tanpa argumen hanya menampilkan cara pakai.
 - `switch [3.10.7|3.10.11]` memilih versi compiler; tanpa argumen, versi console berganti.
 - `clear` menghapus riwayat console; ejaan `celar` juga diterima.
-- `disnotify` mengaktifkan atau menonaktifkan dialog informasi tombol. Marker `Documents/PawnMC/_disnotify` menonaktifkannya sampai perintah menghapus file tersebut.
+- `disnotify` mengaktifkan atau menonaktifkan dialog informasi tombol. Marker `Documents/PawnMC/._DISABLE_BUTTON_INFO` menonaktifkannya sampai perintah menghapus file tersebut.
 - `ls` menampilkan file dan folder di workspace aktif.
 - `whoami`, `time`, `date`, `version`, `deviceinfo`, `github` menampilkan nama pengguna console, jam, tanggal, versi PawnMC, informasi perangkat, dan tautan repositori.
 - `which <perintah>` menunjukkan lokasi program atau nama perintah bawaan.
@@ -99,7 +99,7 @@ Pinapatakbo ng console na ito ang **native pawncc** kasama ang mga built-in na c
 - `pawncc <file> [flags...]` kinokompile ang file na tahasang pinangalanan. Kung walang argumento, usage lang ang ipinapakita ng `pawncc`.
 - `switch [3.10.7|3.10.11]` pumipili ng bersyon ng compiler; kung walang argumento, papagpalitin ang bersyon ng console.
 - `clear` binubura ang history ng console; tinatanggap din ang baybay na `celar`.
-- `disnotify` ini-toggle ang mga dialog ng button help. Kapag may `Documents/PawnMC/_disnotify`, naka-disable ang mga ito hanggang alisin ng command ang marker.
+- `disnotify` ini-toggle ang mga dialog ng button help. Kapag may `Documents/PawnMC/._DISABLE_BUTTON_INFO`, naka-disable ang mga ito hanggang alisin ng command ang marker.
 - `ls` naglilista ng file at folder sa aktibong workspace.
 - `whoami`, `time`, `date`, `version`, `deviceinfo`, `github` nagpapakita ng pangalan ng user, oras, petsa, bersyon ng PawnMC, impormasyon ng device, at link ng repository.
 - `which <command>` nagpapakita ng lokasyon ng program o ng built-in na command.
@@ -132,7 +132,7 @@ Esta consola ejecuta el **pawncc nativo** incluido y un conjunto de comandos int
 - `pawncc <archivo> [flags...]` compila el archivo indicado explicitamente. `pawncc` sin argumentos solo muestra el modo de uso.
 - `switch [3.10.7|3.10.11]` elige la version del compiler; sin argumento, alterna la version de la consola.
 - `clear` borra el historial de la consola; tambien se acepta la grafia `celar`.
-- `disnotify` activa o desactiva los dialogos de ayuda de los botones. El marcador `Documents/PawnMC/_disnotify` los desactiva hasta que el comando lo elimine.
+- `disnotify` activa o desactiva los dialogos de ayuda de los botones. El marcador `Documents/PawnMC/._DISABLE_BUTTON_INFO` los desactiva hasta que el comando lo elimine.
 - `ls` lista los archivos y carpetas del workspace activo.
 - `whoami`, `time`, `date`, `version`, `deviceinfo`, `github` muestran el usuario de la consola, la hora, la fecha, la version de PawnMC, la informacion del dispositivo y el enlace del repositorio.
 - `which <comando>` muestra la ubicacion de un programa o el nombre de un comando integrado.
@@ -165,7 +165,7 @@ Eta konsol zapuskaet vstroennyj **native pawncc** i nabor vstroennykh komand. Vv
 - `pawncc <file> [flags...]` kompiliruet yavno ukazannyj fajl. Bez argumentov `pawncc` tolko pechataet spravku.
 - `switch [3.10.7|3.10.11]` vybiraet versiyu kompilyatora; bez argumenta pereklyuchaet versiyu konsoli.
 - `clear` ochishchaet istoriyu konsoli; takzhe prinimaetsya napisanie `celar`.
-- `disnotify` vklyuchaet ili otklyuchaet spravku po knopkam. Marker `Documents/PawnMC/_disnotify` otklyuchaet ee, poka komanda ne udalit etot marker.
+- `disnotify` vklyuchaet ili otklyuchaet spravku po knopkam. Marker `Documents/PawnMC/._DISABLE_BUTTON_INFO` otklyuchaet ee, poka komanda ne udalit etot marker.
 - `ls` perechislyaet fajly i papki aktivnoj rabochej oblasti.
 - `whoami`, `time`, `date`, `version`, `deviceinfo`, `github` pokazyvayut imya polzovatelya, vremya, datu, versiyu PawnMC, svedeniya ob ustrojstve i ssylku na repozitorij.
 - `which <command>` pokazyvaet put k programme ili imya vstroennoj komandy.

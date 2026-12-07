@@ -117,7 +117,7 @@ private class ButtonInfoController(
                         disclaimer
                     )
                     // Middle action, shown between "Close" and "Continue": creates
-                    // the `Documents/PawnMC/_disnotify` marker so no further
+                    // the `Documents/PawnMC/._DISABLE_BUTTON_INFO` marker so no further
                     // button-help dialog appears this session or later.
                     Button(
                         onClick = {

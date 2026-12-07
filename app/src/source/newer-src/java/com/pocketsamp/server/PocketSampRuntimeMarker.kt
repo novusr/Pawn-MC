@@ -55,7 +55,7 @@ internal fun registerNewerPocketSampHook() {
 
 /**
  * Called from PocketSAMP's own button-info dialog: creates the
- * `Documents/PawnMC/_disnotify` marker using the host app's storage rules.
+ * `Documents/PawnMC/._DISABLE_BUTTON_INFO` marker using the host app's storage rules.
  */
 fun createDisnotifyMarker(context: Context): Boolean {
     return runCatching {

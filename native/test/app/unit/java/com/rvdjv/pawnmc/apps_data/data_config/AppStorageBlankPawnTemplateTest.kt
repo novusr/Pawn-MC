@@ -45,8 +45,8 @@ class AppStorageBlankPawnTemplateTest {
         val pawnMcRoot = temporaryFolder.newFolder("documents").resolve("PawnMC")
 
         assertTrue(AppStorage.toggleButtonHelpNotificationsAtRoot(pawnMcRoot.apply { mkdirs() }))
-        assertTrue(File(pawnMcRoot, "_disnotify").isFile)
+        assertTrue(File(pawnMcRoot, "._DISABLE_BUTTON_INFO").isFile)
         assertFalse(AppStorage.toggleButtonHelpNotificationsAtRoot(pawnMcRoot))
-        assertFalse(File(pawnMcRoot, "_disnotify").exists())
+        assertFalse(File(pawnMcRoot, "._DISABLE_BUTTON_INFO").exists())
     }
 }

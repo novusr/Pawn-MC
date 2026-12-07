@@ -37,9 +37,9 @@ internal object AppStorage {
         return runCatching { root.ensureDir() }.getOrNull()?.takeIf { it.isDirectory }
     }
 
-    /** Marker that suppresses button-help dialogs: `Documents/PawnMC/_disnotify`. */
+    /** Marker that suppresses button-help dialogs: `Documents/PawnMC/._DISABLE_BUTTON_INFO`. */
     fun disnotifyMarker(context: Context): File? =
-        documentsRoot(context)?.let { File(it, "_disnotify") }
+        documentsRoot(context)?.let { File(it, "._DISABLE_BUTTON_INFO") }
 
     /** Toggle button-help notifications and return the new disabled state. */
     @Synchronized
@@ -51,19 +51,19 @@ internal object AppStorage {
     @Synchronized
     @Throws(IOException::class)
     internal fun toggleButtonHelpNotificationsAtRoot(pawnMcRoot: File?): Boolean {
-        val marker = pawnMcRoot?.let { File(it, "_disnotify") }
-            ?: throw IOException("Documents/PawnMC is not available for the _disnotify marker.")
+        val marker = pawnMcRoot?.let { File(it, "._DISABLE_BUTTON_INFO") }
+            ?: throw IOException("Documents/PawnMC is not available for the ._DISABLE_BUTTON_INFO marker.")
         if (marker.exists()) {
             if (!marker.isFile) {
-                throw IOException("The _disnotify marker exists but is not a file.")
+                throw IOException("The ._DISABLE_BUTTON_INFO marker exists but is not a file.")
             }
             if (!marker.delete()) {
-                throw IOException("Could not remove the _disnotify marker.")
+                throw IOException("Could not remove the ._DISABLE_BUTTON_INFO marker.")
             }
             return false
         }
         if (!marker.createNewFile() && !marker.isFile) {
-            throw IOException("Could not create the _disnotify marker.")
+            throw IOException("Could not create the ._DISABLE_BUTTON_INFO marker.")
         }
         return true
     }
