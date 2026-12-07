@@ -87,8 +87,6 @@ class FloatingRailStateTest {
         assertTrue(isRailTabVisible(AppTab.DASHBOARD, true, AppTab.DASHBOARD))
         assertTrue(isRailTabVisible(AppTab.CONSOLE, true, AppTab.DASHBOARD))
         assertTrue(isRailTabVisible(AppTab.FILES, true, AppTab.DASHBOARD))
-        assertTrue(isRailTabVisible(AppTab.DATABASE, true, AppTab.DATABASE))
-        assertFalse(isRailTabVisible(AppTab.DATABASE, true, AppTab.DASHBOARD))
         assertFalse(isRailTabVisible(AppTab.HELP, true, AppTab.DASHBOARD))
         assertFalse(isRailTabVisible(AppTab.CRASHES, true, AppTab.DASHBOARD))
         assertFalse(isRailTabVisible(AppTab.CONFIG, true, AppTab.DASHBOARD))

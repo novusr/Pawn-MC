@@ -60,7 +60,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.core.view.WindowCompat
 import androidx.core.content.ContextCompat
 import com.pocketsamp.server.configuration._DirectoryManager
-import com.pocketsamp.server.database_handler.DatabaseManager
 import com.pocketsamp.server.engine_handler.ThirdExtractor
 import com.pocketsamp.server.engine_handler.ThirdRuntime
 import com.pocketsamp.server.service_handler.RuntimeService
@@ -71,22 +70,20 @@ import com.pocketsamp.server.user_interface.screens._CrashInfo
 import com.pocketsamp.server.user_interface.screens._Dashboard
 import com.pocketsamp.server.user_interface.screens._FileManager
 import com.pocketsamp.server.user_interface.screens._Help
-import com.pocketsamp.server.user_interface.screens._Database
 import com.pocketsamp.server.user_interface.screens._phpMyAdmin
 import com.pocketsamp.server.user_interface.theme.*
 
 enum class AppTab(val label: String, val icon: ImageVector) {
     // Every rail icon is a circled letter so the whole rail reads in alphabetical
     // order top to bottom: A = Return-to-PawnMC back button, then B = Help, C = Dashboard,
-    // D = Console, E = Files, F = Database, G = Crash Logs, H = Config. The
+    // D = Console, E = Files, F = Crash Logs, G = Config. The
     // hide/show button keeps its own letter (X) so it never joins the sequence.
     HELP("Help", _Icons.CircledB),
     DASHBOARD("Dashboard", _Icons.CircledC),
     CONSOLE("Console", _Icons.CircledD),
     FILES("Files", _Icons.CircledE),
-    DATABASE("Database", _Icons.CircledF),
-    CRASHES("Crash Logs", _Icons.CircledG),
-    CONFIG("Config", _Icons.CircledH)
+    CRASHES("Crash Logs", _Icons.CircledF),
+    CONFIG("Config", _Icons.CircledG)
 }
 
 private const val RAIL_BACK_KEY = "rail.back"
@@ -103,7 +100,6 @@ class MainActivity : ComponentActivity() {
     /** Host hook invoked when the user leaves while no server is running. */
     var onNavigateBack: (() -> Unit)? = null
 
-    private val dbManager by lazy { DatabaseManager() }
     private val assetExtractor by lazy { ThirdExtractor(this) }
     private val openFilesManager = mutableStateOf(false)
 
@@ -359,7 +355,6 @@ class MainActivity : ComponentActivity() {
                     AppTab.DASHBOARD -> "Home"
                     AppTab.CONSOLE -> "Console"
                     AppTab.FILES -> "File Manager"
-                    AppTab.DATABASE -> "Database"
                     AppTab.CRASHES -> "Crash Logs"
                     AppTab.CONFIG -> "Configuration"
                 },
@@ -525,7 +520,6 @@ class MainActivity : ComponentActivity() {
                             onStartServer = { startServerService() },
                             onStopServer = { stopServerService() },
                             lang = lang,
-                            onOpenDatabase = { selectTab(AppTab.DATABASE) },
                             onNavigateBack = {
                                 val callback = onNavigateBack
                                 if (callback != null) callback() else finish()
@@ -536,12 +530,6 @@ class MainActivity : ComponentActivity() {
                             onClearLogs = { RuntimeService.clearLogs() }
                         )
                         AppTab.FILES -> _FileManager(status = serverStatus, lang = lang)
-                        AppTab.DATABASE -> _Database(
-                            dbManager = dbManager,
-                            isDbRunning = isDbRunning,
-                            onOpenphpMyAdmin = { isphpMyAdminVisible = true },
-                            lang = lang
-                        )
                         AppTab.CRASHES -> _CrashInfo()
                         AppTab.CONFIG -> _Configuration()
                         AppTab.HELP -> _Help(lang = lang)

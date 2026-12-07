@@ -47,9 +47,9 @@ internal object HelpContent {
     fun intro(lang: Locales.Lang): String = when (lang) {
         Locales.Lang.ID -> "Panduan singkat untuk menyiapkan dan menggunakan PocketSAMP."
         Locales.Lang.EN -> "A short guide to setting up and using PocketSAMP."
-        Locales.Lang.TL -> "Uy! Ito ang maikling gabay sa PocketSAMP. Relax lang, basahin bawat bahagi — ilang minuto lang lahat."
-        Locales.Lang.ES -> "¡Hola! Esta es la guía corta de PocketSAMP. Sin prisa, lee una sección a la vez — todo toma un par de minutos."
-        Locales.Lang.RU -> "Privet! Eto korotkoe rukovodstvo po PocketSAMP. Ne speshite, chitajte po odnomu razdelu — vsyo zajmyot paru minut."
+        Locales.Lang.TL -> "Isang maikling gabay sa pag-set up at paggamit ng PocketSAMP."
+        Locales.Lang.ES -> "Una guía breve para configurar y usar PocketSAMP."
+        Locales.Lang.RU -> "Korotkoe rukovodstvo po nastroyke i ispolzovaniyu PocketSAMP."
     }
     
     fun footer(lang: Locales.Lang): String = when (lang) {
@@ -122,12 +122,6 @@ internal object HelpContent {
                     "- bisa membuka file yang di pilih untuk di buka di editor"
             ),
             HelpSection(
-                "database",
-                "Database",
-                "MariaDB berjalan bersama server.\n\n" +
-                    "- ..."
-            ),
-            HelpSection(
                 "crashes",
                 "Crash Logs",
                 "Lihat dan salin laporan crash aplikasi.\n\n" +
@@ -163,13 +157,6 @@ internal object HelpContent {
                     "- Open workspace: opens it in the editor workspace"
             ),
             HelpSection(
-                "database",
-                "Database",
-                "MariaDB runs with the server.\n\n" +
-                    "- Create databases, view tables, run SQL, import .sql files\n\n" +
-                    "- Set credentials if your gamemode requires them"
-            ),
-            HelpSection(
                 "crashes",
                 "Crash logs",
                 "View and copy reports when the app stops unexpectedly.\n\n" +
@@ -185,136 +172,115 @@ internal object HelpContent {
         Locales.Lang.TL -> listOf(
             HelpSection(
                 "dashboard",
-                "Pangunahing interface",
-                "Dito binubuksan at isinasara ang server.\n\n" +
-                    "- Local address (127.0.0.1) para maglaro sa phone na ito\n\n" +
-                    "- LAN address para kaibigang nasa parehong Wi-Fi/hotspot. I-tap para kopyahin."
+                "Pangunahing pahina",
+                "Simulan o ihinto ang server sa pahinang ito.\n\n" +
+                    "- Local address para maglaro sa isang device na tumatakbo ng PocketSAMP.\n\n" +
+                    "- LAN address...para makapaglaro kasama ang ibang player sa parehong Wi-Fi."
             ),
             HelpSection(
                 "console",
                 "Console",
-                "Dito lumalabas ang lahat ng sinasabi ng server: startup, mga plugin na na-load, at error kapag hindi na-load ang gamemode.\n\n" +
-                    "Kung may kakaiba, dito muna tumingin — kadalasan pula ang dahilan.\n\n" +
-                    "Hindi binubura ng pag-clear ng view ang lumang log sa device."
+                "Iba't ibang impormasyon tulad ng startup, plugin, at error o warning ng server ay lumalabas dito.\n\n" +
+                    "- puwedeng kopyahin ang impormasyon\n" +
+                    "- puwedeng i-download ang impormasyon\n" +
+                    "- puwedeng burahin ang buong impormasyon"
             ),
             HelpSection(
                 "files",
                 "File Manager",
-                "Dito inaayos ang mga file ng server. Nagbubukas at nagsasara ang folder sa mismong listahan tulad ng Xed Editor workspace.\n\n" +
-                    "- Pumili muna ng folder para gumawa ng file/folder sa loob nito\n\n" +
-                    "- Kung wala pang napili, sa kasalukuyang bukas na folder mapupunta ang bago\n\n" +
-                    "- Edit: bukas sa Xed; Open workspace: ibinibigay ang folder sa editor"
-            ),
-            HelpSection(
-                "database",
-                "Database",
-                "Kasabay tumatakbo ang MariaDB engine.\n\n" +
-                    "- Gumawa ng database, tumingin ng table, magpatakbo ng SQL, mag-import ng .sql file\n\n" +
-                    "- Karaniwang root na walang password ang account; ikaw ang magpalit kung iba ang kailangan ng gamemode mo"
+                "Ayusin ang mga file ng server at mga sub-folder dito.\n\n" +
+                    "- puwedeng piliin kung aling folder ang bubuksan\n" +
+                    "- puwedeng maghanap ng file gamit ang search button doon\n" +
+                    "- puwedeng gumawa ng bagong folder at file doon\n" +
+                    "- puwedeng buksan ang piniling file sa editor"
             ),
             HelpSection(
                 "crashes",
-                "Crash logs",
-                "Kapag biglang huminto ang app, nandito ang buong report.\n\n" +
-                    "- Buksan ang detalye, kopyahin ang mahalagang bahagi, at ipadala sa developer\n\n" +
-                    "- Puwedeng burahin ang lumang report para maikli lang ang listahan"
+                "Crash Logs",
+                "Tingnan at kopyahin ang mga crash report ng app.\n\n" +
+                    "- Burahin ang mga lumang report para maayos ang listahan"
             ),
             HelpSection(
                 "config",
                 "Configuration",
-                "Editor ng server.cfg: hostname, port, max players, password ng RCON, gamemode, filterscripts at plugins.\n\n" +
-                    "- Kung wala pa ang file, ipinapakita ang default ng runner\n\n" +
-                    "- Pindutin ang Save para maisulat ito sa server folder"
+                "Palitan ang hostname, port, players, RCON, gamemode, filterscripts, plugins.\n\n" +
+                    "- I-save para i-update ang server.cfg"
             )
         )
         Locales.Lang.ES -> listOf(
             HelpSection(
                 "dashboard",
-                "Interfaz principal",
-                "Aquí se inicia y se detiene el servidor.\n\n" +
-                    "- Dirección Local (127.0.0.1) para jugar en este teléfono\n\n" +
-                    "- Dirección LAN para amigos en la misma Wi-Fi/hotspot. Toca una para copiarla."
+                "Página principal",
+                "Inicia o detén el servidor en esta página.\n\n" +
+                    "- dirección Local para jugar en un solo dispositivo que ejecute PocketSAMP.\n\n" +
+                    "- dirección LAN...para jugar con otros jugadores en el mismo Wi-Fi."
             ),
             HelpSection(
                 "console",
-                "Consola",
-                "Aquí aparece todo lo que dice el servidor: arranque, plugins cargados y el error que impidió cargar un gamemode.\n\n" +
-                    "Si algo va raro, mira aquí primero: la línea roja suele ser la causa.\n\n" +
-                    "Limpiar la vista no borra los registros del dispositivo."
+                "Console",
+                "Aquí aparece diversa información como el arranque, los plugins y los errores o avisos del servidor.\n\n" +
+                    "- puedes copiar la información\n" +
+                    "- puedes descargar la información\n" +
+                    "- puedes borrar toda la información"
             ),
             HelpSection(
                 "files",
                 "File Manager",
-                "Aquí se organizan los archivos del servidor. Las carpetas se abren y cierran en el mismo listado, como el workspace de Xed Editor.\n\n" +
-                    "- Selecciona una carpeta para crear archivos o carpetas dentro\n\n" +
-                    "- Si no hay selección, lo nuevo va a la carpeta abierta\n\n" +
-                    "- Edit abre el archivo en Xed; Open workspace entrega la carpeta al editor"
-            ),
-            HelpSection(
-                "database",
-                "Base de datos",
-                "El motor MariaDB corre junto al servidor.\n\n" +
-                    "- Crea bases, revisa tablas, ejecuta SQL, importa archivos .sql\n\n" +
-                    "- La cuenta habitual es root sin contraseña; cámbiala si tu gamemode necesita otras credenciales"
+                "Gestiona los archivos del servidor y sus subcarpetas aquí.\n\n" +
+                    "- puedes elegir qué carpeta abrir\n" +
+                    "- puedes buscar archivos con el botón de búsqueda de allí\n" +
+                    "- puedes crear carpetas y archivos nuevos allí\n" +
+                    "- puedes abrir el archivo elegido en el editor"
             ),
             HelpSection(
                 "crashes",
-                "Informes de fallos",
-                "Si la app se detuvo de golpe, el informe completo queda aquí.\n\n" +
-                    "- Abre el detalle, copia lo importante y envíalo al desarrollador\n\n" +
-                    "- Los informes antiguos se pueden borrar para mantener la lista corta"
+                "Crash Logs",
+                "Ve y copia los informes de fallos de la app.\n\n" +
+                    "- Borra los informes antiguos para ordenar la lista"
             ),
             HelpSection(
                 "config",
-                "Configuración",
-                "El editor de server.cfg: hostname, puerto, jugadores máximos, contraseña RCON, gamemode, filterscripts y plugins.\n\n" +
-                    "- Si el archivo aún no existe se muestran los valores por defecto\n\n" +
-                    "- Pulsa Save para escribirlos en la carpeta del servidor"
+                "Configuration",
+                "Cambia hostname, puerto, jugadores, RCON, gamemode, filterscripts, plugins.\n\n" +
+                    "- Guarda para actualizar server.cfg"
             )
         )
         Locales.Lang.RU -> listOf(
             HelpSection(
                 "dashboard",
-                "Glavnyj ekran",
-                "Zdes server zapuskaetsya i ostanavlivaetsya.\n\n" +
-                    "- Adres Local (127.0.0.1) dlya igry na etom telefone\n\n" +
-                    "- Adres LAN dlya druzej v toj zhe Wi-Fi/hotspot seti. Nazhmite na adres, chtoby skopirovat."
+                "Glavnaya stranitsa",
+                "Zapustite ili ostanovite server na etoy stranitse.\n\n" +
+                    "- adres Local dlya igry na odnom ustrojstve, gde rabotaet PocketSAMP.\n\n" +
+                    "- adres LAN...dlya igry s drugimi igrokami v toj zhe Wi-Fi seti."
             ),
             HelpSection(
                 "console",
-                "Konsol",
-                "Zdes vidno vsyo, chto soobshchaet server: zapusk, zagruzhennye plaginy i oshibku, iz-za kotoroj ne zagruzilsya gamemode.\n\n" +
-                    "Esli chto-to ne tak, smotrite syuda: krasnaya stroka obychno i est prichina.\n\n" +
-                    "Ochistka vida ne udalyaet starye zhurnaly s ustrojstva."
+                "Console",
+                "Zdes vidna raznaya informatsiya: zapusk, plaginy, oshibki i preduprezhdeniya servera.\n\n" +
+                    "- mozhno skopirovat informatsiyu\n" +
+                    "- mozhno skachat informatsiyu\n" +
+                    "- mozhno udalit vsyu informatsiyu"
             ),
             HelpSection(
                 "files",
                 "File Manager",
-                "Zdes navodyat poryadok v fajlakh servera. Papki raskryvayutsya pryamo v spiske, kak v workspace Xed Editor.\n\n" +
-                    "- Snachala vyberite papku, chtoby sozdat fajl ili papku vnutri neyo\n\n" +
-                    "- Bez vybora novyj element popadaet v otkrytuyu sejchas papku\n\n" +
-                    "- Edit otkryvaet fajl v Xed; Open workspace peredayot papku redaktoru"
-            ),
-            HelpSection(
-                "database",
-                "Baza dannykh",
-                "Dvizhok MariaDB rabotaet vmeste s serverom.\n\n" +
-                    "- Sozdavat bazy, smotret tablitsy, vypolnyat SQL i importirovat .sql\n\n" +
-                    "- Obychnaya uchyotnaya zapis — root bez parolya; smenite eyo, esli gamemode trebuet drugoe"
+                "Upravlyayte fajlami servera i ikh podpapkami zdes.\n\n" +
+                    "- mozhno vybrat, kakuyu papku otkryt\n" +
+                    "- mozhno iskat fajly cherez knopku poiska tam\n" +
+                    "- mozhno sozdavat novye papki i fajly tam\n" +
+                    "- mozhno otkryt vybrannyj fajl v redaktore"
             ),
             HelpSection(
                 "crashes",
-                "Zhurnaly sboev",
-                "Esli prilozhenie vnezapno zakrylos, polnyj otchyot lezhit zdes.\n\n" +
-                    "- Otkrojte detali, skopirujte vazhnoe i otpravte razrabotchiku\n\n" +
-                    "- Starye otchyoty mozhno udalit, chtoby spisok ostavalsya korotkim"
+                "Crash Logs",
+                "Smotrite i kopirujte otchyoty o sboyakh prilozheniya.\n\n" +
+                    "- Udalyajte starye otchyoty, chtoby spisok ostavalsya poryadochnym"
             ),
             HelpSection(
                 "config",
-                "Konfiguratsiya",
-                "Redaktor server.cfg: hostname, port, maksimum igrokov, parol RCON, gamemode, filterscripts i plugins.\n\n" +
-                    "- Esli fajla eshchyo net, pokazany znacheniya runner po umolchaniyu\n\n" +
-                    "- Nazhmite Save, chtoby zapisat ikh v papku servera"
+                "Configuration",
+                "Izmenite hostname, port, igrokov, RCON, gamemode, filterscripts, plugins.\n\n" +
+                    "- Sohranite, chtoby obnovit server.cfg"
             )
         )
     }

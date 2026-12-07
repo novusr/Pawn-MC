@@ -88,7 +88,6 @@ fun _Dashboard(
     onStartServer: () -> Unit,
     onStopServer: () -> Unit,
     lang: Locales.Lang = Locales.Lang.EN,
-    onOpenDatabase: () -> Unit = {},
     onNavigateBack: () -> Unit = {}
 ) {
     fun t(key: String): String = Locales.text(lang, key)
@@ -99,7 +98,6 @@ fun _Dashboard(
     var hasStoragePermission by remember { mutableStateOf(_DirectoryManager.hasStoragePermission(context)) }
     var configReloadToken by remember { mutableIntStateOf(0) }
     var showphpMyAdmin by remember { mutableStateOf(false) }
-    var showAntiDcGuide by remember { mutableStateOf(false) }
     val powerManager = remember {
         context.getSystemService(Context.POWER_SERVICE) as? android.os.PowerManager
     }
@@ -248,17 +246,6 @@ fun _Dashboard(
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button(
-                        onClick = pocketButtonInfoAction(
-                            "dashboard.database",
-                            t("db.manage"),
-                            onOpenDatabase
-                        ),
-                        modifier = Modifier.weight(1f).height(48.dp),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Text(t("db.manage"), maxLines = 1)
-                    }
                     OutlinedButton(
                         onClick = pocketButtonInfoAction(
                             "dashboard.phpmyadmin",
@@ -332,75 +319,6 @@ fun _Dashboard(
                     }
                 }
             )
-        }
-
-        CardSurface {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(8.dp))
-                        .clickable(
-                            onClick = pocketButtonInfoAction(
-                                "dashboard.antidc_guide",
-                                t("guide.antidc.title")
-                            ) { showAntiDcGuide = !showAntiDcGuide }
-                        )
-                        .padding(vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = t("guide.antidc.title"),
-                            style = MaterialTheme.typography.titleSmall,
-                            color = SampThemeColors.textPrimary
-                        )
-                        if (!showAntiDcGuide) {
-                            Text(
-                                text = t("guide.antidc.short"),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = SampThemeColors.textSecondary,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-                    TextButton(
-                        onClick = pocketButtonInfoAction(
-                            "dashboard.antidc_toggle",
-                            if (showAntiDcGuide) t("perm.close") else t("perm.guide")
-                        ) { showAntiDcGuide = !showAntiDcGuide }
-                    ) {
-                        Text(if (showAntiDcGuide) t("perm.close") else t("perm.guide"))
-                    }
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = null,
-                        tint = SampThemeColors.accent
-                    )
-                }
-                if (showAntiDcGuide) {
-                    listOf(
-                        t("guide.antidc.step1") to t("guide.antidc.step1.desc"),
-                        t("guide.antidc.step2").replace("7777", serverPort) to
-                            t("guide.antidc.step2.desc").replace("7777", serverPort),
-                        t("guide.antidc.step3") to t("guide.antidc.step3.desc")
-                    ).forEach { (title, description) ->
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(
-                                text = title,
-                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                                color = SampThemeColors.accent
-                            )
-                            Text(
-                                text = description,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = SampThemeColors.textSecondary
-                            )
-                        }
-                    }
-                }
-            }
         }
 
         SectionLabel(t("section.directory"))
