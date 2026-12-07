@@ -686,7 +686,7 @@ es = "Fatal error 101: cannot write to file: \"%s\". La carpeta no existe o la a
 ru = "Fatal error 101: cannot write to file: \"%s\". Papki net ili u prilozheniya net prav zapisi v neyo."
 
 [explain."102"]
-es = "Fatal error 102: table overflow: \"%s\". Demasiados símbolos o cadenas para el límite del compilador."
+es = "Fatal error 102: table overflow: \"%s\". Demasiados símbolos o cadenas para el límite del compiler."
 ru = "Fatal error 102: table overflow: \"%s\". Slishkom mnogo simvolov ili strok dlya predela kompilyatora."
 tl = "Fatal error 102: table overflow: \"%s\". Sobrang dami ng symbol o string para sa limit ng compiler."
 en = "Fatal error 102: table overflow: \"%s\". Too many symbols or strings for the compiler's table."
@@ -700,7 +700,7 @@ en = "Fatal error 103: insufficient memory. The device ran out of memory on a ve
 id = "Fatal error 103: insufficient memory. Memori perangkat habis saat mengompilasi skrip sangat besar."
 
 [explain."104"]
-es = "Fatal error 104: invalid assembler instruction \"%s\". Un 'asm' usa una instrucción que el compilador no conoce."
+es = "Fatal error 104: invalid assembler instruction \"%s\". Un 'asm' usa una instrucción que el compiler no conoce."
 ru = "Fatal error 104: invalid assembler instruction \"%s\". Blok 'asm' ispolzuet neizvestnuyu kompilyatoru instruktsiyu."
 tl = "Fatal error 104: invalid assembler instruction \"%s\". Gumamit ng instruction na hindi kilala ng compiler ang 'asm'."
 en = "Fatal error 104: invalid assembler instruction \"%s\". An 'asm' block uses an instruction the compiler does not know."
@@ -742,7 +742,7 @@ en = "Fatal error 109: invalid path: \"%s\". A path in 'pawn.cfg' or on a '#' li
 id = "Fatal error 109: invalid path: \"%s\". Path di 'pawn.cfg' atau baris '#' gak valid."
 
 [explain."110"]
-es = "Fatal error 110: assertion failed: %s. Error interno del compilador; simplificá la línea e intentá de nuevo."
+es = "Fatal error 110: assertion failed: %s. Error interno del compiler; simplificá la línea e intentá de nuevo."
 ru = "Fatal error 110: assertion failed: %s. Vnutrennyaya oshibka kompilyatora; uprostite stroku i poprobuyte snova."
 tl = "Fatal error 110: assertion failed: %s. Internal error ng compiler; pasimplehin ang linya at subukan muli."
 en = "Fatal error 110: assertion failed: %s. Compiler internal error; simplify the line and retry."
@@ -819,7 +819,7 @@ en = "Warning 206: redundant test: constant expression is non-zero. 'if (1)': th
 id = "Warning 206: redundant test: constant expression is non-zero. 'if (1)': kondisinya selalu benar."
 
 [explain."207"]
-es = "Warning 207: unknown #pragma. El '#pragma' no existe: revisá la ortografía o la versión del compilador."
+es = "Warning 207: unknown #pragma. El '#pragma' no existe: revisá la ortografía o la versión del compiler."
 ru = "Warning 207: unknown #pragma. '#pragma' ne sushchestvuet: proverte napisanie ili versiyu kompilyatora."
 tl = "Warning 207: unknown #pragma. Wala ang '#pragma' na iyon: tingnan ang spelling o bersyon ng compiler."
 en = "Warning 207: unknown #pragma. That '#pragma' does not exist; check the spelling or the compiler version."

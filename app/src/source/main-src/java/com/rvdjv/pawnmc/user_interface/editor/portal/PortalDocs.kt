@@ -130,7 +130,7 @@ Esta consola ejecuta el **pawncc nativo** incluido y un conjunto de comandos int
 - `help` muestra la lista de comandos.
 - `docs` muestra esta documentacion.
 - `pawncc <archivo> [flags...]` compila el archivo indicado explicitamente. `pawncc` sin argumentos solo muestra el modo de uso.
-- `switch [3.10.7|3.10.11]` elige la version del compilador; sin argumento, alterna la version de la consola.
+- `switch [3.10.7|3.10.11]` elige la version del compiler; sin argumento, alterna la version de la consola.
 - `clear` borra el historial de la consola; tambien se acepta la grafia `celar`.
 - `disnotify` activa o desactiva los dialogos de ayuda de los botones. El marcador `Documents/PawnMC/_disnotify` los desactiva hasta que el comando lo elimine.
 - `ls` lista los archivos y carpetas del workspace activo.
@@ -152,7 +152,7 @@ Solo se pasan a pawncc los flags escritos en el comando. No se agregan los flags
 
 ## Limites
 
-No hay `cd`, pipes, redireccion, expansion de shell ni ejecucion de otros programas: `ls` solo lee la carpeta del workspace, no todo el sistema de archivos. La consola arranca con **3.10.7**. Si la app ya cargo otra libreria nativa del compilador, reinicia despues de `switch` para que la eleccion surta efecto."""
+No hay `cd`, pipes, redireccion, expansion de shell ni ejecucion de otros programas: `ls` solo lee la carpeta del workspace, no todo el sistema de archivos. La consola arranca con **3.10.7**. Si la app ya cargo otra libreria nativa del compiler, reinicia despues de `switch` para que la eleccion surta efecto."""
 
     private const val RU = """# Developer Portal
 

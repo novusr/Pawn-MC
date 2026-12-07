@@ -63,7 +63,7 @@ class AppLocalizationTest {
             local_en = "Compiler Version"
             local_tl = "Bersyon ng Compiler"
             local_ru = "Versiya kompilyatora"
-            local_es = "Version del compilador"
+            local_es = "Version del compiler"
             """.trimIndent()
         )
         assertEquals("Versi Compiler", parsed["settings.compiler.version.id"])

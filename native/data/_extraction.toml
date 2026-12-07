@@ -57,11 +57,11 @@ ru = "Eta knopka vypolnyaet deystvie, ukazannoe na tekushchem ekrane.\nIspolzuyt
 es = "Este boton realiza la accion indicada en la pantalla actual.\nUsalo para completar el paso relacionado en la aplicacion.\nRevisa el archivo activo y la seleccion antes de continuar."
 
 [button.info.action.main.compile]
-id = "Compila el archivo Pawn seleccionado y muestra la salida del compilador.\nPermite comprobar errores y generar el archivo compilado para el proyecto.\nLa compilacion usa la version y las opciones configuradas; revisa el archivo antes de continuar."
+id = "Compila el archivo Pawn seleccionado y muestra la salida del compiler.\nPermite comprobar errores y generar el archivo compilado para el proyecto.\nLa compilacion usa la version y las opciones configuradas; revisa el archivo antes de continuar."
 en = "Compiles the selected Pawn file and shows compiler output.\nUse it to check errors and build the compiled project file.\nCompilation uses the configured version and options; verify the source before continuing."
 tl = "Kinokompile ang napiling Pawn file at ipinapakita ang output ng compiler.\nGamitin ito para makita ang mga error at buuin ang compiled file ng proyekto.\nGagamitin ang nakatakdang bersyon at options; tiyakin muna ang source file."
 ru = "Kompiliruet vybrannyy fayl Pawn i pokazyvaet vyvod kompilyatora.\nPomogaet nayti oshibki i sozdat sobran fayl proekta.\nIspolzuyutsya vybrannaya versiya i parametry; prover'te iskhodnyy fayl."
-es = "Compila el archivo Pawn seleccionado y muestra la salida del compilador.\nPermite revisar errores y generar el archivo compilado del proyecto.\nUsa la version y las opciones configuradas; revisa el archivo antes de continuar."
+es = "Compila el archivo Pawn seleccionado y muestra la salida del compiler.\nPermite revisar errores y generar el archivo compilado del proyecto.\nUsa la version y las opciones configuradas; revisa el archivo antes de continuar."
 
 [button.info.action.main.cancel_compile]
 id = "Membatalkan kompilasi yang sedang berjalan.\nBerguna jika kompilasi salah atau terlalu lama.\nHanya proses kompilasi aktif yang dihentikan; file sumber tidak dihapus."
@@ -89,7 +89,7 @@ id = "Menyimpan log kompilasi ke perangkat.\nMemudahkan membagikan atau meninjau
 en = "Saves the compilation log to your device.\nMakes it easier to share or review the build output later.\nThe log may contain project paths and compiler errors."
 tl = "Sine-save ang compilation log sa device mo.\nMas madali mong maibabahagi o masusuri ang output sa ibang pagkakataon.\nMaaaring may project path at compiler error sa log."
 ru = "Sohranyaet zhurnal kompilyatsii na ustroystve.\nPozvolyaet pozhe prosmotret ili peredat vyvod sborki.\nZhurnal mozhet soderzhat puti proekta i oshibki kompilyatora."
-es = "Guarda el registro de compilacion en tu dispositivo.\nFacilita compartir o revisar la salida mas tarde.\nEl registro puede incluir rutas del proyecto y errores del compilador."
+es = "Guarda el registro de compilacion en tu dispositivo.\nFacilita compartir o revisar la salida mas tarde.\nEl registro puede incluir rutas del proyecto y errores del compiler."
 
 [button.info.action.main.copy_output]
 id = "Menyalin log kompilasi ke papan klip.\nMemudahkan menempelkan hasil untuk dianalisis atau dibagikan.\nTeks yang disalin dapat menyertakan path file dan pesan error."
@@ -110,7 +110,7 @@ id = "Memindahkan kursor ke nomor baris yang kamu masukkan.\nMembantu menuju err
 en = "Moves the cursor to the line number you enter.\nQuickly reaches a compiler error or a specific section of code.\nThe line number must be within the active file."
 tl = "Inililipat ang cursor sa inilagay mong numero ng linya.\nMabilis nitong nahahanap ang compiler error o partikular na bahagi ng code.\nDapat nasa saklaw ng aktibong file ang numero ng linya."
 ru = "Peremeshchaet kursor na ukazannuyu stroku.\nPozvolyaet bystro nayti oshibku kompilyatora ili nuzhnyy fragment koda.\nNomer stroki dolzhen byt v predelakh aktivnogo fayla."
-es = "Lleva el cursor al numero de linea indicado.\nPermite llegar rapido a un error del compilador o a una parte del codigo.\nLa linea debe estar dentro del archivo activo."
+es = "Lleva el cursor al numero de linea indicado.\nPermite llegar rapido a un error del compiler o a una parte del codigo.\nLa linea debe estar dentro del archivo activo."
 
 [button.info.action.xed.search]
 id = "Mencari teks di file editor atau workspace.\nMembantu menemukan deklarasi, pemanggilan, dan teks yang perlu diperiksa.\nHasil pencarian mengikuti cakupan yang ditampilkan panel."
@@ -187,20 +187,20 @@ id = "Memilih bahasa antarmuka PawnMC dari dialog.\nSeluruh teks, termasuk pesan
 en = "Picks the interface language of PawnMC from the dialog.\nEvery label, compiler message and settings description switches at once, with no restart.\nOnly the option inside the dialog is changed; no other setting is touched."
 tl = "Pinipili ang wika ng interface ng PawnMC mula sa dialog.\nSabay na nagbabago ang lahat ng label, compiler message, at paglalarawan ng setting, walang restart.\nAng opsyon lang sa loob ng dialog ang binabago; walang ibang setting na naaapektuhan."
 ru = "Vybirayet yazyk interfeysa PawnMC v dialoge.\nVse nápisi, soobshcheniya kompilyatora i opisaniya nastroek menyayutsya srazu, bez perezapuska.\nMenyaetsya tolko punkt v dialoge; drugie nastroyki ne zatragivayutsya."
-es = "Elige el idioma de la interfaz de PawnMC desde el diálogo.\nTodas las etiquetas, mensajes del compilador y descripciones cambian a la vez, sin reiniciar.\nSolo se cambia la opción del diálogo; ningún otro ajuste se toca."
+es = "Elige el idioma de la interfaz de PawnMC desde el diálogo.\nTodas las etiquetas, mensajes del compiler y descripciones cambian a la vez, sin reiniciar.\nSolo se cambia la opción del diálogo; ningún otro ajuste se toca."
 [button.info.action.settings.compiler.version]
 id = "Mengubah versi pawncc yang digunakan untuk kompilasi.\nBerpindah versi memuat ulang pustaka compiler, jadi aplikasi perlu dimulai ulang setelah perubahan diterapkan.\nPilih antara Pawn 3.10.7 (stabil) atau 3.10.11 (lebih baru)."
 en = "Changes the pawncc version used for compilation.\nSwitching versions reloads the compiler library, so the app must restart after the change is applied.\nChoose between Pawn 3.10.7 (stable) or 3.10.11 (newer)."
 tl = "Nagbabago ng bersyon ng pawncc na ginagamit sa kompilasyon.\nAng pagpapalit ng bersyon ay nagre-reload ng compiler library, kaya kailangang i-restart ang app pagkatapos ng pagbabago.\nPumili sa pagitan ng Pawn 3.10.7 (stable) o 3.10.11 (mas bagong)."
 ru = "Izmenyaet versiyu pawncc, ispolzuemuyu dlya kompilyatsii.\nSmena versii perezagruzhaet biblioteku kompilyatora, poetomu prilozhenie dolzhno perezapustitsya posle primeneniya izmeneniya.\nVyberite mezhdu Pawn 3.10.7 (stabilnaya) ili 3.10.11 (novee)."
-es = "Cambia la versión de pawncc utilizada para la compilación.\nCambiar de versión recarga la biblioteca del compilador, así que la aplicación debe reiniciarse después de aplicar el cambio.\nElige entre Pawn 3.10.7 (estable) o 3.10.11 (más nueva)."
+es = "Cambia la versión de pawncc utilizada para la compilación.\nCambiar de versión recarga la biblioteca del compiler, así que la aplicación debe reiniciarse después de aplicar el cambio.\nElige entre Pawn 3.10.7 (estable) o 3.10.11 (más nueva)."
 
 [button.info.action.settings.toggle_compiler_mode]
 id = "Mengubah mode compiler antara forced dan auto.\nForced: versi yang dipilih selalu digunakan. Auto: compiler di samping file yang diedit diprioritaskan jika versinya cocok.\nPerubahan ini memerlukan memulai ulang aplikasi."
 en = "Toggles the compiler mode between forced and automatic.\nForced: the selected version is always used. Auto: a compiler next to the file being edited is preferred when its version matches.\nThis change requires restarting the application."
 tl = "Nag-iiba ng mode ng compiler pagitan ng forced at automatic.\nForced: laging ginagamit ang napiling bersyon. Auto: mas pinipili ang compiler na katabi ng file na ine-edit kung tugma ang bersyon nito.\nAng pagbabagong ito ay nangangailangan ng pag-restart ng app."
 ru = "Pereklyuchaet rezhim kompilyatora mezhdu prinuditelnym i avtomaticheskim.\nPrinuditelno: vsegda ispolzuetsya vybrannaya versiya. Avto: kompilyator ryadom s redaktiruemym faylom predpochitaetsya, kogda ego versiya sovpadaet.\nEto izmenenie trebuet perezapuska prilozheniya."
-es = "Alterna el modo del compilador entre forzado y automático.\nForzado: siempre se usa la versión seleccionada. Automático: se prefiere el compilador junto al archivo que se está editando cuando su versión coincide.\nEste cambio requiere reiniciar la aplicación."
+es = "Alterna el modo del compiler entre forzado y automático.\nForzado: siempre se usa la versión seleccionada. Automático: se prefiere el compiler junto al archivo que se está editando cuando su versión coincide.\nEste cambio requiere reiniciar la aplicación."
 
 [button.info.action.settings.theme]
 id = "Mengubah tema tampilan aplikasi antara sistem, terang, atau gelap.\nPilihan ini juga menentukan latar belakang editor PawnMC.\nTema akan diterapkan segera ke seluruh antarmuka."
@@ -249,14 +249,14 @@ id = "Mengatur tingkat informasi debug dan pemeriksaan runtime yang dihasilkan c
 en = "Sets the debug level, controlling how much debug information and runtime checking the compiler generates.\nHigher levels add more checks at the cost of build time and a larger output file.\nChoose from Disabled, Runtime Validation, Full Debugging, or Maximum Debug."
 tl = "Nagtatakda ng antas ng debug, na nagtutukoy kung gaano karaming debug information at runtime checks ang gagawin ng compiler.\nMas mataas na antas, mas maraming check, pero mas matagal ang build at mas malaki ang output.\nPumili sa Nonaktif, Runtime Validation, Full Debugging, o Maximum Debug."
 ru = "Ustanavlivaet uroven otladki, opredelyaya, skolko otladochnoy informatsii i proverok vo vremya vypolneniya generiruet kompilyator.\nBolee vysokie urovni dobavlyayut bolshe proverok za schet vremeni sborki i razmera vykhodnogo fayla.\nVyberite iz Otklyucheno, Proverka vo vremya vypolneniya, Polnaya otladka ili Maksimalnaya otladka."
-es = "Establece el nivel de depuración, controlando cuánta información de depuración y comprobación en tiempo de ejecución genera el compilador.\nLos niveles más altos agregan más comprobaciones a costa del tiempo de compilación y un archivo de salida más grande.\nElige entre Desactivado, Validación en tiempo de ejecución, Depuración completa o Depuración máxima."
+es = "Establece el nivel de depuración, controlando cuánta información de depuración y comprobación en tiempo de ejecución genera el compiler.\nLos niveles más altos agregan más comprobaciones a costa del tiempo de compilación y un archivo de salida más grande.\nElige entre Desactivado, Validación en tiempo de ejecución, Depuración completa o Depuración máxima."
 
 [button.info.action.settings.option.optimization]
 id = "Mengatur seberapa agresif compiler menyederhanakan bytecode.\nOptimasi yang lebih tinggi menghasilkan .amx yang lebih kecil dan lebih cepat, tetapi menyulitkan penelusuran debug.\nPilih antara Nonaktif, Seimbang, atau Agresif."
 en = "Sets how aggressively the compiler simplifies the bytecode.\nHigher optimization levels yield a smaller and faster .amx, but make debugging traces harder to follow.\nChoose from Disabled, Balanced, or Aggressive."
 tl = "Nagtatakda kung gaano kalakas ang pagpapasimple ng compiler sa bytecode.\nMas mataas na antas ng optimization, mas maliit at mas mabilis ang .amx, pero mas mahirap sundan ang debugging trace.\nPumili sa Nonaktif, Balanse, o Masyadong Malakas."
 ru = "Ustanavlivaet, naskolko agressivno kompilyator uproshchaet baytkod.\nBolee vysokie urovni optimizatsii dayut menshiy i bystryy .amx, no zatrudnyayut sledovanie trassirovke otladki.\nVyberite iz Otklyucheno, Sbalansirovano ili Agressivno."
-es = "Establece cuán agresivamente el compilador simplifica el bytecode.\nLos niveles de optimización más altos producen un .amx más chico y más rápido, pero hacen más difícil seguir una traza de depuración.\nElige entre Desactivado, Equilibrado o Agresivo."
+es = "Establece cuán agresivamente el compiler simplifica el bytecode.\nLos niveles de optimización más altos producen un .amx más chico y más rápido, pero hacen más difícil seguir una traza de depuración.\nElige entre Desactivado, Equilibrado o Agresivo."
 
 
 [button.info.action.settings.option.ignorecase]
@@ -271,14 +271,14 @@ id = "Menambahkan penjelasan yang mudah dipahami di samping peringatan, pesan er
 en = "Adds human-readable explanations next to warnings, errors, and fatal messages from the compiler log.\nExplanations help understand the cause of errors and how to fix them.\nEnable it to get extra guidance while compiling."
 tl = "Nagdagdag ng paliwanag sa simpleng salita sa tabi ng bawat warning, error, at fatal na mensahe mula sa compiler log.\nAng paliwanag ay tumutulong na maintindihan ang sanhi ng error at paano ito itayo.\nI-activate ito para makakuha ng dagdag na gabay habang nag-e-ecompile."
 ru = "Dobavlyaet ponyatnye poyasneniya ryadom s preduprezhdeniyami, oshibkami i fatalnymi soobshcheniyami iz zhurnala kompilyatora.\nPoyasneniya pomogayut ponyat prichinu oshibok i kak ikh ispravit.\nVklyuchite dlya polucheniya dopolnitelnykh podskazok pri kompilyatsii."
-es = "Agrega explicaciones legibles junto a advertencias, errores y mensajes fatales del registro del compilador.\nLas explicaciones ayudan a entender la causa de los errores y cómo corregirlos.\nActívalo para obtener orientación adicional mientras compilas."
+es = "Agrega explicaciones legibles junto a advertencias, errores y mensajes fatales del registro del compiler.\nLas explicaciones ayudan a entender la causa de los errores y cómo corregirlos.\nActívalo para obtener orientación adicional mientras compilas."
 
 [button.info.action.settings.option.customflags]
 id = "Mengatur parameter compiler tambahan yang dipisahkan dengan spasi.\nFlag yang ditulis akan diteruskan langsung ke pawncc saat kompilasi.\nGunakan untuk opsi compiler yang tidak tersedia di menu pengaturan standar."
 en = "Sets additional compiler parameters separated by spaces.\nFlags written here are passed straight through to pawncc during compilation.\nUse it for compiler options not available in the standard settings menu."
 tl = "Nagtatakda ng karagdagang parameter ng compiler na hiwalayin ng space.\nAng mga flag na nakasulat ay direktang ipinapasa sa pawncc habang nag-e-ecompile.\nGamitin ito para sa mga opsi ng compiler na hindi available sa standard na menu ng setting."
 ru = "Ustanavlivaet dopolnitelnye parametry kompilyatora, razdelennye probelami.\nFlagi, zapisannye zdes, peredayutsya napryamuyu v pawncc vo vremya kompilyatsii.\nIspolzuyte dlya optsiy kompilyatora, nedostupnykh v standartnom menyu nastroek."
-es = "Establece parámetros adicionales del compilador separados por espacios.\nLas banderas escritas aquí se pasan directamente a pawncc durante la compilación.\nÚsalo para opciones del compilador no disponibles en el menú de configuración estándar."
+es = "Establece parámetros adicionales del compiler separados por espacios.\nLas banderas escritas aquí se pasan directamente a pawncc durante la compilación.\nÚsalo para opciones del compiler no disponibles en el menú de configuración estándar."
 
 [button.info.action.settings.update]
 id = "Memeriksa pembaruan aplikasi di GitHub dan mengunduh paket terbaru.\nSetelah ZIP diekstrak, pemasangan dilakukan melalui dialog sistem Android.\nAplikasi lama tidak dihapus secara otomatis."
@@ -292,7 +292,7 @@ id = "Mengelola daftar folder yang ditelusuri compiler saat menyelesaikan #inclu
 en = "Manages the list of folders the compiler searches when resolving #include.\nAdd, change, or remove include folders so the compiler can find header files.\nPaths that no longer exist are pruned automatically on app start."
 tl = "Nangangasiwa ng listahan ng folder na hinahanap ng compiler kapag nire-resolve ang #include.\nMagdagdag, baguhin, o tanggalin ang mga include folder para makahanap ng header files ng compiler.\nAng mga path na wala na ay awtomatikong tinatanggal kapag binuksan ang app."
 ru = "Upravlyaet spiskom papok, kotorye kompilyator prosmatrivaet pri razreshenii #include.\nDobavlyayte, menyayte ili udalyayte papki include, chtoby kompilyator mog nayti zagolovochnye fayly.\nNesushchestvuyushchie puti avtomaticheski udalyayutsya pri zapuske prilozheniya."
-es = "Gestiona la lista de carpetas que el compilador busca al resolver los #include.\nAgrega, cambia o elimina carpetas de inclusión para que el compilador pueda encontrar archivos de encabezado.\nLas rutas que ya no existen se eliminan automáticamente al iniciar la aplicación."
+es = "Gestiona la lista de carpetas que el compiler busca al resolver los #include.\nAgrega, cambia o elimina carpetas de inclusión para que el compiler pueda encontrar archivos de encabezado.\nLas rutas que ya no existen se eliminan automáticamente al iniciar la aplicación."
 [editor.jump.shadow.line]
 id = "nomor baris"
 en = "line number"
@@ -333,21 +333,21 @@ id = "Preferensi dasar yang dipakai di seluruh aplikasi: bahasa antarmuka, tema 
 en = "Core preferences applied across the whole app: interface language, colour theme, and which compiler is used to build your scripts."
 tl = "Pangunahing kagustuhan para sa buong app: wika ng interface, tema ng kulay, at kung aling compiler ang gagamitin para sa mga script mo."
 ru = "Osnovnye parametry, primenyaemye ko vsemu prilozheniyu: yazyk interfejsa, tsvetovaya tema i kompilyator, ispolzuemyj dlya sborki skriptov."
-es = "Preferencias basicas que se aplican a toda la app: idioma de la interfaz, tema de color y que compilador se usa para construir tus scripts."
+es = "Preferencias basicas que se aplican a toda la app: idioma de la interfaz, tema de color y que compiler se usa para construir tus scripts."
 
 [settings.compiler.version]
 id = "Versi Compiler"
 en = "Compiler Version"
 tl = "Bersyon ng Compiler"
 ru = "Versiya kompilyatora"
-es = "Version del compilador"
+es = "Version del compiler"
 
 [settings.compiler.version.desc]
 id = "Pilih rilis pawncc yang dipakai saat kompilasi. Berpindah versi memuat ulang pustaka compiler, jadi aplikasi perlu dimulai ulang setelah berubah."
 en = "Chooses which pawncc release performs the compilation. Switching versions reloads the compiler library, so the app has to restart once the change is applied."
 tl = "Pinipili kung aling release ng pawncc ang gagamitin sa kompilasyon. Nagre-reload ang compiler library kapag pinalitan ang bersyon, kaya dapat i-restart ang app kapag nailapat na ang pagbabago."
 ru = "Opredelyaet, kakaya versiya pawncc vypolnyaet kompilyatsiyu. Smena versii perezagruzhaet biblioteku kompilyatora, poetomu posle primeneniya izmeneniya prilozhenie nuzhno perezapustit."
-es = "Elige que version de pawncc realiza la compilacion. Cambiar de version recarga la libreria del compilador, asi que la app tiene que reiniciarse una vez aplicado el cambio."
+es = "Elige que version de pawncc realiza la compilacion. Cambiar de version recarga la libreria del compiler, asi que la app tiene que reiniciarse una vez aplicado el cambio."
 
 [settings.compiler.version.3107.label]
 id = "Pawn 3.10.7"
@@ -382,7 +382,7 @@ id = "Saat dipaksa, versi yang dipilih di atas selalu dipakai. Saat otomatis, co
 en = "When forced, the version picked above is always used. When automatic, a compiler sitting next to the file you are editing is preferred whenever its version matches."
 tl = "Kapag forced, laging ginagamit ang bersyong napili sa itaas. Kapag automatic, mas pinipili ang compiler na katabi ng file na ine-edit mo kung tugma ang bersyon nito."
 ru = "Pri prinuditelnom rezhime vsegda ispolzuetsya versiya, vybrannaya vyshe. V avtomaticheskom rezhime predpochtenie otdayotsya kompilyatoru ryadom s redaktiruemym fajlom, esli ego versiya podkhodit."
-es = "Cuando es forzado, siempre se usa la version elegida arriba. Cuando es automatico, se prefiere el compilador que esta junto al archivo que estas editando siempre que su version coincida."
+es = "Cuando es forzado, siempre se usa la version elegida arriba. Cuando es automatico, se prefiere el compiler que esta junto al archivo que estas editando siempre que su version coincida."
 
 [settings.language]
 id = "Bahasa"
@@ -396,7 +396,7 @@ id = "Bahasa untuk semua teks antarmuka, termasuk pesan compiler dan uraian peng
 en = "Language used for every piece of interface text, including compiler messages and settings descriptions."
 tl = "Wikang gagamitin sa lahat ng teksto ng interface, kasama ang mga mensahe ng compiler at paglalarawan ng setting."
 ru = "Yazyk dlya vsego teksta interfeysa, vklyuchaya soobshcheniya kompilyatora i opisaniya nastroek."
-es = "Idioma utilizado para todos los textos de la interfaz, incluidos los mensajes del compilador y las descripciones de la configuración."
+es = "Idioma utilizado para todos los textos de la interfaz, incluidos los mensajes del compiler y las descripciones de la configuración."
 
 [button.info.action.workspace.expand]
 id = "Memperluas panel workspace agar menampilkan seluruh layar, atau mengecilkannya kembali ke ukuran floating.\nSaat diperluas, panel workspace menutupi layar utama untuk memudahkan menjelajahi file dan folder.\nKembalikan ke ukuran normal untuk kembali melihat antarmuka utama sambil tetap membuka panel."
@@ -405,7 +405,7 @@ tl = "Nalalaking ang workspace panel sa buong screen, o pababaginya muli sa floa
 ru = "Razvorachivaet panel workspace na ves ekran, ili vozvrashchaet eyo k plavayushchemu razmeru.\nKogda razvernuta, panel workspace pokryvaet glavnyy ekran, chtoby oblegchit prosmotr faylov i papok.\nVernites k obychnomu razmeru, chtoby snova uvidet glavnyy interfeys, ostaviv panel otkrytoy."
 es = "Expande el panel del workspace a pantalla completa, o lo encoge de vuelta al tamaño flotante.\nCuando está expandido, el panel del workspace cubre la pantalla principal para facilitar la navegación por archivos y carpetas.\nVuelve al tamaño normal para ver la interfaz principal nuevamente manteniendo el panel abierto."
 ru = "Yazyk dlya vsego teksta interfejsa, vklyuchaya soobshcheniya kompilyatora i opisaniya nastroek."
-es = "Idioma que se usa para todo el texto de la interfaz, incluidos los mensajes del compilador y las descripciones de la configuracion."
+es = "Idioma que se usa para todo el texto de la interfaz, incluidos los mensajes del compiler y las descripciones de la configuracion."
 
 [settings.language.option.id.label]
 
@@ -601,7 +601,7 @@ id = "Opsi Compiler"
 en = "Compiler Options"
 tl = "Mga Opsyon ng Compiler"
 ru = "Parametry kompilyatora"
-es = "Opciones del compilador"
+es = "Opciones del compiler"
 
 [settings.compiler.options.desc]
 id = "Flag yang diteruskan langsung ke pawncc saat membangun skrip. Perubahan di sini berlaku pada kompilasi berikutnya."
@@ -650,7 +650,7 @@ id = "Menentukan berapa banyak informasi debug dan pemeriksaan runtime yang diba
 en = "Controls how much debug information and runtime checking the compiler generates. Higher levels add more checks at the cost of build time and a larger output file."
 tl = "Tinutukoy kung gaano karaming debug information at runtime checking ang gagawin ng compiler. Mas mataas na antas, mas maraming check, pero mas matagal ang build at mas malaki ang output."
 ru = "Opredelyaet, skolko otladochnoj informatsii i proverok vo vremya vypolneniya generiruet kompilyator. Bolee vysokie urovni dobavlyayut proverki tsenoj vremeni sborki i razmera vykhodnogo fajla."
-es = "Define cuanta informacion de depuracion y comprobacion en tiempo de ejecucion genera el compilador. Los niveles mas altos agregan comprobaciones a costa de tiempo de compilacion y un archivo de salida mas grande."
+es = "Define cuanta informacion de depuracion y comprobacion en tiempo de ejecucion genera el compiler. Los niveles mas altos agregan comprobaciones a costa de tiempo de compilacion y un archivo de salida mas grande."
 
 [settings.option.debug.level.0.label]
 id = "Nonaktif (-d0)"
@@ -720,7 +720,7 @@ id = "Menentukan seberapa agresif compiler menyederhanakan bytecode. Optimasi le
 en = "Determines how aggressively the compiler simplifies the bytecode. Higher levels yield a smaller and faster .amx, but make debugging traces harder to follow."
 tl = "Tinutukoy kung gaano kalakas ang pagpapasimple ng compiler sa bytecode. Mas mataas na antas, mas maliit at mas mabilis ang .amx, pero mas mahirap sundan ang debugging trace."
 ru = "Opredelyaet, naskolko agressivno kompilyator uproshchaet bajtkod. Bolee vysokie urovni dayut menshij i bystryj .amx, no zatrudnyayut razbor otladochnykh trass."
-es = "Define que tan agresivamente el compilador simplifica el bytecode. Los niveles mas altos producen un .amx mas chico y mas rapido, pero hacen mas dificil seguir una traza de depuracion."
+es = "Define que tan agresivamente el compiler simplifica el bytecode. Los niveles mas altos producen un .amx mas chico y mas rapido, pero hacen mas dificil seguir una traza de depuracion."
 
 [settings.option.optimization.level.0.label]
 id = "Nonaktif (-O0)"
@@ -797,7 +797,7 @@ id = "Tambahkan penjelasan yang mudah dipahami di samping peringatan, pesan erro
 en = "Add human-readable explanations next to warnings, errors, and fatal messages extracted from the compiler log."
 tl = "Magdag ng paliwanag sa simpleng salita sa tabi ng bawat warning, error, at fatal na mensahe mula sa compiler log."
 ru = "Dobavlyaet ponyatnye poyasneniya ryadom s preduprezhdeniyami, oshibkami i fatalnymi soobshcheniyami, izvlechyonnymi iz zhurnala kompilyatora."
-es = "Agrega explicaciones legibles junto a las advertencias, errores y mensajes fatales extraidos del log del compilador."
+es = "Agrega explicaciones legibles junto a las advertencias, errores y mensajes fatales extraidos del log del compiler."
 
 [settings.option.customflags]
 id = "Flag Kustom"
@@ -811,7 +811,7 @@ id = "Parameter compiler tambahan, dipisahkan spasi"
 en = "Extra compiler parameters, space separated"
 tl = "Karagdagang parameter ng compiler, paghiwalayin ng space"
 ru = "Dopolnitelnye parametry kompilyatora, razdelyonnye probelami"
-es = "Parametros adicionales del compilador, separados por espacios"
+es = "Parametros adicionales del compiler, separados por espacios"
 
 [settings.include.paths]
 id = "Path Include"
@@ -825,7 +825,7 @@ id = "Daftar folder yang ditelusuri compiler saat menyelesaikan #include. Path y
 en = "Folders the compiler searches when resolving #include. Paths that no longer exist are pruned automatically on app start."
 tl = "Mga folder na hinahanap ng compiler kapag nire-resolve ang #include. Awtomatikong tinatanggal ang path na wala na kapag binuksan ang app."
 ru = "Papki, kotorye kompilyator prosmatrivaet pri razreshenii #include. Nesushchestvuyushchie puti avtomaticheski udalyayutsya pri zapuske prilozheniya."
-es = "Carpetas que el compilador revisa al resolver los #include. Las rutas que ya no existen se eliminan solas al iniciar la app."
+es = "Carpetas que el compiler revisa al resolver los #include. Las rutas que ya no existen se eliminan solas al iniciar la app."
 
 [settings.updates]
 id = "Pembaruan"
@@ -1413,7 +1413,7 @@ id = "Kembali ke pemilihan berkas dan layar compiler."
 en = "Return to the file selection and compiler screen."
 tl = "Bumalik sa screen ng pagpili ng file at compiler."
 ru = "Vernutsya k vyboru fajla i ekranu kompilyatora."
-es = "Vuelve a la seleccion de archivos y a la pantalla del compilador."
+es = "Vuelve a la seleccion de archivos y a la pantalla del compiler."
 
 [editor.about.undo.title]
 id = "Urungkan"
@@ -1826,7 +1826,7 @@ id = "Versi compiler"
 en = "Compiler version"
 tl = "Bersyon ng compiler"
 ru = "Versiya kompilyatora"
-es = "Version del compilador"
+es = "Version del compiler"
 
 [main.promo.compiler.desc]
 id = "Bangun dengan Pawn 3.10.7 atau 3.10.11, dan atur apakah pawncc di samping skripmu lebih diutamakan daripada yang bawaan."
@@ -1840,7 +1840,7 @@ id = "Opsi compiler"
 en = "Compiler options"
 tl = "Mga opsyon ng compiler"
 ru = "Parametry kompilyatora"
-es = "Opciones del compilador"
+es = "Opciones del compiler"
 
 [main.promo.options.desc]
 id = "Tingkat debug, optimasi, titik koma dan tanda kurung wajib, plus flag pawncc tambahan lain yang kamu butuhkan."
@@ -1861,7 +1861,7 @@ id = "Arahkan compiler ke folder include proyekmu; pawno/include dan gamemodes d
 en = "Point the compiler at your project's include folder; pawno/include and gamemodes are found automatically."
 tl = "Ituro sa compiler ang include folder ng project mo; awtomatikong hinahanap ang pawno/include at gamemodes."
 ru = "Ukazhite kompilyatoru papku include vashego proekta; pawno/include i gamemodes nakhodyatsya avtomaticheski."
-es = "Apunta el compilador a la carpeta de includes de tu proyecto; pawno/include y gamemodes se detectan automaticamente."
+es = "Apunta el compiler a la carpeta de includes de tu proyecto; pawno/include y gamemodes se detectan automaticamente."
 
 [main.promo.ignorecase.title]
 id = "Sistem berkas"
@@ -1959,7 +1959,7 @@ id = "Buka kembali PawnMC agar perubahan versi compiler diterapkan dari awal."
 en = "Reopen PawnMC so a compiler-version change is applied from scratch."
 tl = "Buksan muli ang PawnMC para mailapat mula sa umpisa ang pagbabago ng bersyon ng compiler."
 ru = "Zanovo otkrojte PawnMC, chtoby izmenenie versii kompilyatora primenilos s nulya."
-es = "Reabre PawnMC para que el cambio de version del compilador se aplique desde cero."
+es = "Reabre PawnMC para que el cambio de version del compiler se aplique desde cero."
 
 [main.promo.storage.title]
 id = "Lokasi workspace"
@@ -1986,7 +1986,7 @@ id = "Mengalihkan seluruh teks aplikasi ke bahasa Inggris.\nPilih ini bila ingin
 en = "Switches every piece of app text to English.\nPick it when you want compiler terms left in their original wording.\nError explanations also switch to English once chosen."
 tl = "Inililipat sa English ang lahat ng teksto ng app.\nPiliin ito kung gusto mong manatili sa orihinal na salita ang mga compiler term.\nMagiging English din ang paliwanag ng error pagkatapos piliin."
 ru = "Pereklyuchaet ves tekst prilozheniya na angliyskiy.\nVyberite eto, esli terminy kompilyatora nuzhny v iskhodnom vide.\nPoyasneniya oshibok tozhe pereydut na angliyskiy."
-es = "Cambia todo el texto de la aplicación a inglés.\nElegilo si preferís los términos del compilador en su forma original.\nLas explicaciones de errores también pasan a inglés."
+es = "Cambia todo el texto de la aplicación a inglés.\nElegilo si preferís los términos del compiler en su forma original.\nLas explicaciones de errores también pasan a inglés."
 [button.info.action.settings.language.option.es]
 id = "Mengalihkan seluruh teks aplikasi ke bahasa Spanyol (varian Argentina).\nBerguna bila ingin membaca penjelasan error dalam bahasa Spanyol.\nNama bahasa lain di dialog tidak ikut diterjemahkan."
 en = "Switches every piece of app text to Spanish (Argentine variant).\nUseful when you prefer reading error explanations in Spanish.\nThe other language names in the dialog stay untranslated."
@@ -2004,7 +2004,7 @@ id = "Mengalihkan seluruh teks aplikasi ke bahasa Tagalog/Filipino.\nBerguna unt
 en = "Switches every piece of app text to Tagalog/Filipino.\nHelpful for readers who are more comfortable in Tagalog.\nThe compiler explanations in the log use this language too."
 tl = "Inililipat sa Tagalog/Filipino ang lahat ng teksto ng app.\nNakakatulong sa mga mas komportableng magbasa sa Tagalog.\nGamit din ang wikang ito sa paliwanag ng compiler sa log."
 ru = "Pereklyuchaet ves tekst prilozheniya na tagalskiy/filipino.\nPolezno tem, komu udobnee chitat na tagalskom.\nPoyasneniya kompilyatora v zhurnale tozhe ispolzuyut etot yazyk."
-es = "Cambia todo el texto de la aplicación a tagalo/filipino.\nÚtil para quien lee más cómodo en tagalo.\nLas explicaciones del compilador en el registro también usan este idioma."
+es = "Cambia todo el texto de la aplicación a tagalo/filipino.\nÚtil para quien lee más cómodo en tagalo.\nLas explicaciones del compiler en el registro también usan este idioma."
 [button.info.action.settings.theme.option.system]
 id = "Mengikuti tema terang/gelap dari pengaturan Android.\nTema aplikasi berubah otomatis saat sistem berganti mode malam.\nLatar editor yang belum diatur custom ikut mengikuti tema ini."
 en = "Follows the light/dark setting of Android itself.\nThe app switches automatically when the system toggles night mode.\nAn editor background without a custom colour follows this theme too."
@@ -2064,7 +2064,7 @@ id = "Menghapus folder ini dari daftar path include.\nCompiler tidak lagi mencar
 en = "Removes this folder from the include path list.\nThe compiler stops searching that folder for #include entries.\nThe change applies to the next compilation, not to an existing output."
 tl = "Tinatanggal ang folder na ito sa listahan ng include path.\nHindi na hinahanapan ng compiler ng #include ang folder na iyon.\nNaa-apply ang pagbabago sa susunod na kompilasyon, hindi sa dating output."
 ru = "Udlyaet etu papku iz spiska include-path.\nKompilyator bolshe ne ishchet #include v etoy papke.\nIzmenenie primenyaetsya k sleduyushchey kompilyatsii, a ne k uzhe gotovomu vyvodu."
-es = "Quita esta carpeta de la lista de rutas de inclusión.\nEl compilador deja de buscar #include en esa carpeta.\nEl cambio aplica a la próxima compilación, no a una salida ya generada."
+es = "Quita esta carpeta de la lista de rutas de inclusión.\nEl compiler deja de buscar #include en esa carpeta.\nEl cambio aplica a la próxima compilación, no a una salida ya generada."
 [button.info.action.settings.include.add]
 id = "Menambahkan folder baru ke daftar path include.\nFolder yang dipilih langsung dipakai saat compiler menyelesaikan #include.\nFolder yang sudah ada tidak ditambahkan dua kali."
 en = "Adds a new folder to the include path list.\nThe chosen folder is used right away when the compiler resolves #include.\nA folder that is already listed is not added twice."
@@ -2100,19 +2100,19 @@ id = "Menghapus folder ini dari daftar path include.\nCompiler tidak lagi mencar
 en = "Removes this folder from the include path list.\nThe compiler stops searching that folder for #include entries.\nThe change applies to the next compilation, not to an existing output."
 tl = "Tinatanggal ang folder na ito sa listahan ng include path.\nHindi na hinahanapan ng compiler ng #include ang folder na iyon.\nNaa-apply ang pagbabago sa susunod na kompilasyon, hindi sa dating output."
 ru = "Udlyaet etu papku iz spiska include-path.\nKompilyator bolshe ne ishchet #include v etoy papke.\nIzmenenie primenyaetsya k sleduyushchey kompilyatsii, a ne k uzhe gotovomu vyvodu."
-es = "Quita esta carpeta de la lista de rutas de inclusión.\nEl compilador deja de buscar #include en esa carpeta.\nEl cambio aplica a la próxima compilación, no a una salida ya generada."
+es = "Quita esta carpeta de la lista de rutas de inclusión.\nEl compiler deja de buscar #include en esa carpeta.\nEl cambio aplica a la próxima compilación, no a una salida ya generada."
 [button.info.action.settings.remove_include.path]
 id = "Menghapus folder ini dari daftar path include.\nCompiler tidak lagi mencari #include di folder yang dihapus.\nPerubahan berlaku pada kompilasi berikutnya, bukan pada hasil yang sudah jadi."
 en = "Removes this folder from the include path list.\nThe compiler stops searching that folder for #include entries.\nThe change applies to the next compilation, not to an existing output."
 tl = "Tinatanggal ang folder na ito sa listahan ng include path.\nHindi na hinahanapan ng compiler ng #include ang folder na iyon.\nNaa-apply ang pagbabago sa susunod na kompilasyon, hindi sa dating output."
 ru = "Udlyaet etu papku iz spiska include-path.\nKompilyator bolshe ne ishchet #include v etoy papke.\nIzmenenie primenyaetsya k sleduyushchey kompilyatsii, a ne k uzhe gotovomu vyvodu."
-es = "Quita esta carpeta de la lista de rutas de inclusión.\nEl compilador deja de buscar #include en esa carpeta.\nEl cambio aplica a la próxima compilación, no a una salida ya generada."
+es = "Quita esta carpeta de la lista de rutas de inclusión.\nEl compiler deja de buscar #include en esa carpeta.\nEl cambio aplica a la próxima compilación, no a una salida ya generada."
 [button.info.action.settings.include.remove.path]
 id = "Menghapus folder ini dari daftar path include.\nCompiler tidak lagi mencari #include di folder yang dihapus.\nPerubahan berlaku pada kompilasi berikutnya, bukan pada hasil yang sudah jadi."
 en = "Removes this folder from the include path list.\nThe compiler stops searching that folder for #include entries.\nThe change applies to the next compilation, not to an existing output."
 tl = "Tinatanggal ang folder na ito sa listahan ng include path.\nHindi na hinahanapan ng compiler ng #include ang folder na iyon.\nNaa-apply ang pagbabago sa susunod na kompilasyon, hindi sa dating output."
 ru = "Udlyaet etu papku iz spiska include-path.\nKompilyator bolshe ne ishchet #include v etoy papke.\nIzmenenie primenyaetsya k sleduyushchey kompilyatsii, a ne k uzhe gotovomu vyvodu."
-es = "Quita esta carpeta de la lista de rutas de inclusión.\nEl compilador deja de buscar #include en esa carpeta.\nEl cambio aplica a la próxima compilación, no a una salida ya generada."
+es = "Quita esta carpeta de la lista de rutas de inclusión.\nEl compiler deja de buscar #include en esa carpeta.\nEl cambio aplica a la próxima compilación, no a una salida ya generada."
 [button.info.action.settings.include.note]
 id = "Penjelasan singkat soal path include di PawnMC terbaru.\nSejak versi 1.5.3, 'pawno/include' dan 'gamemodes' ditambahkan otomatis saat kamu memilih file.\nEkstensi file (.pwn, .inc) yang ikut tertulis otomatis dibuang dari path."
 en = "A short note about include paths in recent PawnMC builds.\nSince 1.5.3, 'pawno/include' and 'gamemodes' are added automatically when you pick a file.\nA file extension typed into a path (.pwn, .inc) is stripped automatically."
@@ -2136,7 +2136,7 @@ id = "Menjelaskan kapan perlu memakai Restart Application.\nRestart dibutuhkan s
 en = "Explains when Restart Application is needed.\nA restart is required after changing the compiler version or mode so the new library loads.\nA running compile is cancelled on restart."
 tl = "Ipinaliliwanag kung kailan kailangan ang Restart Application.\nKailangan ng restart pagkatapos palitan ang bersyon o mode ng compiler para ma-load ang bagong library.\nKinakansela ang kasalukuyang kompilasyon kapag nag-restart."
 ru = "Obyasnyaet, kogda nuzhen Restart Application.\nPerezapusk neobkhodim posle smeny versii ili rezhima kompilyatora, chtoby zagruzit novuyu biblioteku.\nTekushchaya kompilyatsiya otmenyaetsya pri perezapuske."
-es = "Explica cuándo hace falta Restart Application.\nSe necesita reiniciar tras cambiar la versión o el modo del compilador para cargar la biblioteca nueva.\nLa compilación en curso se cancela al reiniciar."
+es = "Explica cuándo hace falta Restart Application.\nSe necesita reiniciar tras cambiar la versión o el modo del compiler para cargar la biblioteca nueva.\nLa compilación en curso se cancela al reiniciar."
 [button.info.action.settings.include.paths.notice.title]
 id = "Catatan penting soal pengelolaan path include di PawnMC.\nSejak v1.5.3 jalur 'pawno/include' dan 'gamemodes' diisi otomatis dari file yang kamu pilih.\nKarena itu daftar path manual biasanya cukup untuk folder tambahan saja."
 en = "An important note about include path handling in PawnMC.\nSince v1.5.3, 'pawno/include' and 'gamemodes' are filled in automatically from the file you pick.\nThat is why the manual list usually only needs extra folders."
@@ -2148,13 +2148,13 @@ id = "Menandakan belum ada path include manual yang tersimpan.\nKompiler tetap b
 en = "Shows that no manual include path is stored yet.\nThe compiler still finds 'pawno/include' automatically when that folder sits next to the file.\nAdd folders here only for locations outside that structure."
 tl = "Ipinapakita na wala pang naka-store na manual include path.\nNahanap pa rin ng compiler ang 'pawno/include' awtomatiko kung katabi iyon ng file.\nMagdagdag dito para lang sa mga folder sa labas ng istrukturang iyon."
 ru = "Pokazyvaet, chto ruchnykh include-path poka net.\nKompilyator vse ravno naidet 'pawno/include' avtomaticheski, esli papka ryadom s faylom.\nDobavlyayte zdes tolko papki za predelami etoy struktury."
-es = "Indica que todavía no hay rutas de inclusión manuales.\nEl compilador igual encuentra 'pawno/include' solo cuando esa carpeta está junto al archivo.\nAgregá aquí solo carpetas fuera de esa estructura."
+es = "Indica que todavía no hay rutas de inclusión manuales.\nEl compiler igual encuentra 'pawno/include' solo cuando esa carpeta está junto al archivo.\nAgregá aquí solo carpetas fuera de esa estructura."
 [button.info.action.settings.include.extension.stripped]
 id = "Memberi tahu bahwa ekstensi file dibuang dari path yang baru ditambahkan.\nEkstensi .pwn, .pawn, .p, dan .inc memang tidak dipakai karena include berisi folder.\nPath yang tersimpan sudah dibersihkan dan siap dipakai compiler."
 en = "Tells you that a file extension was stripped from the path you added.\nExtensions like .pwn, .pawn, .p, and .inc are not used because include paths are folders.\nThe stored path is already cleaned and ready for the compiler."
 tl = "Ipinaaalam na tinanggal ang file extension sa path na idinagdag mo.\nHindi ginagamit ang .pwn, .pawn, .p, at .inc dahil folder ang include path.\nMalinis na ang naka-store na path at handa na sa compiler."
 ru = "Soobshchaet, chto rasshirenie fayla ubrano iz dobavlennogo puti.\nRasshireniya .pwn, .pawn, .p i .inc ne nuzhny: include-path eto papka.\nSokhranennyy put uzhe ochishchen i gotov dlya kompilyatora."
-es = "Avisa que se quitó la extensión de archivo de la ruta agregada.\nExtensiones como .pwn, .pawn, .p y .inc no se usan porque la ruta es una carpeta.\nLa ruta guardada ya está limpia y lista para el compilador."
+es = "Avisa que se quitó la extensión de archivo de la ruta agregada.\nExtensiones como .pwn, .pawn, .p y .inc no se usan porque la ruta es una carpeta.\nLa ruta guardada ya está limpia y lista para el compiler."
 [button.info.action.settings.about.github]
 id = "Membuka repositori GitHub PawnMC di browser.\nDari sana kamu bisa melihat riwayat rilis, melaporkan bug, atau mengunduh kode sumber.\nHalaman ini dibuka di aplikasi browser, bukan di dalam PawnMC."
 en = "Opens the PawnMC GitHub repository in the browser.\nFrom there you can read the release history, report a bug, or download the source.\nThe page opens in the browser app, not inside PawnMC."
@@ -2166,4 +2166,4 @@ id = "Menutup lalu membuka ulang PawnMC dari awal.\nDipakai setelah mengganti ve
 en = "Closes and reopens PawnMC from scratch.\nUse it after changing the compiler version or mode so the new library is really loaded.\nA running compile is cancelled, so save any open editor file first."
 tl = "Isinasara at muli binubuksan ang PawnMC mula sa umpisa.\nGamitin pagkatapos palitan ang bersyon o mode ng compiler para tunay na ma-load ang bagong library.\nKinakansela ang kasalukuyang kompilyasyon, kaya i-save muna ang bukas na file sa editor."
 ru = "Zakryvaet i zanovo otkryvaet PawnMC s nulya.\nIspolzujte posle smeny versii ili rezhima kompilyatora, chtoby novaya biblioteka tochno zagruzilas.\nTekushchaya kompilyatsiya otmenyaetsya, poetomu snachala sokhranite otkrytyy fayl."
-es = "Cierra y vuelve a abrir PawnMC desde cero.\nÚsalo después de cambiar la versión o el modo del compilador para que la biblioteca nueva se cargue de verdad.\nLa compilación en curso se cancela, así que guardá primero el archivo abierto."
+es = "Cierra y vuelve a abrir PawnMC desde cero.\nÚsalo después de cambiar la versión o el modo del compiler para que la biblioteca nueva se cargue de verdad.\nLa compilación en curso se cancela, así que guardá primero el archivo abierto."
