@@ -395,6 +395,8 @@ es = "Idioma"
 id = "Bahasa untuk semua teks antarmuka, termasuk pesan compiler dan uraian pengaturan."
 en = "Language used for every piece of interface text, including compiler messages and settings descriptions."
 tl = "Wikang gagamitin sa lahat ng teksto ng interface, kasama ang mga mensahe ng compiler at paglalarawan ng setting."
+ru = "Yazyk dlya vsego teksta interfeysa, vklyuchaya soobshcheniya kompilyatora i opisaniya nastroek."
+es = "Idioma utilizado para todos los textos de la interfaz, incluidos los mensajes del compilador y las descripciones de la configuración."
 
 [button.info.action.workspace.expand]
 id = "Memperluas panel workspace agar menampilkan seluruh layar, atau mengecilkannya kembali ke ukuran floating.\nSaat diperluas, panel workspace menutupi layar utama untuk memudahkan menjelajahi file dan folder.\nKembalikan ke ukuran normal untuk kembali melihat antarmuka utama sambil tetap membuka panel."
