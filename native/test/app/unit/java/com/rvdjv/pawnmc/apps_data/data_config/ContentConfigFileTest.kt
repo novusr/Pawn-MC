@@ -60,16 +60,16 @@ class ContentConfigFileTest {
         val documents = temporaryFolder.newFolder("documents")
         val context = TestContextWithPublicDocs(temporaryFolder.newFolder("files"), documents)
         val pawnRoot = File(documents, AppStorage.PUBLIC_DIR_NAME).apply { mkdirs() }
-        File(pawnRoot, "_PAWN_MC_v1.4.0_").writeText("old")
-        File(pawnRoot, "_PAWN_MC_v1.5.1_").writeText("old")
-        File(pawnRoot, "_PAWN_MC_old_marker").writeText("old")
+        File(pawnRoot, "_v1.4.0_").writeText("old")
+        File(pawnRoot, "_v1.5.1_").writeText("old")
+        File(pawnRoot, "_old_marker_").writeText("old")
         File(pawnRoot, "keep-this-file.txt").writeText("user data")
 
         val marker = AppStorage.recordPublicVersion(context, "1.5.3-nougat")
         AppStorage.recordPublicVersion(context, "1.5.3")
         AppStorage.recordPublicVersion(context, "1.5.3")
 
-        assertEquals(listOf("_PAWN_MC_v1.5.3_"), marker?.readLines())
+        assertEquals(listOf("_v1.5.3_"), marker?.readLines())
         assertEquals("_PAWN_MC_VERSION_", marker?.name)
         assertEquals(
             listOf("_PAWN_MC_VERSION_", "keep-this-file.txt"),
