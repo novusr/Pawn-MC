@@ -62,7 +62,7 @@ class AppLocalizationTest {
             local_id = "Versi Compiler"
             local_en = "Compiler Version"
             local_tl = "Bersyon ng Compiler"
-            local_ru = "Ð’ÐµÑ€ÑÐ¸Ñ ÐºÐ¾Ð¼Ð¿Ð¸Ð»ÑÑ‚Ð¾Ñ€Ð°"
+            local_ru = "Versiya kompilyatora"
             local_es = "Version del compilador"
             """.trimIndent()
         )
