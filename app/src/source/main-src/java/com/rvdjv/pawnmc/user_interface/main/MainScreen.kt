@@ -601,6 +601,32 @@ fun MainScreen(
     LaunchedEffect(viewModel.isCompiling) {
         if (viewModel.isCompiling) showCompilingNotice = true
     }
+    // Compile result toast: fire once when a run finishes (compiling stops with an exit code).
+    var compileResultShown by remember { mutableStateOf(false) }
+    LaunchedEffect(viewModel.isCompiling) {
+        if (viewModel.isCompiling) compileResultShown = false
+    }
+    LaunchedEffect(viewModel.isCompiling, viewModel.lastExitCode) {
+        if (!viewModel.isCompiling && viewModel.lastExitCode != null && !compileResultShown) {
+            compileResultShown = true
+            val code = viewModel.lastExitCode
+            if (code == 0) {
+                Toast.makeText(
+                    context,
+                    "Compilation successful — .amx generated",
+                    Toast.LENGTH_SHORT
+                ).show()
+            } else {
+                Toast.makeText(
+                    context,
+                    "Compilation failed — check the output panel",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+    }
+
+
 
 
 
@@ -665,6 +691,7 @@ fun MainScreen(
                 SmallFloatingActionButton(
                     onClick = buttonInfoAction("main.cancel_compile", "Cancel compilation") {
                         viewModel.cancelCompile()
+                        Toast.makeText(context, "Compilation cancelled", Toast.LENGTH_SHORT).show()
                     },
                     containerColor = if (isCompiling) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.surfaceContainerHighest,
                     contentColor = if (isCompiling) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onSurfaceVariant

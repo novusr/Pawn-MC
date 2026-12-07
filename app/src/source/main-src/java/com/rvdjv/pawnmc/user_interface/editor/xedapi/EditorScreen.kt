@@ -331,6 +331,22 @@ fun EditorScreen(
     LaunchedEffect(isCompiling) {
         if (!isCompiling) refreshExplainHints()
     }
+
+    // Compile result toast: show once when a compile that ran in this editor session finishes.
+    var editorWasCompiling by remember { mutableStateOf(isCompiling) }
+    var editorCompileResultShown by remember { mutableStateOf(false) }
+    LaunchedEffect(isCompiling) {
+        if (!isCompiling && editorWasCompiling && hasCompiled && !editorCompileResultShown) {
+            editorCompileResultShown = true
+            Toast.makeText(
+                context,
+                "Compilation finished — check output",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+        if (isCompiling) editorCompileResultShown = false
+        editorWasCompiling = isCompiling
+    }
     // Inject explainer hints whenever the active workspace document changes, so
     // include files that had errors get their [cause] comments as soon as they are
     // opened - not just the main compiled file.
