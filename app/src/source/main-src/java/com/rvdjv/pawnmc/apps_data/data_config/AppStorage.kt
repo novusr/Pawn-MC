@@ -77,7 +77,7 @@ internal object AppStorage {
             .takeIf { it.isNotBlank() && it.all { character -> character.isLetterOrDigit() || character in "._-" } }
             ?: return null
         val marker = File(root, "_PAWN_MC_VERSION_")
-        val entry = "_${version}_"
+        val entry = "_v${version}_"
         synchronized(this) {
             val markerContents = "$entry\n"
             if (!marker.isFile || marker.readText() != markerContents) {

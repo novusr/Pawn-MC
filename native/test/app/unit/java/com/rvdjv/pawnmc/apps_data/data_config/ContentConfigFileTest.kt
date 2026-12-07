@@ -59,11 +59,11 @@ class ContentConfigFileTest {
     @Test fun recordPublicVersion_keepsOnlyTheCurrentMarkerAndVersion() {
         val documents = temporaryFolder.newFolder("documents")
         val context = TestContextWithPublicDocs(temporaryFolder.newFolder("files"), documents)
-        val pawnRoot = File(documents, AppStorage.PUBLIC_DIR_NAME).apply { mkdirs() }
-        File(pawnRoot, "_v1.4.0_").writeText("old")
-        File(pawnRoot, "_v1.5.1_").writeText("old")
-        File(pawnRoot, "_old_marker_").writeText("old")
-        File(pawnRoot, "keep-this-file.txt").writeText("user data")
+        val projRoot = File(documents, AppStorage.PUBLIC_DIR_NAME).apply { mkdirs() }
+        File(projRoot, "_v1.4.0_").writeText("old")
+        File(projRoot, "_v1.5.1_").writeText("old")
+        File(projRoot, "_vold_marker_").writeText("old")
+        File(projRoot, "keep-this-file.txt").writeText("user data")
 
         val marker = AppStorage.recordPublicVersion(context, "1.5.3-nougat")
         AppStorage.recordPublicVersion(context, "1.5.3")
@@ -73,9 +73,9 @@ class ContentConfigFileTest {
         assertEquals("_PAWN_MC_VERSION_", marker?.name)
         assertEquals(
             listOf("_PAWN_MC_VERSION_", "keep-this-file.txt"),
-            pawnRoot.listFiles()?.map { it.name }?.sorted()
+            projRoot.listFiles()?.map { it.name }?.sorted()
         )
-        assertEquals("user data", File(pawnRoot, "keep-this-file.txt").readText())
+        assertEquals("user data", File(projRoot, "keep-this-file.txt").readText())
     }
 
     @Test fun recordPublicVersion_doesNotWriteWithoutPublicStorageAccess() {

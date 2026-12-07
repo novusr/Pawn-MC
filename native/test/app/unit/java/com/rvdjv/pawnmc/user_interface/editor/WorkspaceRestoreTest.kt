@@ -46,7 +46,7 @@ class WorkspaceRestoreTest {
     private lateinit var context: RestoreContext
 
     /** What the reinstall left behind in Documents/PawnMC. */
-    private lateinit var pawnRoot: File
+    private lateinit var projRoot: File
 
     @Before
     fun setUp() {
@@ -61,10 +61,10 @@ class WorkspaceRestoreTest {
         context = RestoreContext(filesDir, external, cacheDir)
         AppStorage.documentsRootOverride = { documents }
         AppStorage.publicWriteAccessOverride = { true }
-        pawnRoot = File(documents, AppStorage.PUBLIC_DIR_NAME).apply { mkdirs() }
+        projRoot = File(documents, AppStorage.PUBLIC_DIR_NAME).apply { mkdirs() }
         // The folder the bookkeeping lives in - the one that must never be opened as a
         // project folder.
-        File(pawnRoot, "workspace").apply { mkdirs() }
+        File(projRoot, "workspace").apply { mkdirs() }
     }
 
     @After
@@ -96,7 +96,7 @@ class WorkspaceRestoreTest {
         assertEquals(gamemode.absolutePath, session.openWorkspaces.single().root.absolutePath)
         assertFalse(
             "the bookkeeping folder must not be opened instead",
-            session.openWorkspaces.any { it.root.absolutePath == File(pawnRoot, "workspace").absolutePath }
+            session.openWorkspaces.any { it.root.absolutePath == File(projRoot, "workspace").absolutePath }
         )
     }
 
@@ -160,7 +160,7 @@ class WorkspaceRestoreTest {
 
     @Test
     fun `a store pointing at the bookkeeping folder opens nothing`() {
-        val bookkeeping = File(pawnRoot, "workspace")
+        val bookkeeping = File(projRoot, "workspace")
         writeStore(listOf(bookkeeping.absolutePath))
 
         val session = session()
@@ -178,7 +178,7 @@ class WorkspaceRestoreTest {
         // The grant is reported missing, so `documentsRoot()` answers null and the guard
         // used to compare against the private fallback only. The bookkeeping folder of the
         // public tree is still known by path and must be recognised.
-        val bookkeeping = File(pawnRoot, "workspace")
+        val bookkeeping = File(projRoot, "workspace")
         AppStorage.publicWriteAccessOverride = { false }
         writeStore(listOf(bookkeeping.absolutePath))
 
@@ -191,7 +191,7 @@ class WorkspaceRestoreTest {
     @Test
     fun `the bookkeeping folder is refused when opened by hand`() {
         val session = session()
-        session.openWorkspace(File(pawnRoot, "workspace"))
+        session.openWorkspace(File(projRoot, "workspace"))
 
         assertFalse(session.isWorkspaceOpen)
         assertTrue(
@@ -339,7 +339,7 @@ class WorkspaceRestoreTest {
     private fun project(relative: String): File =
         File(temporaryFolder.root, relative).apply { mkdirs() }
 
-    private fun storeFile(): File = File(File(pawnRoot, "workspace"), "workspace.json")
+    private fun storeFile(): File = File(File(projRoot, "workspace"), "workspace.json")
         .apply { parentFile?.mkdirs() }
 
     private fun writeStore(paths: List<String>) {
