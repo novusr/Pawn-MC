@@ -534,11 +534,11 @@ ru = "Ne udalos skachat zhurnal"
 es = "No se pudo descargar el log"
 
 [settings.theme]
-id = "Tema"
+id = "Theme"
 en = "Theme"
-tl = "Tema"
-ru = "Tema"
-es = "Tema"
+tl = "Theme"
+ru = "Theme"
+es = "Theme"
 
 [settings.theme.desc]
 id = "Mengatur apakah aplikasi mengikuti tema sistem, selalu terang, atau selalu gelap. Pilihan ini juga menentukan latar editor PawnMC."
@@ -1920,11 +1920,11 @@ ru = "Proverte GitHub na novyj reliz i ustanovite ego, ne vykhodya iz prilozheni
 es = "Consulta GitHub para ver si hay un lanzamiento nuevo e instálalo sin salir de la app."
 
 [main.promo.theme.title]
-id = "Tema"
+id = "Theme"
 en = "Theme"
-tl = "Tema"
-ru = "Tema"
-es = "Tema"
+tl = "Theme"
+ru = "Theme"
+es = "Theme"
 
 [main.promo.theme.desc]
 id = "Ikuti tema sistem Android, atau kunci PawnMC ke mode terang atau gelap."

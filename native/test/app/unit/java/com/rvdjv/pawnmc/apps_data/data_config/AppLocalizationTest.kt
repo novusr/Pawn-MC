@@ -40,18 +40,18 @@ class AppLocalizationTest {
             local_es = "General"
 
             [settings.theme]
-            local_id = "Tema"
+            local_id = "Theme"
             local_en = "Theme"
-            local_es = "Tema"
+            local_es = "Theme"
             """.trimIndent()
         )
 
         assertEquals("Umum", parsed["settings.general.id"])
         assertEquals("General", parsed["settings.general.en"])
         assertEquals("General", parsed["settings.general.es"])
-        assertEquals("Tema", parsed["settings.theme.id"])
+        assertEquals("Theme", parsed["settings.theme.id"])
         assertEquals("Theme", parsed["settings.theme.en"])
-        assertEquals("Tema", parsed["settings.theme.es"])
+        assertEquals("Theme", parsed["settings.theme.es"])
     }
 
     @Test
