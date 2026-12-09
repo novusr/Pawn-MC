@@ -56,10 +56,8 @@ import androidx.compose.material.icons.filled.Pinch
 
 import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.FabPosition
 import androidx.compose.material3.SmallFloatingActionButton
-import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -1504,61 +1502,23 @@ internal fun StatusChip(
     status: CompileStatus,
     modifier: Modifier = Modifier
 ) {
-    val (dotColor, containerColor, contentColor) = when (status) {
-        CompileStatus.IDLE -> Triple(
-            status_idle,
-            MaterialTheme.colorScheme.surfaceContainerHighest,
-            MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        CompileStatus.COMPILING -> Triple(
-            MaterialTheme.colorScheme.primary,
-            MaterialTheme.colorScheme.primaryContainer,
-            MaterialTheme.colorScheme.onPrimaryContainer
-        )
-        CompileStatus.SUCCESS -> Triple(
-            status_success,
-            status_success_container,
-            status_success
-        )
-        CompileStatus.ERROR -> Triple(
-            status_error,
-            status_error_container,
-            status_error
-        )
+    val dotColor = when (status) {
+        CompileStatus.IDLE -> status_idle
+        CompileStatus.COMPILING -> MaterialTheme.colorScheme.primary
+        CompileStatus.SUCCESS -> status_success
+        CompileStatus.ERROR -> status_error
     }
 
-    AssistChip(
-        onClick = {},
+    Box(
         modifier = modifier,
-        enabled = false,
-        label = {
-            AnimatedContent(targetState = status.label, label = "status_label") { label ->
-                // Font-scale guard for the DPI problem: without a maxLines cap a
-                // 1.3x font-scale user gets a two-line chip that pushes the header
-                // row taller and squeezes the output panel below it.
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelSmall,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        },
-        leadingIcon = {
-            Box(
-                modifier = Modifier
-                    .size(8.dp)
-                    .background(color = dotColor, shape = CircleShape)
-            )
-        },
-        colors = AssistChipDefaults.assistChipColors(
-            containerColor = containerColor,
-            labelColor = contentColor,
-            disabledContainerColor = containerColor,
-            disabledLabelColor = contentColor
-        ),
-        border = null
-    )
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .size(8.dp)
+                .background(color = dotColor, shape = CircleShape)
+        )
+    }
 }
 
 @Composable
