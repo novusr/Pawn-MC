@@ -1,11 +1,11 @@
 PawnMC
 ======
 
-**New Updates** (Commit: `07169c0d319bd4 <https://github.com/novusr/Pawn-MC/commit/07169c0d319bd4f5819ac7ed9aea131282c24226>`_)
-link: `Android 7/8 <https://github.com/novusr/Pawn-MC/actions/runs/47308278301/artifacts/15826414898>`_
+**New Updates** (Commit: `ce975df7a171a7d <https://github.com/novusr/Pawn-MC/commit/ce975df7a171a7de47f2ab6731c765e0a4a114f2>`_)
+link: `Android 7/8 <https://github.com/novusr/Pawn-MC/actions/runs/48386997863/artifacts/16325304707>`_
 
-**New Updates** (Commit: `07169c0d319bd4 <https://github.com/novusr/Pawn-MC/commit/07169c0d319bd4f5819ac7ed9aea131282c24226>`_)
-link: `Android 8-15 <https://github.com/novusr/Pawn-MC/actions/runs/47308278301/artifacts/15827512246>`_
+**New Updates** (Commit: `ce975df7a171a7d <https://github.com/novusr/Pawn-MC/commit/ce975df7a171a7de47f2ab6731c765e0a4a114f2>`_)
+link: `Android 8-15 <https://github.com/novusr/Pawn-MC/actions/runs/48386997863/artifacts/16326334725>`_
 
 *PawnMC* brings easier access to Pawn development tools and features that were previously difficult to access on mobile devices.
 
