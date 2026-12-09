@@ -1,6 +1,7 @@
 ﻿package com.rvdjv.pawnmc.user_interface.main
 import android.content.Context
 import android.net.Uri
+import android.os.Build
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -22,6 +23,27 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+
+/**
+ * Builds the device/compiler info block shown as the initial output text,
+ * mirroring the device info block that `_log_export` writes into `.log` exports.
+ *
+ * Replaces the old static "Hello, World!" assembly placeholder with live
+ * device information so the output panel shows something useful before the
+ * first compilation.
+ */
+fun initialOutputDeviceInfo(context: Context?, config: ContentConfig): String = buildString {
+    appendLine("Compiler Version: ${config.n_compiler_version.label}")
+    val appVersion = context?.let { appContext ->
+        runCatching { appContext.packageManager.getPackageInfo(appContext.packageName, 0).versionName }
+            .getOrNull()
+    }
+    appendLine("App Version: ${appVersion ?: "unknown"}")
+    appendLine("Device Info:")
+    appendLine("    Device: ${Build.MANUFACTURER} ${Build.MODEL}")
+    appendLine("    Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
+    appendLine("    ABIs: ${Build.SUPPORTED_ABIS.joinToString(", ")}")
+}
 
 class MainViewModel(
     private val config: ContentConfig,
@@ -273,29 +295,7 @@ class MainViewModel(
     var diagnosticsRevision by mutableStateOf(0)
         private set
         
-    var outputText by mutableStateOf(
-        """
-        .section .data
-            message:
-                .ascii "Hello, World!\n"
-
-        .section .text
-        .global _start
-
-        _start:
-            // write(1, message, 14)
-            mov x0, #1
-            adr x1, message
-            mov x2, #14
-            mov x8, #64
-            svc #0
-
-            // exit(0)
-            mov x0, #0
-            mov x8, #93
-            svc #0
-        """.trimIndent()
-    )
+    var outputText by mutableStateOf(initialOutputDeviceInfo(context, config))
         private set
 
     var hasCompilerOutput by mutableStateOf(false)

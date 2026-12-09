@@ -147,23 +147,6 @@ internal val SpaceXL = 32.dp
 internal val CardShape = RoundedCornerShape(20.dp)
 internal val PillShape = RoundedCornerShape(28.dp)
 internal val ActionButtonHeight = 48.dp
-internal const val OUTPUT_PLACEHOLDER =
-    ".section .data\n" +
-    "    message:\n" +
-    "        .ascii \"Hello, World!\\n\"\n\n" +
-    ".section .text\n" +
-    ".global _start\n\n" +
-    "_start:\n" +
-    "    // write(1, message, 14)\n" +
-    "    mov x0, #1\n" +
-    "    adr x1, message\n" +
-    "    mov x2, #14\n" +
-    "    mov x8, #64\n" +
-    "    svc #0\n\n" +
-    "    // exit(0)\n" +
-    "    mov x0, #0\n" +
-    "    mov x8, #93\n" +
-    "    svc #0\n"
 internal val OutputPanelHeight = 240.dp
 internal fun shouldRestoreLastSelectedFile(workspaceAvailable: Boolean): Boolean = !workspaceAvailable
 
@@ -964,6 +947,7 @@ fun MainScreen(
 
             item { CompilerLogsSection(
                 outputText = viewModel.outputText,
+                isPlaceholder = viewModel.outputText == initialOutputDeviceInfo(context, viewModel.getContentConfig()),
                 status = deriveStatus(viewModel.isCompiling, viewModel.lastExitCode),
                 scrollState = outputScrollState,
                 canDownload = !viewModel.isCompiling && viewModel.lastExitCode != null,
@@ -987,7 +971,7 @@ fun MainScreen(
                 },
                 onCopyClick = {
                     val isEmpty = viewModel.outputText.isEmpty() ||
-                        viewModel.outputText == OUTPUT_PLACEHOLDER
+                        viewModel.outputText == initialOutputDeviceInfo(context, viewModel.getContentConfig())
                     if (isEmpty) {
                         Toast.makeText(context, "Output is empty", Toast.LENGTH_SHORT).show()
                     } else {
@@ -1423,6 +1407,7 @@ internal fun CompileActionCard(
 @Composable
 internal fun CompilerLogsSection(
     outputText: String,
+    isPlaceholder: Boolean = false,
     status: CompileStatus,
     scrollState: androidx.compose.foundation.ScrollState,
     canDownload: Boolean = false,
@@ -1505,6 +1490,7 @@ internal fun CompilerLogsSection(
         DarkSectionContainer {
             OutputPanel(
                 outputText = outputText,
+                isPlaceholder = isPlaceholder,
                 isCompiling = status == CompileStatus.COMPILING,
                 scrollState = scrollState
             )
@@ -1577,6 +1563,7 @@ internal fun StatusChip(
 @Composable
 internal fun OutputPanel(
     outputText: String,
+    isPlaceholder: Boolean = false,
     isCompiling: Boolean,
     scrollState: androidx.compose.foundation.ScrollState
 ) {
@@ -1604,7 +1591,7 @@ internal fun OutputPanel(
                 Text(
                     text = explainHighlightedText(outputText),
                     fontFamily = FontFamily.Monospace,
-                    fontStyle = if (outputText == OUTPUT_PLACEHOLDER) FontStyle.Italic else FontStyle.Normal,
+                    fontStyle = if (isPlaceholder) FontStyle.Italic else FontStyle.Normal,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
