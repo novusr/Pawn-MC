@@ -47,7 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
-import com.rvdjv.pawnmc.user_interface.common.buttonInfoAction
+import com.rvdjv.pawnmc.user_interface.common.Button.buttonInfoAction
 import java.io.File
 import java.text.DecimalFormat
 

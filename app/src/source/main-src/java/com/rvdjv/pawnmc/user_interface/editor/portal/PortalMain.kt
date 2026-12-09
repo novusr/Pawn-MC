@@ -79,7 +79,7 @@ import com.rvdjv.pawnmc.apps_data.data_config.AppStorage
 import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
 import com.rvdjv.pawnmc.apps_data.data_logging._log_export
 import com.rvdjv.pawnmc.user_interface._Icons
-import com.rvdjv.pawnmc.user_interface.common.buttonInfoAction
+import com.rvdjv.pawnmc.user_interface.common.Button.buttonInfoAction
 import kotlinx.coroutines.launch
 import java.io.File
 import kotlin.math.roundToInt

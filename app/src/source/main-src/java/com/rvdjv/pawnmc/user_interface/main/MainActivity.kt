@@ -40,7 +40,7 @@ import com.rvdjv.pawnmc.user_interface.editor.xedapi.EditorScreen
 import com.rvdjv.pawnmc.user_interface.editor.xedapi.EditorViewModel
 import com.rvdjv.pawnmc.user_interface.editor.xedapi.EditorViewModelFactoryForActivity
 import com.rvdjv.pawnmc.user_interface.settings.SettingsActivity
-import com.rvdjv.pawnmc.user_interface.common.ButtonInfoHost
+import com.rvdjv.pawnmc.user_interface.common.Button.ButtonInfoHost
 import com.rvdjv.pawnmc.user_interface.theme.PawnMCTheme
 import com.rvdjv.pawnmc.user_interface.theme.resolveDarkTheme
 import kotlinx.coroutines.CoroutineScope

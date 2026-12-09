@@ -12,7 +12,7 @@ import com.rvdjv.pawnmc.apps_data.data_compiler.Explanations
 import com.rvdjv.pawnmc.apps_data.data_config.AppLocalization
 import com.rvdjv.pawnmc.apps_data.data_update.UpdateManager
 import com.rvdjv.pawnmc.user_interface.main.SettingsTarget
-import com.rvdjv.pawnmc.user_interface.common.ButtonInfoHost
+import com.rvdjv.pawnmc.user_interface.common.Button.ButtonInfoHost
 import com.rvdjv.pawnmc.user_interface.theme.PawnMCTheme
 import com.rvdjv.pawnmc.user_interface.theme.resolveDarkTheme
 

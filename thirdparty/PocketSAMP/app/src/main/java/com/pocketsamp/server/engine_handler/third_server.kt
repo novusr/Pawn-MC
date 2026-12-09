@@ -98,7 +98,7 @@ class Server(private val context: Context) {
         }
 
         // A samp03svr placed in the File Manager-selected folder wins over the
-        // bundled one from r_samp.tar.gz — but only when it is a real i386 ELF
+        // bundled one from r_template.tar.gz — but only when it is a real i386 ELF
         // or a shell wrapper; otherwise the packaged binary keeps running.
         var serverBinary = eligibleServerBinary(File(sampDir, "samp03svr"))
             ?: File(filesDir, "bin/samp03svr").takeIf { ThirdLauncher.kindOf(it) == ThirdLauncher.Kind.I386 }

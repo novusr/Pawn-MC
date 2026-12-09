@@ -16,7 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.rvdjv.pawnmc.user_interface.common.buttonInfoAction
+import com.rvdjv.pawnmc.user_interface.common.Button.buttonInfoAction
 
 /**
  * The 3x3 command grid above the portal input.

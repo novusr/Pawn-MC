@@ -18,7 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.rvdjv.pawnmc.apps_data.data_config.AppLocalization
 import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
-import com.rvdjv.pawnmc.user_interface.common.buttonInfoAction
+import com.rvdjv.pawnmc.user_interface.common.Button.buttonInfoAction
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File

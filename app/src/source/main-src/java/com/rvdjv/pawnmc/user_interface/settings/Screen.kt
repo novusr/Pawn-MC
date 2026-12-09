@@ -111,7 +111,7 @@ import com.rvdjv.pawnmc.user_interface.editor.workspace.buildFolderPickerIntentA
 import com.rvdjv.pawnmc.user_interface.editor.workspace.resolveTreeToFile
 import com.rvdjv.pawnmc.user_interface.common.ScrollStateVerticalScrollbar
 import com.rvdjv.pawnmc.user_interface.common.lineCountOf
-import com.rvdjv.pawnmc.user_interface.common.buttonInfoAction
+import com.rvdjv.pawnmc.user_interface.common.Button.buttonInfoAction
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

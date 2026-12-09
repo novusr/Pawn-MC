@@ -78,7 +78,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
 import com.rvdjv.pawnmc.user_interface._Icons
-import com.rvdjv.pawnmc.user_interface.common.buttonInfoAction
+import com.rvdjv.pawnmc.user_interface.common.Button.buttonInfoAction
 import java.io.File
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt/** Minimum height of a touch target in the panel, per the accessibility guidance. */

@@ -33,7 +33,7 @@ class ThirdRuntime(private val context: Context) {
 
         /** Raw GitHub prefix for the runtime archives. */
         private const val REPO_BASE =
-            "https://raw.githubusercontent.com/novusr/Pawn-MC/main/thirdparty/PocketSAMP/runtime"
+            "https://raw.githubusercontent.com/novusr/Pawn-MC/main/thirdparty/PocketSAMP/library"
 
         private const val CONNECT_TIMEOUT = 20_000
         private const val READ_TIMEOUT = 60_000
@@ -41,7 +41,7 @@ class ThirdRuntime(private val context: Context) {
         private val syncMutex = Mutex()
 
         const val ROOTFS_ARCHIVE = "r_rootfs_i386.tar.gz"
-        const val SAMP_ARCHIVE = "r_samp.tar.gz"
+        const val SAMP_ARCHIVE = "r_template.tar.gz"
         const val MARIADB_ARCHIVE = "r_mariadb.tar.gz"
         const val ECOSYSTEM_ARCHIVE = "r_ecosystem.tar.gz"
 
@@ -53,7 +53,7 @@ class ThirdRuntime(private val context: Context) {
             ),
             RuntimeArchive(
                 SAMP_ARCHIVE,
-                "samp/$SAMP_ARCHIVE",
+                "template/$SAMP_ARCHIVE",
                 "03601450d8bde12c93183a81204ea5dd787dc855da1dcdddde4c170806d14ddd"
             ),
             RuntimeArchive(

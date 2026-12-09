@@ -57,7 +57,7 @@ class ThirdExtractor(private val context: Context) {
         extractRuntimeArchive(ThirdRuntime.ROOTFS_ARCHIVE, rootfsDir)
 
         onProgress(t("log.x.samp"))
-        // r_samp.tar.gz is unpacked into the shared storage template area
+        // r_template.tar.gz is unpacked into the shared storage template area
         // (Download/.Pawn-MC/template/), so the base gamemode project is
         // user-visible and reusable; the File Manager defaults there when no
         // folder has been picked yet.
@@ -123,7 +123,7 @@ class ThirdExtractor(private val context: Context) {
         mariadbConfig.writeText(renderedConfig)
 
         // Ship a starter server.cfg in the template folder so a base project
-        // extracted from r_samp.tar.gz starts without manual setup.
+        // extracted from r_template.tar.gz starts without manual setup.
         if (!File(templateDir, "server.cfg").isFile) {
             runCatching { _Reader.ensureDefaultConfig(templateDir) }
         }

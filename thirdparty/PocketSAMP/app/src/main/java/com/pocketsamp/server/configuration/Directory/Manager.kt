@@ -71,7 +71,7 @@ object _DirectoryManager {
             _PathStore.writePaths(getDocumentsPawnMcDir(), "filemanager", emptyList())
         }
         // Fall back to the reusable JSON mirror first (it survives an uninstall),
-        // then to the extracted r_samp template folder.
+        // then to the extracted r_template template folder.
         val stored = _PathStore.readPaths(getDocumentsPawnMcDir(), "filemanager")
         if (stored.isNotEmpty()) {
             // The mirror only keeps paths that still open; a dead entry costs
@@ -95,7 +95,7 @@ object _DirectoryManager {
     }
 
     /**
-     * `Download/.Pawn-MC/template/`, where the extracted r_samp.tar.gz base
+     * `Download/.Pawn-MC/template/`, where the extracted r_template.tar.gz base
      * project lives.
      *
      * Moved out of `Documents/PawnMC/storage/template/`: several system folder

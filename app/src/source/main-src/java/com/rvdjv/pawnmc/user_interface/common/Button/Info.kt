@@ -1,4 +1,4 @@
-package com.rvdjv.pawnmc.user_interface.common
+package com.rvdjv.pawnmc.user_interface.common.Button
 
 import android.content.Context
 import androidx.compose.foundation.layout.Spacer
