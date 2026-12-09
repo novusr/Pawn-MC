@@ -38,7 +38,7 @@ class DetectionTest {
         val result = Compiler.discoverRelevantIncludePaths(File(gm, "main.pwn").absolutePath)
 
         assertEquals(1, result.size)
-        assertTrue(result[0].endsWith("Gamemodes/pawno/include"))
+        assertTrue(result[0].trimEnd('/').endsWith("Gamemodes/pawno/include"))
         root.deleteRecursively()
     }
 
@@ -53,7 +53,7 @@ class DetectionTest {
         val result = Compiler.discoverRelevantIncludePaths(File(gm, "main.pwn").absolutePath)
 
         assertEquals(1, result.size)
-        assertTrue(result[0].endsWith("Gamemodes/qawno/include"))
+        assertTrue(result[0].trimEnd('/').endsWith("Gamemodes/qawno/include"))
         root.deleteRecursively()
     }
 
@@ -68,7 +68,7 @@ class DetectionTest {
         val result = Compiler.discoverRelevantIncludePaths(File(gm, "main.pwn").absolutePath)
 
         assertEquals(1, result.size)
-        assertTrue(result[0].endsWith("Gamemodes/includes"))
+        assertTrue(result[0].trimEnd('/').endsWith("Gamemodes/includes"))
         root.deleteRecursively()
     }
 
@@ -81,7 +81,7 @@ class DetectionTest {
         val result = Compiler.discoverRelevantIncludePaths(File(gm, "main.pwn").absolutePath)
 
         assertEquals(1, result.size)
-        assertTrue(result[0].endsWith("include"))
+        assertTrue(result[0].trimEnd('/').endsWith("include"))
         root.deleteRecursively()
     }
 
@@ -96,7 +96,7 @@ class DetectionTest {
         val result = Compiler.discoverRelevantIncludePaths(File(root, "main.pwn").absolutePath)
 
         assertEquals(1, result.size)
-        assertTrue(result[0].endsWith("include"))
+        assertTrue(result[0].trimEnd('/').endsWith("include"))
         root.deleteRecursively()
     }
 
@@ -132,7 +132,7 @@ class DetectionTest {
         // Wait: sourceDir=gm (name "Gamemodes"), so projectRoot = root.
         // candidateRoots = {root, gm, root.parent}. pawno/include under gm should match first variant.
         assertEquals(1, result.size)
-        assertTrue(result[0].endsWith("Gamemodes/pawno/include"))
+        assertTrue(result[0].trimEnd('/').endsWith("Gamemodes/pawno/include"))
         root.deleteRecursively()
     }
 
