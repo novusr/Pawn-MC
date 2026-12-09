@@ -897,9 +897,12 @@ class MainViewModel(
         }
     }
 
-    /** Cancels an in-flight compilation and records the cancellation in the log. */
-    fun cancelCompile() {
-        if (!isCompiling) return
+    /** Cancels an in-flight compilation and records the cancellation in the log.
+     *
+     * Returns `true` when a cancellation was actually performed, `false` when there
+     * was no running compilation to cancel. */
+    fun cancelCompile(): Boolean {
+        if (!isCompiling) return false
         val now = System.currentTimeMillis()
         val startedAt = activeCompileStartedAt
         val elapsedMs = startedAt?.let { (now - it).coerceAtLeast(0L) }

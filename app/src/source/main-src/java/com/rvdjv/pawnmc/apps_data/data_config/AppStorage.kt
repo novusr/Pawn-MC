@@ -84,7 +84,9 @@ internal object AppStorage {
                 marker.writeText(markerContents)
             }
             root.listFiles()
-                ?.filter { it.isFile && it.name.startsWith("_PAWN_MC") && it != marker }
+                ?.filter { it.isFile && it != marker &&
+                    (it.name.startsWith("_PAWN_MC") ||
+                        (it.name.startsWith("_v") && it.name.endsWith("_"))) }
                 ?.forEach { oldMarker ->
                     check(oldMarker.delete()) {
                         "Could not remove stale PawnMC version marker: ${oldMarker.name}"

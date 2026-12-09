@@ -673,8 +673,9 @@ fun MainScreen(
                 val isCompiling = viewModel.isCompiling
                 SmallFloatingActionButton(
                     onClick = buttonInfoAction("main.cancel_compile", "Cancel compilation") {
-                        viewModel.cancelCompile()
-                        Toast.makeText(context, "Compilation cancelled", Toast.LENGTH_SHORT).show()
+                        if (viewModel.cancelCompile()) {
+                            Toast.makeText(context, "Compilation cancelled", Toast.LENGTH_SHORT).show()
+                        }
                     },
                     containerColor = if (isCompiling) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.surfaceContainerHighest,
                     contentColor = if (isCompiling) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onSurfaceVariant
