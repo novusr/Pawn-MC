@@ -931,6 +931,7 @@ class MainViewModel(
             status = "Cancelled by user"
         )
         outputText += "\n" + _log_export.buildHeader(info, timestamp = now)
+        return true
     }
 
     private fun clearActiveCompileInfo() {
