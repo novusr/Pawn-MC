@@ -2,6 +2,7 @@ package com.rvdjv.pawnmc.apps_data.data_compiler
 
 import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -27,7 +28,7 @@ class DetectionTest {
     }
 
     @Test
-    fun `finds pawno/include next to gamemodes source`() {
+    fun `finds pawno include next to gamemodes source`() {
         val root = gamemodesProject("pawno-include")
         val gm = File(root, "Gamemodes")
         val pawnoInc = File(gm, "pawno/include")
@@ -42,7 +43,7 @@ class DetectionTest {
     }
 
     @Test
-    fun `finds qawno/include next to gamemodes source`() {
+    fun `finds qawno include next to gamemodes source`() {
         val root = gamemodesProject("qawno-include")
         val gm = File(root, "Gamemodes")
         val qawnoInc = File(gm, "qawno/include")
@@ -72,7 +73,7 @@ class DetectionTest {
     }
 
     @Test
-    fun `falls back to projectRoot/include when no conventional folder exists`() {
+    fun `falls back to projectRoot include when no conventional folder exists`() {
         val root = gamemodesProject("no-include")
         val gm = File(root, "Gamemodes")
         File(gm, "main.pwn").writeText("main() { return 0; }\n")
