@@ -919,11 +919,11 @@ ru = "Perezapustit sejchas"
 es = "Reiniciar ahora"
 
 [settings.editor]
-id = "PawnMC Editor"
-en = "PawnMC Editor"
-tl = "Editory ng PawnMC"
-ru = "PawnMC Editor"
-es = "PawnMC Editor"
+id = "Editor"
+en = "Editor"
+tl = "Editor"
+ru = "Editor"
+es = "Editor"
 
 [settings.editor.desc]
 id = "Preferensi tampilan untuk editor kode bawaan. Perubahan langsung diterapkan ke editor yang sedang terbuka."
