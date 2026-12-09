@@ -975,11 +975,11 @@ ru = "Avtozakrytie skobok"
 es = "Cierre automático de corchetes"
 
 [settings.editor.autoclose.desc]
-id = "Mengatur apakah editor otomatis menambahkan karakter penutup. Mati (bawaan): mengetik (, {, [, \" atau ' hanya menyisipkan karakter itu sendiri. Smart Pair: karakter penutup otomatis disisipkan, tetapi jika kamu mengetik karakter penutup yang sama tepat setelahnya, kursor akan melewatinya tanpa membuat duplikat. Always Pair: karakter penutup selalu disisipkan otomatis."
-en = "Controls whether the editor automatically adds closing characters. Off (default): typing (, {, [, \" or ' inserts only that character. Smart Pair: the matching closer is inserted automatically, but typing that same closing character right after it moves the cursor over it instead of creating a duplicate. Always Pair: the closing character is always inserted automatically."
-tl = "Kinokontrol kung awtomatikong maglalagay ang editor ng mga panghuling character. Off (default): kapag nag-type ka ng (, {, [, \" o ', ang character na iyon lang ang ilalagay. Smart Pair: awtomatikong ilalagay ang katugmang panghuling character, pero kapag na-type mo ulit ito kaagad, ililipat lang ang cursor lampas dito sa halip na magdoble. Always Pair: palaging awtomatikong ilalagay ang panghuling character."
-ru = "Opredelyaet, budet li redaktor avtomaticheski dobavlyat zakryvayushchie simvoly. Vykl. (po umolchaniyu): pri vvode (, {, [, \" ili ' vstavlyaetsya tolko etot simvol. Umnaya para: sootvetstvuyushchiy zakryvayushchiy simvol dobavlyaetsya avtomaticheski, no pri povtornom vvode etogo simvola kursor prohodit za nego vmesto sozdaniya dublikata. Vsegda para: zakryvayushchiy simvol vsegda dobavlyaetsya avtomaticheski."
-es = "Controla si el editor añade automáticamente los caracteres de cierre. Desactivado (predeterminado): escribir (, {, [, \" o ' inserta solo ese carácter. Par inteligente: el carácter de cierre correspondiente se inserta automáticamente, pero si escribes ese mismo carácter justo después, el cursor lo salta en lugar de duplicarlo. Siempre par: el carácter de cierre se inserta siempre automáticamente."
+id = "Mengatur apakah editor otomatis menambahkan karakter penutup. Mati (bawaan): mengetik (, {, [, \" atau ' hanya menyisipkan karakter itu sendiri."
+en = "Controls whether the editor automatically adds closing characters. Off (default): typing (, {, [, \" or ' inserts only that character."
+tl = "Kinokontrol kung awtomatikong maglalagay ang editor ng mga panghuling character. Off (default): kapag nag-type ka ng (, {, [, \" o ', ang character na iyon lang ang ilalagay."
+ru = "Opredelyaet, budet li redaktor avtomaticheski dobavlyat zakryvayushchie simvoly. Vykl. (po umolchaniyu): pri vvode (, {, [, \" ili ' vstavlyaetsya tolko etot simvol."
+es = "Controla si el editor añade automáticamente los caracteres de cierre. Desactivado (predeterminado): escribir (, {, [, \" o ' inserta solo ese carácter."
 
 [settings.editor.background.hex]
 id = "Kode warna heksadesimal"
