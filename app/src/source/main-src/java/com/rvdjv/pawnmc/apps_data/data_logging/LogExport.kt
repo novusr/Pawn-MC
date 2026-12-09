@@ -37,7 +37,7 @@ object _log_export {
         val stamp = SimpleDateFormat("yyyy/MM/dd HH:mm", Locale.getDefault()).format(Date(timestamp))
         appendLine("[LOGGING $stamp]")
         appendLine("Compiler Version: ${info.compilerVersion ?: "unknown"}")
-        appendLine("Apps Version: ${info.appVersion ?: "unknown"}")
+        appendLine("App Version: ${info.appVersion ?: "unknown"}")
         appendLine("Device Info:")
         appendLine("    Device: ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}")
         appendLine("    Android: ${android.os.Build.VERSION.RELEASE} (API ${android.os.Build.VERSION.SDK_INT})")
