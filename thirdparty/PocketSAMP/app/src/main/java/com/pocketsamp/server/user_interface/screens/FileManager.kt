@@ -679,14 +679,14 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
                 Text(t("files.parent"), maxLines = 1)
             }
             OutlinedButton(
-                onClick = pocketButtonInfoAction("files.new_folder", "Dir") {
+                onClick = pocketButtonInfoAction("files.new_folder", "New") {
                     startCreate(FileAction.CREATE_FOLDER)
                 },
                 modifier = Modifier.weight(1f)
             ) {
                 Icon(Icons.Default.CreateNewFolder, contentDescription = null)
                 Spacer(Modifier.size(6.dp))
-                Text("Dir", maxLines = 1)
+                Text("New", maxLines = 1)
             }
             OutlinedButton(
                 onClick = pocketButtonInfoAction("files.new_file", t("files.new.file")) {
@@ -1121,7 +1121,7 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
                 Text(
                     when (activeAction) {
                         FileAction.CREATE_FILE -> t("files.new.file")
-                        FileAction.CREATE_FOLDER -> "Dir"
+                        FileAction.CREATE_FOLDER -> "New"
                         FileAction.RENAME -> t("files.rename")
                         FileAction.DELETE -> t("files.delete")
                     }
@@ -1154,7 +1154,7 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
                         "files.action.confirm.${activeAction.name.lowercase()}",
                         when (activeAction) {
                             FileAction.CREATE_FILE -> t("files.new.file")
-                            FileAction.CREATE_FOLDER -> "Dir"
+                            FileAction.CREATE_FOLDER -> "New"
                             FileAction.RENAME -> t("files.rename")
                             FileAction.DELETE -> t("files.delete")
                         }
