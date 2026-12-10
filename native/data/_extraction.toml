@@ -2114,11 +2114,11 @@ tl = "Tinatanggal ang folder na ito sa listahan ng include path.\nHindi na hinah
 ru = "Udlyaet etu papku iz spiska include-path.\nKompilyator bolshe ne ishchet #include v etoy papke.\nIzmenenie primenyaetsya k sleduyushchey kompilyatsii, a ne k uzhe gotovomu vyvodu."
 es = "Quita esta carpeta de la lista de rutas de inclusión.\nEl compiler deja de buscar #include en esa carpeta.\nEl cambio aplica a la próxima compilación, no a una salida ya generada."
 [button.info.action.settings.include.note]
-id = "Penjelasan singkat soal path include di PawnMC terbaru.\nSejak versi 1.5.3, 'pawno/include' dan 'gamemodes' ditambahkan otomatis saat kamu memilih file.\nEkstensi file (.pwn, .inc) yang ikut tertulis otomatis dibuang dari path."
-en = "A short note about include paths in recent PawnMC builds.\nSince 1.5.3, 'pawno/include' and 'gamemodes' are added automatically when you pick a file.\nA file extension typed into a path (.pwn, .inc) is stripped automatically."
-tl = "Maikling paalala tungkol sa include path sa mas bagong PawnMC.\nMula 1.5.3, awtomatikong idinadagdag ang 'pawno/include' at 'gamemodes' kapag pumili ka ng file.\nAwtomatikong tinatanggal ang file extension (.pwn, .inc) na naipasok sa path."
-ru = "Korotkaya spravka o include-path v poslednikh sborkakh PawnMC.\nS versii 1.5.3 'pawno/include' i 'gamemodes' dobavlyayutsya avtomaticheski pri vybore fayla.\nRasshirenie fayla (.pwn, .inc), vpisannoe v put, ubiraetsya avtomaticheski."
-es = "Nota breve sobre las rutas de inclusión en PawnMC reciente.\nDesde la 1.5.3, 'pawno/include' y 'gamemodes' se agregan solos al elegir un archivo.\nLa extensión de archivo (.pwn, .inc) escrita en una ruta se quita automáticamente."
+id = "Penjelasan singkat soal path include di PawnMC terbaru.\nSejak versi 1.5.4, 'pawno/include' dan 'gamemodes' ditambahkan otomatis saat kamu memilih file.\nEkstensi file (.pwn, .inc) yang ikut tertulis otomatis dibuang dari path."
+en = "A short note about include paths in recent PawnMC builds.\nSince 1.5.4, 'pawno/include' and 'gamemodes' are added automatically when you pick a file.\nA file extension typed into a path (.pwn, .inc) is stripped automatically."
+tl = "Maikling paalala tungkol sa include path sa mas bagong PawnMC.\nMula 1.5.4, awtomatikong idinadagdag ang 'pawno/include' at 'gamemodes' kapag pumili ka ng file.\nAwtomatikong tinatanggal ang file extension (.pwn, .inc) na naipasok sa path."
+ru = "Korotkaya spravka o include-path v poslednikh sborkakh PawnMC.\nS versii 1.5.4 'pawno/include' i 'gamemodes' dobavlyayutsya avtomaticheski pri vybore fayla.\nRasshirenie fayla (.pwn, .inc), vpisannoe v put, ubiraetsya avtomaticheski."
+es = "Nota breve sobre las rutas de inclusión en PawnMC reciente.\nDesde la 1.5.4, 'pawno/include' y 'gamemodes' se agregan solos al elegir un archivo.\nLa extensión de archivo (.pwn, .inc) escrita en una ruta se quita automáticamente."
 [button.info.action.settings.about.version]
 id = "Menampilkan nomor versi PawnMC yang sedang terpasang.\nBerguna untuk mencocokkan laporan bug dengan rilis yang benar.\nMenekan baris ini tidak melakukan tindakan apa pun."
 en = "Shows the PawnMC version currently installed.\nUseful for matching a bug report to the right release.\nTapping this row performs no action."
@@ -2138,11 +2138,11 @@ tl = "Ipinaliliwanag kung kailan kailangan ang Restart Application.\nKailangan n
 ru = "Obyasnyaet, kogda nuzhen Restart Application.\nPerezapusk neobkhodim posle smeny versii ili rezhima kompilyatora, chtoby zagruzit novuyu biblioteku.\nTekushchaya kompilyatsiya otmenyaetsya pri perezapuske."
 es = "Explica cuándo hace falta Restart Application.\nSe necesita reiniciar tras cambiar la versión o el modo del compiler para cargar la biblioteca nueva.\nLa compilación en curso se cancela al reiniciar."
 [button.info.action.settings.include.paths.notice.title]
-id = "Catatan penting soal pengelolaan path include di PawnMC.\nSejak v1.5.3 jalur 'pawno/include' dan 'gamemodes' diisi otomatis dari file yang kamu pilih.\nKarena itu daftar path manual biasanya cukup untuk folder tambahan saja."
-en = "An important note about include path handling in PawnMC.\nSince v1.5.3, 'pawno/include' and 'gamemodes' are filled in automatically from the file you pick.\nThat is why the manual list usually only needs extra folders."
-tl = "Mahalagang paalala tungkol sa paghawak ng include path sa PawnMC.\nMula v1.5.3, awtomatikong napupunan ang 'pawno/include' at 'gamemodes' mula sa file na pinili mo.\nKaya kadalasan, dagdag na folder lang ang kailangan sa manual list."
-ru = "Vazhnaya zametka ob include-path v PawnMC.\nS v1.5.3 puti 'pawno/include' i 'gamemodes' podstavlyayutsya avtomaticheski iz vybrannogo fayla.\nPoetomu ruchnoy spisok obychno nuzhen tolko dlya dopolnitelnykh papok."
-es = "Nota importante sobre el manejo de rutas de inclusión en PawnMC.\nDesde v1.5.3, 'pawno/include' y 'gamemodes' se completan solos desde el archivo que elegís.\nPor eso la lista manual normalmente solo necesita carpetas extra."
+id = "Catatan penting soal pengelolaan path include di PawnMC.\nSejak v1.5.4 jalur 'pawno/include' dan 'gamemodes' diisi otomatis dari file yang kamu pilih.\nKarena itu daftar path manual biasanya cukup untuk folder tambahan saja."
+en = "An important note about include path handling in PawnMC.\nSince v1.5.4, 'pawno/include' and 'gamemodes' are filled in automatically from the file you pick.\nThat is why the manual list usually only needs extra folders."
+tl = "Mahalagang paalala tungkol sa paghawak ng include path sa PawnMC.\nMula v1.5.4, awtomatikong napupunan ang 'pawno/include' at 'gamemodes' mula sa file na pinili mo.\nKaya kadalasan, dagdag na folder lang ang kailangan sa manual list."
+ru = "Vazhnaya zametka ob include-path v PawnMC.\nS v1.5.4 puti 'pawno/include' i 'gamemodes' podstavlyayutsya avtomaticheski iz vybrannogo fayla.\nPoetomu ruchnoy spisok obychno nuzhen tolko dlya dopolnitelnykh papok."
+es = "Nota importante sobre el manejo de rutas de inclusión en PawnMC.\nDesde v1.5.4, 'pawno/include' y 'gamemodes' se completan solos desde el archivo que elegís.\nPor eso la lista manual normalmente solo necesita carpetas extra."
 [button.info.action.settings.include.empty]
 id = "Menandakan belum ada path include manual yang tersimpan.\nKompiler tetap bisa menemukan 'pawno/include' otomatis bila strukturnya ada di sebelah file.\nTambahkan lewat 'Add Include Path' hanya untuk folder lain di luar struktur itu."
 en = "Shows that no manual include path is stored yet.\nThe compiler still finds 'pawno/include' automatically when that folder sits next to the file.\nAdd folders here only for locations outside that structure."

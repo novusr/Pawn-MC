@@ -65,11 +65,11 @@ class ContentConfigFileTest {
         File(projRoot, "_vold_marker_").writeText("old")
         File(projRoot, "keep-this-file.txt").writeText("user data")
 
-        val marker = AppStorage.recordPublicVersion(context, "1.5.3-nougat")
-        AppStorage.recordPublicVersion(context, "1.5.3")
-        AppStorage.recordPublicVersion(context, "1.5.3")
+        val marker = AppStorage.recordPublicVersion(context, "1.5.4-nougat")
+        AppStorage.recordPublicVersion(context, "1.5.4")
+        AppStorage.recordPublicVersion(context, "1.5.4")
 
-        assertEquals(listOf("_v1.5.3_"), marker?.readLines())
+        assertEquals(listOf("_v1.5.4_"), marker?.readLines())
         assertEquals("_PAWN_MC_VERSION_", marker?.name)
         assertEquals(
             listOf("_PAWN_MC_VERSION_", "keep-this-file.txt"),
@@ -81,7 +81,7 @@ class ContentConfigFileTest {
     @Test fun recordPublicVersion_doesNotWriteWithoutPublicStorageAccess() {
         val context = contextWithFilesDir(temporaryFolder.newFolder("files"))
 
-        assertEquals(null, AppStorage.recordPublicVersion(context, "1.5.3"))
+        assertEquals(null, AppStorage.recordPublicVersion(context, "1.5.4"))
     }
     @Test fun mirror_writesAJsonObjectWithSettingsUnderStableNames() {
         val context = contextWithFilesDir(temporaryFolder.newFolder("files"))

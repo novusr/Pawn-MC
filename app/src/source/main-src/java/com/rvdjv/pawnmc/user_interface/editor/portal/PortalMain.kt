@@ -701,7 +701,7 @@ private fun versionCommand(
             context.packageManager.getPackageInfo(context.packageName, 0)
         }
     }.getOrNull()
-    return PortalCommandResult("PawnMC v${packageInfo?.versionName ?: "1.5.3"} (compiler: ${selectedVersion.value})")
+    return PortalCommandResult("PawnMC v${packageInfo?.versionName ?: "1.5.4"} (compiler: ${selectedVersion.value})")
 }
 
 private fun unknownCommand(command: String, text: (String) -> String): PortalCommandResult {
