@@ -118,7 +118,7 @@ object Locales {
         Lang.RU to "V SETI",
         ),
         "status.starting" to mapOf(
-        Lang.ID to "NYALA DULU",
+        Lang.ID to "DINYALAKAN",
         Lang.EN to "WAKING UP",
         Lang.TL to "GUMISING",
         Lang.ES to "ARRANCANDO",
@@ -489,7 +489,7 @@ object Locales {
         Lang.RU to "Zapustite server s glavnoj, potom vernites syuda.",
         ),
         "db.unavailable.hint" to mapOf(
-        Lang.ID to "Basis data itu opsional — server tetap jalan tanpa itu. Intip tab Konsol buat tahu kenapa dia males gerak (nyala.)",
+        Lang.ID to "Basis data itu opsional — server tetap jalan tanpa itu. Intip tab Konsol buat tahu kenapa dia males gerak (menyala).",
         Lang.EN to "The database is totally optional — the server runs just fine without it. Check the Console tab to see why it's too lazy to start.",
         Lang.TL to "Hindi naman kailangan ang database — tatakbo raw nang maayos ang server kahit wala ito. Silipin ang Console tab para malaman kung bakit tinatamad itong umandar.",
         Lang.ES to "La base de datos es opcional: el servidor funciona perfectamente sin ella. Fijate en la pestaña Consola para descubrir por qué le da tanta pereza arrancar.",
@@ -658,7 +658,7 @@ object Locales {
         Lang.RU to "Gotovo — {count} strok zatrog",
         ),
         "db.offline" to mapOf(
-        Lang.ID to "Basis datanya belum nyala",
+        Lang.ID to "Database belum bisa dipastikan aktif",
         Lang.EN to "The database isn't up",
         Lang.TL to "Wala pang database",
         Lang.ES to "La base todavia no anda",
@@ -1410,7 +1410,7 @@ object Locales {
         Lang.RU to "[Fix 1] Zakrepite PocketSAMP v nedavnih, chtob sistema ne zamorazhivala.",
         ),
         "log.exit137.fix2" to mapOf(
-        Lang.ID to "[Solusi 2] Nyalain 'Nonaktifkan pembatasan proses turunan' di Opsi Pengembang.",
+        Lang.ID to "[Solusi 2] Aktifkan 'Nonaktifkan pembatasan proses turunan' di Opsi Pengembang.",
         Lang.EN to "[Fix 2] Turn on \"Disable child process restrictions\" in Developer options.",
         Lang.TL to "[Solusyon 2] I-enable ang \"Disable child process restrictions\" sa Developer options.",
         Lang.ES to "[Fix 2] Activá \"Desactivar restricciones de procesos hijo\" en opciones de desarrollador.",
@@ -1452,14 +1452,14 @@ object Locales {
         Lang.RU to "\$System [Restore] Ne poluchilos: {error}",
         ),
         "log.restore.gaveup" to mapOf(
-        Lang.ID to "\$System [Restore] Sistem terus matiin server. Auto-restore berhenti — nyalain manual dari Halaman utama.",
+        Lang.ID to "\$System [Restore] Sistem terus matiin server. Auto-restore berhenti — aktifkan manual dari Halaman utama.",
         Lang.EN to "\$System [Restore] The system keeps killing it. Auto-recovery stopped — start manually from Home.",
         Lang.TL to "\$System [Restore] Pinapatay lage ng system. Stop na auto-recovery — simulan manually sa Home.",
         Lang.ES to "\$System [Restore] El sistema lo apaga siempre. Cortamos auto-recuperacion — prendelo manual.",
         Lang.RU to "\$System [Restore] Sistema postoyanno ubivaet server. Avtovosstanovlenie ostanovleno — zapustite vruchnuyu.",
         ),
         "log.db.starting" to mapOf(
-        Lang.ID to "\$System [SQL] Nyala MariaDB (MySQL)...",
+        Lang.ID to "\$System [SQL] Menjalankan MariaDB (MySQL)...",
         Lang.EN to "\$System [SQL] Warming MariaDB (MySQL)...",
         Lang.TL to "\$System [SQL] Sinisimulan ang MariaDB (MySQL)...",
         Lang.ES to "\$System [SQL] Prendiendo MariaDB (MySQL)...",
@@ -1515,21 +1515,21 @@ object Locales {
         Lang.RU to "\$System [Prepare] Raspakovka arhivov runtime...",
         ),
         "log.launching" to mapOf(
-        Lang.ID to "\$System [Server] Nyalain server SA-MP...",
+        Lang.ID to "\$System [Server] Memuat server SA-MP...",
         Lang.EN to "\$System [Server] Firing up the SA-MP server...",
         Lang.TL to "\$System [Server] Ini-launch ang SA-MP server...",
         Lang.ES to "\$System [Server] Prendiendo el server SA-MP...",
         Lang.RU to "\$System [Server] Zapusk servera SA-MP...",
         ),
         "log.active" to mapOf(
-        Lang.ID to "\$System [Server] Semua nyala. Nyambung ke {ip}:7777 yuk",
+        Lang.ID to "\$System [Server] Semua berjalan. Nyambung ke {ip}:7777 yuk",
         Lang.EN to "\$System [Server] Everything is up. Hop in at {ip}:7777",
         Lang.TL to "\$System [Server] Lahat andar na. Kumonekta sa {ip}:7777",
         Lang.ES to "\$System [Server] Todo listo. Conectate a {ip}:7777",
         Lang.RU to "\$System [Server] Vsyo zapushcheno. Podklyuchajsya k {ip}:7777",
         ),
         "log.start.failed" to mapOf(
-        Lang.ID to "\$System [Server] Gagal nyala: {error}",
+        Lang.ID to "\$System [Server] Gagal berjalan: {error}",
         Lang.EN to "\$System [Server] Did not fire up: {error}",
         Lang.TL to "\$System [Server] Hindi nagsimula: {error}",
         Lang.ES to "\$System [Server] No arranco: {error}",
@@ -1914,7 +1914,7 @@ object Locales {
         Lang.RU to "\$System [SQL] Najden {path}, no on ne ispolnyaemyj.",
         ),
         "log.mdb.launching" to mapOf(
-        Lang.ID to "\$System [SQL] Nyalain {name} ({kind}) lewat {mode}.",
+        Lang.ID to "\$System [SQL] Menyalakan {name} ({kind}) lewat {mode}.",
         Lang.EN to "\$System [SQL] Firing up {name} ({kind}) via {mode}.",
         Lang.TL to "\$System [SQL] Ini-launch ang {name} ({kind}) gamit ang {mode}.",
         Lang.ES to "\$System [SQL] Prendiendo {name} ({kind}) via {mode}.",
