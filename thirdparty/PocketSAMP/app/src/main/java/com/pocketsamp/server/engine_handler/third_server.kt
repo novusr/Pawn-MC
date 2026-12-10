@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import java.io.File
 import java.io.RandomAccessFile
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 
 class Server(private val context: Context) {
 
@@ -45,6 +46,9 @@ class Server(private val context: Context) {
 
     val isRunning: Boolean
         get() = processRunner.isRunning
+
+    /** Last failure reason when [start] returned false, forwarded from [processRunner]. */
+    val lastStartFailure: String? get() = processRunner.lastStartFailure
 
     /**
      * Library path of the staged private runtime, or an empty string when the
@@ -427,7 +431,14 @@ class Server(private val context: Context) {
             environment = env,
             scope = scope
         )
-        if (!started) return false
+        if (!started) {
+            val reason = processRunner.lastStartFailure
+            val detail = if (reason.isNullOrBlank()) "" else ": $reason"
+            scope.launch {
+                _serverLogs.tryEmit("${t("log.server.start.refused")}$detail")
+            }
+            return false
+        }
 
         /*
          * Relay stdout logs (one collector per Server instance, restarted only when
@@ -456,6 +467,7 @@ class Server(private val context: Context) {
      * "Stream/write pipe failed" style lines the user saw at the top of the
      * console before the fresh samp03svr output arrived.
      */
+    @OptIn(ExperimentalCoroutinesApi::class)
     fun resetLogHistory() {
         processRunner.resetHistory()
         _serverLogs.resetReplayCache()

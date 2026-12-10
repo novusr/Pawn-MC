@@ -129,6 +129,7 @@ internal object ArchiveExtractor {
     // .zip
     // ------------------------------------------------------------------
 
+    @Suppress("DEPRECATION")
     private fun extractZip(archive: File, destination: File): Int {
         var count = 0
         ZipFile(archive).use { zip ->
@@ -153,6 +154,7 @@ internal object ArchiveExtractor {
     // .tar / .tar.gz
     // ------------------------------------------------------------------
 
+    @Suppress("DEPRECATION")
     private fun extractTar(archive: File, destination: File, gzip: Boolean): Int {
         var count = 0
         FileInputStream(archive).use { raw ->
@@ -192,6 +194,7 @@ internal object ArchiveExtractor {
     // .rar
     // ------------------------------------------------------------------
 
+    @Suppress("DEPRECATION")
     private fun extractRar(archive: File, destination: File): Int {
         var count = 0
         Archive(archive).use { rar ->

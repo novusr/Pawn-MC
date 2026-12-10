@@ -147,7 +147,7 @@ class ReleaseMappingConfigTest {
 
     /** Walks up from the test working directory until the repository root is found. */
     private fun repositoryRoot(): File {
-        var dir: File? = File(System.getProperty("user.dir")).absoluteFile
+        var dir: File? = File(System.getProperty("user.dir").orEmpty()).absoluteFile
         while (dir != null) {
             if (File(dir, "settings.gradle.kts").isFile && File(dir, "app").isDirectory) return dir
             dir = dir.parentFile

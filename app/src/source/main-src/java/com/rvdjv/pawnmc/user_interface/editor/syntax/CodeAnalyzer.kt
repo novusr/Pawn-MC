@@ -2,6 +2,8 @@ package com.rvdjv.pawnmc.user_interface.editor.syntax
 
 import com.rvdjv.pawnmc.apps_data.data_compiler.Explainer
 import com.rvdjv.pawnmc.apps_data.data_syntax.PawnRegistry
+import com.rvdjv.pawnmc.user_interface.editor.xedapi.EditorSchemeHolder
+import com.rvdjv.pawnmc.user_interface.editor.xedapi.SYMBOL_ID
 import io.github.rosemoe.sora.lang.analysis.SimpleAnalyzeManager
 import io.github.rosemoe.sora.lang.styling.CodeBlock
 import io.github.rosemoe.sora.lang.styling.MappedSpans
@@ -46,7 +48,7 @@ internal class CodeAnalyzer(
             when (span.kind) {
                 SpanKind.BraceOpen -> {
                     blockStack += span.line to span.column
-                    builder.addIfNeeded(span.line, span.column, span.kind.style)
+                    builder.addIfNeeded(span.line, span.column, span.style)
                 }
                 SpanKind.BraceClose -> {
                     blockStack.removeLastOrNull()?.let { (startLine, startColumn) ->
@@ -61,9 +63,9 @@ internal class CodeAnalyzer(
                             )
                         }
                     }
-                    builder.addIfNeeded(span.line, span.column, span.kind.style)
+                    builder.addIfNeeded(span.line, span.column, span.style)
                 }
-                else -> builder.addIfNeeded(span.line, span.column, span.kind.style)
+                else -> builder.addIfNeeded(span.line, span.column, span.style)
             }
         }.run()
 
@@ -105,12 +107,14 @@ internal class CodeAnalyzer(
         CommentKeyword(TextStyle.makeStyle(EditorColorScheme.KEYWORD)),
         Operator(TextStyle.makeStyle(EditorColorScheme.OPERATOR)),
         // `()` `{}` `[]`: the dense-orange slot, separate from the operators.
+        Symbol(TextStyle.makeStyle(SYMBOL_ID)),
+        HexColor(TextStyle.makeStyle(SYMBOL_ID)),
         BraceOpen(TextStyle.makeStyle(EditorColorScheme.ANNOTATION)),
         BraceClose(TextStyle.makeStyle(EditorColorScheme.ANNOTATION)),
         Bracket(TextStyle.makeStyle(EditorColorScheme.ANNOTATION));
     }
 
-    private data class Span(val line: Int, val column: Int, val kind: SpanKind)
+    private data class Span(val line: Int, val column: Int, val kind: SpanKind, val style: Long = kind.style)
 
     /** Reads source text and emits styled tokens. */
     private class CodeLexer(
@@ -122,6 +126,9 @@ internal class CodeAnalyzer(
         private var index = 0
         private var line = 0
         private var column = 0
+        private var nextIdentifierIsSymbol = false
+        private var bracketDepth = 0
+        private var afterEquals = false
 
         private val size get() = text.length
         private fun hasMore() = index < size && !delegate.isCancelled()
@@ -152,7 +159,9 @@ internal class CodeAnalyzer(
                     c == '}' -> emitSingle(SpanKind.BraceClose)
                     // Parentheses and square brackets: the same dense orange as the
                     // braces, so every kind of bracket reads as one family.
-                    c == '(' || c == ')' || c == '[' || c == ']' -> emitSingle(SpanKind.Bracket)
+                    c == '=' -> { afterEquals = true; emitSingle(SpanKind.Operator) }
+                    c == '(' || c == '[' -> { bracketDepth++; emitSingle(SpanKind.Bracket) }
+                    c == ')' || c == ']' -> { bracketDepth = maxOf(0, bracketDepth - 1); emitSingle(SpanKind.Bracket) }
                     c in PawnRegistry.OPERATOR_HEADS -> emitOperator()
                     else -> skipPunctuation()
                 }
@@ -291,19 +300,53 @@ internal class CodeAnalyzer(
         private fun emitNumber() {
             val startColumn = column
             if (text[index] == '0' && (peekChar(1) == 'x' || peekChar(1) == 'X')) {
+                // A valid `0xRRGGBB` / `0xAARRGGBB` is painted with its exact colour.
+                val hexColor = tryEmitHexColor()
+                if (hexColor != null) {
+                    emit(hexColor)
+                    return
+                }
+                // Not a colour: fall through to a plain hexadecimal number.
                 index += 2
                 column += 2
-                while (hasMore() && text[index] in "0123456789abcdefABCDEF") {
-                    index++
-                    column++
-                }
-            } else {
-                while (hasMore() && text[index] in "0123456789.eE") {
-                    index++
-                    column++
-                }
             }
-            emit(Span(line, startColumn, SpanKind.Number))
+            while (hasMore() && text[index] in "0123456789.eE") {
+                index++
+                column++
+            }
+            // Numbers inside [] / () or right after '=' are painted as symbols (orange).
+            if (bracketDepth > 0 || afterEquals) {
+                afterEquals = false
+                emit(Span(line, startColumn, SpanKind.Symbol))
+            } else {
+                emit(Span(line, startColumn, SpanKind.Number))
+            }
+        }
+
+        /**
+         * Consumes an `0x` colour literal when it spells a valid `0xRRGGBB` or `0xAARRGGBB`
+         * colour, and returns its span painted with that exact colour. Returns null (without
+         * advancing the cursor) when the digits do not form a colour.
+         */
+        private fun tryEmitHexColor(): Span? {
+            val startColumn = column
+            val oldIndex = index
+            val digitsStart = index + 2
+            var i = digitsStart
+            while (i < size && text[i] in "0123456789abcdefABCDEF") {
+                i++
+            }
+            val digitCount = i - digitsStart
+            if (digitCount != 6 && digitCount != 8) return null
+            // A colour must not be glued to more identifier characters.
+            if (i < size && (text[i].isLetterOrDigit() || text[i] == '_')) return null
+            val hex = text.substring(digitsStart, i)
+            val value = hex.toLongOrNull(16) ?: return null
+            val argb = if (digitCount == 6) 0xFF000000.toInt() or value.toInt() else value.toInt()
+            index = i
+            column += i - oldIndex
+            val styleId = EditorSchemeHolder.registerHexColor(argb)
+            return Span(line, startColumn, SpanKind.HexColor, TextStyle.makeStyle(styleId))
         }
 
         private fun emitIdentifier() {
@@ -318,7 +361,23 @@ internal class CodeAnalyzer(
                 if (c == ':') break
             }
             val word = text.substring(startIndex, index)
-            emit(Span(line, startColumn, classifyIdentifier(word, index)))
+            // Identifiers inside [] / (), right after '=', or the name after `tag:` in
+            // an enum are painted as symbols (orange). Everything else keeps its normal
+            // classification (keyword, function, constant, plain identifier, ...).
+            val inContext = bracketDepth > 0 || afterEquals
+            if (inContext) afterEquals = false
+            val kind = when {
+                inContext || nextIdentifierIsSymbol -> {
+                    nextIdentifierIsSymbol = false
+                    SpanKind.Symbol
+                }
+                // Tag types like `tag:` are painted as types (their own hue, e.g. green).
+                word.endsWith(":") -> SpanKind.Type
+                else -> classifyIdentifier(word, index)
+            }
+            emit(Span(line, startColumn, kind))
+            // `tag:name` in an `enum`: the name after `tag:` is a symbol/variable name.
+            if (word.endsWith(":")) nextIdentifierIsSymbol = true
         }
 
         private fun classifyIdentifier(word: String, lookFrom: Int): SpanKind = when {

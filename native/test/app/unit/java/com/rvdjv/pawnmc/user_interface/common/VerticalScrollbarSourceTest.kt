@@ -16,7 +16,7 @@ import java.io.File
  */
 class VerticalScrollbarSourceTest {
 
-    private val root: File = generateSequence(File(System.getProperty("user.dir"))) { it.parentFile }
+    private val root: File = generateSequence(File(System.getProperty("user.dir").orEmpty())) { it.parentFile }
         .firstOrNull { File(it, "app/src/source/main-src").isDirectory }
         ?: File(System.getProperty("user.dir").orEmpty())
 

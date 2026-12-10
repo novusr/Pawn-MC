@@ -172,7 +172,7 @@ class FileManagerSearchTest {
     fun `replace renames nested directories without changing unmatched child names`() {
         root = temporaryFolder.newFolder("server11")
         val childFile = File(root, "plugins_old/nested_old/readme.txt").apply {
-            parentFile.mkdirs()
+            parentFile?.mkdirs()
             writeText("unchanged")
         }
 
@@ -194,7 +194,7 @@ class FileManagerSearchTest {
     fun `replace renames matching child names inside directories that are also renamed`() {
         root = temporaryFolder.newFolder("server12")
         File(root, "plugins_old/sscanf_old.so").apply {
-            parentFile.mkdirs()
+            parentFile?.mkdirs()
             writeText("plugin")
         }
 

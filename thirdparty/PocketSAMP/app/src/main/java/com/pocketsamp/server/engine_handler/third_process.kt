@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import java.io.BufferedReader
 import java.io.File
 import java.io.InputStreamReader
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 
 class ThirdProcess(
     private val tag: String,
@@ -33,12 +34,17 @@ class ThirdProcess(
      * ambiguous "write pipe failed" style lines the user saw at the top of the
      * console before the fresh samp03svr output arrived.
      */
+    @OptIn(ExperimentalCoroutinesApi::class)
     fun resetHistory() {
         _logs.resetReplayCache()
     }
 
     val isRunning: Boolean
         get() = process?.isAlive == true
+
+    /** Last failure reason when [start] returned false, or null when the last start succeeded. */
+    var lastStartFailure: String? = null
+        private set
 
     /**
      * True while the child is running *or* its exit is still being handled.
@@ -109,6 +115,7 @@ class ThirdProcess(
             }
             return true
         } catch (e: Exception) {
+            lastStartFailure = e.message ?: e.javaClass.simpleName
             Log.e(tag, "Failed to start process: ${e.message}", e)
             _logs.tryEmit("[$tag] Failed to start: ${e.message}")
             return false

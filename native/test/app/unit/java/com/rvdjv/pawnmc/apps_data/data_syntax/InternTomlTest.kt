@@ -40,7 +40,7 @@ class InternTomlTest {
     }
 
     private val toml: String by lazy {
-        val root = generateSequence(File(System.getProperty("user.dir"))) { it.parentFile }
+        val root = generateSequence(File(System.getProperty("user.dir").orEmpty())) { it.parentFile }
             .firstOrNull { File(it, "native/data/_internal.toml").isFile }
             ?: File(System.getProperty("user.dir").orEmpty())
         root?.let { File(it, "native/data/_internal.toml").readText() } ?: ""

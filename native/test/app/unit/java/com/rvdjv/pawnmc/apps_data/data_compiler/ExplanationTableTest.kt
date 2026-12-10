@@ -28,7 +28,7 @@ class ExplanationTableTest {
     private val explainer get() = Explainer
 
     private val toml: String by lazy {
-        val root = generateSequence(File(System.getProperty("user.dir"))) { it.parentFile }
+        val root = generateSequence(File(System.getProperty("user.dir").orEmpty())) { it.parentFile }
             .firstOrNull { File(it, "native/data/_explainer.toml").isFile }
             ?: File(System.getProperty("user.dir").orEmpty())
         root?.let { File(it, "native/data/_explainer.toml").readText() } ?: ""
@@ -341,7 +341,7 @@ class ExplanationTableTest {
     // ========================================================================
 
     @Test
-    fun `error 001 fills both %s placeholders from two quoted tokens`() {
+    fun `error 001 fills both string placeholders from two quoted tokens`() {
         val rendered = Explainer.explanationText(
             """mode.pwn(1) : error 1: expected token: ")", but found "-identifier-"""",
             parsed["001.en"].orEmpty()
@@ -356,7 +356,7 @@ class ExplanationTableTest {
     }
 
     @Test
-    fun `error 004 fills %s with function name`() {
+    fun `error 004 fills string with function name`() {
         val rendered = Explainer.explanationText(
             """mode.pwn(1) : error 4: function "myFunc" is not implemented""",
             parsed["004.en"].orEmpty()
@@ -368,7 +368,7 @@ class ExplanationTableTest {
     }
 
     @Test
-    fun `error 017 fills %s with undefined symbol`() {
+    fun `error 017 fills string with undefined symbol`() {
         val rendered = Explainer.explanationText(
             """mode.pwn(1) : error 17: undefined symbol "myVar"""",
             parsed["017.en"].orEmpty()
@@ -380,7 +380,7 @@ class ExplanationTableTest {
     }
 
     @Test
-    fun `error 019 fills %s with label name`() {
+    fun `error 019 fills string with label name`() {
         val rendered = Explainer.explanationText(
             """mode.pwn(1) : error 19: not a label: "myLabel"""",
             parsed["019.en"].orEmpty()
@@ -392,7 +392,7 @@ class ExplanationTableTest {
     }
 
     @Test
-    fun `error 020 fills %s with invalid symbol name`() {
+    fun `error 020 fills string with invalid symbol name`() {
         val rendered = Explainer.explanationText(
             """mode.pwn(1) : error 20: invalid symbol name "123abc"""",
             parsed["020.en"].orEmpty()
@@ -404,7 +404,7 @@ class ExplanationTableTest {
     }
 
     @Test
-    fun `error 021 fills %s with already defined symbol`() {
+    fun `error 021 fills string with already defined symbol`() {
         val rendered = Explainer.explanationText(
             """mode.pwn(1) : error 21: symbol already defined: "myVar"""",
             parsed["021.en"].orEmpty()
@@ -416,7 +416,7 @@ class ExplanationTableTest {
     }
 
     @Test
-    fun `error 028 fills %s with subscript value`() {
+    fun `error 028 fills string with subscript value`() {
         val rendered = Explainer.explanationText(
             """mode.pwn(1) : error 28: invalid subscript (not an array or too many subscripts): "arr"""",
             parsed["028.en"].orEmpty()
@@ -428,7 +428,7 @@ class ExplanationTableTest {
     }
 
     @Test
-    fun `error 046 fills %s with variable name for unknown array size`() {
+    fun `error 046 fills string with variable name for unknown array size`() {
         val rendered = Explainer.explanationText(
             """mode.pwn(1) : error 46: unknown array size (variable "myArr")""",
             parsed["046.en"].orEmpty()
@@ -440,7 +440,7 @@ class ExplanationTableTest {
     }
 
     @Test
-    fun `error 056 fills %s with variable name for public restriction`() {
+    fun `error 056 fills string with variable name for public restriction`() {
         val rendered = Explainer.explanationText(
             """mode.pwn(1) : error 56: arrays, local variables and function arguments cannot be public (variable "myVar")""",
             parsed["056.en"].orEmpty()
@@ -452,7 +452,7 @@ class ExplanationTableTest {
     }
 
     @Test
-    fun `error 059 fills %s with argument name for default value restriction`() {
+    fun `error 059 fills string with argument name for default value restriction`() {
         val rendered = Explainer.explanationText(
             """mode.pwn(1) : error 59: function argument may not have a default value (variable "myArg")""",
             parsed["059.en"].orEmpty()
@@ -464,7 +464,7 @@ class ExplanationTableTest {
     }
 
     @Test
-    fun `error 066 fills %s with argument name for reference restriction`() {
+    fun `error 066 fills string with argument name for reference restriction`() {
         val rendered = Explainer.explanationText(
             """mode.pwn(1) : error 66: function argument may not be a reference argument or an array (argument "myArg")""",
             parsed["066.en"].orEmpty()
@@ -476,7 +476,7 @@ class ExplanationTableTest {
     }
 
     @Test
-    fun `error 067 fills %s with variable name for reference+array restriction`() {
+    fun `error 067 fills string with variable name for reference+array restriction`() {
         val rendered = Explainer.explanationText(
             """mode.pwn(1) : error 67: variable cannot be both a reference and an array (variable "myVar")""",
             parsed["067.en"].orEmpty()
@@ -488,7 +488,7 @@ class ExplanationTableTest {
     }
 
     @Test
-    fun `fatal error 100 fills %s with file name`() {
+    fun `fatal error 100 fills string with file name`() {
         val rendered = Explainer.explanationText(
             """mode.pwn(1) : fatal error 100: cannot read from file: "foo.pwn"""",
             parsed["100.en"].orEmpty()
@@ -500,7 +500,7 @@ class ExplanationTableTest {
     }
 
     @Test
-    fun `fatal error 101 fills %s with file name for write failure`() {
+    fun `fatal error 101 fills string with file name for write failure`() {
         val rendered = Explainer.explanationText(
             """mode.pwn(1) : fatal error 101: cannot write to file: "output.amx"""",
             parsed["101.en"].orEmpty()
@@ -512,7 +512,7 @@ class ExplanationTableTest {
     }
 
     @Test
-    fun `fatal error 110 fills %s with assertion value`() {
+    fun `fatal error 110 fills string with assertion value`() {
         val rendered = Explainer.explanationText(
             """mode.pwn(1) : fatal error 110: assertion failed: "x > 0"""",
             parsed["110.en"].orEmpty()
@@ -524,7 +524,7 @@ class ExplanationTableTest {
     }
 
     @Test
-    fun `fatal error 111 fills %s with user error value`() {
+    fun `fatal error 111 fills string with user error value`() {
         val rendered = Explainer.explanationText(
             """mode.pwn(1) : fatal error 111: user error: "out of bounds"""",
             parsed["111.en"].orEmpty()
@@ -536,7 +536,7 @@ class ExplanationTableTest {
     }
 
     @Test
-    fun `warning 200 fills both %s and %d for truncated symbol`() {
+    fun `warning 200 fills both string and number for truncated symbol`() {
         val rendered = Explainer.explanationText(
             """mode.pwn(1) : warning 200: symbol "veryLongName" is truncated to 31 characters""",
             parsed["200.en"].orEmpty()

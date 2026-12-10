@@ -634,7 +634,9 @@ class RuntimeService : Service() {
 
                 updateNotification(t("log.launching"))
                 if (!serverEngine.start(serviceScope)) {
-                    appendLog(t("log.server.start.refused"))
+                    val reason = serverEngine.lastStartFailure
+                    val detail = if (reason.isNullOrBlank()) "" else " ($reason)"
+                    appendLog(t("log.server.start.refused") + detail)
                     stopDatabase()
                     getSharedPreferences("pocketsamp_prefs", Context.MODE_PRIVATE)
                         .edit().putBoolean("server_running_state", false).apply()

@@ -23,8 +23,24 @@ import io.github.rosemoe.sora.widget.schemes.SchemeEclipse
  *    separated by kind, because the stock ones sit within a couple of shades of the plain
  *    text colour and read as one grey wall.
  */
-internal class EditorSchemeHolder {
+internal object EditorSchemeHolder {
     var current: EditorColorScheme? = null
+
+    /** Custom colour ids used for dynamic `0xRRGGBB` / `0xAARRGGBB` hex colours. */
+    private val hexColorIds = intArrayOf(259, 260, 261, 262)
+    private var nextHexColor = 0
+
+    /**
+     * Registers [argb] under the next free hex colour id, applies it to the live scheme so
+     * the highlighter can paint the matching `0x...` span with that exact colour, and
+     * returns the id used.
+     */
+    fun registerHexColor(argb: Int): Int {
+        val id = hexColorIds[nextHexColor]
+        nextHexColor = (nextHexColor + 1) % hexColorIds.size
+        current?.setColor(id, argb)
+        return id
+    }
 }
 
 /**
@@ -125,6 +141,7 @@ private fun applyVividSyntaxPalette(scheme: EditorColorScheme, darkCanvas: Boole
     // not decide the gold of the compiler output.
     if (appCanvas) Explainer.applyPalette(darkCanvas)
     scheme.setColor(EditorColorScheme.LINE_NUMBER, p.lineNumber)
+    scheme.setColor(SYMBOL_ID, p.symbol)
 
     // `BRACKET`, `STRING`, `NUMBER` and `COMMENT_KEYWORD` do not exist in the bundled sora
     // version. The analyzer therefore reaches its extra hues through the slots above:
@@ -161,7 +178,8 @@ private data class SyntaxPalette(
     val highlightComment: Int,
     val placeholder: Int,
     val lineNumber: Int,
-    val tag: Int
+    val tag: Int,
+    val symbol: Int
 )
 
 /**
@@ -175,6 +193,9 @@ internal const val HIGHLIGHT_COMMENT_ID = 256
 
 /** Custom color id for a filled `%d` / `%ld` / `%s` value of an explainer: gold. */
 internal const val PLACEHOLDER_ID = 257
+
+/** Custom colour id for symbol/variable names and numeric literals, painted orange. */
+internal const val SYMBOL_ID = 258
 
 /**
  * Gold a filled `%d` / `%ld` / `%s` value is painted with on [darkCanvas].
@@ -209,7 +230,8 @@ private val DarkPalette = SyntaxPalette(
     // The explainer's filled values: the palette's gold, bright enough to lead the eye.
     placeholder = Explainer.Gold.ON_DARK,
     lineNumber = 0xFF9C8B72.toInt(),
-    tag = 0xFFFFA94D.toInt()
+    tag = 0xFFFFA94D.toInt(),
+    symbol = 0xFFFFA94D.toInt()
 )
 
 /**
@@ -239,7 +261,8 @@ private val LightPalette = SyntaxPalette(
     // Same gold family, deepened so a value still clears 3:1 on a white canvas.
     placeholder = Explainer.Gold.ON_LIGHT,
     lineNumber = 0xFF8A7A66.toInt(),
-    tag = 0xFFB45309.toInt()
+    tag = 0xFFB45309.toInt(),
+    symbol = 0xFFB45309.toInt()
 )
 
 /**

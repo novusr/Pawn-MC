@@ -230,7 +230,7 @@ fun EditorScreen(
     // Tracks which scheme instance is currently applied to the native CodeEditor so
     // `update` only re-tints when the theme actually changed. Deliberately a plain
     // holder (not snapshot state) because it is written during composition.
-    val appliedScheme = remember { EditorSchemeHolder() }
+    val appliedScheme = remember { EditorSchemeHolder }
     // Same idea for the language: switching files re-installs the highlighter only when
     // the extension actually changed, so typing never re-tokenises the document.
     val appliedLanguage = remember { LanguageHolder() }

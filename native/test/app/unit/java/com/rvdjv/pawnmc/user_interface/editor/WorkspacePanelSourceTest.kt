@@ -5,7 +5,7 @@ import java.io.File
 class WorkspacePanelSourceTest {
     @Test
     fun compilerOutputRemainsScrollableAcrossBothAxesWithoutLineTruncation() {
-        val root: File = generateSequence(File(System.getProperty("user.dir"))) { it.parentFile }
+        val root: File = generateSequence(File(System.getProperty("user.dir").orEmpty())) { it.parentFile }
             .firstOrNull { File(it, "app/src/source/main-src").isDirectory }
             ?: File(System.getProperty("user.dir").orEmpty())
         /*
