@@ -1041,16 +1041,30 @@ class WorkspaceSession(
      * Idempotent on purpose: the host announces its current file again whenever the main
      * screen comes back, so the same file must be brought to the front, never opened a
      * second time (that is what piled up `pawnmc-open-<nano>` tabs).
+     *
+     * A staged project copy is shown under the folder it was copied from, when that
+     * folder is readable: the panel then lists `gamemodes/`, `pawno/include/` and the
+     * `utils.pwn` next to the entry point, instead of an empty cache folder holding one
+     * file. See [SourceStaging.originalRootOf].
      */
     fun openExternalFile(file: File, displayName: String? = null): Boolean {
         if (!file.isFile) return false
-        val dir = file.parentFile ?: return false
-        val existing = workspaces.firstOrNull { it.documentFor(file) != null }
+        val originalRoot = SourceStaging.originalRootOf(file.parentFile)
+        val visibleFile = originalRoot?.let { root ->
+            val relative = runCatching {
+                file.canonicalFile.toRelativeString(root.canonicalFile)
+            }.getOrNull()
+            val candidate = relative?.let { File(root, it) }
+            candidate?.takeIf { it.isFile }
+        }
+        val target = visibleFile ?: file
+        val dir = target.parentFile ?: return false
+        val existing = workspaces.firstOrNull { it.documentFor(target) != null }
         if (existing != null) {
             if (activeWorkspace?.root?.absolutePath != existing.root.absolutePath) {
                 activeWorkspace = existing
             }
-            openFile(file, existing, displayName)
+            openFile(target, existing, displayName)
             notifyObservationChanged()
             return true
         }
@@ -1060,15 +1074,15 @@ class WorkspaceSession(
         // A folder inside an already open workspace (its tree is scanned, so a document
         // may not exist yet) keeps that workspace rather than spending another slot.
         val owner = workspaces.firstOrNull { it.root.absolutePath == dir.absolutePath }
-            ?: workspaces.firstOrNull { isWithinWorkspace(it.root, file) }
-        val target = owner ?: newWorkspaceFor(dir, rememberDayFolder = false) ?: run {
+            ?: workspaces.firstOrNull { isWithinWorkspace(it.root, target) }
+        val targetWorkspace = owner ?: newWorkspaceFor(dir, rememberDayFolder = false) ?: run {
             statusMessage = "Close a workspace before opening another file"
             return false
         }
-        if (activeWorkspace?.root?.absolutePath != target.root.absolutePath) {
-            activeWorkspace = target
+        if (activeWorkspace?.root?.absolutePath != targetWorkspace.root.absolutePath) {
+            activeWorkspace = targetWorkspace
         }
-        openFile(file, target, displayName)
+        openFile(target, targetWorkspace, displayName)
         // Only a folder the user already owned is remembered; the ad-hoc folder created
         // for a one-off external file stays for this session and is not persisted.
         if (owner != null) persistWorkspaceFolders()

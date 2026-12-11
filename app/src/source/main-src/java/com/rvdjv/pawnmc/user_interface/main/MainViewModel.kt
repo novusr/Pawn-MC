@@ -18,6 +18,7 @@ import com.rvdjv.pawnmc.apps_data.data_compiler.Runner
 import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
 import com.rvdjv.pawnmc.apps_data.data_config.AppStorage
 import com.rvdjv.pawnmc.apps_data.data_logging._log_export
+import com.rvdjv.pawnmc.user_interface.editor.workspace.SourceStaging
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -317,6 +318,38 @@ class MainViewModel(
     /** Include folders this view model already created. */
     private val validIncludePathCache = java.util.Collections.synchronizedSet(mutableSetOf<String>())
 
+    /**
+     * Remove empty `include/` folders an earlier build created next to a source file.
+     *
+     * The old discovery returned `projectRoot/include` even when it did not exist, and
+     * the caller created it. Nothing ever filled those folders - the project's headers
+     * live in `pawno/include` - but as an existing folder they could be picked as the
+     * include root later. Only empty, conventionally named folders next to a known
+     * source file are touched; a folder with any content is left alone.
+     */
+    private fun removeEmptyDiscoveryFolders(sourcePath: String?, storedPaths: List<String>) {
+        if (sourcePath.isNullOrBlank()) return
+        val sourceDir = File(sourcePath).absoluteFile.parentFile ?: return
+        val projectRoot = if (sourceDir.name.equals("gamemodes", ignoreCase = true)) {
+            sourceDir.parentFile ?: sourceDir
+        } else {
+            sourceDir
+        }
+        for (root in listOf(projectRoot, sourceDir).distinct()) {
+            val include = File(root, "include")
+            val siblings = runCatching { include.list()?.toList() }.getOrNull()
+            if (siblings != null && siblings.isEmpty() && storedPaths.none {
+                    File(it).canonicalPathOrNull() == include.canonicalPathOrNull()
+                }
+            ) {
+                runCatching { include.delete() }
+            }
+        }
+    }
+
+    private fun File.canonicalPathOrNull(): String? =
+        runCatching { canonicalPath }.getOrNull()
+
     fun refreshTheme() {
         n_app_theme = config.n_app_theme
     }
@@ -495,35 +528,27 @@ class MainViewModel(
             // into Xed" report. One URI is handled once per process.
             if (lastHandledIntentUri == u.toString()) return@let
             lastHandledIntentUri = u.toString()
-            // The previous copy of the same document is reused: copying again produced a
-            // brand new `pawnmc-open-<nano>` file per delivery, which is how the name
-            // followed by "268..." piled up in the tabs.
-            // The provider knows the document's real name; the cache copy cannot.
+            // The provider knows the document's real name; a copy cannot. The document is
+            // never turned into `cache/open/pawnmc-open-<nano>` on its own anymore: its
+            // project folder is copied instead, so `pawno/include` and the sibling `.pwn`
+            // files travel with it (see [SourceStaging]). A pick that maps to a real path
+            // is opened in place, with nothing copied at all.
             val displayName = displayNameOf(u)
-            val previous = if (u.scheme == "content" && lastOpenedContentUri == u.toString()) {
-                selectedFilePath?.let { File(it) }?.takeIf { it.isFile }
-            } else {
-                null
-            }
+            // The name the staged copy was given, when the provider reported none; a copy
+            // in `cache/open` is named after the document, not after a `pawnmc-open-<nano>`
+            // placeholder anymore.
+            var displayNameOverride: String? = null
             val path = when (u.scheme) {
-                "content" -> previous?.absolutePath ?: run {
-                    val contentResolver = appContext.contentResolver
-                    val copied = runCatching {
-                        // Extension first, the raw file name second: a provider that does
-                        // not report DISPLAY_NAME handed `lastPathSegment` (`1234`, the
-                        // document id) to `substringAfterLast('.')`, so the staged copy
-                        // had no extension at all and read as a bare number in the editor.
-                        val extension = stagedCopyExtension(displayName ?: u.lastPathSegment)
-                        val n_fileName = "$EXTERNAL_STAGING_PREFIX${System.nanoTime()}.$extension"
-                        val n_target = File(appContext.cacheDir, n_fileName)
-                        val input = contentResolver.openInputStream(u)
-                            ?: error("Cannot open input stream for content URI: $u")
-                        input.use { n_input ->
-                            n_target.outputStream().use { n_output -> n_input.copyTo(n_output) }
-                        }
-                        n_target
+                "content" -> {
+                    val staged = runCatching {
+                        SourceStaging.stageDocumentForUri(appContext, u)
                     }.getOrNull()
-                    copied?.absolutePath
+                    if (staged == null) {
+                        selectionError = "That document could not be read"
+                        return@let
+                    }
+                    staged.second?.let { name -> displayNameOverride = name }
+                    staged.first.absolutePath
                 }
                 else -> u.path
             }
@@ -533,17 +558,18 @@ class MainViewModel(
                 val validExtensions = setOf("pawn", "pwn", "p", "inc", "txt", "log", "cfg", "html", "json")
                 // A staged copy carries the real extension; a provider without a
                 // DISPLAY_NAME used to yield a bare number here and the open was refused.
-                val stagedCopy = File(path).name.startsWith(EXTERNAL_STAGING_PREFIX)
+                val stagedCopy = isStagedCopy(File(path))
                 if (File(path).extension.lowercase() !in validExtensions && !stagedCopy) {
                     selectionError = "Invalid file type! (only: .pawn .pwn .p .inc .txt .log .cfg .html .json)"
                     return@let
                 }
-                // The document's own name, not `pawnmc-open-<nano>.<ext>`: without it the
-                // tab, the title bar and the workspace list showed the staging name.
+                // The document's own name, not the copy's name: without it the tab, the
+                // title bar and the workspace list showed the staging name.
                 val name = displayName
                     ?.substringAfterLast('/')
                     ?.substringAfterLast('\\')
                     ?.takeIf { it.isNotBlank() }
+                    ?: displayNameOverride
                     ?: File(path).name.takeUnless { stagedCopy }
                 attachExternalFile(path, name, overrideUri = true)
             }
@@ -564,6 +590,17 @@ class MainViewModel(
         documentDisplayName(providerName, uri.lastPathSegment)
     }.getOrNull()
 
+    /**
+     * True when [file] is a copy made for a document that has no local path.
+     *
+     * Both shapes count: a project copy (`cache/open/<project>-<nano>/...`, marked by
+     * [SourceStaging.STAGED_MARKER]) and the older single-file copy
+     * (`cache/open/pawnmc-open-<nano>.<ext>`).
+     */
+    private fun isStagedCopy(file: File): Boolean =
+        file.name.startsWith(EXTERNAL_STAGING_PREFIX) ||
+            SourceStaging.isStagedProject(file.parentFile)
+
     fun selectFile(
         path: String,
         isStartupLoad: Boolean = false,
@@ -580,7 +617,7 @@ class MainViewModel(
         }
         // Only a staged content copy carries a display name; any other pick clears it so
         // a later selection never inherits the previous document's name.
-        if (!File(path).name.startsWith(EXTERNAL_STAGING_PREFIX)) {
+        if (!isStagedCopy(n_source)) {
             selectedFileDisplayName = null
             selectedSourceFilePath = null
             config.n_last_selected_file_display_name = null
@@ -702,15 +739,22 @@ class MainViewModel(
      * additionally hashes the compiler binary), so they run on the IO dispatcher and
      * only the results are published back to the main thread. The launch is deliberately
      * not joined: the caller is usually a UI event that must return immediately.
+     *
+     * The include list is edited, not just appended to: paths an earlier discovery added
+     * for a *different* source file are dropped first. Moving from
+     * `Download/user_project/gamemodes/main.pwn` to another project used to keep the old
+     * `pawno/include`, and the previous project's include tree then stayed in front of
+     * the compiler's search order even though the new file has no such folder.
      */
     private fun applyCompilerAutoDetection(sourcePath: String?) {
         viewModelScope.launch {
             val n_detection = withContext(Dispatchers.IO) {
-                val n_currentPaths = config.n_include_paths
+                val n_currentPaths = includePathsAfterLocationChange(sourcePath)
                 val n_autoIncludePaths = if (config.n_forced_include_path_auto) {
                     emptyList()
                 } else {
-                    // Discovery skips every folder the config already holds.
+                    // Discovery only reports folders that really exist next to the file,
+                    // and skips every folder the config already holds.
                     Compiler.discoverRelevantIncludePaths(sourcePath ?: "", n_currentPaths)
                 }
 
@@ -732,18 +776,17 @@ class MainViewModel(
             val n_currentPaths = n_detection.currentPaths
             val n_autoIncludePaths = n_detection.autoIncludePaths
             val n_detected = n_detection.detectedVersion
-            if (n_autoIncludePaths.isNotEmpty()) {
-                val n_createdPaths = withContext(Dispatchers.IO) {
-                    n_autoIncludePaths.filter { n_path ->
-                        val n_directory = File(n_path)
-                        !n_directory.exists() && n_directory.mkdirs()
-                    }
-                }
-                config.n_include_paths = config.n_include_paths + n_autoIncludePaths
-                if (n_createdPaths.isNotEmpty()) {
-                    validIncludePathCache.removeAll(n_createdPaths.toSet())
-                }
+            // Discovery only reports existing folders, so nothing is created here. A folder
+            // the old build created empty is removed instead (see
+            // [removeEmptyDiscoveryFolders]); if it was stored manually it stays.
+            removeEmptyDiscoveryFolders(sourcePath, n_currentPaths)
+            if (n_currentPaths != config.n_include_paths || n_autoIncludePaths.isNotEmpty()) {
+                config.n_include_paths = n_currentPaths + n_autoIncludePaths
             }
+            // Remembered so the next file opens with its own discovery result instead of
+            // this project's folders (see [includePathsAfterLocationChange]).
+            autoIncludePaths = n_autoIncludePaths
+            lastIncludeDiscoveryPath = sourcePath
 
             if (config.n_forced_compiler_mode) return@launch
 
@@ -768,6 +811,57 @@ class MainViewModel(
         val autoIncludePaths: List<String>,
         val detectedVersion: ContentConfig.CompilerVersion?
     )
+
+    /** Location the automatic include discovery was last run for. */
+    private var lastIncludeDiscoveryPath: String? = null
+
+    /** Include paths discovery itself added for [lastIncludeDiscoveryPath]; only these are pruned. */
+    private var autoIncludePaths: List<String> = emptyList()
+
+    /**
+     * The stored include list, minus the entries discovery added for a different file.
+     *
+     * Manual entries are never touched - they belong to the user, whatever file is
+     * open. The automatic ones are re-discovered for the new location; if no folder
+     * exists next to it, they are simply gone. They used to stay forever, so the
+     * `pawno/include` of one project kept overriding the next project's search order.
+     *
+     * Also drops paths that point into the staging area of a copy that no longer exists:
+     * those folders are recreated empty under `cache/open`, and a dead copy must not
+     * survive as an include root.
+     */
+    private fun includePathsAfterLocationChange(sourcePath: String?): List<String> {
+        val stored = config.n_include_paths
+        val staleAuto = if (lastIncludeDiscoveryPath == sourcePath) {
+            emptyList()
+        } else {
+            autoIncludePaths
+        }
+        val context = this.context
+        val cleaned = stored.filterNot { path ->
+            path in staleAuto || isOrphanedStagingPath(path, context)
+        }
+        if (lastIncludeDiscoveryPath != sourcePath) {
+            autoIncludePaths = emptyList()
+            lastIncludeDiscoveryPath = sourcePath
+        }
+        return cleaned
+    }
+
+    /**
+     * True for an include path inside a project copy that was wiped or never created.
+     *
+     * A copy folder is named `<project>-<nano>` under `cache/open`. When the copy is gone
+     * (`cache/open/include` left behind by the old fallback, or a project copy removed on
+     * cache clear) the path is dead even though `File.exists()` may recreate nothing.
+     */
+    private fun isOrphanedStagingPath(path: String, context: Context?): Boolean {
+        if (context == null) return false
+        val staging = runCatching { SourceStaging.stagingRoot(context).canonicalPath }.getOrNull() ?: return false
+        val target = runCatching { File(path).canonicalPath }.getOrNull() ?: return false
+        if (target != staging && !target.startsWith(staging + File.separator)) return false
+        return runCatching { !File(target).isDirectory }.getOrDefault(false)
+    }
 
     /**
      * The version the on-disk metadata produced for [sourcePath], or `null` when it has

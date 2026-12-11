@@ -263,7 +263,7 @@ class SuccessTest {
     }
 
     @Test
-    fun `selects the first existing include convention then stable include fallback`() {
+    fun `selects the first existing include convention and never invents one`() {
         val root = File(System.getProperty("java.io.tmpdir"), "pawnmc-include-discovery-${System.nanoTime()}")
         val sourceFile = File(root, "gamemodes/main.pwn")
         sourceFile.parentFile?.mkdirs()
@@ -291,9 +291,10 @@ class SuccessTest {
             )
 
             File(root, "includes").delete()
-            val fallback = ContentConfig.normalPath(File(root, "include").absolutePath)
-            assertEquals(listOf(fallback), Compiler.discoverRelevantIncludePaths(sourceFile.absolutePath))
-            assertFalse(File(fallback).exists())
+            // Nothing conventional is left: no folder is reported, and certainly no
+            // `include/` is created for the caller to pick up.
+            assertTrue(Compiler.discoverRelevantIncludePaths(sourceFile.absolutePath).isEmpty())
+            assertFalse(File(root, "include").exists())
         } finally {
             root.deleteRecursively()
         }

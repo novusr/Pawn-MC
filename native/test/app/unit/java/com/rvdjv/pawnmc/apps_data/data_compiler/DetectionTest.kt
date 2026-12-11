@@ -27,19 +27,44 @@ class DetectionTest {
         return root
     }
 
-    @Test
-    fun `finds pawno include next to gamemodes source`() {
-        val root = gamemodesProject("pawno-include")
-        val gm = File(root, "Gamemodes")
-        val pawnoInc = File(gm, "pawno/include")
-        pawnoInc.mkdirs()
-        File(gm, "main.pwn").writeText("main() { return 0; }\n")
+    /**
+     * `Download/user_project/gamemodes/main.pwn` with the include tree the compiler is
+     * supposed to find at the project root.
+     */
+    private fun userProject(name: String): File {
+        val root = project(name)
+        File(root, "gamemodes").mkdirs()
+        File(root, "pawno/include").mkdirs()
+        File(root, "gamemodes/main.pwn").writeText("#include <a_samp>\nmain() { return 0; }\n")
+        File(root, "gamemodes/utils.pwn").writeText("Utils() { return 1; }\n")
+        return root
+    }
 
-        val result = Compiler.discoverRelevantIncludePaths(File(gm, "main.pwn").absolutePath)
+    @Test
+    fun `finds pawno include at the project root of a gamemodes source`() {
+        val root = userProject("pawno-root")
+
+        val result = Compiler.discoverRelevantIncludePaths(File(root, "gamemodes/main.pwn").absolutePath)
 
         assertEquals(1, result.size)
-        assertTrue(result[0].trimEnd('/').endsWith("Gamemodes/pawno/include"))
+        assertTrue(result[0].trimEnd('/').endsWith("pawno/include"))
         root.deleteRecursively()
+    }
+
+    @Test
+    fun `a staged copy finds its own pawno include`() {
+        // A project copy keeps the original layout below `cache/open/<project>-<nano>/`,
+        // so discovery has to answer exactly like it does on the real folder.
+        val source = userProject("staged-copy")
+        val staging = File(project("staging"), "user_project-${System.nanoTime()}")
+        source.copyRecursively(staging, overwrite = true)
+
+        val result = Compiler.discoverRelevantIncludePaths(File(staging, "gamemodes/main.pwn").absolutePath)
+
+        assertEquals(1, result.size)
+        assertTrue(result[0].trimEnd('/').endsWith("pawno/include"))
+        source.deleteRecursively()
+        staging.deleteRecursively()
     }
 
     @Test
@@ -73,15 +98,17 @@ class DetectionTest {
     }
 
     @Test
-    fun `falls back to projectRoot include when no conventional folder exists`() {
+    fun `returns nothing when no conventional include folder exists`() {
         val root = gamemodesProject("no-include")
         val gm = File(root, "Gamemodes")
         File(gm, "main.pwn").writeText("main() { return 0; }\n")
 
         val result = Compiler.discoverRelevantIncludePaths(File(gm, "main.pwn").absolutePath)
 
-        assertEquals(1, result.size)
-        assertTrue(result[0].trimEnd('/').endsWith("include"))
+        // No `include/`, no `pawno/include/`, nothing conventional: the old code answered
+        // `projectRoot/include` even though it did not exist, and the caller created it.
+        assertTrue(result.isEmpty())
+        assertFalse(File(root, "include").exists())
         root.deleteRecursively()
     }
 
@@ -127,10 +154,9 @@ class DetectionTest {
 
         val result = Compiler.discoverRelevantIncludePaths(File(gm, "main.pwn").absolutePath)
 
-        // No compiler binary is present, so detectNearbyCompiler returns null and the
-        // include search falls through to the projectRoot `include/` fallback.
-        assertEquals(1, result.size)
-        assertTrue(result[0].trimEnd('/').endsWith("include"))
+        // No include tree was created either, so nothing is reported - the important part
+        // is that nothing is invented and the caller never creates a folder on its own.
+        assertTrue(result.isEmpty())
         root.deleteRecursively()
     }
 
@@ -138,9 +164,10 @@ class DetectionTest {
     fun `missing source file returns empty list`() {
         val missing = File(System.getProperty("java.io.tmpdir"), "detection-missing-${System.nanoTime()}/nowhere.pwn")
         val result = Compiler.discoverRelevantIncludePaths(missing.absolutePath)
-        // The function always returns a fallback `projectRoot/include/` path even when
-        // the source file does not exist, so a non-empty result is expected.
-        assertEquals(1, result.size)
+        // Only folders that really exist are reported, so a missing source answers with
+        // nothing instead of a made-up `include/` next to it.
+        assertTrue(result.isEmpty())
+        assertFalse(File(missing.parentFile, "include").exists())
     }
 
     @Test

@@ -139,27 +139,7 @@ suspend fun resolveTreeToFile(context: Context, treeUri: Uri): File? =
  * with "Choose a Pawn file on local primary storage".
  */
 suspend fun resolveDocumentToFile(context: Context, uri: Uri): File? =
-    withContext(Dispatchers.IO) { resolveDocument(uri) }
-
-private fun resolveDocument(uri: Uri): File? {
-    val id = runCatching { DocumentsContract.getDocumentId(uri) }.getOrNull() ?: return null
-    val prefix = id.substringBefore(':', "").lowercase()
-    val relative = id.substringAfter(':', "")
-    val segments = relative.split('/').filter { it.isNotEmpty() }
-    if (segments.any { it == ".." || it == "." }) return null
-
-    val root = when (prefix) {
-        "primary", "emulated" -> primaryStorageRoot()
-        "home" -> File(primaryStorageRoot(), "Documents")
-        // Removable volumes (`1234-ABCD:...`): the volume folder itself.
-        else -> File("/storage", prefix).takeIf { it.isDirectory } ?: return null
-    }
-    // A bare `primary:` document id (the storage root itself) maps to the root;
-    // previously this returned null and the pick read as "invalid path".
-    if (segments.isEmpty()) return root.takeIf { it.isDirectory }
-    val file = File(root, segments.joinToString(File.separator))
-    return file.takeIf { it.isFile }
-}
+    withContext(Dispatchers.IO) { SourceStaging.resolveRealFile(uri) }
 
 private fun resolveTree(resolver: ContentResolver, treeUri: Uri): File? {
     val documentId = runCatching { DocumentsContract.getTreeDocumentId(treeUri) }.getOrNull()
@@ -218,34 +198,6 @@ internal fun primaryStorageRoot(): File =
     runCatching { android.os.Environment.getExternalStorageDirectory() }.getOrNull()
         ?: File("/storage/emulated/0")
 
-/**
- * App-private copies of documents that have no local path.
- *
- * The system picker and third-party choosers (ZArchiver and friends) can return a
- * document that lives behind a provider whose id is not a plain `primary:` path - a
- * zip entry, a cloud provider, a scoped folder. Instead of rejecting the pick with
- * "choose a file on local primary storage", the content is streamed once into
- * `cache/open/` so the editor always has a real file to read and save.
- */
-private fun stagedCopyFor(context: Context, uri: Uri, displayName: String?): File? {
-    val resolver = context.contentResolver
-    val name = displayName
-        ?.takeIf { it.isNotBlank() }
-        ?.substringAfterLast('/')
-        ?.replace(Regex("[^A-Za-z0-9._-]"), "_")
-        ?: "document"
-    val extension = name.substringAfterLast('.', "").lowercase()
-    val safeName = if (extension.isBlank()) "$name.txt" else
-        "${name.substringBeforeLast('.')}.${extension.take(8)}"
-    return runCatching {
-        val target = File(File(context.cacheDir, "open"), safeName)
-        target.parentFile?.mkdirs()
-        val input = resolver.openInputStream(uri) ?: error("Cannot open the selected document")
-        input.use { source -> target.outputStream().use { sink -> source.copyTo(sink) } }
-        target
-    }.getOrNull()
-}
-
 /** True when the editor can show [path]: a plain text-like extension we support. */
 internal fun isEditorOpenableExtension(path: String): Boolean =
     path.substringAfterLast('.', "").lowercase() in
@@ -255,19 +207,16 @@ internal fun isEditorOpenableExtension(path: String): Boolean =
  * Resolves a picked document to something the editor can open.
  *
  * Returns the real [File] when the provider id maps back to shared storage (so edits land
- * where the user expects) and otherwise a staged copy in the cache. `null` only when the
- * document cannot be read at all. The display name always travels with the result because
- * a staged copy is named after the document, not after the user's file.
+ * where the user expects) and otherwise a staged copy of the project folder around it.
+ * `null` only when the document cannot be read at all. The display name always travels
+ * with the result because a staged copy is named after the document, not after the
+ * user's file.
  */
 suspend fun resolveOpenableDocument(
     context: Context,
     uri: Uri
 ): Pair<File, String?>? = withContext(Dispatchers.IO) {
-    val displayName = documentDisplayName(context, uri)
-    val direct = resolveDocument(uri)?.takeIf { it.isFile }
-    if (direct != null) return@withContext direct to displayName
-    val staged = stagedCopyFor(context, uri, displayName) ?: return@withContext null
-    staged to displayName
+    SourceStaging.stageDocumentForUri(context, uri)
 }
 
 /** Name the provider reports for [uri], falling back to its last path segment. */

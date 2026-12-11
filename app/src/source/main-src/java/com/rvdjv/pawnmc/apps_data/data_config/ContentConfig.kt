@@ -479,12 +479,24 @@ class ContentConfig private constructor(context: Context) {
      */
     fun pruneMissingIncludePaths(): List<String> {
         val stored = n_include_paths
-        val survivors = pruneMissingIncludePaths(stored)
+        val survivors = pruneMissingIncludePaths(stored, appContext)
         if (survivors != stored) {
             n_include_paths = survivors
         }
         return survivors
     }
+
+    /**
+     * [pruneMissingIncludePaths] that also drops paths inside the app's own cache.
+     *
+     * Those are project copies made for a document that had no local path. A copy is
+     * only useful while it is open; keeping its `include/` in the search order after the
+     * copy was wiped (or after the user moved back to a real project) hands the compiler
+     * an empty folder that outranks the real one. The folder name check stays, because a
+     * folder the user actually owns may legitimately be called `include`.
+     */
+    fun pruneMissingIncludePaths(existing: Iterable<String>, context: Context): List<String> =
+        pruneMissingIncludePaths(existing).filterNot { path -> PathStore.isAppCachePath(context, path) }
 
     /**
      * Build compiler options list from current configuration.

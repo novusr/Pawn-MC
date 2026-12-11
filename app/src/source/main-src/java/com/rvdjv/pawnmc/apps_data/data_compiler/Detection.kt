@@ -2,7 +2,6 @@
 
 import com.rvdjv.pawnmc.apps_data.data_compiler.Names.COMPILER_BINARY_NAMES
 import com.rvdjv.pawnmc.apps_data.data_compiler.Names.INCLUDE_PATH_VARIANTS
-import com.rvdjv.pawnmc.apps_data.data_compiler.Names.STR_INCLUDE_DIR_NAME
 import com.rvdjv.pawnmc.apps_data.data_compiler.Names.STR_PAWNO_DIR_NAME
 import com.rvdjv.pawnmc.apps_data.data_compiler.Names.STR_QAWNO_DIR_NAME
 import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
@@ -91,7 +90,16 @@ object Detection {
         return null
     }
 
-    /** Selects one existing conventional include folder, or the stable `include/` fallback. */
+    /**
+     * Selects one existing conventional include folder next to [sourceFile].
+     *
+     * Only real folders are reported: a path is returned when it already exists on disk,
+     * and an empty list when none of the conventional layouts is there. The old stable
+     * `projectRoot/include` fallback was returned even when the folder did not exist, and
+     * the caller created it - in the app cache, for a staged document. That empty folder
+     * then sat in the include list of a project that actually keeps its headers in
+     * `pawno/include`, so the compiler was handed the wrong search root.
+     */
     fun discoverRelevantIncludePaths(sourceFile: String, knownPaths: List<String> = emptyList()): List<String> {
         val known = knownPaths.asSequence()
             .map { ContentConfig.includePathKey(it) }
@@ -105,6 +113,8 @@ object Detection {
             sourceDir
         }
 
+        // Nearest location first: a project whose headers live in `gamemodes/include`
+        // must win over a same-named folder further up the tree.
         val candidateRoots = linkedSetOf(projectRoot, sourceDir)
         sourceDir.parentFile?.let { candidateRoots += it }
         detectNearbyCompiler(sourceFile)?.filePath?.let { compilerPath ->
@@ -117,12 +127,12 @@ object Detection {
             }
         }
 
-        val selectedInclude = INCLUDE_PATH_VARIANTS.asSequence()
+        val existing = INCLUDE_PATH_VARIANTS.asSequence()
             .flatMap { variant -> candidateRoots.asSequence().map { root -> File(root, variant) } }
             .firstOrNull { candidate -> runCatching { candidate.isDirectory }.getOrDefault(false) }
-            ?: File(projectRoot, STR_INCLUDE_DIR_NAME)
+            ?: return emptyList()
 
-        val normalizedPath = ContentConfig.normalPath(selectedInclude.absolutePath)
+        val normalizedPath = ContentConfig.normalPath(existing.absolutePath)
         val key = ContentConfig.includePathKey(normalizedPath)
         return if (key.isBlank() || key == "/" || key in known) emptyList() else listOf(normalizedPath)
     }

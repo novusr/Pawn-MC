@@ -62,7 +62,7 @@ object Compiler {
     fun detectNearbyCompiler(sourceFile: String): Detection.NearbyCompilerMatch? =
         Detection.detectNearbyCompiler(sourceFile)
 
-    /** Selects one existing conventional include folder, or the stable `include/` fallback. */
+    /** Selects one real, existing conventional include folder next to [sourceFile], if any. */
     fun discoverRelevantIncludePaths(sourceFile: String, knownPaths: List<String> = emptyList()): List<String> =
         Detection.discoverRelevantIncludePaths(sourceFile, knownPaths)
 

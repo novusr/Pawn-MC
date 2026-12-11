@@ -42,6 +42,19 @@ internal object Names {
         "includes"
     )
 
+    /**
+     * Folder names that make a folder a Pawn project root.
+     *
+     * Used by the include discovery and by the staging copy: a folder holding any of
+     * these is the place the compiler's `-i` search is expected to start from.
+     */
+    val INCLUDE_PROJECT_DIR_NAMES = listOf(
+        STR_INCLUDE_DIR_NAME,
+        STR_PAWNO_DIR_NAME,
+        STR_QAWNO_DIR_NAME,
+        "includes"
+    )
+
     val COMPILER_BINARY_NAMES = listOf(
         STR_PAWNCC_FILE_NAME,
         STR_PAWNCC_BINARY_NAME
