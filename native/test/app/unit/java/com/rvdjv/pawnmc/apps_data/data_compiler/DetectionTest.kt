@@ -118,10 +118,13 @@ class DetectionTest {
         root.mkdirs()
         val inc = File(root, "include")
         inc.mkdirs()
+        File(inc, "a_samp.inc").writeText("native GetTickCount();\n")
         File(root, "main.pwn").writeText("main() { return 0; }\n")
 
         val result = Compiler.discoverRelevantIncludePaths(File(root, "main.pwn").absolutePath)
 
+        // Only real folders are reported: `include/` sits right next to the source, so it
+        // is found through `sourceDir` even though there is no `gamemodes/` at all.
         assertEquals(1, result.size)
         assertTrue(result[0].trimEnd('/').endsWith("include"))
         root.deleteRecursively()
