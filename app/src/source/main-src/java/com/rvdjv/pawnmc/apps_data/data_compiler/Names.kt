@@ -39,7 +39,11 @@ internal object Names {
     val INCLUDE_PATH_VARIANTS = listOf(
         "$STR_PAWNO_DIR_NAME/$STR_INCLUDE_DIR_NAME",
         "$STR_QAWNO_DIR_NAME/$STR_INCLUDE_DIR_NAME",
-        "includes"
+        "includes",
+        // A plain `include/` next to the source is a conventional layout too, and it is
+        // the one the old phantom fallback used to create. Listing it last keeps
+        // `pawno/include` and `qawno/include` in front when a project has both.
+        STR_INCLUDE_DIR_NAME
     )
 
     /**
