@@ -146,20 +146,22 @@ class DetectionTest {
     }
 
     @Test
-    fun `compiler in pawno folder looks one level up for include`() {
+    fun `include next to the gamemodes source is found`() {
         val root = gamemodesProject("compiler-in-pawno")
         val gm = File(root, "Gamemodes")
         val pawno = File(gm, "pawno")
         pawno.mkdirs()
         val includeUp = File(gm, "include")
         includeUp.mkdirs()
+        File(includeUp, "a_samp.inc").writeText("native GetTickCount();\n")
         File(gm, "main.pwn").writeText("main() { return 0; }\n")
 
         val result = Compiler.discoverRelevantIncludePaths(File(gm, "main.pwn").absolutePath)
 
-        // No include tree was created either, so nothing is reported - the important part
-        // is that nothing is invented and the caller never creates a folder on its own.
-        assertTrue(result.isEmpty())
+        // There is no `pawno/include` here, only `Gamemodes/include`, so that real folder is
+        // the one reported - it is never invented, and nothing is created on disk.
+        assertEquals(1, result.size)
+        assertTrue(result[0].trimEnd('/').endsWith("Gamemodes/include"))
         root.deleteRecursively()
     }
 
