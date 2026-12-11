@@ -81,9 +81,12 @@ object SourceStaging {
      * Project folder that should be staged for [file], or null when [file] is not
      * inside anything project-like.
      *
-     * The nearest marker wins, so `project/gamemodes/main.pwn` with an `include/` in
-     * `gamemodes/` stages `gamemodes/`, while the same layout with `pawno/include` only
-     * at the top stages that top folder.
+     * A real include tree wins over the folder's name: the nearest ancestor holding an
+     * `include/`, `pawno/`, `qawno/` or `includes/` child is the project root, so
+     * `user_project/gamemodes/main.pwn` with `user_project/pawno/include` stages
+     * `user_project/` - staging `gamemodes/` alone would drop the include tree again.
+     * Only when no include tree exists anywhere is the `gamemodes/` folder used, and
+     * failing that the document's own folder.
      */
     fun findProjectRoot(file: File): File? {
         val parent = file.parentFile ?: return null
@@ -91,18 +94,22 @@ object SourceStaging {
 
         var dir: File? = parent
         var depth = 0
+        var gamemodesFolder: File? = null
         while (dir != null && depth < MAX_ROOT_DEPTH) {
             val children = runCatching { dir!!.list()?.toList() }.getOrNull().orEmpty()
-            val isGamemodes = dir!!.name.equals("gamemodes", ignoreCase = true)
             val holdsInclude = children.any { name ->
                 PROJECT_MARKERS.any { it.equals(name, ignoreCase = true) }
             }
-            if (isGamemodes || holdsInclude) return dir
+            if (holdsInclude) return dir
+            if (gamemodesFolder == null && dir!!.name.equals("gamemodes", ignoreCase = true)) {
+                gamemodesFolder = dir
+            }
             dir = dir.parentFile
             depth += 1
         }
-        // Nothing conventional around it: the document's own folder is the project.
-        return parent
+        // No include tree around the source: the gamemodes folder (which carries the
+        // sibling sources) or, with neither, the document's own folder.
+        return gamemodesFolder ?: parent
     }
 
     /**
@@ -219,10 +226,10 @@ object SourceStaging {
     /**
      * Document id of the project folder that owns [documentId], or null.
      *
-     * The folder is the nearest ancestor that lists an `include`, `pawno`, `qawno` or
-     * `includes` child, or whose own name is `gamemodes`. Children are listed through
-     * the resolver, so this works for a provider even when its plain path is not
-     * readable.
+     * Same rule as [findProjectRoot]: the nearest ancestor that lists an `include`,
+     * `pawno`, `qawno` or `includes` child wins, and a `gamemodes` folder is only used when
+     * no include tree exists anywhere above it. Children are listed through the resolver,
+     * so this works for a provider even when its plain path is not readable.
      */
     private fun findProjectDocumentId(resolver: ContentResolver, uri: Uri, documentId: String): String? {
         val prefix = documentId.substringBefore(':', "")
@@ -234,6 +241,7 @@ object SourceStaging {
             DocumentsContract.buildTreeDocumentUri(uri.authority, "$prefix:${segments.first()}")
         }.getOrNull() ?: return null
 
+        var gamemodesCandidate: String? = null
         var depth = segments.size
         while (depth >= 1) {
             val candidate = "$prefix:" + segments.take(depth).joinToString("/")
@@ -242,10 +250,13 @@ object SourceStaging {
             val holdsInclude = children.any { child ->
                 PROJECT_MARKERS.any { it.equals(child, ignoreCase = true) }
             }
-            if (name.equals("gamemodes", ignoreCase = true) || holdsInclude) return candidate
+            if (holdsInclude) return candidate
+            if (gamemodesCandidate == null && name.equals("gamemodes", ignoreCase = true)) {
+                gamemodesCandidate = candidate
+            }
             depth -= 1
         }
-        return null
+        return gamemodesCandidate
     }
 
     /** Names of the direct children of [documentId], or empty when it cannot be listed. */

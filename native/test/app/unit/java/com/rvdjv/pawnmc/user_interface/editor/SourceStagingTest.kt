@@ -75,14 +75,18 @@ class SourceStagingTest {
         assertTrue(SourceStaging.isStagedProject(stagedRoot))
         assertEquals(root.absolutePath, SourceStaging.originalRootOf(stagedRoot)?.absolutePath)
 
-        // Discovery runs on the copy exactly like it runs on the original.
+        // Discovery runs on the copy exactly like it runs on the original: the resolved
+        // folder is the copy's own `pawno/include`, which is the same relative location
+        // the original project uses. The absolute paths differ by design (copy vs
+        // original root), so the comparison is on the tail, not the whole path.
         val includePaths = Compiler.discoverRelevantIncludePaths(staged.absolutePath)
+        val originalPaths = Compiler.discoverRelevantIncludePaths(File(root, "gamemodes/main.pwn").absolutePath)
         assertEquals(1, includePaths.size)
+        assertEquals(1, originalPaths.size)
         assertTrue(includePaths[0].trimEnd('/').endsWith("pawno/include"))
-        assertEquals(
-            includePaths,
-            Compiler.discoverRelevantIncludePaths(File(root, "gamemodes/main.pwn").absolutePath)
-        )
+        assertTrue(originalPaths[0].trimEnd('/').endsWith("pawno/include"))
+        assertTrue(includePaths[0].startsWith(stagedRoot.absolutePath.replace('\\', '/')))
+        assertTrue(originalPaths[0].startsWith(root.absolutePath.replace('\\', '/')))
         root.deleteRecursively()
     }
 
