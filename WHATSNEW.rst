@@ -1,6 +1,49 @@
 WHAT'S NEW
 ==========
 
+Compiler: the opened file's cache copy is no longer treated as the project
+-------------------------------------------------------------------------------
+
+Opening `main.pwn` from somewhere like `Download/user_project/gamemodes/` used to
+break include auto-detection more often than it should. The file was sometimes
+copied into the app cache and the compiler was pointed at that copy
+(`.../cache/open/main.pwn`). Everything around the real project was then gone:
+
+* `pawno/include` and `qawno/include` sat in `Download/user_project/`, which the
+  cache copy knows nothing about, so detection walked the cache parents and found
+  nothing.
+* An empty `include/` folder was even created next to the copy, and that empty
+  folder could end up as the include root instead of the real `pawno/include`.
+* The `.pwn` files next to `main.pwn` (`utils.pwn` and friends) were not copied,
+  so `#include "utils"` failed too.
+* And it only happened sometimes: the file picker kept the real path when it
+  could, while "Open with" / `content://` intents always copied to the cache.
+
+What changed:
+
+* The real path is always tried first. If the document maps back to shared
+  storage, nothing is copied at all and the compiler runs on the file the user
+  actually has.
+* If a copy is really needed, the whole project folder is copied instead of one
+  file. The folder that owns `include/`, `pawno/`, `qawno/`, `includes/` (or the
+  `gamemodes/` folder itself) is copied into `cache/open/<project>-<nano>/` with
+  the same layout, so `pawno/include` and the sibling `.pwn` files travel along.
+  Providers that do not expose a plain path are walked through the storage
+  framework instead, so the copy still works there.
+* A single document copy is kept only as a last resort (a zip entry, or a folder
+  too large to copy).
+* Copies are marked, and when the original folder is readable the editor shows
+  the workspace under that folder, not under an empty cache folder.
+* Include auto-detection now only reports folders that actually exist. It no
+  longer invents a `projectRoot/include`, so no empty folder is created anymore.
+* Include paths that were added automatically for one file are dropped when you
+  move to another file. The previous project's `pawno/include` no longer stays in
+  front of the compiler's search order for the next one. Paths you added by hand
+  are never touched, and stale cache include paths are pruned on startup.
+
+The same rules apply to `Compiler.kt` and `Detection.kt`, which is where the
+auto-detection and the include discovery live.
+
 Editor highlight: symbols, numbers, and hex colours
 ---------------------------------------------------
 

@@ -237,7 +237,7 @@ class MainViewModel(
     var selectedSourceFilePath by mutableStateOf<String?>(null)
         private set
 
-    /** `content://` string of the last document opened from outside, to avoid re-copying. */
+    /** `content://` string of the last document opened from outside. */
     private var lastOpenedContentUri: String? = null
 
     var selectionError by mutableStateOf<String?>(null)
@@ -315,9 +315,6 @@ class MainViewModel(
         config.registerExternalConfigListener(configPreferenceListener)
     }
 
-    /** Include folders this view model already created. */
-    private val validIncludePathCache = java.util.Collections.synchronizedSet(mutableSetOf<String>())
-
     /**
      * Remove empty `include/` folders an earlier build created next to a source file.
      *
@@ -338,9 +335,9 @@ class MainViewModel(
         for (root in listOf(projectRoot, sourceDir).distinct()) {
             val include = File(root, "include")
             val siblings = runCatching { include.list()?.toList() }.getOrNull()
-            if (siblings != null && siblings.isEmpty() && storedPaths.none {
-                    File(it).canonicalPathOrNull() == include.canonicalPathOrNull()
-                }
+            val includeCanonical = include.canonicalPathOrNull()
+            if (includeCanonical != null && siblings != null && siblings.isEmpty() &&
+                storedPaths.none { File(it).canonicalPathOrNull() == includeCanonical }
             ) {
                 runCatching { include.delete() }
             }
