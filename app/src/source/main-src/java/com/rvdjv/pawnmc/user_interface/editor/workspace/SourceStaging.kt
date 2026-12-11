@@ -159,6 +159,29 @@ object SourceStaging {
     }.getOrNull()
 
     /**
+     * Copies [projectRoot] into [stagingRoot] and returns the copy of [documentName].
+     *
+     * Same rules as the URI-based copy ([stageProjectForUri]) without the storage
+     * framework: used when the folder is already readable through the file APIs, and by
+     * the tests that pin the copy layout.
+     */
+    internal fun stageProject(projectRoot: File, documentName: String, stagingRoot: File): File? {
+        if (!projectRoot.isDirectory) return null
+        val baseName = projectRoot.name
+            .replace(Regex("[^A-Za-z0-9._-]"), "_")
+            .ifBlank { "project" }
+        val target = File(stagingRoot, "$baseName-${System.nanoTime()}")
+        if (!copyDirectory(projectRoot, target)) {
+            runCatching { target.deleteRecursively() }
+            return null
+        }
+        runCatching {
+            File(target, STAGED_MARKER).writeText("$ORIGINAL_ROOT_KEY${projectRoot.absolutePath}\n")
+        }
+        return findInTree(target, documentName)
+    }
+
+    /**
      * Copies the project folder that owns [uri] and returns the copy of the document
      * inside it, or null when no project root could be found/copied.
      *
