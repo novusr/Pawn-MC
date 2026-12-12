@@ -1717,6 +1717,20 @@ object Locales {
         Lang.ES to "\$System [Runtime] MariaDB es ARM64 nativo — no necesita QEMU.",
         Lang.RU to "\$System [Runtime] MariaDB — ARM64 binarnik, QEMU ne nuzhen.",
         ),
+        "log.x.qemu.stage.failed" to mapOf(
+        Lang.ID to "\$System [Runtime] Penerjemah QEMU gak bisa dipindah ke folder yang boleh eksekusi; folder runtime dibikin ulang biar dicoba lagi.",
+        Lang.EN to "\$System [Runtime] The QEMU translator could not be staged into an executable folder; the runtime re-prepares so the copy is retried.",
+        Lang.TL to "\$System [Runtime] Hindi nai-stage ang QEMU translator sa executable folder; inihanda muli ang runtime para ulitin ang kopya.",
+        Lang.ES to "\$System [Runtime] QEMU no pudo copiarse a una carpeta ejecutable; el runtime se reinicia para reintentarlo.",
+        Lang.RU to "\$System [Runtime] Translyator QEMU ne skopirovan v papku s pravom vypolneniya; sreda gotovitsya zanovo.",
+        ),
+        "log.qemu.exec.denied" to mapOf(
+        Lang.ID to "\$System [Runtime] Sistem nolak jalanin {path} (error 13, noexec): file-nya ada, tapi partisi app ini gak ngizinin eksekusi.",
+        Lang.EN to "\$System [Runtime] The system refused to execute {path} (error 13, noexec): the file exists, but this app partition does not allow execution.",
+        Lang.TL to "\$System [Runtime] Tinanggihan ng system ang pag-execute ng {path} (error 13, noexec): nandiyan ang file, pero bawal ang execution sa partition.",
+        Lang.ES to "\$System [Runtime] El sistema no ejecuto {path} (error 13, noexec): el archivo esta, pero la particion no permite ejecutarlo.",
+        Lang.RU to "\$System [Runtime] Sistema otkazalas zapuskat {path} (error 13, noexec): fajl est, no razdel ne razreshaet zapusk.",
+        ),
         "log.x.config" to mapOf(
         Lang.ID to "\$System [SQL] Atur basis data hemat memori...",
         Lang.EN to "\$System [SQL] Tuning the low-memory database...",

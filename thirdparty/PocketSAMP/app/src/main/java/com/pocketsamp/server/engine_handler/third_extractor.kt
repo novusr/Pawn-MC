@@ -18,7 +18,7 @@ class ThirdExtractor(private val context: Context) {
         private const val PREF_NAME = "pocketsamp_assets"
         private const val KEY_INSTALLED_VERSION = "assets_installed_version"
         /** Bump when the archive set changes. */
-        private const val CURRENT_VERSION = 13
+        private const val CURRENT_VERSION = 14
         /** The only MariaDB archive PocketSAMP uses. */
         private const val MARIADB_ARCHIVE = ThirdRuntime.MARIADB_ARCHIVE
 
@@ -43,6 +43,10 @@ class ThirdExtractor(private val context: Context) {
             marker.isFile &&
             File(templateDir, "samp03svr").isFile &&
             File(rootfsDir, "lib").isDirectory &&
+            // A translator that is not runnable (its staging copy was refused) is
+            // not "extracted": leaving it out makes the next launch retry staging
+            // instead of failing every start with the same exec error.
+            ThirdLauncher.findQemu(context) != null &&
             File(mariadbDir, "bin/mariadbd").let {
                 it.isFile && ThirdLauncher.kindOf(it) == ThirdLauncher.Kind.AARCH64
             }
@@ -90,9 +94,9 @@ class ThirdExtractor(private val context: Context) {
 
         /*
          * Host-side ecosystem binaries (QEMU translator, MariaDB support .so) ship
-         * in their own archive because they cannot be built on the device. They are
-         * unpacked into filesDir so `ThirdLauncher.findQemu` picks the translator up
-         * from `filesDir/arm64-v8a/` when the APK's jniLibs copy is missing.
+         * in their own archive because they cannot be built on the device. The
+         * archive is unpacked into filesDir, and `stageTranslator` below then copies
+         * the translator to a directory Android will actually execute it from.
          */
         if (archiveExists(ThirdRuntime.ECOSYSTEM_ARCHIVE)) {
             extractRuntimeArchive(ThirdRuntime.ECOSYSTEM_ARCHIVE, filesDir)
@@ -101,6 +105,17 @@ class ThirdExtractor(private val context: Context) {
             }
         } else {
             onProgress(t("log.x.bundle.missing").replace("{name}", ThirdRuntime.ECOSYSTEM_ARCHIVE))
+        }
+
+        /*
+         * The archive lands in filesDir, which Android mounts `noexec`: the file is
+         * there, the exec bit is set, and exec() still fails with EACCES — the
+         * "error=13, Permission denied" every server start used to report. Stage a
+         * runnable copy into the APK's native library directory (the one place exec
+         * is guaranteed) before the QEMU check below reports anything.
+         */
+        if (!ThirdLauncher.stageTranslator(context)) {
+            onProgress(t("log.x.qemu.stage.failed"))
         }
 
         val daemon = File(mariadbDir, "bin/mariadbd")
@@ -115,6 +130,7 @@ class ThirdExtractor(private val context: Context) {
         if (ThirdLauncher.findQemu(context) == null) {
             onProgress(t("log.x.qemu.error"))
             onProgress(t("log.x.qemu.note"))
+            onProgress(ThirdLauncher.translatorSearchNote(context))
         }
 
         onProgress(t("log.x.config"))

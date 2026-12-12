@@ -95,6 +95,18 @@ class MainActivity : ComponentActivity() {
     companion object {
         const val EXTRA_RETURN_TO_FILES = "com.pocketsamp.server.extra.RETURN_TO_FILES"
         private const val EXTRA_XED_OPEN_FAILED = "com.pocketsamp.server.extra.XED_OPEN_FAILED"
+
+        /**
+         * Serialises preparation between this activity and [RuntimeService].
+         *
+         * The activity prepares the runtime as soon as it is opened, and the service
+         * prepares it again when the user presses start; each side only knew about
+         * its own flag, so a start pressed seconds after launch re-ran the whole
+         * unpack and printed a second "Persiapan beres!". A shared flag makes the
+         * second caller a no-op.
+         */
+        @Volatile
+        private var preparing = false
     }
 
     /** Host hook invoked when the user leaves while no server is running. */
@@ -182,59 +194,72 @@ class MainActivity : ComponentActivity() {
      * the console narrates the whole sequence as it happens.
      */
     private fun startRuntimeDownload() {
-        if (downloadStarted) return
+        // Same archive set, one worker: the service may already be unpacking it.
+        if (preparing) return
+        if (downloadStarted && assetExtractorInitialised) return
         downloadStarted = true
+        preparing = true
         assetExtractorInitialised = false
         lifecycleScope.launch {
-            val runtime = ThirdRuntime(applicationContext)
-            if (!ThirdRuntime.isComplete(applicationContext)) {
-                RuntimeService.appendSystemLog("Prepare", Locales.text(Locales.current, "log.archive.prepare"))
-                runtime.sync { line ->
-                    android.util.Log.i("RuntimeDownload", line)
-                    RuntimeService.appendSystemLog("Prepare", line)
-                }
-                // A failed sync leaves the archives unusable; surface it and let
-                // the next entry into the screen retry, instead of unpacking a
-                // partial set.
-                if (!ThirdRuntime.isComplete(applicationContext)) {
-                    RuntimeService.appendLog(Locales.text(Locales.current, "log.archive.failed"))
-                    downloadStarted = false
-                    assetExtractorInitialised = false
-                    return@launch
-                }
-            }
+            /*
+             * Release the shared flag on every exit path. Only a successful
+             * installation keeps [downloadStarted] latched; a failed sync or unpack
+             * clears it so the next entry into the screen retries.
+             */
             try {
-                if (!assetExtractor.isExtracted()) {
-                    RuntimeService.appendSystemLog("Prepare", Locales.text(Locales.current, "log.archive.extract"))
-                    assetExtractor.extractAll { progress ->
-                        RuntimeService.appendSystemLog("Prepare", progress)
-                    }
-                    // A fresh install reports the old installed version (or none);
-                    // re-reading here flips assetExtractorInitialised without the
-                    // user having to restart the app to see the ready state.
-                    assetExtractorInitialised = assetExtractor.isExtracted()
-                    if (assetExtractorInitialised) {
-                        downloadStarted = true
-                    }
-                }
-                if (assetExtractorInitialised) {
-                    downloadStarted = true
-                    if (announceReadyOnce()) {
-                        RuntimeService.appendLog(Locales.text(Locales.current, "log.x.complete"))
-                    }
-                } else {
-                    RuntimeService.appendLog(Locales.text(Locales.current, "log.x.incomplete"))
-                    downloadStarted = false
-                }
-            } catch (error: Exception) {
-                android.util.Log.e("RuntimeDownload", "Runtime initialization failed", error)
-                assetExtractorInitialised = false
-                downloadStarted = false
-                RuntimeService.appendLog(
-                    Locales.text(Locales.current, "log.start.failed")
-                        .replace("{error}", error.message ?: error.javaClass.simpleName)
-                )
+                prepareRuntime()
+            } finally {
+                preparing = false
             }
+        }
+    }
+
+    private suspend fun prepareRuntime() {
+        val runtime = ThirdRuntime(applicationContext)
+        if (!ThirdRuntime.isComplete(applicationContext)) {
+            RuntimeService.appendSystemLog("Prepare", Locales.text(Locales.current, "log.archive.prepare"))
+            runtime.sync { line ->
+                android.util.Log.i("RuntimeDownload", line)
+                RuntimeService.appendSystemLog("Prepare", line)
+            }
+            // A failed sync leaves the archives unusable; surface it and let
+            // the next entry into the screen retry, instead of unpacking a
+            // partial set.
+            if (!ThirdRuntime.isComplete(applicationContext)) {
+                RuntimeService.appendLog(Locales.text(Locales.current, "log.archive.failed"))
+                downloadStarted = false
+                assetExtractorInitialised = false
+                return
+            }
+        }
+        try {
+            if (!assetExtractor.isExtracted()) {
+                RuntimeService.appendSystemLog("Prepare", Locales.text(Locales.current, "log.archive.extract"))
+                assetExtractor.extractAll { progress ->
+                    RuntimeService.appendSystemLog("Prepare", progress)
+                }
+                // A fresh install reports the old installed version (or none);
+                // re-reading here flips assetExtractorInitialised without the
+                // user having to restart the app to see the ready state.
+                assetExtractorInitialised = assetExtractor.isExtracted()
+            }
+            if (assetExtractorInitialised) {
+                downloadStarted = true
+                if (announceReadyOnce()) {
+                    RuntimeService.appendLog(Locales.text(Locales.current, "log.x.complete"))
+                }
+            } else {
+                RuntimeService.appendLog(Locales.text(Locales.current, "log.x.incomplete"))
+                downloadStarted = false
+            }
+        } catch (error: Exception) {
+            android.util.Log.e("RuntimeDownload", "Runtime initialization failed", error)
+            assetExtractorInitialised = false
+            downloadStarted = false
+            RuntimeService.appendLog(
+                Locales.text(Locales.current, "log.start.failed")
+                    .replace("{error}", error.message ?: error.javaClass.simpleName)
+            )
         }
     }
 

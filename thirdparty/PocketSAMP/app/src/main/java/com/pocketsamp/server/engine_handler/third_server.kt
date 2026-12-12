@@ -63,7 +63,15 @@ class Server(private val context: Context) {
         ).filter { File(it).isDirectory }.joinToString(":")
     }
 
-    private fun findQemuBinary(context: Context): File? = ThirdLauncher.findQemu(context)
+    private fun findQemuBinary(context: Context): File? {
+        /*
+         * Staged on demand, not only at first extraction: a translator copied into a
+         * noexec location, or one removed by a system cleanup, must not turn every
+         * start into "Permission denied" when a runnable copy is one copy away.
+         */
+        ThirdLauncher.stageTranslator(context)
+        return ThirdLauncher.findQemu(context)
+    }
 
     fun start(scope: CoroutineScope): Boolean {
         if (isRunning) return true
@@ -178,6 +186,13 @@ class Server(private val context: Context) {
             scope.launch {
                 _serverLogs.emit(t("log.qemu.missing").replace("{dir}", nativeLibDir))
                 _serverLogs.emit(t("log.qemu.required"))
+                /*
+                 * Name the real reason. "QEMU binary is nowhere in <dir>" was
+                 * printed even when the file was right there in filesDir/arm64-v8a:
+                 * it existed but could not be executed, and the bare message sent
+                 * everyone looking for a missing download instead of the exec bit.
+                 */
+                _serverLogs.emit(ThirdLauncher.translatorSearchNote(context))
             }
             return false
         }
@@ -436,6 +451,18 @@ class Server(private val context: Context) {
             val detail = if (reason.isNullOrBlank()) "" else ": $reason"
             scope.launch {
                 _serverLogs.tryEmit("${t("log.server.start.refused")}$detail")
+                /*
+                 * EACCES on the translator is **not** a missing file, even though
+                 * the OS reports it as "cannot run program / Permission denied".
+                 * Say which path was used and which one works, so the next log
+                 * line already carries the fix instead of a dead end.
+                 */
+                if (reason.orEmpty().contains("error=13") ||
+                    reason.orEmpty().contains("Permission denied", ignoreCase = true)
+                ) {
+                    _serverLogs.tryEmit(t("log.qemu.exec.denied").replace("{path}", qemuBinary?.absolutePath.orEmpty()))
+                    _serverLogs.tryEmit(ThirdLauncher.translatorSearchNote(context))
+                }
             }
             return false
         }

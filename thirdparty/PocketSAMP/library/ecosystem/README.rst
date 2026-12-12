@@ -3,5 +3,13 @@ Ecosystem Binaries
 
 Host-side runtime binaries (QEMU user-mode translator, MariaDB support shared
 objects) that cannot be built on the device. Unpacked into the app's private
-``filesDir/`` so ``ThirdLauncher.findQemu`` can locate the translator when the
-APK's bundled ``jniLibs`` copy is missing.
+``filesDir/`` (``filesDir/arm64-v8a/libqemu-i386.so``).
+
+``filesDir`` is on Android's ``noexec`` data partition: the file exists and can
+carry the exec bit, yet ``exec()`` still fails with ``EACCES`` — the
+``error=13, Permission denied`` a start used to report. After unpacking,
+``ThirdLauncher.stageTranslator`` copies the translator next to the APK's own
+libraries (``nativeLibraryDir``), the one directory Android guarantees is
+executable, and ``ThirdLauncher.findQemu`` only accepts a file that is really
+runnable. The staged copy is retried on every start and by every re-prepare, so a
+copy that a cleanup removed (or that was blocked) heals itself.

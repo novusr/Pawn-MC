@@ -622,12 +622,27 @@ class RuntimeService : Service() {
                         _serverStatus.value = Status.STOPPED
                         return@launch
                     }
+                }
 
-                    appendLog(t("log.archive.extract"))
-                    assetExtractor.extractAll { progress ->
-                        appendSystemLog("Prepare", progress)
-                        updateNotification(t("notify.setup").replace("{progress}", progress))
-                    }
+                /*
+                 * Do not launch the engine on a half-prepared runtime. The hosting
+                 * activity prepares the archives in parallel and logs its own
+                 * "Persiapan beres!" — the service appending another one right after
+                 * looked like a restart, and every request that arrived before
+                 * extraction finished started the engine against files that were
+                 * still being unpacked (or not staged yet), which is where the
+                 * repeated "cannot run program ... Permission denied" burst came
+                 * from. One extra prepare line at most, from this side only.
+                 */
+                if (!assetExtractor.isExtracted()) {
+                    appendLog(t("log.x.incomplete"))
+                    getSharedPreferences("pocketsamp_prefs", Context.MODE_PRIVATE)
+                        .edit().putBoolean("server_running_state", false).apply()
+                    _serverStatus.value = Status.STOPPED
+                    releaseLocks()
+                    stopForeground(STOP_FOREGROUND_REMOVE)
+                    stopSelf()
+                    return@launch
                 }
 
                 startDatabaseInitialization()
@@ -637,6 +652,14 @@ class RuntimeService : Service() {
                     val reason = serverEngine.lastStartFailure
                     val detail = if (reason.isNullOrBlank()) "" else " ($reason)"
                     appendLog(t("log.server.start.refused") + detail)
+                    /*
+                     * The refusal above only says "it did not start"; the engine
+                     * streams the precise cause (translator missing vs. not
+                     * executable) on its own flow, which is collected on another
+                     * coroutine. Give those lines a beat to land before the
+                     * service stops, so they are not cut off mid-queue.
+                     */
+                    delay(400)
                     stopDatabase()
                     getSharedPreferences("pocketsamp_prefs", Context.MODE_PRIVATE)
                         .edit().putBoolean("server_running_state", false).apply()

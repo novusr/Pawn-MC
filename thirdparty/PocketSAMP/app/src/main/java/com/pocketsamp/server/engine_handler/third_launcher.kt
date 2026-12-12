@@ -80,8 +80,11 @@ internal object ThirdLauncher {
             File(nativeLibDir, "qemu-i386"),
             File(filesDir, "bin/qemu-i386"),
             File(filesDir, "bin/libqemu-i386.so"),
-            // r_ecosystem.tar.gz unpacks the translator here.
-            File(filesDir, "arm64-v8a/libqemu-i386.so"),
+            // r_ecosystem.tar.gz unpacks the translator into `filesDir/arm64-v8a/`,
+            // and that tree is deliberately NOT listed here. filesDir lives on a
+            // `noexec` data partition, so a file there can never be exec()'d;
+            // [stageTranslator] copies it out and [isRunnableFile] rejects every
+            // noexec copy, so a start never picks one again.
             File(filesDir, "rootfs_i386/bin/qemu-i386"),
             File(filesDir, "rootfs_i386/usr/bin/qemu-i386"),
             File("/system/bin/qemu-i386"),
@@ -98,8 +101,88 @@ internal object ThirdLauncher {
         }
         /*
          * proot is not a translator; return it only through [findProot].
+         *
+         * [_isRunnableFile] also drops copies under filesDir: the app data
+         * partition is mounted `noexec`, where the exec bit reads as true but
+         * exec() itself fails with EACCES (error=13, Permission denied). Before
+         * this filter the unpacked `filesDir/arm64-v8a/libqemu-i386.so` was picked
+         * ahead of the staged copy and every start died with that error.
          */
-        return candidates.firstOrNull { isExecutableFile(it) && !it.name.startsWith("libproot") }
+        return candidates.firstOrNull { isRunnableFile(it) && !it.name.startsWith("libproot") }
+    }
+
+    /** True when [file] is runnable; the same predicate [findQemu] applies. */
+    fun isRunnable(file: File): Boolean = isRunnableFile(file)
+
+    /**
+     * Performs the staging that [findQemu]'s candidate list relies on.
+     *
+     * `Context.nativeLibraryDir` is the one directory Android guarantees is
+     * executable, and it is scanned first by [findQemu], so the translator is
+     * copied next to the APK's own libraries; `codeCacheDir` and `cacheDir` are only
+     * used when that copy is refused. Cheap when the copy already runs: the first
+     * [findQemu] returns and nothing is copied. Returns true when a runnable
+     * translator exists afterwards.
+     */
+    fun stageTranslator(context: Context): Boolean {
+        if (findQemu(context) != null) return true
+        val source = File(context.filesDir, "arm64-v8a/libqemu-i386.so")
+        if (!source.isFile || source.length() == 0L) return false
+        val targets = listOf(
+            File(context.applicationInfo.nativeLibraryDir, "libqemu-i386.so"),
+            File(context.codeCacheDir, "native/libqemu-i386.so"),
+            File(context.cacheDir, "native/libqemu-i386.so")
+        )
+        for (target in targets) {
+            runCatching {
+                target.parentFile?.mkdirs()
+                source.copyTo(target, overwrite = true)
+                target.setReadable(true, false)
+                target.setExecutable(true, false)
+            }
+            if (isRunnable(target)) return true
+        }
+        return findQemu(context) != null
+    }
+
+    /** Why no runnable translator was found, for the "cannot start" diagnostics. */
+    fun translatorSearchNote(context: Context): String {
+        val source = File(context.filesDir, "arm64-v8a/libqemu-i386.so")
+        return when {
+            !source.isFile || source.length() == 0L ->
+                "No libqemu-i386.so was unpacked (expected ${source.absolutePath})."
+            else ->
+                "libqemu-i386.so exists at ${source.absolutePath} but the app's storage is mounted noexec; " +
+                    "copying it to ${File(context.applicationInfo.nativeLibraryDir, "libqemu-i386.so").absolutePath} was refused."
+        }
+    }
+
+    /**
+     * True when [file] is an executable this device can actually spawn.
+     *
+     * Two traps are handled. An extracted ARM64 ELF keeps `0o777` from the tar,
+     * but a copy made through Android's file APIs drops every permission bit —
+     * `canExecute()` then reads false while the binary runs fine once the bit is
+     * set again. And the app's data partition is mounted `noexec`: there
+     * `setExecutable(true)` reports success and `exec()` still fails with EACCES,
+     * which is exactly `error=13, Permission denied` at the ProcessBuilder. Local
+     * ARM executables therefore must live outside the data partition; i386 and
+     * foreign files keep the plain executable-bit check.
+     */
+    private fun isRunnableFile(file: File): Boolean {
+        if (!file.isFile || file.length() == 0L) return false
+        if (file.canExecute()) return true
+        return when (kindOf(file)) {
+            Kind.AARCH64, Kind.ARM -> file.canRead() && isOnExecMount(file) &&
+                file.setExecutable(true, false)
+            else -> runCatching { file.setExecutable(true, false) }.getOrDefault(false)
+        }
+    }
+
+    /** False when [file] sits in the app's own `noexec` data directory. */
+    private fun isOnExecMount(file: File): Boolean {
+        val path = file.absolutePath
+        return !(path.startsWith("/data/data/") || path.contains("/files/"))
     }
 
     /**
