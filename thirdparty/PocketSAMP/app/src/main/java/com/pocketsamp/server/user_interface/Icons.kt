@@ -342,7 +342,7 @@ object _Icons {
     /** Circled uppercase A. */
     val CircledA: ImageVector by lazy { CircledLetter("A") }
 
-    /** Circled uppercase B — replaces the bicycle icon on the Leave-PocketSAMP button. */
+    /** Circled uppercase B — the Help page button in the floating rail (X1). */
     val CircledB: ImageVector by lazy { CircledLetter("B") }
 
     /** Copy-with-slash icon: a letter C pierced by a forward slash from right to left,

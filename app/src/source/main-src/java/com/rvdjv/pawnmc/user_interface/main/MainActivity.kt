@@ -409,6 +409,9 @@ class MainActivity : ComponentActivity() {
                             },
                             isCompiling = viewModel.isCompiling,
                             hasCompiled = viewModel.lastExitCode != null,
+                            amxAvailable = !viewModel.isCompiling &&
+                                viewModel.archiveableAmxOutput != null &&
+                                viewModel.lastExitCode == 0,
                             // The compile just wrote injector_data.json; Xed re-applies the
                             // hints the moment this changes, so the comment shows up on the
                             // broken line while the user is still in the editor.

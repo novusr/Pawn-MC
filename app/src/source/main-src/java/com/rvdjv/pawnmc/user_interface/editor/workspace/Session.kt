@@ -785,9 +785,9 @@ class WorkspaceSession(
      * workspace.
      *
      * `Documents/PawnMC/workspace` is where `workspace.json` lives and where the bundled
-     * `blank.pwn` starter is written. Remembering it - which the old restore did whenever
+     * `normal.pwn` starter is written. Remembering it - which the old restore did whenever
      * the stored path list was empty - made the panel open that folder and list
-     * `workspace.json` and `blank.pwn` instead of the user's real project folders.
+     * `workspace.json` and `normal.pwn` instead of the user's real project folders.
      *
      * The comparison is by canonical path, with a plain-name fallback for the case where a
      * path cannot be canonicalised yet (a just-mounted volume).
@@ -1069,7 +1069,7 @@ class WorkspaceSession(
             return true
         }
         // Never turn PawnMC's own data folder into a workspace: doing that is what put
-        // `workspace.json` and `blank.pwn` in the panel instead of the user's folders.
+        // `workspace.json` and `normal.pwn` in the panel instead of the user's folders.
         if (isStorageFolder(dir.absolutePath)) return false
         // A folder inside an already open workspace (its tree is scanned, so a document
         // may not exist yet) keeps that workspace rather than spending another slot.

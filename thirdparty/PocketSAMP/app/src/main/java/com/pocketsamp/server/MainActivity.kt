@@ -74,10 +74,12 @@ import com.pocketsamp.server.user_interface.screens._phpMyAdmin
 import com.pocketsamp.server.user_interface.theme.*
 
 enum class AppTab(val label: String, val icon: ImageVector) {
-    // Every rail icon is a circled letter so the whole rail reads in alphabetical
-    // order top to bottom: A = Return-to-PawnMC back button, then B = Help, C = Dashboard,
-    // D = Console, E = Files, F = Crash Logs, G = Config. The
-    // hide/show button keeps its own letter (X) so it never joins the sequence.
+    // Every rail icon is a circled letter so the whole rail reads in sequence
+    // top to bottom. The sequence is no longer named after the plain alphabet
+    // (A, B, C...) but after the X-series: the Leave-PocketSAMP back button keeps
+    // CircledA, then X1 = Help, X2 = Dashboard, X3 = Console, X4 = Files,
+    // X5 = Crash Logs, X6 = Config. The hide/show button keeps its own letter (X)
+    // so it never joins the sequence.
     HELP("Help", _Icons.CircledB),
     DASHBOARD("Dashboard", _Icons.CircledC),
     CONSOLE("Console", _Icons.CircledD),

@@ -1,6 +1,72 @@
 WHAT'S NEW
 ==========
 
+A friendlier interface, download dialogs, and friendlier starter files
+-----------------------------------------------------------------------
+This update is mostly about the interface — the main screen, the editor, and the
+PocketSAMP rail all got small touches that add up to a much nicer everyday feel.
+
+Download your compile results
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+The download button next to the compiler output now understands what actually
+happened:
+
+* If the compile succeeded and a `.amx` was produced, tapping download first asks
+  what you want to save — the compiled `.amx` archive or the compile log
+  (`.log`). Either way you pick the destination yourself, just like a normal
+  "Save as" dialog (the `.amx` uses a folder picker, the log uses the usual file
+  save dialog).
+* If the compile failed there is no `.amx`, so no question is asked: the log save
+  dialog opens straight away.
+* The same behaviour works in the editor's workspace panel, not only on the main
+  screen.
+
+PocketSAMP rail icons
+~~~~~~~~~~~~~~~~~~~~~
+The Help page button used to show a stray icon instead of the circled letter it
+should have. That is fixed — the rail is now a proper circled-letter set again.
+The sequence is no longer named after the plain alphabet either: it now reads as
+an X-series, X1, X2, X3 and so on down the rail (the return-to-PawnMC button
+keeps its letter A, and the hide/show button keeps its X).
+
+Status dot polish
+~~~~~~~~~~~~~~~~~
+After the old "SUCCESS FAILED IDLE" text was removed from the status chip, the
+little colour dot sat far too close to the copy-output button. It now keeps a
+comfortable distance. While a compile is running the dot glows Sky Blue
+(`#38BDF8`) and swaps to the usual green/red once the run settles.
+
+Light section containers
+~~~~~~~~~~~~~~~~~~~~~~~~
+The three big containers on the main screen — the selected-file card (the one
+with the Browse File / Compile buttons), the compiler output box, and the
+settings promo card — no longer paint themselves near-black from the dark theme.
+They all share a soft paper white (`#E6E5E3`) now, so the screen reads lighter
+without losing the dark-scheme typography.
+
+Save All or Save As — your call
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+The editor's shared save button used to guess: with dirty workspace files it did
+"Save All", otherwise it silently became "Save As". When a workspace folder is
+open it now asks first, with a small two-button dialog (localized) — "Save All"
+or "Save As" — so the behaviour never surprises you. Without an open workspace
+nothing changed: it simply offers Save As.
+
+normal.pwn, error.pwn, and warning.pwn
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+The built-in starter template was renamed from `blank.pwn` to `normal.pwn`
+(existing installs migrate on first run). Two demo sources are now written next
+to it and are opened automatically when nothing else is in the workspace:
+
+* ``error.pwn`` — a file that deliberately fails to compile (duplicate
+  declarations, a missing semicolon, an undefined variable, broken syntax). Handy
+  for trying the error explanations without a project of your own.
+* ``warning.pwn`` — a file that compiles but warns (unused variables, an
+  assignment inside ``if``, loose indentation, unreachable code).
+
+Both live in ``Download/.Pawn-MC/template/`` and are never overwritten once you
+edit them.
+
 Compiler: the opened file's cache copy is no longer treated as the project
 -------------------------------------------------------------------------------
 

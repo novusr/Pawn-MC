@@ -8,8 +8,8 @@ import org.junit.Test
 
 /** Verifies the new PocketSAMP File Manager icons, folder open/closed selection logic,
  * and the floating-action-bar circled-letter icon family (B, i, I).
- * The rail reads A..G top to bottom (A = Return-to-PawnMC, B = Help, ..., G = Config);
- * the hide/show button keeps the letter X. */
+ * The rail no longer reads as the plain alphabet; the sequence is named X1..X6
+ * (back button keeps A), and the hide/show button keeps the letter X. */
 class FileManagerIconTest {
 
     @Test

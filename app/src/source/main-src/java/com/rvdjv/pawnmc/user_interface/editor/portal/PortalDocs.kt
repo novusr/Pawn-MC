@@ -7,7 +7,7 @@ import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
  *
  * The text used to live in `_developer.toml` under `[terminal.docs]`; it was by
  * far the longest table in the asset and pushed every other key several hundred
- * lines down. Following the same pattern as the `blank.pwn` starter (content
+ * lines down. Following the same pattern as the `normal.pwn` starter (content
  * authored directly in code), the markdown now lives here — same five
  * languages, English as the fallback, no asset read at all.
  */

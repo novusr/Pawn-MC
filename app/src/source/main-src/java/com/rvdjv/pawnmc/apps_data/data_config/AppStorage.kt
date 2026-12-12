@@ -142,7 +142,8 @@ internal object AppStorage {
             add(File(context.filesDir, "TMP"))
         }
         return roots.any { root ->
-            canonicalPath(File(root, "blank.pwn")) == candidate
+            canonicalPath(File(root, "normal.pwn")) == candidate ||
+                canonicalPath(File(root, "blank.pwn")) == candidate
         }
     }
 
@@ -153,7 +154,7 @@ internal object AppStorage {
         )
 
     internal fun blankPawnTemplateFile(sharedStorageRoot: File): File =
-        File(sharedStorageRoot, "$DOWNLOAD_DIRECTORY_NAME/.Pawn-MC/template/blank.pwn")
+        File(sharedStorageRoot, "$DOWNLOAD_DIRECTORY_NAME/.Pawn-MC/template/normal.pwn")
 
     /** True only when [path] resolves to PawnMC's default blank Pawn template. */
     fun isBlankPawnTemplateFile(path: String): Boolean =

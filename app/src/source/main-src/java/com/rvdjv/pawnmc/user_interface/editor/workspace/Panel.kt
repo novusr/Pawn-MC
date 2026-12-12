@@ -33,8 +33,10 @@ import androidx.compose.material.icons.filled.Add
 
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.DropdownMenu
@@ -127,6 +129,10 @@ fun WorkspacePanel(
     onJumpClick: () -> Unit = {},
     /** True once a compile has finished, used to tint the jump button green. */
     hasCompiled: Boolean = false,
+    /** True while a compiled .amx exists, so download can offer both artefacts. */
+    amxAvailable: Boolean = false,
+    /** Opens the system folder picker so the compiled .amx archive can be saved. */
+    onArchiveAmxClick: () -> Unit = {},
     /** Path of the active source file, used in the downloaded log header. */
     logSourcePath: String? = null,
     /** Reported while the panel demands the whole screen to itself. */
@@ -339,6 +345,8 @@ fun WorkspacePanel(
                         onBeforeAction = onBeforeAction,
                         onJumpClick = onJumpClick,
                         hasCompiled = hasCompiled,
+                        amxAvailable = amxAvailable,
+                        onArchiveAmxClick = onArchiveAmxClick,
                         logSourcePath = logSourcePath
                     )
                     Box(
@@ -409,6 +417,8 @@ private fun OutputHeaderRow(
     onBeforeAction: () -> Unit,
     onJumpClick: () -> Unit,
     hasCompiled: Boolean,
+    amxAvailable: Boolean,
+    onArchiveAmxClick: () -> Unit,
     logSourcePath: String?
 ) {
     val context = LocalContext.current
@@ -416,6 +426,9 @@ private fun OutputHeaderRow(
         context.packageManager.getPackageInfo(context.packageName, 0).versionName
     }.getOrNull()
     var pendingLogText by remember { mutableStateOf("") }
+    // With a compiled .amx on disk the download tap asks which artefact to keep;
+    // without one (compile failed) the log save-as picker opens with no dialog.
+    var showDownloadChoiceDialog by remember { mutableStateOf(false) }
     val downloadLogLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("text/plain")
     ) { uri ->
@@ -487,7 +500,13 @@ private fun OutputHeaderRow(
                 pendingLogText = _log_export.buildHeader(info) + outputText
                 val baseName = logSourcePath?.let { File(it).nameWithoutExtension }
                     ?.takeIf { it.isNotBlank() } ?: "pawnmc-compile-output"
-                downloadLogLauncher.launch("$baseName.log")
+                // A successful compile with a located .amx asks first; otherwise
+                // the log save-as picker opens directly.
+                if (amxAvailable) {
+                    showDownloadChoiceDialog = true
+                } else {
+                    downloadLogLauncher.launch("$baseName.log")
+                }
             },
             icon = Icons.Filled.ArrowDownward,
             contentDescription = "Download output log",
@@ -508,6 +527,28 @@ private fun OutputHeaderRow(
             tint = if (!isCompiling) MaterialTheme.colorScheme.onSurfaceVariant
             else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f),
             enabled = !isCompiling,
+        )
+    }
+
+    if (showDownloadChoiceDialog) {
+        AlertDialog(
+            onDismissRequest = { showDownloadChoiceDialog = false },
+            title = { Text("Download compile result") },
+            text = { Text("The compile produced a .amx. Choose what you want to save.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    showDownloadChoiceDialog = false
+                    onArchiveAmxClick()
+                }) { Text("Compiled .amx") }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showDownloadChoiceDialog = false
+                    val baseName = logSourcePath?.let { File(it).nameWithoutExtension }
+                        ?.takeIf { it.isNotBlank() } ?: "pawnmc-compile-output"
+                    downloadLogLauncher.launch("$baseName.log")
+                }) { Text("Compile log (.log)") }
+            }
         )
     }
 }

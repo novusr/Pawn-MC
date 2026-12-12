@@ -53,13 +53,77 @@ class MainViewModel(
 ) : ViewModel() {
 
     companion object {
-        const val TEMPORARY_FILE_NAME = "blank.pwn"
+        /** Name of the starter template written for a fresh editor session. */
+        const val TEMPORARY_FILE_NAME = "normal.pwn"
+        /** Former name of the starter template; kept so existing installs migrate. */
+        const val LEGACY_TEMPORARY_FILE_NAME = "blank.pwn"
         /** Prefix of the cache copy made for a `content://` document opened from outside. */
         const val EXTERNAL_STAGING_PREFIX = "pawnmc-open-"
         /** English fallback text; the localized wording comes from `notice.temporary`. */
         const val TEMPORARY_FILE_NOTICE_KEY = "notice.temporary"
         const val TEMPORARY_FILE_NOTICE =
-            "blank.pwn is a built-in template in PawnMC storage. You can edit it and try compiling it."
+            "normal.pwn is a built-in template in PawnMC storage. You can edit it and try compiling it."
+        /** Demo source that deliberately fails to compile, for trying the error flow. */
+        const val ERROR_DEMO_FILE_NAME = "error.pwn"
+        val ERROR_DEMO_FILE_CONTENT = """
+            native print(const string[]);
+
+            new DuplicateVar = 10;
+            new DuplicateVar = 20;
+
+            public OnGameModeInit()
+            {
+                new missingSemicolon = 5
+                new arrayVar[3];
+
+                undefinedVariable = 10;
+
+                arrayVar = 50;
+
+                if (missingSemicolon == 5
+                {
+                    print("Missing closing parenthesis");
+                }
+
+                new result = 10 + ;
+
+                return 1;
+            }
+        """.trimIndent()
+        /** Demo source that compiles with warnings, for trying the warning flow. */
+        const val WARNING_DEMO_FILE_NAME = "warning.pwn"
+        val WARNING_DEMO_FILE_CONTENT = """
+            native print(const string[]);
+
+            new UnusedGlobalVar = 10;
+
+            stock UnusedFunction()
+            {
+                return 1;
+            }
+
+            public OnGameModeInit()
+            {
+                new value = 5;
+                new unusedLocal = 20;
+
+                if (value = 10)
+                {
+                    print("Value is 10");
+                }
+
+                if (1)
+                {
+                    print("Condition is always true");
+                }
+
+                    print("Loose indentation");
+
+                return 1;
+
+                print("This line is unreachable");
+            }
+        """.trimIndent()
         private const val LEGACY_BLANK_TEMPLATE_SHA256 =
             "1a98722d2f1a42ed4220556e0943a979e2f562cc41d1b8ea28f0fc1cbda512ff"
         const val IGNORE_CASE_BUSY_NOTICE =
@@ -199,7 +263,7 @@ class MainViewModel(
      * The compose parameter is captured once per composition and can be stale
      * during the startup effect; the startup decision (restore the last single
      * file or leave the workspace alone) has to read the live state, otherwise a
-     * workspace restored in the background got overwritten with blank.pwn.
+     * workspace restored in the background got overwritten with normal.pwn.
      */
     var workspaceAvailable by mutableStateOf(false)
         private set
@@ -397,7 +461,7 @@ class MainViewModel(
 
     fun loadLastSelectedFile() {
         // A Xed workspace being open owns the editor: writing a single-file path
-        // (often the blank.pwn starter) here would fight the workspace restore.
+        // (often the normal.pwn starter) here would fight the workspace restore.
         if (workspaceAvailable) return
         val lastPath = config.n_last_selected_file_path
         if (lastPath != null && File(lastPath).exists()) {
@@ -412,8 +476,11 @@ class MainViewModel(
     }
 
     /**
-     * Ensures `Download/.Pawn-MC/template/blank.pwn` exists, creating it from the
+     * Ensures `Download/.Pawn-MC/template/normal.pwn` exists, creating it from the
      * starter source when missing, and opens it after the last workspace is closed.
+     * The two demo sources, `error.pwn` and `warning.pwn`, are written beside it
+     * the first time so the compile-error and compile-warning flows can be tried
+     * without any project of the user's own.
      */
     fun ensureAndOpenBlankPawn(): Boolean {
         val blank = AppStorage.blankPawnTemplateFile()
@@ -429,6 +496,8 @@ class MainViewModel(
                     "Could not create the blank Pawn template directory: ${templateDirectory.absolutePath}"
                 )
             }
+            writeDemoTemplateOnce(File(templateDirectory, ERROR_DEMO_FILE_NAME), ERROR_DEMO_FILE_CONTENT)
+            writeDemoTemplateOnce(File(templateDirectory, WARNING_DEMO_FILE_NAME), WARNING_DEMO_FILE_CONTENT)
             val isLegacyDefault = blank.isFile && run {
                 val digest = java.security.MessageDigest.getInstance("SHA-256")
                     .digest(blank.readBytes())
@@ -458,6 +527,14 @@ class MainViewModel(
         workspaceAvailable = false
         temporaryFileNotice = TEMPORARY_FILE_NOTICE
         return selectedFilePath == blank.absolutePath
+    }
+
+    /** Writes a demo template once; an existing file is never overwritten. */
+    private fun writeDemoTemplateOnce(target: File, content: String) {
+        if (target.isFile) return
+        runCatching {
+            FileOutputStream(target).bufferedWriter().use { it.write(content) }
+        }
     }
 
     internal fun isInternalTemporaryStarter(path: String): Boolean {

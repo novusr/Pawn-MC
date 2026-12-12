@@ -235,6 +235,10 @@ fun MainScreen(
     // state dialog
     var showFileBrowser by remember { mutableStateOf(false) }
     var showPermissionDialog by remember { mutableStateOf(false) }
+    // Download-result dialog: when a compiled .amx exists the download button asks
+    // which artefact to save (the .amx archive or the compile log); when the compile
+    // failed there is no .amx, so the log save-as picker opens directly.
+    var showDownloadChoiceDialog by remember { mutableStateOf(false) }
     // Header actions start collapsed, so the corner only shows the three-dot toggle until
     // the user asks for them.
     var headerActionsVisible by remember { mutableStateOf(false) }
@@ -457,6 +461,24 @@ fun MainScreen(
     }
 
     var pendingLogText by remember { mutableStateOf("") }
+
+    /** Builds the enriched log header and opens the system save-as picker for it. */
+    fun startLogDownload() {
+        val info = com.rvdjv.pawnmc.apps_data.data_logging._log_export.HeaderInfo(
+            compilerVersion = viewModel.getContentConfig().n_compiler_version.label,
+            appVersion = appVersionText(context),
+            sourcePath = viewModel.selectedFilePath,
+            exitCode = viewModel.lastExitCode,
+            durationLabel = latestCompilationTimeLabel(viewModel.outputText),
+            lineCount = viewModel.outputText.lines().size
+        )
+        pendingLogText = com.rvdjv.pawnmc.apps_data.data_logging._log_export
+            .buildHeader(info) + viewModel.outputText
+        val baseName = viewModel.selectedFilePath?.let { File(it).nameWithoutExtension }
+            ?.takeIf { it.isNotBlank() } ?: "pawnmc"
+        downloadLogLauncher.launch("$baseName.log")
+    }
+
     val downloadLogLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("text/plain")
     ) { uri ->
@@ -476,7 +498,7 @@ fun MainScreen(
     }
 
     // A remembered Xed workspace owns startup selection. Do not revive the main
-    // screen's stale single-file path (often TMP/blank.pwn) over an empty workspace.
+    // screen's stale single-file path (often TMP/normal.pwn) over an empty workspace.
     LaunchedEffect(Unit) {
         if (shouldRestoreLastSelectedFile(viewModel.workspaceAvailable)) viewModel.loadLastSelectedFile()
 
@@ -951,22 +973,17 @@ fun MainScreen(
                 scrollState = outputScrollState,
                 canDownload = !viewModel.isCompiling && viewModel.lastExitCode != null,
                 onDownloadClick = {
-                    // The exported `.log` carries the enriched header block (date,
-                    // compiler version, device, compile info); the on-screen text is
-                    // left untouched.
-                    val info = com.rvdjv.pawnmc.apps_data.data_logging._log_export.HeaderInfo(
-                        compilerVersion = viewModel.getContentConfig().n_compiler_version.label,
-                        appVersion = appVersionText(context),
-                        sourcePath = viewModel.selectedFilePath,
-                        exitCode = viewModel.lastExitCode,
-                        durationLabel = latestCompilationTimeLabel(viewModel.outputText),
-                        lineCount = viewModel.outputText.lines().size
-                    )
-                    pendingLogText = com.rvdjv.pawnmc.apps_data.data_logging._log_export
-                        .buildHeader(info) + viewModel.outputText
-                    val baseName = viewModel.selectedFilePath?.let { File(it).nameWithoutExtension }
-                        ?.takeIf { it.isNotBlank() } ?: "pawnmc"
-                    downloadLogLauncher.launch("$baseName.log")
+                    // A finished compile that produced a .amx offers both artefacts:
+                    // the log and the compiled archive. A failed compile has no .amx,
+                    // so the log save-as picker opens straight away with no dialog.
+                    val amxAvailable = !viewModel.isCompiling &&
+                        viewModel.archiveableAmxOutput != null &&
+                        viewModel.lastExitCode == 0
+                    if (amxAvailable) {
+                        showDownloadChoiceDialog = true
+                    } else {
+                        startLogDownload()
+                    }
                 },
                 onCopyClick = {
                     val isEmpty = viewModel.outputText.isEmpty() ||
@@ -1045,6 +1062,30 @@ fun MainScreen(
                 showFileBrowser = false
             },
             onDismiss = { showFileBrowser = false }
+        )
+    }
+
+    // Save-result picker: with a compiled .amx in hand the download button asks which
+    // artefact to keep. "Compiled .amx" opens the folder picker (Save-as in folder
+    // form) and reuses the existing archive flow; "Compile log (.log)" opens the
+    // log save-as picker.
+    if (showDownloadChoiceDialog) {
+        AlertDialog(
+            onDismissRequest = { showDownloadChoiceDialog = false },
+            title = { Text("Download compile result") },
+            text = { Text("The compile produced a .amx. Choose what you want to save.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    showDownloadChoiceDialog = false
+                    archiveCompiledAmx()
+                }) { Text("Compiled .amx") }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showDownloadChoiceDialog = false
+                    startLogDownload()
+                }) { Text("Compile log (.log)") }
+            }
         )
     }
 }
@@ -1480,7 +1521,7 @@ internal fun CompilerLogsSection(
                         modifier = Modifier.size(16.dp)
                     )
                 }
-                StatusChip(status = status, modifier = Modifier.align(Alignment.CenterVertically))
+                StatusChip(status = status, modifier = Modifier.align(Alignment.CenterVertically).padding(start = SpaceM))
             }
         }
 
@@ -1504,7 +1545,9 @@ internal fun StatusChip(
 ) {
     val dotColor = when (status) {
         CompileStatus.IDLE -> status_idle
-        CompileStatus.COMPILING -> MaterialTheme.colorScheme.primary
+        // Sky Blue 400 while the compiler is running; the colour swaps to the
+        // state colour as soon as the run settles.
+        CompileStatus.COMPILING -> Color(0xFF38BDF8)
         CompileStatus.SUCCESS -> status_success
         CompileStatus.ERROR -> status_error
     }

@@ -25,7 +25,7 @@ class AppStorageBlankPawnTemplateTest {
         val sharedStorage = temporaryFolder.newFolder("shared")
         val template = File(
             sharedStorage,
-            "Download/.Pawn-MC/template/blank.pwn"
+            "Download/.Pawn-MC/template/normal.pwn"
         )
 
         assertEquals(template.canonicalFile, AppStorage.blankPawnTemplateFile(sharedStorage).canonicalFile)

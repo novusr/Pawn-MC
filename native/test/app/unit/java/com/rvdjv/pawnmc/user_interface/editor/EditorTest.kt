@@ -338,7 +338,7 @@ class EditorTest {
 
     @Test
     fun `internal temporary starter cannot be saved and never becomes dirty`() {
-        val temporaryFile = tempFolder.newFile("blank.pwn")
+        val temporaryFile = tempFolder.newFile("normal.pwn")
         val originalContent = "main() { print(\"temporary\"); }"
         temporaryFile.writeText(originalContent)
 
@@ -384,7 +384,7 @@ class EditorTest {
     @Test
     fun `workspace folder opens without activating any previously selected file`() {
         val root = tempFolder.newFolder("empty-workspace")
-        val staleStarter = File(tempFolder.root, "TMP/blank.pwn").apply {
+        val staleStarter = File(tempFolder.root, "TMP/normal.pwn").apply {
             parentFile?.mkdirs()
             writeText("main() { print(\"stale\"); }")
         }

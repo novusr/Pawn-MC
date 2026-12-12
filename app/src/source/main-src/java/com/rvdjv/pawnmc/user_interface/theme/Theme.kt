@@ -10,6 +10,7 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -154,8 +155,13 @@ fun PawnMCTheme(
 fun DarkSectionContainer(
     content: @Composable () -> Unit
 ) {
+    // Section containers on the main screen (browse-file card, compiler output,
+    // settings promo) no longer paint the dark theme's near-black surface. They
+    // share one light paper colour (E6E5E3) while still keeping the dark scheme's
+    // typography, so text stays readable but the cards no longer read as black boxes.
+    val containerColor = Color(0xFFE6E5E3)
     MaterialTheme(
-        colorScheme = DarkColorScheme,
+        colorScheme = DarkColorScheme.copy(surface = containerColor, surfaceContainerLow = containerColor),
         typography = Typography,
         content = content
     )

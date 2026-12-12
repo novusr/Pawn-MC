@@ -191,6 +191,8 @@ fun EditorScreen(
     isCompiling: Boolean = false,
     /** True once a compile has finished; tints the workspace jump button green. */
     hasCompiled: Boolean = false,
+    /** True while a compiled .amx exists, so the workspace download can offer it. */
+    amxAvailable: Boolean = false,
     /** Bumped by the host after a run that wrote diagnostics; pulls the hints at once. */
     diagnosticsRevision: Int = 0,
     onCompileRequest: (String) -> Unit = {},
@@ -199,10 +201,60 @@ fun EditorScreen(
     onAmxCompilationFinished: (String, List<String>, Int) -> Unit = { _, _, _ -> },
     /** Lets Discard tell the host the JSON changed, so other screens re-read it. */
     onDiagnosticsChanged: () -> Unit = {},
-    /** Called when the last workspace closes and the editor should return to blank.pwn. */
+    /** Called when the last workspace closes and the editor should return to normal.pwn. */
     onReturnToBlankPawn: () -> Unit = {}
 ) {
     val context = LocalContext.current
+    // Folder picker that saves the compiled .amx archive when the workspace panel's
+    // download dialog picks "Compiled .amx". Mirrors the main screen's archive flow.
+    val archiveScope = rememberCoroutineScope()
+    var pendingamxArchive by remember { mutableStateOf<java.io.File?>(null) }
+    // Save-choice dialog: when a workspace folder is open the shared Save All /
+    // Save As button asks which action is wanted before doing anything.
+    var showSaveChoiceDialog by remember { mutableStateOf(false) }
+    val archiveFolderPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocumentTree()
+    ) { treeUri ->
+        val archive = pendingamxArchive
+        pendingamxArchive = null
+        if (archive == null || treeUri == null) return@rememberLauncherForActivityResult
+        archiveScope.launch {
+            val saved = runCatching {
+                com.rvdjv.pawnmc.apps_data.data_compiler.amxArchive.saveToFolder(
+                    context, archive, treeUri
+                )
+            }
+            runCatching {
+                com.rvdjv.pawnmc.apps_data.data_compiler.amxArchive.deleteTemporaryZip(archive)
+            }
+            Toast.makeText(
+                context,
+                if (saved.isSuccess) ".amx archive saved successfully"
+                else "Failed to save .amx archive",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
+    /** Zips the located .amx output and opens the folder picker for it. */
+    fun archiveCompiledAmx() {
+        val amxFile = viewModel.archiveableAmxOutput ?: return
+        archiveScope.launch {
+            runCatching {
+                val archive = com.rvdjv.pawnmc.apps_data.data_compiler.amxArchive
+                    .createZip(amxFile, context.cacheDir)
+                pendingamxArchive = archive
+                archiveFolderPicker.launch(null)
+            }.onFailure {
+                pendingamxArchive = null
+                Toast.makeText(
+                    context,
+                    "Failed to create .amx archive: ${it.message ?: "unknown error"}",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+    }
     // Shared across screens so the localisation asset is read and parsed only once
     // per process; the main screen also warms it up in the background.
     val localizer = remember(context) { AppLocalization.shared(context) }
@@ -470,7 +522,7 @@ fun EditorScreen(
     // Priority: the workspace's active document always wins. A single-file buffer (the
     // file the main screen selected, or an outside document) is only rendered when the
     // workspace has no active document at all. The previous rule let a leftover
-    // single-file path - typically the blank.pwn starter or the last file picked on the
+    // single-file path - typically the normal.pwn starter or the last file picked on the
     // main screen - shadow every workspace tab: tapping another file switched the tab
     // strip while the canvas kept rendering that stale standalone buffer, which is the
     // "opening a file does nothing" report.
@@ -790,6 +842,49 @@ fun EditorScreen(
         hashError = null
     }
 
+    if (showSaveChoiceDialog) {
+        AlertDialog(
+            onDismissRequest = { showSaveChoiceDialog = false },
+            title = { Text(if (appLanguage == ContentConfig.AppLanguage.ID) "Simpan" else "Save") },
+            text = {
+                Text(
+                    if (appLanguage == ContentConfig.AppLanguage.ID) {
+                        "Simpan semua file yang berubah di workspace, atau simpan file ini dengan nama baru?"
+                    } else {
+                        "Save every modified workspace file, or save this file under a new name?"
+                    }
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = buttonInfoAction("xed.save_all", "Save All") {
+                    showSaveChoiceDialog = false
+                    scope.launch {
+                        var allSaved = true
+                        workspace.openWorkspaces.forEach { openWorkspace ->
+                            val dirtyCount = openWorkspace.documents.count { it.isDirty }
+                            if (workspace.saveAll(openWorkspace) != dirtyCount) allSaved = false
+                        }
+                        workspace.refreshTree()
+                        if (!allSaved) {
+                            Toast.makeText(context, "Some files could not be saved.", Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }) { Text(if (appLanguage == ContentConfig.AppLanguage.ID) "Simpan Semua" else "Save All") }
+            },
+            dismissButton = {
+                TextButton(onClick = buttonInfoAction("xed.save_as", "Save As") {
+                    showSaveChoiceDialog = false
+                    val suggested = (workspace.activeDocument?.name
+                        ?: viewModel.visibleFileName.takeIf { it.isNotBlank() }
+                        ?: "untitled.pwn")
+                        .substringAfterLast('/')
+                        .ifBlank { "untitled.pwn" }
+                    saveAsLauncher.launch(suggested)
+                }) { Text(if (appLanguage == ContentConfig.AppLanguage.ID) "Simpan Sebagai" else "Save As") }
+            }
+        )
+    }
+
     if (showNewFileDialog) {
         AlertDialog(
             onDismissRequest = { showNewFileDialog = false },
@@ -1026,7 +1121,7 @@ fun EditorScreen(
         )
     }
 
-    /** Returns the editor to the blank.pwn starter when no workspace remains open. */
+    /** Returns the editor to the normal.pwn starter when no workspace remains open. */
     fun openBlankPawnIfNoWorkspace() {
         if (!workspace.isWorkspaceOpen) {
             onReturnToBlankPawn()
@@ -2219,7 +2314,7 @@ fun EditorScreen(
                     }
                     else -> {
                         // An empty workspace must not fall through to a stale single-file
-                        // buffer such as TMP/blank.pwn; offer workspace navigation instead.
+                        // buffer such as TMP/normal.pwn; offer workspace navigation instead.
                         if (workspaceHasNoActiveFile && !standaloneFile) {
                             EmptyWorkspaceView(
                                 onBrowseExplorer = { isExplorerVisible = !isExplorerVisible },
@@ -2468,6 +2563,10 @@ fun EditorScreen(
                                 // Jump to line: opens the editor's "Jump to Position" dialog.
                                 onJumpClick = { showJumpDialog = true },
                                 hasCompiled = hasCompiled,
+                                amxAvailable = amxAvailable,
+                                onArchiveAmxClick = {
+                                    if (amxAvailable) archiveCompiledAmx()
+                                },
                                 logSourcePath = activeFilePath,
                                 onOpenFile = { file ->
                                     dismissAutoCompletion()
@@ -2650,14 +2749,18 @@ fun EditorScreen(
                     onOpenWorkspaceClick = { requestWorkspaceFolder() },
                     onSaveClick = { saveActiveFile() },
                     onSaveAllClick = {
-                        // "Save All" and "Save As" share the button. In a workspace with
-                        // nothing to save it used to answer "Nothing to save" and stop;
-                        // now the same tap offers a destination, which is the only useful
-                        // meaning left for it.
+                        // "Save All" and "Save As" share the button. When a workspace
+                        // folder is open the tap first asks which one is wanted - via a
+                        // two-button dialog with localized labels - instead of silently
+                        // guessing from whether anything happens to be dirty. Without an
+                        // open workspace there is nothing to save-all, so Save As opens
+                        // right away.
                         val hasDirty = workspace.openWorkspaces.any { openWorkspace ->
                             openWorkspace.documents.any { it.isDirty }
                         }
-                        if (workspace.isWorkspaceOpen && hasDirty) {
+                        if (workspace.isWorkspaceOpen) {
+                            showSaveChoiceDialog = true
+                        } else if (hasDirty) {
                             scope.launch {
                                 var allSaved = true
                                 workspace.openWorkspaces.forEach { openWorkspace ->

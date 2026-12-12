@@ -40,8 +40,8 @@ class ContentConfigFileTest {
     @Test fun internalTemporaryFileIsRecognizedByLocationNotName() {
         val context = contextWithFilesDir(temporaryFolder.newFolder("files"))
         val internalRoot = AppStorage.workspaceRoot(context)
-        val internalBlank = File(internalRoot, "blank.pwn")
-        val externalBlank = File(temporaryFolder.newFolder("external"), "blank.pwn")
+        val internalBlank = File(internalRoot, "normal.pwn")
+        val externalBlank = File(temporaryFolder.newFolder("external"), "normal.pwn")
 
         assertTrue(AppStorage.isInternalTemporaryPawnFile(context, internalBlank.absolutePath))
         assertFalse(AppStorage.isInternalTemporaryPawnFile(context, externalBlank.absolutePath))
