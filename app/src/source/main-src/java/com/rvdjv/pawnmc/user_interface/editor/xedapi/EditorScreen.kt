@@ -209,6 +209,10 @@ fun EditorScreen(
     // download dialog picks "Compiled .amx". Mirrors the main screen's archive flow.
     val archiveScope = rememberCoroutineScope()
     var pendingamxArchive by remember { mutableStateOf<java.io.File?>(null) }
+    // The compiled .amx of the most recent successful run, located by the editor
+    // itself; null while nothing compilable is on disk (failed compile or none yet).
+    var compiledAmxFile by remember { mutableStateOf<java.io.File?>(null) }
+    val canOfferAmxArchive = compiledAmxFile != null && !isCompiling && hasCompiled
     // Save-choice dialog: when a workspace folder is open the shared Save All /
     // Save As button asks which action is wanted before doing anything.
     var showSaveChoiceDialog by remember { mutableStateOf(false) }
@@ -238,7 +242,7 @@ fun EditorScreen(
 
     /** Zips the located .amx output and opens the folder picker for it. */
     fun archiveCompiledAmx() {
-        val amxFile = viewModel.archiveableAmxOutput ?: return
+        val amxFile = compiledAmxFile ?: return
         archiveScope.launch {
             runCatching {
                 val archive = com.rvdjv.pawnmc.apps_data.data_compiler.amxArchive
@@ -2563,9 +2567,9 @@ fun EditorScreen(
                                 // Jump to line: opens the editor's "Jump to Position" dialog.
                                 onJumpClick = { showJumpDialog = true },
                                 hasCompiled = hasCompiled,
-                                amxAvailable = amxAvailable,
+                                amxAvailable = canOfferAmxArchive,
                                 onArchiveAmxClick = {
-                                    if (amxAvailable) archiveCompiledAmx()
+                                    if (canOfferAmxArchive) archiveCompiledAmx()
                                 },
                                 logSourcePath = activeFilePath,
                                 onOpenFile = { file ->
@@ -2881,6 +2885,11 @@ fun EditorScreen(
                                     explainedOutput to result.first
                                 }
                                 onAmxCompilationFinished(source.absolutePath, manualOptions, exitCode)
+                                // The archive flow lives in the editor, so it tracks the
+                                // freshly written .amx itself instead of asking the host.
+                                compiledAmxFile = com.rvdjv.pawnmc.apps_data.data_compiler.amxArchive
+                                    .outputFileFor(source.absolutePath, manualOptions)
+                                    .takeIf(com.rvdjv.pawnmc.apps_data.data_compiler.amxArchive::isValidOutput)
                                 // The compile above refreshed the diagnostics
                                 // JSON; apply the hints right away so the
                                 // comments show up while the user is still

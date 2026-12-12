@@ -462,23 +462,6 @@ fun MainScreen(
 
     var pendingLogText by remember { mutableStateOf("") }
 
-    /** Builds the enriched log header and opens the system save-as picker for it. */
-    fun startLogDownload() {
-        val info = com.rvdjv.pawnmc.apps_data.data_logging._log_export.HeaderInfo(
-            compilerVersion = viewModel.getContentConfig().n_compiler_version.label,
-            appVersion = appVersionText(context),
-            sourcePath = viewModel.selectedFilePath,
-            exitCode = viewModel.lastExitCode,
-            durationLabel = latestCompilationTimeLabel(viewModel.outputText),
-            lineCount = viewModel.outputText.lines().size
-        )
-        pendingLogText = com.rvdjv.pawnmc.apps_data.data_logging._log_export
-            .buildHeader(info) + viewModel.outputText
-        val baseName = viewModel.selectedFilePath?.let { File(it).nameWithoutExtension }
-            ?.takeIf { it.isNotBlank() } ?: "pawnmc"
-        downloadLogLauncher.launch("$baseName.log")
-    }
-
     val downloadLogLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("text/plain")
     ) { uri ->
@@ -495,6 +478,23 @@ fun MainScreen(
             }
             Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
         }
+    }
+
+    /** Builds the enriched log header and opens the system save-as picker for it. */
+    fun startLogDownload() {
+        val info = com.rvdjv.pawnmc.apps_data.data_logging._log_export.HeaderInfo(
+            compilerVersion = viewModel.getContentConfig().n_compiler_version.label,
+            appVersion = appVersionText(context),
+            sourcePath = viewModel.selectedFilePath,
+            exitCode = viewModel.lastExitCode,
+            durationLabel = latestCompilationTimeLabel(viewModel.outputText),
+            lineCount = viewModel.outputText.lines().size
+        )
+        pendingLogText = com.rvdjv.pawnmc.apps_data.data_logging._log_export
+            .buildHeader(info) + viewModel.outputText
+        val baseName = viewModel.selectedFilePath?.let { File(it).nameWithoutExtension }
+            ?.takeIf { it.isNotBlank() } ?: "pawnmc"
+        downloadLogLauncher.launch("$baseName.log")
     }
 
     // A remembered Xed workspace owns startup selection. Do not revive the main
