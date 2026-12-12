@@ -1,8 +1,8 @@
-========================
+=========================
 PawnMC data assets (TOML)
-========================
+=========================
 
-This folder (`native/data/`) holds the localization and knowledge-base data
+This folder (``native/data/``) holds the localization and knowledge-base data
 that PawnMC ships as assets. Everything here is plain TOML, versioned together
 with the code, and consumed at runtime by the localizer, the Explainer, the
 developer portal and the editor's symbol engine.
@@ -10,9 +10,9 @@ developer portal and the editor's symbol engine.
 This file documents every ``*.toml`` file in this folder: what it is for, how
 it is named, and what lives inside it.
 
-------------
+-------------
 Shared format
-------------
+-------------
 
 All four files follow the same conventions:
 
@@ -20,8 +20,8 @@ All four files follow the same conventions:
   (English, Indonesian, Spanish, Russian and Filipino/Tagalog). ``en`` is the
   fallback when a locale is missing, unless the file says otherwise.
 * **Table names mirror the app's lookup keys.** The reader asks for a dotted
-  name plus a language — for example ``localizer.get("main.file.browse",
-  language)`` — so table headers are written exactly the way the app already
+  name plus a language, for example ``localizer.get("main.file.browse",
+  language)``, so table headers are written exactly the way the app already
   passes the key around.
 * **One language leaf per key.** A table holds the message variants; the reader
   picks the leaf that matches the current interface language.
@@ -30,11 +30,11 @@ All four files follow the same conventions:
 
 The four files are also bundled as assets by ``app/build.gradle.kts``
 (``assets.srcDir(rootProject.file("native/data"))``), so they ship inside the
-APK and are parsed at first use — nothing here is a build-time generated file.
+APK and are parsed at first use; nothing here is a build-time generated file.
 
-=========================
+===============
 _explainer.toml
-=========================
+===============
 
 Purpose: explains the Pawn compiler's own messages in plain language.
 
@@ -53,9 +53,9 @@ word and code from a compiler line (for example ``error 013:``) and looks up
 
 Coverage:
 
-* Codes **001-093** — compile errors.
-* Codes **100-111** — fatal errors.
-* Codes **200-239** — warnings.
+* Codes **001-093** - compile errors.
+* Codes **100-111** - fatal errors.
+* Codes **200-239** - warnings.
 
 The rows mirror every entry of ``errmsg[]``, ``fatalmsg[]`` and ``warnmsg[]``
 in the Pawn compiler source (``sc5.c``). 147 message tables in total.
@@ -68,14 +68,14 @@ Style rules (from the file's own header):
   ``=``, ``==``) rather than describing what the compiler checks.
 * No hedging words such as "possibly" or "perhaps".
 * The GUI markers (``<<error>>``, ``<<warning>>``, ``<<fatal error>>``) are
-  **not** stored here — the Explainer adds them itself from the severity word
+  **not** stored here - the Explainer adds them itself from the severity word
   on the compiler line.
 
-=========================
+================
 _extraction.toml
-=========================
+================
 
-Purpose: the main localization table of the app — every UI string a screen can
+Purpose: the main localization table of the app - every UI string a screen can
 show, keyed the same way the Kotlin code looks it up.
 
 Naming and layout::
@@ -92,29 +92,29 @@ dotted name the UI already passes to ``AppLocalization``, for example
 
 Top-level groups and what they cover (table counts):
 
-* ``app`` (5) — app-level strings: the title, taglines shown on the main
+* ``app`` (5) - app-level strings: the title, taglines shown on the main
   screen header, and similar one-off phrases.
-* ``button`` (80) — the "button help" popups. Each actionable button in the UI
+* ``button`` (80) - the "button help" popups. Each actionable button in the UI
   has a help dialog explaining what the button does, its benefit and a note;
   these tables hold the label lines, the "What it does / Benefit / Note"
   headers, and the dialog buttons ("Continue", "Close", "Don't notify").
-* ``editor`` (70) — strings for the Xed editor screens: toolbar labels, save
+* ``editor`` (70) - strings for the Xed editor screens: toolbar labels, save
   and search dialogs, workspace panel rows, the compile button, and the
   notice dialogs.
-* ``main`` (46) — strings for the main screen: browse-file, compile, output
+* ``main`` (46) - strings for the main screen: browse-file, compile, output
   panel (title, copy, download), status notices and the FAB actions.
-* ``notice`` (1) — the shared notice phrases, such as the temporary starter
-  file message ("``normal.pwn`` is a built-in template…") shown when the
+* ``notice`` (1) - the shared notice phrases, such as the temporary starter
+  file message ("``normal.pwn`` is a built-in template...") shown when the
   editor falls back to the starter template.
-* ``settings`` (111) — every Settings screen label, section header, option
+* ``settings`` (111) - every Settings screen label, section header, option
   description and value summary, including the compiler version labels.
 
-If you add a new user-visible string, add a table here first — the Kotlin side
+If you add a new user-visible string, add a table here first - the Kotlin side
 must be able to look it up by the same dotted key.
 
-=========================
+===============
 _developer.toml
-=========================
+===============
 
 Purpose: strings for the Developer Portal, PawnMC's in-app terminal
 simulator (the ``pawncc`` console you can open from the editor).
@@ -133,24 +133,24 @@ sequences and the reader expands them into real line breaks.
 
 Contents (28 tables under ``terminal``):
 
-* ``terminal.help`` — the full command list printed by ``help``: ``help``,
+* ``terminal.help`` - the full command list printed by ``help``: ``help``,
   ``docs``, ``pawncc <file> [flags]``, ``switch [version]``, ``clear`` (alias
   ``celar``), ``ls``, ``whoami``, ``time``, ``date``, ``which``,
   ``deviceinfo``, ``version``, ``github`` and ``disnotify``.
-* ``terminal.docs`` — the longer documentation opened by ``docs``.
-* ``terminal.disnotify.enabled / .disabled / .failed`` — the three replies the
+* ``terminal.docs`` - the longer documentation opened by ``docs``.
+* ``terminal.disnotify.enabled / .disabled / .failed`` - the three replies the
   ``disnotify`` command gives; the toggle state is stored in
   ``Documents/PawnMC/._DISABLE_BUTTON_INFO``.
-* ``terminal.error.*`` — parse and usage errors the console can report:
+* ``terminal.error.*`` - parse and usage errors the console can report:
   an unclosed quote (``terminal.error.quote``), bad ``switch`` usage
   (``terminal.error.switch``), an invalid source path
   (``terminal.error.source``) and the remaining command/error strings.
 * Response strings for ``pawncc``, ``ls``, ``whoami``, ``deviceinfo``,
   ``version`` and the rest of the built-in commands.
 
-=========================
+==============
 _internal.toml
-=========================
+==============
 
 Purpose: the Pawn language and SA-MP symbol database that powers the editor's
 autocomplete, quick-symbol bar and symbol documentation popups.
@@ -169,40 +169,42 @@ rely on fallback.
 
 Top-level groups:
 
-* ``item`` — language-level symbols, grouped by kind:
-  - ``item.DIRECTIVE`` — preprocessor directives (``#include``, ``#define``,
+* ``item`` - language-level symbols, grouped by kind:
+
+  - ``item.DIRECTIVE`` - preprocessor directives (``#include``, ``#define``,
     ``#if``/``#elseif``/``#else``/``#endif``, ``#emit``, ``#pragma`` and
     friends) plus the pragmas themselves (``tabsize``, ``dynamic``,
     ``ctrlchar``, ``deprecated``, ``semicolon``).
-  - ``item.KEYWORD`` — the language keywords: ``new``, ``static``, ``const``,
+  - ``item.KEYWORD`` - the language keywords: ``new``, ``static``, ``const``,
     ``stock``, ``public``, ``forward``, ``native``, ``hook``, ``enum``,
     ``state``, ``goto``, ``break``, and the rest.
-  - ``item.TYPE`` — Pawn types (``Float``, ``bool``, ``File``, etc.).
-  - ``item.CONSTANT`` — built-in constants and SA-MP defines.
-  - ``item.OPERATOR`` — operators with their meaning.
-  - ``item.FUNCTION`` — language functions not bound to an include.
-  - ``item.CALLBACK`` — SA-MP callbacks (``OnGameModeInit``, ...).
-* ``native`` — one table per SA-MP include, keyed by its file name:
+  - ``item.TYPE`` - Pawn types (``Float``, ``bool``, ``File``, etc.).
+  - ``item.CONSTANT`` - built-in constants and SA-MP defines.
+  - ``item.OPERATOR`` - operators with their meaning.
+  - ``item.FUNCTION`` - language functions not bound to an include.
+  - ``item.CALLBACK`` - SA-MP callbacks (``OnGameModeInit``, ...).
+
+* ``native`` - one table per SA-MP include, keyed by its file name:
   ``a_samp``, ``a_players``, ``a_vehicles``, ``a_3dtext``, ``a_actor``,
   ``a_artwork``, ``a_explosions``, ``a_gangzone``, ``a_http``, ``a_menu``,
   ``a_npc``, ``a_objects``, ``a_playertextdraw``, ``a_pvar``, ``a_sampdb``,
   ``a_svar``, ``a_textdraw``, ``amx``, ``core``, ``float``, ``NPC`` and
   ``string``. Each symbol entry is a short localized description shown in
   autocomplete and in the symbol docs popup.
-* ``forward`` — the ``forward`` declarations pulled from the includes, stored
+* ``forward`` - the ``forward`` declarations pulled from the includes, stored
   alongside the natives (for example ``forward."a_samp.inc"``).
 
--------------
+-----------
 Adding data
-------------
+-----------
 
-1. Pick the right file: compiler message → ``_explainer.toml``; UI string →
-   ``_extraction.toml``; terminal string → ``_developer.toml``; Pawn/SA-MP
-   symbol → ``_internal.toml``.
+1. Pick the right file: compiler message - ``_explainer.toml``; UI string -
+   ``_extraction.toml``; terminal string - ``_developer.toml``; Pawn/SA-MP
+   symbol - ``_internal.toml``.
 2. Keep the dotted key the app already uses (or add both sides at once: the
    key here and the lookup in Kotlin).
 3. Fill all five locale leaves; only ``_explainer.toml`` and
    ``_extraction.toml`` fall back to ``en``.
 4. One line per explanation in the explainer; no hedges.
-5. Keep the header comments at the top of each file accurate — they are the
+5. Keep the header comments at the top of each file accurate - they are the
    format contract the readers rely on.
