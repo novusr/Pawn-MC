@@ -1214,11 +1214,11 @@ object Locales {
         Lang.RU to "Ne udalos pereimenovat element.",
         ),
         "dash.local.title" to mapOf(
-        Lang.ID to "X | Satu Perangkat",
-        Lang.EN to "X | Single Device",
-        Lang.TL to "X | Isang Device",
-        Lang.ES to "X | Un solo dispositivo",
-        Lang.RU to "X | Odno ustroystvo",
+        Lang.ID to "X | Satu perangkat ini",
+        Lang.EN to "X | This Single Device",
+        Lang.TL to "X | Iisang Device na Ito",
+        Lang.ES to "X | Este Único Dispositivo",
+        Lang.RU to "X | Eto Ustroystvo",
         ),
         "dash.local.note" to mapOf(
         Lang.ID to "127.0.0.1: Adalah alamat IPv4 loopback standar yang merujuk ke perangkat itu sendiri (localhost).",
@@ -2005,11 +2005,11 @@ object Locales {
         Lang.RU to "Aktivno",
         ),
         "db.stopped" to mapOf(
-        Lang.ID to "Menunggu..",
-        Lang.EN to "Waiting..",
-        Lang.TL to "Naghihintay..",
-        Lang.ES to "Esperando..",
-        Lang.RU to "Ozhidanie..",
+        Lang.ID to "Upravlenie = Membuka phpMyAdmin.",
+        Lang.EN to "Upravlenie = Open phpMyAdmin.",
+        Lang.TL to "Upravlenie = Buksan ang phpMyAdmin.",
+        Lang.ES to "Upravlenie = Abrir phpMyAdmin.",
+        Lang.RU to "Upravlenie = Otkryt phpMyAdmin.",
         ),
         "dash.copy.local" to mapOf(
         Lang.ID to "Salin IP localhost",
