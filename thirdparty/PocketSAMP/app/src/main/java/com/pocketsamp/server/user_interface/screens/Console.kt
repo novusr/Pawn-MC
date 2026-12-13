@@ -79,7 +79,7 @@ fun _Console(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "${logs.size} total"
+                    text = "${logs.size} total",
                     fontSize = 12.sp,
                     color = SampThemeColors.textSecondary,
                     maxLines = 1

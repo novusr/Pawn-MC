@@ -755,7 +755,7 @@ private fun PlayerOccupancyCard(lang: Locales.Lang, isRunning: Boolean) {
     CardSurface {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                text = "PROGRESS - PLAYER LIST",
+                text = "These boxes indicate the players..",
                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                 color = SampThemeColors.textPrimary
             )
