@@ -102,6 +102,18 @@ or open.mp project structures.
 
 See: https://github.com/novusr/Pawn-MC/blob/main/HELPFUL.rst
 
+Guides
+------
+
+* ``TEXTEDITOR.rst`` — the Xed Editor user guide (editing, workspace, hidden
+  features, saving and compiling).
+* ``DEVELOPERPORTAL.rst`` — the Developer Portal guide (the in-editor terminal
+  that runs ``pawncc`` and its helper commands).
+* ``POCKETSAMP.rst`` — the PocketSAMP server guide (dashboard, console, file
+  manager, database, crash logs, configuration, troubleshooting).
+* ``HELPFUL.rst`` — the pawncc flag reference.
+* ``WHATSNEW.rst`` — what changed in the recent updates.
+
 Testing
 -------
 

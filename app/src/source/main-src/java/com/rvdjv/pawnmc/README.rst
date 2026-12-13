@@ -44,5 +44,6 @@ Alur besar aplikasi
 Berkas penunjuk
 ---------------
 
-* ``XEDEDITOR.rst`` di akar repositori: panduan pengguna Xed Editor.
+* ``TEXTEDITOR.rst`` di akar repositori: panduan pengguna Xed Editor.
+* ``DEVELOPERPORTAL.rst`` di akar repositori: panduan Developer Portal (terminal mini) di dalam editor.
 * ``README.rst`` di akar repositori: pengantar proyek dan catatan rilis.

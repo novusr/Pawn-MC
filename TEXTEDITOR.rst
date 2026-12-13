@@ -132,20 +132,20 @@ Menyimpan dan Kompilasi
 
 **Indonesia**
 
-"Save" menulis file aktif; "Save All" menulis setiap file yang berubah di semua workspace yang terbuka. Menekan kompilasi dari editor menyimpan semuanya terlebih dahulu — kompilasi dibatalkan bila ada file yang gagal disimpan. File sementara ``blank.pwn`` tidak bisa disimpan: gunakan "Save As" untuk membuat file Pawn asli.
+"Save" menulis file aktif; "Save All" menulis setiap file yang berubah di semua workspace yang terbuka. Menekan kompilasi dari editor menyimpan semuanya terlebih dahulu — kompilasi dibatalkan bila ada file yang gagal disimpan. File sementara ``normal.pwn`` tidak bisa disimpan: gunakan "Save As" untuk membuat file Pawn asli.
 
 **English (US)**
 
-"Save" writes the active file; "Save All" writes every changed file across all open workspaces. Compiling from the editor saves everything first — the compile is cancelled when any file fails to save. The temporary ``blank.pwn`` cannot be saved: use "Save As" to create a real Pawn file.
+"Save" writes the active file; "Save All" writes every changed file across all open workspaces. Compiling from the editor saves everything first — the compile is cancelled when any file fails to save. The temporary ``normal.pwn`` cannot be saved: use "Save As" to create a real Pawn file. The starter templates ``normal.pwn``, ``error.pwn`` and ``warning.pwn`` open automatically as workspace tabs, so the compile-error and compile-warning demos sit one tab away.
 
 **Tagalog**
 
-Ang "Save" ay nagsusulat sa aktibong file; ang "Save All" sa lahat ng nabago. Bago mag-compile, lahat ay sina-save muna — kanselado ang compile kapag may file na hindi na-save. Hindi ma-save ang temporaryong ``blank.pwn``: gumamit ng "Save As".
+Ang "Save" ay nagsusulat sa aktibong file; ang "Save All" sa lahat ng nabago. Bago mag-compile, lahat ay sina-save muna — kanselado ang compile kapag may file na hindi na-save. Hindi ma-save ang temporaryong ``normal.pwn``: gumamit ng "Save As".
 
 **Español**
 
-"Save" escribe el archivo activo; "Save All" escribe todos los modificados. Antes de compilar se guarda todo — la compilación se cancela si algún archivo no se guarda. El temporal ``blank.pwn`` no se puede guardar: usa "Save As".
+"Save" escribe el archivo activo; "Save All" escribe todos los modificados. Antes de compilar se guarda todo — la compilación se cancela si algún archivo no se guarda. El temporal ``normal.pwn`` no se puede guardar: usa "Save As".
 
 **Русский**
 
-"Save" записывает активный файл; "Save All" — все изменённые во всех открытых workspace. Перед компиляцией всё сохраняется — при ошибке сохранения компиляция отменяется. Временный ``blank.pwn`` сохранить нельзя: используйте "Save As".
+"Save" записывает активный файл; "Save All" — все изменённые во всех открытых workspace. Перед компиляцией всё сохраняется — при ошибке сохранения компиляция отменяется. Временный ``normal.pwn`` сохранить нельзя: используйте "Save As".
