@@ -11,7 +11,7 @@ import androidx.compose.ui.Modifier
 import com.pocketsamp.server.MainActivity
 import com.pocketsamp.server.user_interface.screens._CrashInfo
 import com.pocketsamp.server.user_interface.theme.PocketSAMPTheme
-import com.pocketsamp.server.user_interface.theme.SampThemeColors
+import com.pocketsamp.server.user_interface.theme.ServerThemeColors
 
 class CrashDialog : ComponentActivity() {
 
@@ -24,7 +24,7 @@ class CrashDialog : ComponentActivity() {
             PocketSAMPTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = SampThemeColors.bg
+                    color = ServerThemeColors.bg
                 ) {
                     _CrashInfo(
                         initialCrashId = crashId,

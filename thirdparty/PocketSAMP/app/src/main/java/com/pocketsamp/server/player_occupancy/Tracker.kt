@@ -15,7 +15,7 @@ import java.io.RandomAccessFile
  * State survives restarts through a small JSON file, so a relaunch resumes from
  * the last processed byte offset instead of re-counting history.
  */
-class PlayerOccupancyTracker(
+class Tracker(
     /** The active PocketSAMP server folder (contains `server.cfg` and `server_log.txt`). */
     private val serverDir: File,
     /** Where the persisted monitoring state is kept (`context.filesDir` in production). */

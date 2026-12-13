@@ -25,7 +25,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.pocketsamp.server.Locales
-import com.pocketsamp.server.user_interface.theme.SampThemeColors
+import com.pocketsamp.server.user_interface.theme.ServerThemeColors
 
 private data class PendingButtonInfo(
     val id: String,
@@ -87,7 +87,7 @@ private class ButtonInfoController {
             title = {
                 Text(
                     text = Locales.text(lang, "Hey!"),
-                    color = SampThemeColors.textPrimary
+                    color = ServerThemeColors.textPrimary
                 )
             },
             text = {
@@ -116,8 +116,8 @@ private class ButtonInfoController {
                             }
                         },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = SampThemeColors.surface,
-                            contentColor = SampThemeColors.accent
+                            containerColor = ServerThemeColors.surface,
+                            contentColor = ServerThemeColors.accent
                         ),
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier
@@ -136,8 +136,8 @@ private class ButtonInfoController {
                         info.action()
                     },
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = SampThemeColors.accent,
-                        contentColor = SampThemeColors.bg
+                        containerColor = ServerThemeColors.accent,
+                        contentColor = ServerThemeColors.bg
                     ),
                     shape = RoundedCornerShape(10.dp),
                     modifier = Modifier.padding(start = 4.dp)
@@ -152,15 +152,15 @@ private class ButtonInfoController {
                         pending = null
                     },
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = SampThemeColors.surface,
-                        contentColor = SampThemeColors.textPrimary
+                        containerColor = ServerThemeColors.surface,
+                        contentColor = ServerThemeColors.textPrimary
                     ),
                     shape = RoundedCornerShape(10.dp)
                 ) {
                     Text(Locales.text(lang, "button.info.close"))
                 }
             },
-            containerColor = SampThemeColors.card.copy(alpha = 0.76f)
+            containerColor = ServerThemeColors.card.copy(alpha = 0.76f)
         )
     }
 
@@ -170,13 +170,13 @@ private class ButtonInfoController {
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelMedium,
-                color = SampThemeColors.accent
+                color = ServerThemeColors.accent
             )
             Spacer(Modifier.height(2.dp))
             Text(
                 text = body,
                 style = MaterialTheme.typography.bodySmall,
-                color = SampThemeColors.textPrimary
+                color = ServerThemeColors.textPrimary
             )
         }
     }

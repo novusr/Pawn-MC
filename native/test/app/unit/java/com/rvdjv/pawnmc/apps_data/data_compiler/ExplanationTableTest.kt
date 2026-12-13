@@ -1,4 +1,4 @@
-package com.rvdjv.pawnmc.apps_data.data_compiler
+﻿package com.rvdjv.pawnmc.apps_data.data_compiler
 
 import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
 import com.rvdjv.pawnmc.apps_data.data_compiler.DiagnosticsStore
@@ -18,11 +18,12 @@ import java.io.File
  * then padded to three digits, so both spellings have to work.
  *
  * Some test names spell the placeholder itself (`%s`, `%d`, `%ld`), which is the clearest
- * name for what the test covers; the compiler warns that `%` is awkward in a Windows
- * file name. The names are descriptive only and never used as paths, so the warning is
- * silenced here instead of dropping the character from every name.
+ * name for what the test covers; the Kotlin compiler warns that `%` in a backtick
+ * identifier can cause problems on Windows. The names are descriptive only and are
+ * never used as file paths, so the warning is suppressed here instead of dropping the
+ * character from every name.
  */
-@Suppress("WindowsFileNameProblem", "NameContainsProblemCharacters", "IllegalIdentifier")
+@Suppress("ClassName", "FunctionName", "IllegalIdentifier")
 class ExplanationTableTest {
 
     private val explainer get() = Explainer

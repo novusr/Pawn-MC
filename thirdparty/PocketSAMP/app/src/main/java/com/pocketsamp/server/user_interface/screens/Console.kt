@@ -68,7 +68,7 @@ fun _Console(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(SampThemeColors.bg)
+            .background(ServerThemeColors.bg)
             .padding(horizontal = 14.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
@@ -81,7 +81,7 @@ fun _Console(
                 Text(
                     text = "${logs.size} total",
                     fontSize = 12.sp,
-                    color = SampThemeColors.textSecondary,
+                    color = ServerThemeColors.textSecondary,
                     maxLines = 1
                 )
             }
@@ -117,7 +117,7 @@ fun _Console(
          *
          * Every line keeps its own colour rule regardless of palette: danger,
          * warn, success and $System accents all resolve against
-         * [SampThemeColors], so the light theme gets dark-text variants instead
+         * [ServerThemeColors], so the light theme gets dark-text variants instead
          * of plain text. Lines are keyed by index, which makes recomposition
          * deterministic — newly appended rows reuse exact slot colours instead
          * of items drifting into the wrong tint (the "only one or two rows
@@ -133,7 +133,7 @@ fun _Console(
                     .weight(1f)
                     .fillMaxHeight()
                     .clip(RoundedCornerShape(12.dp))
-                    .background(SampThemeColors.terminal)
+                    .background(ServerThemeColors.terminal)
                     .padding(12.dp)
             ) {
                 if (logs.isEmpty()) {
@@ -141,7 +141,7 @@ fun _Console(
                         text = t("console.idle"),
                         fontSize = 12.sp,
                         fontFamily = FontFamily.Monospace,
-                        color = SampThemeColors.textMuted,
+                        color = ServerThemeColors.textMuted,
                         modifier = Modifier.align(Alignment.Center)
                     )
                 } else {
@@ -155,11 +155,11 @@ fun _Console(
                              * line so light/dark palettes both always tint it;
                              * keys keep recomposition deterministic (see below). */
                             val lineColor = when {
-                                line.contains("error", ignoreCase = true) || line.contains("failed", ignoreCase = true) -> SampThemeColors.danger
-                                line.contains("loaded", ignoreCase = true) || line.contains("success", ignoreCase = true) -> SampThemeColors.success
-                                line.contains("warning", ignoreCase = true) -> SampThemeColors.warn
-                                line.contains("\$System") -> SampThemeColors.accent
-                                else -> SampThemeColors.textSecondary
+                                line.contains("error", ignoreCase = true) || line.contains("failed", ignoreCase = true) -> ServerThemeColors.danger
+                                line.contains("loaded", ignoreCase = true) || line.contains("success", ignoreCase = true) -> ServerThemeColors.success
+                                line.contains("warning", ignoreCase = true) -> ServerThemeColors.warn
+                                line.contains("\$System") -> ServerThemeColors.accent
+                                else -> ServerThemeColors.textSecondary
                             }
 
                             Text(
@@ -203,7 +203,7 @@ fun _Console(
                         .padding(start = 6.dp, top = 12.dp, bottom = 12.dp)
                         .onSizeChanged { trackHeightPx = it.height }
                         .clip(RoundedCornerShape(6.dp))
-                        .background(SampThemeColors.card)
+                        .background(ServerThemeColors.card)
                         .pointerInput(scrollRange, totalCount) {
                             detectDragGestures(
                                 onDragStart = { offset ->
@@ -228,7 +228,7 @@ fun _Console(
                             .fillMaxWidth(1f)
                             .height(with(density) { (thumbFraction * trackHeightPx).toDp() })
                             .clip(RoundedCornerShape(6.dp))
-                            .background(SampThemeColors.textMuted)
+                            .background(ServerThemeColors.textMuted)
                     ) {}
                 }
             }
@@ -259,7 +259,7 @@ private fun ConsoleIconButton(
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = SampThemeColors.textSecondary,
+            tint = ServerThemeColors.textSecondary,
             modifier = Modifier.size(18.dp)
         )
     }
@@ -288,7 +288,7 @@ private fun DeviceInfoConsole() {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
-            .background(SampThemeColors.terminal.copy(alpha = 0.55f))
+            .background(ServerThemeColors.terminal.copy(alpha = 0.55f))
             .padding(horizontal = 12.dp, vertical = 8.dp)
             .verticalScroll(rememberScrollState())
     ) {
@@ -301,13 +301,13 @@ private fun DeviceInfoConsole() {
                     text = label,
                     fontSize = 10.sp,
                     fontFamily = FontFamily.Monospace,
-                    color = SampThemeColors.textSecondary
+                    color = ServerThemeColors.textSecondary
                 )
                 Text(
                     text = value,
                     fontSize = 10.sp,
                     fontFamily = FontFamily.Monospace,
-                    color = SampThemeColors.textPrimary,
+                    color = ServerThemeColors.textPrimary,
                     modifier = Modifier.padding(start = 8.dp)
                 )
             }

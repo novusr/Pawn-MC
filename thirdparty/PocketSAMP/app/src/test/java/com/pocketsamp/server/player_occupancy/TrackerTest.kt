@@ -14,17 +14,17 @@ import org.junit.Test
 
 /**
  * Simulates the PocketSAMP console: lines are appended to `server_log.txt`
- * exactly like the running engine does, then [PlayerOccupancyTracker.inspect]
+ * exactly like the running engine does, then [Tracker.inspect]
  * is invoked (the same call the 120-second poller makes) and the test checks
  * how many grid cells turned blue or back to grey.
  */
-class PlayerOccupancyTrackerTest {
+class TrackerTest {
 
     private lateinit var root: File
     private lateinit var serverDir: File
     private lateinit var stateFile: File
     private lateinit var logFile: File
-    private lateinit var tracker: PlayerOccupancyTracker
+    private lateinit var tracker: Tracker
 
     @Before
     fun setUp() {
@@ -32,7 +32,7 @@ class PlayerOccupancyTrackerTest {
         serverDir = File(root, "server").apply { mkdirs() }
         stateFile = File(root, "state.json")
         logFile = File(serverDir, "server_log.txt")
-        tracker = PlayerOccupancyTracker(serverDir, stateFile)
+        tracker = Tracker(serverDir, stateFile)
     }
 
     @After
@@ -246,7 +246,7 @@ class PlayerOccupancyTrackerTest {
     fun `unreadable server cfg is handled gracefully`() {
         // Point the tracker at a folder without the file at all.
         val empty = File(root, "no-config").apply { mkdirs() }
-        val t = PlayerOccupancyTracker(empty, stateFile)
+        val t = Tracker(empty, stateFile)
         assertNull(t.readMaxPlayers())
     }
 
@@ -341,7 +341,7 @@ class PlayerOccupancyTrackerTest {
 
         // Simulate an application restart: a brand-new tracker over the same
         // folder with the same state file must resume, not recount.
-        val restarted = PlayerOccupancyTracker(serverDir, stateFile)
+        val restarted = Tracker(serverDir, stateFile)
         assertEquals(2, restarted.inspect().active)
         assertEquals(2, restarted.inspect().occupiedCells)
     }
@@ -357,7 +357,7 @@ class PlayerOccupancyTrackerTest {
             )
         )
         // A fresh tracker with no state file at all reconstructs from history.
-        val fresh = PlayerOccupancyTracker(serverDir, File(root, "fresh-state.json"))
+        val fresh = Tracker(serverDir, File(root, "fresh-state.json"))
         val snapshot = fresh.inspect()
         assertEquals(1, snapshot.active)
         assertEquals(1, snapshot.occupiedCells)

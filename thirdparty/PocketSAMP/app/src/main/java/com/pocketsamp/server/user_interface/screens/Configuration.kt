@@ -22,7 +22,7 @@ import com.pocketsamp.server.Locales
 import com.pocketsamp.server.configuration.Parameters.ConfigParameters
 import com.pocketsamp.server.configuration.Reader
 import com.pocketsamp.server.configuration._DirectoryManager
-import com.pocketsamp.server.user_interface.theme.SampThemeColors
+import com.pocketsamp.server.user_interface.theme.ServerThemeColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -109,7 +109,7 @@ fun _Configuration() {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(SampThemeColors.bg)
+            .background(ServerThemeColors.bg)
             .padding(horizontal = 14.dp, vertical = 6.dp)
             .verticalScroll(scrollState),
         verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -122,13 +122,13 @@ fun _Configuration() {
                 modifier = Modifier
                     .width(3.dp)
                     .heightIn(min = 28.dp)
-                    .background(SampThemeColors.textMuted, CircleShape)
+                    .background(ServerThemeColors.textMuted, CircleShape)
             )
             Text(
                 text = t("config.subtitle.info"),
                 modifier = Modifier.padding(start = 10.dp, end = 4.dp),
                 fontSize = 12.sp,
-                color = SampThemeColors.textMuted,
+                color = ServerThemeColors.textMuted,
                 fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
             )
         }
@@ -153,7 +153,7 @@ fun _Configuration() {
 
 @Composable
 private fun ConfigNotice(text: String) {
-    Text(text = text, color = SampThemeColors.warn, fontSize = 12.sp)
+    Text(text = text, color = ServerThemeColors.warn, fontSize = 12.sp)
 }
 
 @Composable
@@ -161,7 +161,7 @@ private fun ConfigInfoRow(key: String, accepted: String, current: String?) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(SampThemeColors.card, RoundedCornerShape(10.dp))
+            .background(ServerThemeColors.card, RoundedCornerShape(10.dp))
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
@@ -175,20 +175,20 @@ private fun ConfigInfoRow(key: String, accepted: String, current: String?) {
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
                 fontFamily = FontFamily.Monospace,
-                color = SampThemeColors.textPrimary
+                color = ServerThemeColors.textPrimary
             )
             Text(
                 accepted,
                 fontSize = 11.sp,
                 fontFamily = FontFamily.Monospace,
-                color = SampThemeColors.textMuted
+                color = ServerThemeColors.textMuted
             )
         }
         Text(
             current?.takeIf { it.isNotBlank() } ?: "-",
             fontSize = 12.sp,
             fontFamily = FontFamily.Monospace,
-            color = if (current.isNullOrBlank()) SampThemeColors.textMuted else SampThemeColors.accent,
+            color = if (current.isNullOrBlank()) ServerThemeColors.textMuted else ServerThemeColors.accent,
             maxLines = 1
         )
     }

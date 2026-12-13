@@ -45,11 +45,11 @@ fun isPocketSampDarkTheme(): Boolean = when (Locales.theme) {
 }
 
 /**
- * Semantic palette for the current theme. Screens read [SampThemeColors] instead
+ * Semantic palette for the current theme. Screens read [ServerThemeColors] instead
  * of raw constants so the whole embedded UI adapts to PawnMC's theme setting;
  * dark surfaces use charcoal neutrals with a restrained olive accent.
  */
-object SampThemeColors {
+object ServerThemeColors {
     val bg: Color @Composable get() = if (isPocketSampDarkTheme()) BgDark else BgLight
     val surface: Color @Composable get() = if (isPocketSampDarkTheme()) SurfaceDark else SurfaceLight
     val card: Color @Composable get() = if (isPocketSampDarkTheme()) SurfaceCard else SurfaceCardLight

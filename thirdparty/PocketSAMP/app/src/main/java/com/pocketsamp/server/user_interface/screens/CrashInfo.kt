@@ -70,16 +70,16 @@ fun _CrashInfo(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(SampThemeColors.bg)
+            .background(ServerThemeColors.bg)
             .padding(horizontal = 14.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Card(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = if (isCrashDialog) SampThemeColors.danger.copy(alpha = 0.15f) else SampThemeColors.card),
+            colors = CardDefaults.cardColors(containerColor = if (isCrashDialog) ServerThemeColors.danger.copy(alpha = 0.15f) else ServerThemeColors.card),
             border = androidx.compose.foundation.BorderStroke(
                 1.dp,
-                if (isCrashDialog) SampThemeColors.danger else SampThemeColors.cardBorder
+                if (isCrashDialog) ServerThemeColors.danger else ServerThemeColors.cardBorder
             ),
             shape = RoundedCornerShape(12.dp)
         ) {
@@ -92,7 +92,7 @@ fun _CrashInfo(
                     if (isCrashDialog) {
                         Text(
                             text = t("crash.title.dialog"),
-                            color = SampThemeColors.textPrimary,
+                            color = ServerThemeColors.textPrimary,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 2
@@ -100,7 +100,7 @@ fun _CrashInfo(
                     }
                     Text(
                         text = if (isCrashDialog) t("crash.desc.dialog") else t("crash.desc"),
-                        color = SampThemeColors.textSecondary,
+                        color = ServerThemeColors.textSecondary,
                         fontSize = 12.sp
                     )
                 }
@@ -109,8 +109,8 @@ fun _CrashInfo(
 
         TabRow(
             selectedTabIndex = activeSubTab,
-            containerColor = SampThemeColors.surface,
-            contentColor = SampThemeColors.accent,
+            containerColor = ServerThemeColors.surface,
+            contentColor = ServerThemeColors.accent,
             divider = {}
         ) {
             Tab(
@@ -207,7 +207,7 @@ private fun CrashDetailView(
         ) {
             Button(
                 onClick = pocketButtonInfoAction("crashes.copy", t("crash.copy"), onCopy),
-                colors = ButtonDefaults.buttonColors(containerColor = SampThemeColors.accent, contentColor = SampThemeColors.bg),
+                colors = ButtonDefaults.buttonColors(containerColor = ServerThemeColors.accent, contentColor = ServerThemeColors.bg),
                 shape = RoundedCornerShape(8.dp),
                 modifier = Modifier.weight(1f)
             ) {
@@ -217,7 +217,7 @@ private fun CrashDetailView(
             if (isCrashDialog && onRestart != null) {
                 Button(
                     onClick = pocketButtonInfoAction("crashes.restart", t("crash.reopen"), onRestart),
-                    colors = ButtonDefaults.buttonColors(containerColor = SampThemeColors.success, contentColor = SampThemeColors.bg),
+                    colors = ButtonDefaults.buttonColors(containerColor = ServerThemeColors.success, contentColor = ServerThemeColors.bg),
                     shape = RoundedCornerShape(8.dp),
                     modifier = Modifier.weight(1f)
                 ) {
@@ -226,24 +226,24 @@ private fun CrashDetailView(
             } else {
                 OutlinedButton(
                     onClick = pocketButtonInfoAction("crashes.delete", t("crash.delete"), onDelete),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = SampThemeColors.danger),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, SampThemeColors.danger.copy(alpha = 0.5f)),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = ServerThemeColors.danger),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, ServerThemeColors.danger.copy(alpha = 0.5f)),
                     shape = RoundedCornerShape(8.dp)
                 ) {
-                    Text(t("crash.delete"), color = SampThemeColors.danger)
+                    Text(t("crash.delete"), color = ServerThemeColors.danger)
                 }
             }
         }
 
         Card(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = SampThemeColors.card),
+            colors = CardDefaults.cardColors(containerColor = ServerThemeColors.card),
             shape = RoundedCornerShape(10.dp)
         ) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
                     text = report.exceptionClass,
-                    color = SampThemeColors.danger,
+                    color = ServerThemeColors.danger,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.Monospace
@@ -251,23 +251,23 @@ private fun CrashDetailView(
                 report.message?.let { msg ->
                     Text(
                         text = msg,
-                        color = SampThemeColors.textPrimary,
+                        color = ServerThemeColors.textPrimary,
                         fontSize = 12.sp
                     )
                 }
-                HorizontalDivider(color = SampThemeColors.cardBorder, modifier = Modifier.padding(vertical = 4.dp))
+                HorizontalDivider(color = ServerThemeColors.cardBorder, modifier = Modifier.padding(vertical = 4.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
                         t("crash.time").replace("{value}", report.formattedDate),
-                        color = SampThemeColors.textSecondary,
+                        color = ServerThemeColors.textSecondary,
                         fontSize = 11.sp
                     )
                     Text(
                         t("crash.thread").replace("{value}", report.threadName),
-                        color = SampThemeColors.textSecondary,
+                        color = ServerThemeColors.textSecondary,
                         fontSize = 11.sp
                     )
                 }
@@ -276,33 +276,33 @@ private fun CrashDetailView(
 
         Card(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = SampThemeColors.surface),
+            colors = CardDefaults.cardColors(containerColor = ServerThemeColors.surface),
             shape = RoundedCornerShape(10.dp)
         ) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(t("crash.device"), color = SampThemeColors.accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(t("crash.device"), color = ServerThemeColors.accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 Text(
                     text = report.deviceInfo,
-                    color = SampThemeColors.textSecondary,
+                    color = ServerThemeColors.textSecondary,
                     fontSize = 11.sp,
                     fontFamily = FontFamily.Monospace
                 )
             }
         }
 
-        Text(t("crash.stack"), color = SampThemeColors.textPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Text(t("crash.stack"), color = ServerThemeColors.textPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(8.dp))
-                .background(SampThemeColors.terminal)
-                .border(1.dp, SampThemeColors.cardBorder, RoundedCornerShape(8.dp))
+                .background(ServerThemeColors.terminal)
+                .border(1.dp, ServerThemeColors.cardBorder, RoundedCornerShape(8.dp))
                 .padding(12.dp)
                 .horizontalScroll(rememberScrollState())
         ) {
             Text(
                 text = report.stackTrace,
-                color = SampThemeColors.danger.copy(alpha = 0.85f),
+                color = ServerThemeColors.danger.copy(alpha = 0.85f),
                 fontSize = 11.sp,
                 fontFamily = FontFamily.Monospace,
                 lineHeight = 16.sp
@@ -333,12 +333,12 @@ private fun CrashHistoryList(
         ) {
             Text(
                 text = t("crash.total").replace("{count}", crashes.size.toString()),
-                color = SampThemeColors.textSecondary,
+                color = ServerThemeColors.textSecondary,
                 fontSize = 14.sp
             )
             TextButton(
                 onClick = pocketButtonInfoAction("crashes.delete_all", t("crash.delete.all"), onClearAll),
-                colors = ButtonDefaults.textButtonColors(contentColor = SampThemeColors.danger)
+                colors = ButtonDefaults.textButtonColors(contentColor = ServerThemeColors.danger)
             ) {
                 Text(t("crash.delete.all"), fontSize = 14.sp)
             }
@@ -360,11 +360,11 @@ private fun CrashHistoryList(
                             ) { onSelect(report) }
                         ),
                     colors = CardDefaults.cardColors(
-                        containerColor = if (isSelected) SampThemeColors.card.copy(alpha = 0.9f) else SampThemeColors.surface
+                        containerColor = if (isSelected) ServerThemeColors.card.copy(alpha = 0.9f) else ServerThemeColors.surface
                     ),
                     border = androidx.compose.foundation.BorderStroke(
                         1.dp,
-                        if (isSelected) SampThemeColors.accent else SampThemeColors.cardBorder
+                        if (isSelected) ServerThemeColors.accent else ServerThemeColors.cardBorder
                     ),
                     shape = RoundedCornerShape(10.dp)
                 ) {
@@ -374,14 +374,14 @@ private fun CrashHistoryList(
                     ) {
                         Text(
                             text = report.formattedDate,
-                            color = SampThemeColors.warn,
+                            color = ServerThemeColors.warn,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold
                         )
 
                         Text(
                             text = report.exceptionClass.substringAfterLast('.'),
-                            color = SampThemeColors.danger,
+                            color = ServerThemeColors.danger,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -389,7 +389,7 @@ private fun CrashHistoryList(
                         Text(
                             text = report.message
                                 ?: t("crash.thread").replace("{value}", report.threadName),
-                            color = SampThemeColors.textSecondary,
+                            color = ServerThemeColors.textSecondary,
                             fontSize = 14.sp,
                             maxLines = 2
                         )
@@ -413,7 +413,7 @@ private fun EmptyCrashState(message: String) {
         ) {
             Text(
                 text = message,
-                color = SampThemeColors.textSecondary,
+                color = ServerThemeColors.textSecondary,
                 fontSize = 14.sp,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )

@@ -72,7 +72,7 @@ import com.pocketsamp.server.configuration.Reader
 import com.pocketsamp.server.configuration._DirectoryManager
 import com.pocketsamp.server.engine_handler.ArchiveExtractor
 import com.pocketsamp.server.service_handler.Status
-import com.pocketsamp.server.user_interface.theme.SampThemeColors
+import com.pocketsamp.server.user_interface.theme.ServerThemeColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -532,7 +532,7 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(SampThemeColors.bg)
+            .background(ServerThemeColors.bg)
             .padding(horizontal = 14.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
@@ -541,7 +541,7 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
                 Text(
                     if (selectedFolder != null) selectedFolder!!.absolutePath else currentDirectory.absolutePath,
                     fontSize = 11.sp,
-                    color = SampThemeColors.textSecondary,
+                    color = ServerThemeColors.textSecondary,
                     fontFamily = FontFamily.Monospace,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
@@ -569,13 +569,13 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
                 Icon(
                     imageVector = if (searchActive) Icons.Default.Close else _Icons.SearchMagnify,
                     contentDescription = t("files.search"),
-                    tint = SampThemeColors.accent
+                    tint = ServerThemeColors.accent
                 )
             }
             IconButton(
                 onClick = pocketButtonInfoAction("files.refresh", t("files.refresh")) { refreshToken++ }
             ) {
-                Icon(Icons.Default.Refresh, contentDescription = t("files.refresh"), tint = SampThemeColors.accent)
+                Icon(Icons.Default.Refresh, contentDescription = t("files.refresh"), tint = ServerThemeColors.accent)
             }
             // Return-to-startpoint: re-points the server folder at the template
             // extraction, with a confirmation dialog first because the current
@@ -586,7 +586,7 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
                     showResetConfirm = true
                 }
             ) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = t("files.reset.root"), tint = SampThemeColors.accent)
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = t("files.reset.root"), tint = ServerThemeColors.accent)
             }
             // Tapping asks *which* picker first when a third-party manager (ZArchiver and
             // friends) is installed; without one the system picker opens straight away,
@@ -601,7 +601,7 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
                     }
                 }
             ) {
-                Icon(_Icons.FolderRectOpen, contentDescription = t("files.choose.root"), tint = SampThemeColors.accent)
+                Icon(_Icons.FolderRectOpen, contentDescription = t("files.choose.root"), tint = ServerThemeColors.accent)
             }
             if (showPickerSource) {
                 PocketSampPickerSourceDialog(
@@ -624,7 +624,7 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
             }
         }
 
-        Card(colors = CardDefaults.cardColors(containerColor = SampThemeColors.card)) {
+        Card(colors = CardDefaults.cardColors(containerColor = ServerThemeColors.card)) {
             Row(
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -632,7 +632,7 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
                 Text(
                     text = if (serverConfigExists) t("files.server.ready") else t("files.server.missing"),
                     modifier = Modifier.weight(1f),
-                    color = if (serverConfigExists) SampThemeColors.success else SampThemeColors.warn,
+                    color = if (serverConfigExists) ServerThemeColors.success else ServerThemeColors.warn,
                     style = MaterialTheme.typography.bodySmall
                 )
                 if (!serverConfigExists) {
@@ -713,7 +713,7 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
         Text(
             text = t("files.target") + ": " + createDestination().name,
             style = MaterialTheme.typography.labelSmall,
-            color = SampThemeColors.textMuted,
+            color = ServerThemeColors.textMuted,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -724,10 +724,10 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
         when {
             searchActive -> when {
                 searching -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = SampThemeColors.accent)
+                    CircularProgressIndicator(color = ServerThemeColors.accent)
                 }
                 searchResults.isEmpty() -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Text(t("files.search.none"), color = SampThemeColors.textSecondary)
+                    Text(t("files.search.none"), color = ServerThemeColors.textSecondary)
                 }
                 else -> LazyColumn(
                     modifier = Modifier.weight(1f),
@@ -738,7 +738,7 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
                         Text(
                             text = t("files.search.count").replace("{count}", searchResults.size.toString()),
                             style = MaterialTheme.typography.labelSmall,
-                            color = SampThemeColors.textMuted
+                            color = ServerThemeColors.textMuted
                         )
                     }
                     items(searchResults, key = { it.file.absolutePath }) { hit ->
@@ -746,7 +746,7 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
                         Card(
                             colors = CardDefaults.cardColors(
                                 containerColor = if (selectedEntry?.absolutePath == hit.file.absolutePath)
-                                    SampThemeColors.accent.copy(alpha = 0.12f) else SampThemeColors.card
+                                    ServerThemeColors.accent.copy(alpha = 0.12f) else ServerThemeColors.card
                             )
                         ) {
                             Row(
@@ -765,14 +765,14 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
                                 Icon(
                                     imageVector = if (isDir) _Icons.FolderRect else _Icons.FilePaper,
                                     contentDescription = null,
-                                    tint = SampThemeColors.accent,
+                                    tint = ServerThemeColors.accent,
                                     modifier = Modifier.size(20.dp)
                                 )
                                 Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
-                                    Text(hit.file.name, color = SampThemeColors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(hit.file.name, color = ServerThemeColors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     Text(
                                         hit.relativePath,
-                                        color = SampThemeColors.textMuted,
+                                        color = ServerThemeColors.textMuted,
                                         style = MaterialTheme.typography.labelSmall,
                                         fontFamily = FontFamily.Monospace,
                                         maxLines = 1,
@@ -785,10 +785,10 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
                 }
             }
             loading -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = SampThemeColors.accent)
+                CircularProgressIndicator(color = ServerThemeColors.accent)
             }
             directoryError == null && entries.isEmpty() -> Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Text(t("files.empty"), color = SampThemeColors.textSecondary)
+                Text(t("files.empty"), color = ServerThemeColors.textSecondary)
             }
             else -> {
                 LazyColumn(
@@ -905,7 +905,7 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
                                 action = FileAction.DELETE
                             }
                         ) {
-                            Icon(Icons.Default.Delete, contentDescription = t("files.delete"), tint = SampThemeColors.danger)
+                            Icon(Icons.Default.Delete, contentDescription = t("files.delete"), tint = ServerThemeColors.danger)
                         }
                     }
                 }
@@ -956,7 +956,7 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
             title = { Text(t("files.extract.method.title")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(t("files.extract.method.desc"), style = MaterialTheme.typography.bodySmall, color = SampThemeColors.textSecondary)
+                    Text(t("files.extract.method.desc"), style = MaterialTheme.typography.bodySmall, color = ServerThemeColors.textSecondary)
                     // Name field lives above its button so focus and scrolling
                     // behave like any other dialog input.
                     OutlinedTextField(
@@ -1026,7 +1026,7 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
             title = { Text(t("files.extract.running.title")) },
             text = {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    CircularProgressIndicator(color = SampThemeColors.accent, modifier = Modifier.size(22.dp))
+                    CircularProgressIndicator(color = ServerThemeColors.accent, modifier = Modifier.size(22.dp))
                     Text(t("files.extract.running").replace("{name}", extractBusyName.orEmpty()))
                 }
             },
@@ -1136,7 +1136,7 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
                             Text(
                                 text = "${t("files.target")}: ${createTarget.absolutePath}",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = SampThemeColors.textMuted
+                                color = ServerThemeColors.textMuted
                             )
                         }
                         OutlinedTextField(
@@ -1257,7 +1257,7 @@ private fun FileEntry(
     val file = entry.file
     var showActions by remember(file.absolutePath) { mutableStateOf(false) }
     val highlight = selected || folderSelected
-    Card(colors = CardDefaults.cardColors(containerColor = SampThemeColors.card)) {
+    Card(colors = CardDefaults.cardColors(containerColor = ServerThemeColors.card)) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -1268,7 +1268,7 @@ private fun FileEntry(
                         if (entry.isDirectory) folderLabel else file.name
                     ) { onSelect() }
                 )
-                .background(if (highlight) SampThemeColors.accent.copy(alpha = 0.12f) else Color.Transparent)
+                .background(if (highlight) ServerThemeColors.accent.copy(alpha = 0.12f) else Color.Transparent)
                 .padding(start = 8.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -1285,7 +1285,7 @@ private fun FileEntry(
                         imageVector = if (expanded) Icons.Default.ExpandMore
                         else Icons.Default.ChevronRight,
                         contentDescription = if (expanded) collapseLabel else expandLabel,
-                        tint = SampThemeColors.textSecondary,
+                        tint = ServerThemeColors.textSecondary,
                         modifier = Modifier.size(18.dp)
                     )
                 }
@@ -1295,14 +1295,14 @@ private fun FileEntry(
             Icon(
                 imageVector = if (entry.isDirectory) if (expanded) _Icons.FolderRectOpen else _Icons.FolderRect else _Icons.FilePaper,
                 contentDescription = null,
-                tint = SampThemeColors.accent,
+                tint = ServerThemeColors.accent,
                 modifier = Modifier.size(20.dp)
             )
             Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
-                Text(file.name, color = SampThemeColors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(file.name, color = ServerThemeColors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     text = if (entry.isDirectory) folderLabel else formatSize(entry.sizeBytes),
-                    color = SampThemeColors.textMuted,
+                    color = ServerThemeColors.textMuted,
                     style = MaterialTheme.typography.labelSmall
                 )
             }
@@ -1312,7 +1312,7 @@ private fun FileEntry(
                         showActions = true
                     }
                 ) {
-                    Icon(Icons.Default.MoreVert, contentDescription = null, tint = SampThemeColors.textSecondary)
+                    Icon(Icons.Default.MoreVert, contentDescription = null, tint = ServerThemeColors.textSecondary)
                 }
                 DropdownMenu(
                     expanded = showActions,
@@ -1388,7 +1388,7 @@ private fun FileEntry(
 
 @Composable
 private fun ErrorMessage(message: String) {
-    Text(message, color = SampThemeColors.danger, style = MaterialTheme.typography.bodySmall)
+    Text(message, color = ServerThemeColors.danger, style = MaterialTheme.typography.bodySmall)
 }
 
 /**

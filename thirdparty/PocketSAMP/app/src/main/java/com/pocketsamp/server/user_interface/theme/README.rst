@@ -14,7 +14,7 @@ Berkas
 ------
 
 ``Color.kt``
-    ``SampThemeColors`` - palet kartu, aksen, status sukses/peringatan/galat.
+    ``ServerThemeColors`` - palet kartu, aksen, status sukses/peringatan/galat.
 
 ``Theme.kt``
     Pembungkus ``MaterialTheme`` yang memasang palet di atas skema Material 3.

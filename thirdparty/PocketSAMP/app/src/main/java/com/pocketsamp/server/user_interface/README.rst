@@ -19,7 +19,7 @@ Folder
     picker sistem atau file manager pihak ketiga (ZArchiver) bila terpasang.
 
 ``theme/``
-    ``SampThemeColors`` dan pembungkus tema PocketSAMP (dipakai semua layar di
+    ``ServerThemeColors`` dan pembungkus tema PocketSAMP (dipakai semua layar di
     ``screens/``).
 
 Catatan

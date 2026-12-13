@@ -71,8 +71,8 @@ import com.pocketsamp.server.user_interface._Icons
 import com.pocketsamp.server.configuration.Reader
 import com.pocketsamp.server.configuration._DirectoryManager
 import com.pocketsamp.server.service_handler.Status
-import com.pocketsamp.server.player_occupancy.PlayerOccupancyMonitor
-import com.pocketsamp.server.user_interface.theme.SampThemeColors
+import com.pocketsamp.server.player_occupancy.Monitor
+import com.pocketsamp.server.user_interface.theme.ServerThemeColors
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.collectAsState
@@ -173,7 +173,7 @@ fun _Dashboard(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(SampThemeColors.bg)
+            .background(ServerThemeColors.bg)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -186,13 +186,13 @@ fun _Dashboard(
                 Text(
                     text = "PocketSAMP",
                     style = MaterialTheme.typography.titleLarge,
-                    color = SampThemeColors.textPrimary,
+                    color = ServerThemeColors.textPrimary,
                     maxLines = 1
                 )
                 Text(
                     text = t("tagline"),
                     style = MaterialTheme.typography.bodySmall,
-                    color = SampThemeColors.textSecondary,
+                    color = ServerThemeColors.textSecondary,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -235,13 +235,13 @@ fun _Dashboard(
                         Text(
                             text = if (isDbRunning) "127.0.0.1:3306" else t("db.stopped"),
                             style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
-                            color = SampThemeColors.textPrimary
+                            color = ServerThemeColors.textPrimary
                         )
                     }
                     Text(
                         text = if (isDbRunning) t("db.running") else t("status.offline"),
                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                        color = if (isDbRunning) SampThemeColors.success else SampThemeColors.textMuted
+                        color = if (isDbRunning) ServerThemeColors.success else ServerThemeColors.textMuted
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -270,7 +270,7 @@ fun _Dashboard(
             NoticeSurface(
                 title = t("perm.file.title"),
                 message = t("perm.file.desc"),
-                color = SampThemeColors.warn,
+                color = ServerThemeColors.warn,
                 action = t("perm.file.button"),
                 onAction = {
                     try {
@@ -286,7 +286,7 @@ fun _Dashboard(
             NoticeSurface(
                 title = t("perm.battery.title"),
                 message = t("perm.battery.desc"),
-                color = SampThemeColors.accent,
+                color = ServerThemeColors.accent,
                 action = t("perm.battery.button"),
                 onAction = {
                     try {
@@ -313,7 +313,7 @@ fun _Dashboard(
                         text = currentServerDir.absolutePath,
                         modifier = Modifier.weight(1f),
                         style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
-                        color = SampThemeColors.textPrimary,
+                        color = ServerThemeColors.textPrimary,
                         maxLines = 3,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -333,7 +333,7 @@ fun _Dashboard(
                         Icon(
                             imageVector = _Icons.CopySlash,
                             contentDescription = t("copy.path.description"),
-                            tint = SampThemeColors.accent
+                            tint = ServerThemeColors.accent
                         )
                     }
                 }
@@ -341,7 +341,7 @@ fun _Dashboard(
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
                         .background(
-                            (if (hasCfg) SampThemeColors.success else SampThemeColors.warn)
+                            (if (hasCfg) ServerThemeColors.success else ServerThemeColors.warn)
                                 .copy(alpha = 0.1f)
                         )
                         .padding(horizontal = 10.dp, vertical = 8.dp),
@@ -352,19 +352,19 @@ fun _Dashboard(
                         modifier = Modifier
                             .size(8.dp)
                             .clip(CircleShape)
-                            .background(if (hasCfg) SampThemeColors.success else SampThemeColors.warn)
+                            .background(if (hasCfg) ServerThemeColors.success else ServerThemeColors.warn)
                     )
                     Text(
                         text = if (hasCfg) t("folder.has.cfg") else t("folder.no.cfg.defaults"),
                         style = MaterialTheme.typography.bodySmall,
-                        color = SampThemeColors.textPrimary
+                        color = ServerThemeColors.textPrimary
                     )
                 }
                 serverConfig.exceptionOrNull()?.let { error ->
                     Text(
                         text = "${t("dash.cfg.read.failed")}: ${error.message.orEmpty()}",
                         style = MaterialTheme.typography.bodySmall,
-                        color = SampThemeColors.danger
+                        color = ServerThemeColors.danger
                     )
                 }
                 // Folder selection moved out of the dashboard: the File Manager owns
@@ -373,7 +373,7 @@ fun _Dashboard(
                 Text(
                     text = t("folder.current").replace("{dir}", currentServerDir.absolutePath),
                     style = MaterialTheme.typography.bodySmall,
-                    color = SampThemeColors.textSecondary,
+                    color = ServerThemeColors.textSecondary,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -397,7 +397,7 @@ fun _Dashboard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
-                        .background(SampThemeColors.warn.copy(alpha = 0.10f))
+                        .background(ServerThemeColors.warn.copy(alpha = 0.10f))
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -406,12 +406,12 @@ fun _Dashboard(
                         modifier = Modifier
                             .size(7.dp)
                             .clip(CircleShape)
-                            .background(SampThemeColors.warn)
+                            .background(ServerThemeColors.warn)
                     )
                     Text(
                         text = startBlocker,
                         style = MaterialTheme.typography.bodySmall,
-                        color = SampThemeColors.textPrimary
+                        color = ServerThemeColors.textPrimary
                     )
                 }
             }
@@ -427,14 +427,14 @@ fun _Dashboard(
             modifier = Modifier.fillMaxWidth().height(52.dp),
             shape = RoundedCornerShape(14.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = if (isRunning) SampThemeColors.danger else SampThemeColors.accent,
-                contentColor = if (isRunning) Color.White else SampThemeColors.accentOn
+                containerColor = if (isRunning) ServerThemeColors.danger else ServerThemeColors.accent,
+                contentColor = if (isRunning) Color.White else ServerThemeColors.accentOn
             )
         ) {
             if (isBusy) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(20.dp),
-                    color = SampThemeColors.textPrimary,
+                    color = ServerThemeColors.textPrimary,
                     strokeWidth = 2.dp
                 )
             } else {
@@ -455,9 +455,9 @@ fun _Dashboard(
 @Composable
 private fun ServerStatus(status: Status, label: String, isBusy: Boolean) {
     val color = when {
-        status == Status.RUNNING -> SampThemeColors.success
-        isBusy -> SampThemeColors.warn
-        else -> SampThemeColors.textMuted
+        status == Status.RUNNING -> ServerThemeColors.success
+        isBusy -> ServerThemeColors.warn
+        else -> ServerThemeColors.textMuted
     }
     Row(
         modifier = Modifier
@@ -487,7 +487,7 @@ private fun SectionLabel(label: String) {
     Text(
         text = label,
         style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-        color = SampThemeColors.textPrimary
+        color = ServerThemeColors.textPrimary
     )
 }
 
@@ -496,8 +496,8 @@ private fun CardSurface(content: @Composable () -> Unit) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .border(1.dp, SampThemeColors.cardBorder, RoundedCornerShape(16.dp)),
-        colors = CardDefaults.cardColors(containerColor = SampThemeColors.card),
+            .border(1.dp, ServerThemeColors.cardBorder, RoundedCornerShape(16.dp)),
+        colors = CardDefaults.cardColors(containerColor = ServerThemeColors.card),
         shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
@@ -525,7 +525,7 @@ private fun ConnectionAddress(
                 text = title,
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-                color = SampThemeColors.textSecondary
+                color = ServerThemeColors.textSecondary
             )
             IconButton(
                 onClick = pocketButtonInfoAction(
@@ -538,21 +538,21 @@ private fun ConnectionAddress(
                 Icon(
                     imageVector = _Icons.CopySlash,
                     contentDescription = copyLabel,
-                    tint = SampThemeColors.accent
+                    tint = ServerThemeColors.accent
                 )
             }
         }
         Text(
             text = address,
             style = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Monospace),
-            color = SampThemeColors.textPrimary,
+            color = ServerThemeColors.textPrimary,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis
         )
         Text(
             text = note,
             style = MaterialTheme.typography.bodySmall,
-            color = SampThemeColors.textSecondary
+            color = ServerThemeColors.textSecondary
         )
     }
 }
@@ -592,7 +592,7 @@ private fun NoticeSurface(
             Text(
                 text = message,
                 style = MaterialTheme.typography.bodySmall,
-                color = SampThemeColors.textPrimary
+                color = ServerThemeColors.textPrimary
             )
             TextButton(
                 onClick = pocketButtonInfoAction("dashboard.action", action, onAction)
@@ -607,7 +607,7 @@ private fun SurfaceDivider() {
         modifier = Modifier
             .fillMaxWidth()
             .height(1.dp)
-            .background(SampThemeColors.cardBorder)
+            .background(ServerThemeColors.cardBorder)
     )
 }
 
@@ -643,18 +643,18 @@ private fun pocketsampFolderPickerIntent(): Intent = Intent(Intent.ACTION_OPEN_D
  *
  * The grid mirrors `server.cfg` `maxplayers` exactly (never hardcoded) and the
  * blue/grey split is driven by real `[join]` / `[part]` lines from the
- * running engine's `server_log.txt`, tracked by [PlayerOccupancyMonitor].
+ * running engine's `server_log.txt`, tracked by [Monitor].
  */
 @Composable
 private fun PlayerOccupancyCard(lang: Locales.Lang, isRunning: Boolean) {
     fun t(key: String): String = Locales.text(lang, key)
     val context = androidx.compose.ui.platform.LocalContext.current
-    val occupancy by PlayerOccupancyMonitor.occupancy.collectAsState()
+    val occupancy by Monitor.occupancy.collectAsState()
 
     // One immediate pass on entry so the card is never stale while the poller
     // waits for its next 120-second tick.
     androidx.compose.runtime.LaunchedEffect(isRunning) {
-        PlayerOccupancyMonitor.inspectNow(context)
+        Monitor.inspectNow(context)
     }
 
     CardSurface {
@@ -662,7 +662,7 @@ private fun PlayerOccupancyCard(lang: Locales.Lang, isRunning: Boolean) {
             Text(
                 text = t("progress.boxes.title"),
                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                color = SampThemeColors.textPrimary
+                color = ServerThemeColors.textPrimary
             )
 
             if (occupancy.max > 0) {
@@ -671,14 +671,14 @@ private fun PlayerOccupancyCard(lang: Locales.Lang, isRunning: Boolean) {
                 Text(
                     text = t("progress.no.maxplayers"),
                     style = MaterialTheme.typography.bodySmall,
-                    color = SampThemeColors.textSecondary
+                    color = ServerThemeColors.textSecondary
                 )
             }
 
             Text(
                 text = "${occupancy.active} / ${occupancy.max} players slot",
                 style = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Monospace),
-                color = SampThemeColors.accent
+                color = ServerThemeColors.accent
             )
 
             Row(
@@ -692,8 +692,8 @@ private fun PlayerOccupancyCard(lang: Locales.Lang, isRunning: Boolean) {
                         .clip(CircleShape)
                         .background(
                             when {
-                                occupancy.monitoring && isRunning -> SampThemeColors.success
-                                else -> SampThemeColors.textMuted
+                                occupancy.monitoring && isRunning -> ServerThemeColors.success
+                                else -> ServerThemeColors.textMuted
                             }
                         )
                 )
@@ -703,7 +703,7 @@ private fun PlayerOccupancyCard(lang: Locales.Lang, isRunning: Boolean) {
                         else -> t("progress.monitoring.idle")
                     },
                     style = MaterialTheme.typography.bodySmall,
-                    color = SampThemeColors.textSecondary,
+                    color = ServerThemeColors.textSecondary,
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -715,7 +715,7 @@ private fun PlayerOccupancyCard(lang: Locales.Lang, isRunning: Boolean) {
                             .format(java.util.Date(occupancy.lastInspectionMs))
                     ),
                     style = MaterialTheme.typography.bodySmall,
-                    color = SampThemeColors.textMuted
+                    color = ServerThemeColors.textMuted
                 )
             }
         }
@@ -731,7 +731,7 @@ private fun OccupancyGrid(occupied: List<Boolean>, maxSlots: Int) {
     // there is just nobody in it" marker. As soon as a player joins it takes
     // the accent colour of an occupied slot, and the red comes back when the
     // last one leaves.
-    val emptyMarker = SampThemeColors.danger
+    val emptyMarker = ServerThemeColors.danger
     val rows = List(visibleBoxes) { index ->
         when {
             index < occupied.size -> occupied[index]
@@ -749,8 +749,8 @@ private fun OccupancyGrid(occupied: List<Boolean>, maxSlots: Int) {
                 val cellColor by animateColorAsState(
                     targetValue = when {
                         index == 0 && !anyPlayer -> emptyMarker
-                        isOccupied -> SampThemeColors.accent
-                        else -> SampThemeColors.cardBorder
+                        isOccupied -> ServerThemeColors.accent
+                        else -> ServerThemeColors.cardBorder
                     },
                     animationSpec = tween(durationMillis = 300),
                     label = "cellColor"

@@ -24,7 +24,7 @@ import com.pocketsamp.server.engine_handler.ThirdExtractor
 import com.pocketsamp.server.engine_handler.ThirdMariaDb
 import com.pocketsamp.server.engine_handler.ThirdRuntime
 import com.pocketsamp.server.database_handler.DatabaseManager
-import com.pocketsamp.server.player_occupancy.PlayerOccupancyMonitor
+import com.pocketsamp.server.player_occupancy.Monitor
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -421,7 +421,7 @@ class RuntimeService : Service() {
                 }
             } else {
                 _serverStatus.value = Status.STOPPED
-                PlayerOccupancyMonitor.stopMonitoring()
+                Monitor.stopMonitoring()
                 serviceScope.launch { stopDatabase() }
             }
         }
@@ -683,7 +683,7 @@ class RuntimeService : Service() {
                 }
                 _serverStatus.value = Status.RUNNING
                 // Player occupancy tracking runs only while the engine lives.
-                PlayerOccupancyMonitor.startMonitoring(applicationContext)
+                Monitor.startMonitoring(applicationContext)
                 // Stability window starts here: a run that lives this long earns a
                 // fresh recovery budget the next time something kills it.
                 markRunStarted()
@@ -732,7 +732,7 @@ class RuntimeService : Service() {
             fun t(key: String): String = Locales.text(Locales.current, key)
             appendLog(t("log.stopping.server"))
             serverEngine.stop()
-            PlayerOccupancyMonitor.stopMonitoring()
+            Monitor.stopMonitoring()
             appendLog(t("log.stopping.db"))
             stopDatabase()
             _serverStatus.value = Status.STOPPED
@@ -881,7 +881,7 @@ class RuntimeService : Service() {
         databaseInitializationGeneration.incrementAndGet()
         databaseInitializationJob?.cancel()
         if (::mariaDbEngine.isInitialized) mariaDbEngine.stop(gracePeriodMillis = 300L)
-        PlayerOccupancyMonitor.stopMonitoring()
+        Monitor.stopMonitoring()
         serviceScope.cancel()
         releaseLocks()
         super.onDestroy()

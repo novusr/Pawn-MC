@@ -468,7 +468,7 @@ class MainActivity : ComponentActivity() {
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
-                    .background(SampThemeColors.bg)
+                    .background(ServerThemeColors.bg)
                     .onGloballyPositioned { rootCoords ->
                         railBoundsState.value = rootCoords.size
                         rootPositionState.value = rootCoords.positionInRoot()
@@ -537,7 +537,7 @@ class MainActivity : ComponentActivity() {
             ) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
- color = SampThemeColors.bg
+ color = ServerThemeColors.bg
                 ) {
                     when (currentTab) {
                         AppTab.DASHBOARD -> _Dashboard(
@@ -585,8 +585,8 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier
                             .matchParentSize()
                             .clip(RoundedCornerShape(14.dp))
-                            .background(SampThemeColors.surface)
-                            .border(1.dp, SampThemeColors.card, RoundedCornerShape(14.dp))
+                            .background(ServerThemeColors.surface)
+                            .border(1.dp, ServerThemeColors.card, RoundedCornerShape(14.dp))
                     )
                     Column(
                         modifier = Modifier.padding(vertical = 4.dp, horizontal = 4.dp),
@@ -615,7 +615,7 @@ class MainActivity : ComponentActivity() {
                                 Icon(
                                     imageVector = _Icons.CircledA,
                                     contentDescription = t("back.to.pawnmc"),
-                                    tint = SampThemeColors.textSecondary,
+                                    tint = ServerThemeColors.textSecondary,
                                     modifier = Modifier.size(20.dp)
                                 )
                             }
@@ -637,14 +637,14 @@ class MainActivity : ComponentActivity() {
                                         )
                                             .size(36.dp)
                                             .clip(RoundedCornerShape(10.dp))
-                                            .background(if (selected) SampThemeColors.card else Color.Transparent)
+                                            .background(if (selected) ServerThemeColors.card else Color.Transparent)
                                             .clickable(onClick = onTabClick),
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Icon(
                                             imageVector = tab.icon,
                                             contentDescription = t("tab.${tab.name.lowercase()}"),
-                                            tint = if (selected) FloatingRailAccent else SampThemeColors.textMuted,
+                                            tint = if (selected) FloatingRailAccent else ServerThemeColors.textMuted,
                                             modifier = Modifier.size(20.dp)
                                         )
                                     }
@@ -674,7 +674,7 @@ class MainActivity : ComponentActivity() {
                                 contentDescription = t(
                                     if (railCollapsed) "rail.expand" else "rail.collapse"
                                 ),
-                                tint = if (railCollapsed) FloatingRailAccent else SampThemeColors.textMuted,
+                                tint = if (railCollapsed) FloatingRailAccent else ServerThemeColors.textMuted,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -742,7 +742,7 @@ class MainActivity : ComponentActivity() {
 private fun StorageGate(onRequestAccess: () -> Unit) {
     BackHandler(enabled = true) { /* deliberately ignored */ }
 
-    Surface(modifier = Modifier.fillMaxSize(), color = SampThemeColors.bg) {
+    Surface(modifier = Modifier.fillMaxSize(), color = ServerThemeColors.bg) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -754,20 +754,20 @@ private fun StorageGate(onRequestAccess: () -> Unit) {
                 text = Locales.text("storage.gate.title"),
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
-                color = SampThemeColors.textPrimary
+                color = ServerThemeColors.textPrimary
             )
             Spacer12()
             Text(
                 text = Locales.text("storage.gate.desc"),
                 fontSize = 13.sp,
-                color = SampThemeColors.textSecondary
+                color = ServerThemeColors.textSecondary
             )
             Spacer12()
             Button(
                 onClick = onRequestAccess,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = SampThemeColors.accent,
-                    contentColor = SampThemeColors.accentOn
+                    containerColor = ServerThemeColors.accent,
+                    contentColor = ServerThemeColors.accentOn
                 ),
                 shape = RoundedCornerShape(10.dp)
             ) {

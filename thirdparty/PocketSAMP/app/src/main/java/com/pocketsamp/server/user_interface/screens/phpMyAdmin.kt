@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.pocketsamp.server.Locales
 import com.pocketsamp.server.user_interface.pocketButtonInfoAction
-import com.pocketsamp.server.user_interface.theme.SampThemeColors
+import com.pocketsamp.server.user_interface.theme.ServerThemeColors
 
 /**
  * Local phpMyAdmin URL.
@@ -67,7 +67,7 @@ fun _phpMyAdmin(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(SampThemeColors.bg)
+            .background(ServerThemeColors.bg)
     ) {
         /*
          * Compact toolbar: back to the Database tab, the URL being shown.
@@ -85,7 +85,7 @@ fun _phpMyAdmin(
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = t("back.to.pawnmc"),
-                    tint = SampThemeColors.textPrimary,
+                    tint = ServerThemeColors.textPrimary,
                     modifier = Modifier.size(20.dp)
                 )
             }
@@ -94,12 +94,12 @@ fun _phpMyAdmin(
                     text = "Upravlenie",
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = SampThemeColors.textPrimary
+                    color = ServerThemeColors.textPrimary
                 )
                 Text(
                     text = url,
                     fontSize = 10.sp,
-                    color = SampThemeColors.textMuted
+                    color = ServerThemeColors.textMuted
                 )
             }
         }
@@ -110,7 +110,7 @@ fun _phpMyAdmin(
                     .align(Alignment.Center)
                     .padding(20.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(SampThemeColors.card)
+                    .background(ServerThemeColors.card)
                     .padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -118,14 +118,14 @@ fun _phpMyAdmin(
                 Icon(
                     imageVector = Icons.Default.OpenInBrowser,
                     contentDescription = null,
-                    tint = if (isDbRunning) SampThemeColors.accent else SampThemeColors.warn,
+                    tint = if (isDbRunning) ServerThemeColors.accent else ServerThemeColors.warn,
                     modifier = Modifier.size(26.dp)
                 )
                 Text(
                     text = t("db.phpmyadmin.notavailable.title"),
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = SampThemeColors.textPrimary
+                    color = ServerThemeColors.textPrimary
                 )
                 Text(
                     text = (if (isDbRunning) {
@@ -134,12 +134,12 @@ fun _phpMyAdmin(
                         t("db.offline.hint")
                     }),
                     fontSize = 11.sp,
-                    color = SampThemeColors.textMuted
+                    color = ServerThemeColors.textMuted
                 )
                 Text(
                     text = t("db.phpmyadmin.notavailable.sqlhint"),
                     fontSize = 11.sp,
-                    color = SampThemeColors.textSecondary
+                    color = ServerThemeColors.textSecondary
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(

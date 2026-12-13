@@ -158,7 +158,7 @@ fun _Database(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(SampThemeColors.bg)
+            .background(ServerThemeColors.bg)
             .verticalScroll(pageScroll)
             .padding(horizontal = 14.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -175,7 +175,7 @@ fun _Database(
                 Text(
                     text = if (isDbRunning) t("db.connected") else t("db.offline"),
                     fontSize = 12.sp,
-                    color = if (isDbRunning) SampThemeColors.success else SampThemeColors.danger,
+                    color = if (isDbRunning) ServerThemeColors.success else ServerThemeColors.danger,
                     maxLines = 1
                 )
             }
@@ -190,12 +190,12 @@ fun _Database(
                     modifier = Modifier
                         .size(38.dp)
                         .clip(RoundedCornerShape(10.dp))
-                        .background(SampThemeColors.card)
+                        .background(ServerThemeColors.card)
                 ) {
                     Icon(
                         imageVector = Icons.Default.Refresh,
                         contentDescription = t("db.refresh"),
-                        tint = if (isDbRunning) SampThemeColors.accent else SampThemeColors.textMuted,
+                        tint = if (isDbRunning) ServerThemeColors.accent else ServerThemeColors.textMuted,
                         modifier = Modifier.size(18.dp)
                     )
                 }
@@ -207,7 +207,7 @@ fun _Database(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
-                    .background(SampThemeColors.card)
+                    .background(ServerThemeColors.card)
                     .padding(18.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -215,7 +215,7 @@ fun _Database(
                 Text(
                     text = t("db.offline.hint"),
                     fontSize = 13.sp,
-                    color = SampThemeColors.textMuted
+                    color = ServerThemeColors.textMuted
                 )
                 /*
                  * MariaDB is optional and can stay down even with the SA-MP server
@@ -225,7 +225,7 @@ fun _Database(
                 Text(
                     text = t("db.unavailable.hint"),
                     fontSize = 12.sp,
-                    color = SampThemeColors.textMuted
+                    color = ServerThemeColors.textMuted
                 )
             }
         } else {
@@ -238,7 +238,7 @@ fun _Database(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
-                        .background(SampThemeColors.success.copy(alpha = 0.12f))
+                        .background(ServerThemeColors.success.copy(alpha = 0.12f))
                         .padding(horizontal = 10.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -246,14 +246,14 @@ fun _Database(
                     Icon(
                         imageVector = Icons.Default.CheckCircle,
                         contentDescription = null,
-                        tint = SampThemeColors.success,
+                        tint = ServerThemeColors.success,
                         modifier = Modifier.size(18.dp)
                     )
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = t("db.created"),
                             fontSize = 12.sp,
-                            color = SampThemeColors.textSecondary,
+                            color = ServerThemeColors.textSecondary,
                             maxLines = 1
                         )
                         Text(
@@ -261,7 +261,7 @@ fun _Database(
                             fontSize = 14.sp,
                             fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.Bold,
-                            color = SampThemeColors.success,
+                            color = ServerThemeColors.success,
                             maxLines = 1
                         )
                     }
@@ -271,7 +271,7 @@ fun _Database(
                             t("perm.close")
                         ) { lastCreatedDb = null }
                     ) {
-                        Text(t("perm.close"), fontSize = 12.sp, color = SampThemeColors.textMuted)
+                        Text(t("perm.close"), fontSize = 12.sp, color = ServerThemeColors.textMuted)
                     }
                 }
             }
@@ -294,10 +294,10 @@ fun _Database(
                         },
                         label = { Text(db, fontSize = 12.sp, maxLines = 1) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = SampThemeColors.accent,
-                            selectedLabelColor = SampThemeColors.bg,
-                            containerColor = SampThemeColors.card,
-                            labelColor = SampThemeColors.textPrimary
+                            selectedContainerColor = ServerThemeColors.accent,
+                            selectedLabelColor = ServerThemeColors.bg,
+                            containerColor = ServerThemeColors.card,
+                            labelColor = ServerThemeColors.textPrimary
                         ),
                         modifier = Modifier.heightIn(max = 34.dp)
                     )
@@ -318,20 +318,20 @@ fun _Database(
                                 Icon(
                                     imageVector = Icons.Default.Add,
                                     contentDescription = null,
-                                    tint = SampThemeColors.success,
+                                    tint = ServerThemeColors.success,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Text(
                                     text = t("db.new"),
                                     fontSize = 12.sp,
-                                    color = SampThemeColors.textPrimary,
+                                    color = ServerThemeColors.textPrimary,
                                     modifier = Modifier.padding(start = 4.dp)
                                 )
                             }
                         },
                         colors = FilterChipDefaults.filterChipColors(
-                            containerColor = SampThemeColors.card,
-                            labelColor = SampThemeColors.textPrimary
+                            containerColor = ServerThemeColors.card,
+                            labelColor = ServerThemeColors.textPrimary
                         ),
                         modifier = Modifier.heightIn(max = 34.dp)
                     )
@@ -353,20 +353,20 @@ fun _Database(
                                 Icon(
                                     imageVector = Icons.Default.OpenInBrowser,
                                     contentDescription = null,
-                                    tint = SampThemeColors.accent,
+                                    tint = ServerThemeColors.accent,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Text(
                                     text = "Upravlenie",
                                     fontSize = 12.sp,
-                                    color = SampThemeColors.textPrimary,
+                                    color = ServerThemeColors.textPrimary,
                                     modifier = Modifier.padding(start = 4.dp)
                                 )
                             }
                         },
                         colors = FilterChipDefaults.filterChipColors(
-                            containerColor = SampThemeColors.card,
-                            labelColor = SampThemeColors.textPrimary
+                            containerColor = ServerThemeColors.card,
+                            labelColor = ServerThemeColors.textPrimary
                         ),
                         modifier = Modifier.heightIn(max = 34.dp)
                     )
@@ -385,14 +385,14 @@ fun _Database(
                     text = selectedDb ?: t("db.none"),
                     fontSize = 12.sp,
                     fontFamily = FontFamily.Monospace,
-                    color = SampThemeColors.accent,
+                    color = ServerThemeColors.accent,
                     maxLines = 1,
                     modifier = Modifier.weight(1f)
                 )
                 Text(
                     text = t("db.tables").replace("{count}", tables.size.toString()),
                     fontSize = 12.sp,
-                    color = SampThemeColors.textSecondary,
+                    color = ServerThemeColors.textSecondary,
                     maxLines = 1
                 )
                 TextButton(
@@ -402,7 +402,7 @@ fun _Database(
                     enabled = selectedDb != null,
                     contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
                 ) {
-                    Text(t("db.import"), fontSize = 12.sp, color = SampThemeColors.accent)
+                    Text(t("db.import"), fontSize = 12.sp, color = ServerThemeColors.accent)
                 }
             }
 
@@ -417,7 +417,7 @@ fun _Database(
                 textStyle = LocalTextStyle.current.copy(
                     fontFamily = FontFamily.Monospace,
                     fontSize = 13.sp,
-                    color = SampThemeColors.textPrimary
+                    color = ServerThemeColors.textPrimary
                 ),
                 maxLines = 4,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
@@ -433,16 +433,16 @@ fun _Database(
                             Icon(
                                 imageVector = Icons.Default.PlayArrow,
                                 contentDescription = t("sql.run"),
-                                tint = SampThemeColors.accent
+                                tint = ServerThemeColors.accent
                             )
                         }
                     }
                 },
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = SampThemeColors.accent,
-                    unfocusedBorderColor = SampThemeColors.cardBorder,
-                    focusedContainerColor = SampThemeColors.card,
-                    unfocusedContainerColor = SampThemeColors.card
+                    focusedBorderColor = ServerThemeColors.accent,
+                    unfocusedBorderColor = ServerThemeColors.cardBorder,
+                    focusedContainerColor = ServerThemeColors.card,
+                    unfocusedContainerColor = ServerThemeColors.card
                 ),
                 shape = RoundedCornerShape(12.dp)
             )
@@ -456,13 +456,13 @@ fun _Database(
                 when {
                     result.error != null -> Text(
                         text = "${t("sql.error")}: ${result.error}",
-                        color = SampThemeColors.danger,
+                        color = ServerThemeColors.danger,
                         fontFamily = FontFamily.Monospace,
                         fontSize = 12.sp
                     )
                     !result.isSelect -> Text(
                         text = t("sql.ok").replace("{count}", result.affectedRows.toString()),
-                        color = SampThemeColors.success,
+                        color = ServerThemeColors.success,
                         fontFamily = FontFamily.Monospace,
                         fontSize = 12.sp
                     )
@@ -471,7 +471,7 @@ fun _Database(
                             .fillMaxWidth()
                             .heightIn(min = 60.dp, max = RESULT_MAX_HEIGHT)
                             .clip(RoundedCornerShape(12.dp))
-                            .background(SampThemeColors.terminal)
+                            .background(ServerThemeColors.terminal)
                     ) {
                         Box(
                             modifier = Modifier
@@ -491,7 +491,7 @@ fun _Database(
                                                 fontWeight = FontWeight.Bold,
                                                 fontSize = 11.sp,
                                                 fontFamily = FontFamily.Monospace,
-                                                color = SampThemeColors.accent,
+                                                color = ServerThemeColors.accent,
                                                 maxLines = 1,
                                                 modifier = Modifier.widthIn(min = 70.dp)
                                             )
@@ -499,7 +499,7 @@ fun _Database(
                                     }
                                     HorizontalDivider(
                                         modifier = Modifier.padding(vertical = 4.dp),
-                                        color = SampThemeColors.cardBorder
+                                        color = ServerThemeColors.cardBorder
                                     )
                                 }
 
@@ -513,7 +513,7 @@ fun _Database(
                                                 text = cell,
                                                 fontSize = 11.sp,
                                                 fontFamily = FontFamily.Monospace,
-                                                color = SampThemeColors.textSecondary,
+                                                color = ServerThemeColors.textSecondary,
                                                 maxLines = 1,
                                                 modifier = Modifier.widthIn(min = 70.dp)
                                             )
@@ -545,8 +545,8 @@ fun _Database(
                     .height(40.dp),
                 shape = RoundedCornerShape(10.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = SampThemeColors.accent,
-                    contentColor = SampThemeColors.accentOn
+                    containerColor = ServerThemeColors.accent,
+                    contentColor = ServerThemeColors.accentOn
                 ),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
             ) {
@@ -584,7 +584,7 @@ fun _Database(
                         .height(40.dp),
                     shape = RoundedCornerShape(10.dp),
                     colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = SampThemeColors.accent
+                        contentColor = ServerThemeColors.accent
                     ),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                 ) {
@@ -641,9 +641,9 @@ fun _Database(
         }
         AlertDialog(
             onDismissRequest = { if (!isCreating) showCreateDialog = false },
-            containerColor = SampThemeColors.card,
-            titleContentColor = SampThemeColors.textPrimary,
-            textContentColor = SampThemeColors.textSecondary,
+            containerColor = ServerThemeColors.card,
+            titleContentColor = ServerThemeColors.textPrimary,
+            textContentColor = ServerThemeColors.textSecondary,
             title = {
                 Text(t("db.new.title"), fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             },
@@ -652,7 +652,7 @@ fun _Database(
                     Text(
                         text = t("db.new.desc"),
                         fontSize = 12.sp,
-                        color = SampThemeColors.textSecondary
+                        color = ServerThemeColors.textSecondary
                     )
                     OutlinedTextField(
                         value = newDbName,
@@ -663,22 +663,22 @@ fun _Database(
                         textStyle = LocalTextStyle.current.copy(
                             fontSize = 14.sp,
                             fontFamily = FontFamily.Monospace,
-                            color = SampThemeColors.textPrimary
+                            color = ServerThemeColors.textPrimary
                         ),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                         keyboardActions = KeyboardActions(onDone = { create() }),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = SampThemeColors.accent,
-                            unfocusedBorderColor = SampThemeColors.cardBorder,
-                            focusedContainerColor = SampThemeColors.bg,
-                            unfocusedContainerColor = SampThemeColors.bg
+                            focusedBorderColor = ServerThemeColors.accent,
+                            unfocusedBorderColor = ServerThemeColors.cardBorder,
+                            focusedContainerColor = ServerThemeColors.bg,
+                            unfocusedContainerColor = ServerThemeColors.bg
                         ),
                         shape = RoundedCornerShape(10.dp)
                     )
                     Text(
                         text = t("db.new.rule"),
                         fontSize = 11.sp,
-                        color = SampThemeColors.textMuted
+                        color = ServerThemeColors.textMuted
                     )
                 }
             },
@@ -696,7 +696,7 @@ fun _Database(
                         Text(
                             t("db.new.create"),
                             fontSize = 14.sp,
-                            color = SampThemeColors.accent,
+                            color = ServerThemeColors.accent,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
@@ -710,7 +710,7 @@ fun _Database(
                     ) { showCreateDialog = false },
                     enabled = !isCreating
                 ) {
-                    Text(t("perm.close"), color = SampThemeColors.textSecondary)
+                    Text(t("perm.close"), color = ServerThemeColors.textSecondary)
                 }
             }
         )

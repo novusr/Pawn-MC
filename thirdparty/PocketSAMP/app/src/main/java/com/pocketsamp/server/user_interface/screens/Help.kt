@@ -26,7 +26,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.pocketsamp.server.user_interface.theme.SampThemeColors
+import com.pocketsamp.server.user_interface.theme.ServerThemeColors
 
 /**
  * One help card: [icon], [title], [body].
@@ -299,7 +299,7 @@ fun _Help(lang: Locales.Lang) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(SampThemeColors.bg)
+            .background(ServerThemeColors.bg)
             .verticalScroll(scrollState)
             .padding(horizontal = 16.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -307,12 +307,12 @@ fun _Help(lang: Locales.Lang) {
         Text(
             text = HelpContent.intro(lang),
             style = MaterialTheme.typography.bodySmall,
-            color = SampThemeColors.textSecondary
+            color = ServerThemeColors.textSecondary
         )
 
         sections.forEachIndexed { index, section ->
             Card(
-                colors = CardDefaults.cardColors(containerColor = SampThemeColors.card),
+                colors = CardDefaults.cardColors(containerColor = ServerThemeColors.card),
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
             ) {
                 Column(
@@ -324,14 +324,14 @@ fun _Help(lang: Locales.Lang) {
                             modifier = Modifier
                                 .size(26.dp)
                                 .clip(CircleShape)
-                                .background(SampThemeColors.accent.copy(alpha = 0.16f)),
+                                .background(ServerThemeColors.accent.copy(alpha = 0.16f)),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
                                 text = "${index + 1}",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = SampThemeColors.accent
+                                color = ServerThemeColors.accent
                             )
                         }
                         Spacer(Modifier.size(10.dp))
@@ -339,24 +339,24 @@ fun _Help(lang: Locales.Lang) {
                             text = section.title,
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold,
-                            color = SampThemeColors.textPrimary
+                            color = ServerThemeColors.textPrimary
                         )
                     }
                     Text(
                         text = section.body,
                         style = MaterialTheme.typography.bodySmall,
-                        color = SampThemeColors.textSecondary
+                        color = ServerThemeColors.textSecondary
                     )
                 }
             }
         }
 
-        Card(colors = CardDefaults.cardColors(containerColor = SampThemeColors.surface)) {
+        Card(colors = CardDefaults.cardColors(containerColor = ServerThemeColors.surface)) {
             Text(
                 text = HelpContent.footer(lang),
                 modifier = Modifier.padding(14.dp),
                 style = MaterialTheme.typography.bodySmall,
-                color = SampThemeColors.textMuted
+                color = ServerThemeColors.textMuted
             )
         }
         Spacer(Modifier.height(64.dp))

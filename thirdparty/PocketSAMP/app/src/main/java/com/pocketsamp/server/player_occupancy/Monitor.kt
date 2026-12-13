@@ -14,14 +14,14 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
- * Android-facing wrapper of [PlayerOccupancyTracker]: owns the 120-second
+ * Android-facing wrapper of [Tracker]: owns the 120-second
  * polling loop, the UI state flow, and the lifecycle (started/stopped by
  * [com.pocketsamp.server.service_handler.RuntimeService]).
  *
  * All parsing, incremental reading and persistence live in the pure-JVM
  * tracker so it can be unit-tested by simulating console output.
  */
-object PlayerOccupancyMonitor {
+object Monitor {
 
     private const val TAG = "PlayerOccupancy"
     private const val POLL_INTERVAL_MS = 120_000L // 2 minutes
@@ -48,9 +48,9 @@ object PlayerOccupancyMonitor {
     private val _occupancy = kotlinx.coroutines.flow.MutableStateFlow(currentState)
     val occupancy: kotlinx.coroutines.flow.StateFlow<Occupancy> = _occupancy
 
-    private fun trackerFor(context: Context): PlayerOccupancyTracker {
+    private fun trackerFor(context: Context): Tracker {
         val serverDir = _DirectoryManager.getServerDirectory(context)
-        return PlayerOccupancyTracker(serverDir, File(context.filesDir, STATE_FILE))
+        return Tracker(serverDir, File(context.filesDir, STATE_FILE))
     }
 
     /** Reads `maxplayers` from the active server's `server.cfg`; null when absent/invalid. */
