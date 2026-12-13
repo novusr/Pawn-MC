@@ -2060,13 +2060,6 @@ object Locales {
         Lang.ES to "server cfg OK",
         Lang.RU to "server cfg v poryadke",
         ),
-        "console.buffered" to mapOf(
-        Lang.ID to "{count} baris log tersimpan",
-        Lang.EN to "{count} log lines buffered",
-        Lang.TL to "{count} log lines na naka-buffer",
-        Lang.ES to "{count} líneas de log guardadas",
-        Lang.RU to "Strok zhurnala v bufere: {count}",
-        ),
         "console.clear" to mapOf(
         Lang.ID to "Sapu semuanya",
         Lang.EN to "Sweep it all",
@@ -2168,11 +2161,11 @@ object Locales {
         Lang.RU to "Protsess vzyat pod strazhu, chtoby ty mog skopirovat zhurnal oshibok pered perezapuskom.",
         ),
         "crash.desc" to mapOf(
-        Lang.ID to "Semua riwayat crash sistem tersimpan di sini untuk dianalisis.",
-        Lang.EN to "Every system crash history is stored here for analysis.",
-        Lang.TL to "Dito nakaimbak ang lahat ng kasaysayan ng crash ng system para sa pagsusuri.",
-        Lang.ES to "Aquí se guarda todo el historial de fallos del sistema para su análisis.",
-        Lang.RU to "Zdes khranitsya vsya istoriya sboev sistemy dlya analiza.",
+        Lang.ID to "Semua riwayat crash sistem tersimpan di sini.",
+        Lang.EN to "All system crash history is stored here.",
+        Lang.TL to "Dito nakaimbak ang lahat ng kasaysayan ng pag-crash ng system.",
+        Lang.ES to "Aquí se guarda todo el historial de fallos del sistema.",
+        Lang.RU to "Zdes khranitsya vsya istoriya sistemnykh sboev.",
         ),
         "crash.tab.detail" to mapOf(
         Lang.ID to "Detail crash",
