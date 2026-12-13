@@ -159,9 +159,21 @@ fun DarkSectionContainer(
     // settings promo) no longer paint the dark theme's near-black surface. They
     // share one light paper colour (E6E5E3) while still keeping the dark scheme's
     // typography, so text stays readable but the cards no longer read as black boxes.
+    //
+    // The text colours are pinned to near-black ink (same ink the PocketSAMP
+    // console uses on its light surfaces): the scheme's cream `onSurface` and grey
+    // `onSurfaceVariant` both washed out against light paper, and the promo card
+    // and compiler output were barely legible as a result.
     val containerColor = Color(0xFFE6E5E3)
+    val ink = Color(0xFF1D1F1B)
+    val inkSecondary = Color(0xFF55584F)
     MaterialTheme(
-        colorScheme = DarkColorScheme.copy(surface = containerColor, surfaceContainerLow = containerColor),
+        colorScheme = DarkColorScheme.copy(
+            surface = containerColor,
+            surfaceContainerLow = containerColor,
+            onSurface = ink,
+            onSurfaceVariant = inkSecondary
+        ),
         typography = Typography,
         content = content
     )

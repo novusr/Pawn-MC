@@ -1600,7 +1600,10 @@ internal fun OutputPanel(
                     fontFamily = FontFamily.Monospace,
                     fontStyle = if (isPlaceholder) FontStyle.Italic else FontStyle.Normal,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    // Default log body text. The washed-grey variant colour barely
+                    // registered on the light paper container; the console ink the
+                    // PocketSAMP log uses keeps every line legible there.
+                    color = OutputLogColor(),
                     modifier = Modifier
                         .fillMaxSize()
                         .verticalScroll(scrollState)
@@ -1796,4 +1799,21 @@ internal fun explainHighlightedText(
 /** True when the current app surface is dark enough for the bright gold. */
 @Composable
 internal fun isDarkSurface(): Boolean =
-    MaterialTheme.colorScheme.surface.luminance() < 0.5f
+    MaterialTheme.colorScheme.surface.luminance() < 0.5f &&
+        // The main-screen section containers are the one exception: they render on
+        // light paper (#E6E5E3) while keeping the dark scheme object, so the gold
+        // tuned for dark canvases would wash out. The ink colour is the giveaway -
+        // the container overrides it to near-black, which no dark canvas does.
+        MaterialTheme.colorScheme.onSurface.luminance() > 0.5f
+
+/**
+ * Colour of the default compiler-output body text.
+ *
+ * On the dark canvas it stays the scheme's variant grey; on the light paper
+ * container it switches to the near-black console ink PocketSAMP's log uses, so
+ * the default log stops looking faint and half-erased.
+ */
+@Composable
+internal fun OutputLogColor(): Color =
+    if (isDarkSurface()) MaterialTheme.colorScheme.onSurfaceVariant
+    else MaterialTheme.colorScheme.onSurface
