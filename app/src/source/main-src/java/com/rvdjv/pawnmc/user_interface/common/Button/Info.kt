@@ -2,7 +2,9 @@ package com.rvdjv.pawnmc.user_interface.common.Button
 
 import android.content.Context
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
@@ -85,6 +87,10 @@ private class ButtonInfoController(
     @Composable
     fun Dialog() {
         val help = pending ?: return
+        // Full-width "Don't notify" rendered above the action row. It used to live
+        // inside the text slot as a plain button, where its small touch target (and
+        // the text slot's own gesture handling) made taps land only sometimes; a
+        // fillMaxWidth surface below the content always receives the pointer.
         val details = localizer.get(
             "button.info.action.${help.id}",
             language,
@@ -116,13 +122,11 @@ private class ButtonInfoController(
                         localizer.get("button.info.disclaimer.label", language, "Note"),
                         disclaimer
                     )
-                    // Middle action, shown between "Close" and "Continue": creates
-                    // the `Documents/PawnMC/._DISABLE_BUTTON_INFO` marker so no further
-                    // button-help dialog appears this session or later.
+                    // Full-width "stop notifying" action. Idempotent: it only creates
+                    // the `Documents/PawnMC/._DISABLE_BUTTON_INFO` marker, never
+                    // toggles it off, so the tap always means the same thing.
                     Button(
                         onClick = {
-                            // Idempotent: only creates the marker, never toggles it
-                            // off, so this button always means "stop notifying".
                             val marker = AppStorage.disnotifyMarker(context)
                             val created = runCatching {
                                 marker != null && (marker.isFile || marker.createNewFile())
@@ -137,7 +141,13 @@ private class ButtonInfoController(
                             contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                         ),
                         shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.padding(top = 4.dp)
+                        modifier = Modifier
+                            .padding(top = 4.dp)
+                            // A wide, tall target: taps used to land only sometimes
+                            // when the button was a small inline control in the text
+                            // slot of the dialog.
+                            .fillMaxWidth()
+                            .heightIn(min = 44.dp)
                     ) {
                         Text(localizer.get("button.info.disable_notifications", language, "Don't notify"))
                     }

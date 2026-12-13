@@ -339,6 +339,105 @@ object _Icons {
         }.build()
     }
 
+    /**
+     * X-series glyph family: the same circle with an "X" plus an index number
+     * (X1, X2, ... ) inside, so the rail reads as a numbered sequence instead of
+     * the plain alphabet. [index] is rendered as a smaller digit pair after the X.
+     */
+    private fun CircledSeries(index: Int): ImageVector =
+        ImageVector.Builder(
+            name = "_Icons.CircledX$index",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        ).apply {
+            // Outer circle, identical to the circled-letter family above.
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.8f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
+                val k = 9f * 0.5523f
+                moveTo(21f, 12f)
+                curveTo(21f, 12f + k, 12f + k, 21f, 12f, 21f)
+                curveTo(12f - k, 21f, 3f, 12f + k, 3f, 12f)
+                curveTo(3f, 12f - k, 12f - k, 3f, 12f, 3f)
+                curveTo(12f + k, 3f, 21f, 12f - k, 21f, 12f)
+                close()
+            }
+            // Outlined "X" on the left half, same stroke style as CircledLetter("X").
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.6f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
+                moveTo(8.2f, 9.0f)
+                lineTo(12.0f, 15.0f)
+                moveTo(12.0f, 9.0f)
+                lineTo(8.2f, 15.0f)
+            }
+            // Index digit on the right half, drawn from seven-segment-style strokes
+            // so every number shares the same size and baseline.
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.5f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
+                when (index) {
+                    1 -> {
+                        moveTo(15.4f, 9.4f)
+                        lineTo(16.6f, 8.6f)
+                        lineTo(16.6f, 15.4f)
+                    }
+                    2 -> {
+                        moveTo(14.8f, 10.0f)
+                        curveTo(15.2f, 8.8f, 17.2f, 8.8f, 17.2f, 10.2f)
+                        curveTo(17.2f, 11.4f, 14.8f, 13.4f, 14.8f, 15.4f)
+                        lineTo(17.4f, 15.4f)
+                    }
+                    3 -> {
+                        moveTo(14.8f, 9.2f)
+                        lineTo(17.2f, 9.2f)
+                        lineTo(15.8f, 11.6f)
+                        curveTo(17.4f, 11.6f, 17.8f, 12.6f, 17.8f, 13.4f)
+                        curveTo(17.8f, 14.8f, 16.6f, 15.8f, 14.8f, 15.0f)
+                    }
+                    4 -> {
+                        moveTo(17.4f, 15.4f)
+                        lineTo(17.4f, 8.6f)
+                        lineTo(14.6f, 13.0f)
+                        lineTo(18.2f, 13.0f)
+                    }
+                    5 -> {
+                        moveTo(17.4f, 9.2f)
+                        lineTo(14.8f, 9.2f)
+                        lineTo(14.8f, 12.0f)
+                        curveTo(16.6f, 11.6f, 17.8f, 12.4f, 17.8f, 13.6f)
+                        curveTo(17.8f, 14.8f, 16.8f, 15.8f, 14.8f, 15.0f)
+                    }
+                    6 -> {
+                        moveTo(17.2f, 9.0f)
+                        curveTo(15.4f, 9.4f, 14.8f, 10.8f, 14.8f, 12.6f)
+                        curveTo(14.8f, 14.4f, 15.6f, 15.6f, 16.6f, 15.6f)
+                        curveTo(17.8f, 15.6f, 18.0f, 14.4f, 17.4f, 13.4f)
+                        curveTo(16.8f, 12.6f, 15.4f, 12.6f, 14.8f, 13.4f)
+                    }
+                }
+            }
+        }.build()
+
+    /** Circled series glyphs X1..X6 for the rail tabs (Help, Dashboard, ...). */
+    val CircledX1: ImageVector by lazy { CircledSeries(1) }
+    val CircledX2: ImageVector by lazy { CircledSeries(2) }
+    val CircledX3: ImageVector by lazy { CircledSeries(3) }
+    val CircledX4: ImageVector by lazy { CircledSeries(4) }
+    val CircledX5: ImageVector by lazy { CircledSeries(5) }
+    val CircledX6: ImageVector by lazy { CircledSeries(6) }
+
     /** Circled uppercase A. */
     val CircledA: ImageVector by lazy { CircledLetter("A") }
 

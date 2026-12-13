@@ -551,7 +551,10 @@ fun MainScreen(
             },
             confirmButton = {
                 TextButton(
-                    onClick = buttonInfoAction("main.grant_storage_permission", "Grant access") {
+                    // No button-info popup here: this dialog is already an
+                    // interruption, and stacking a second "Hey!" dialog about the
+                    // Grant button on top of it reads as noise.
+                    onClick = {
                         showPermissionDialog = false
                         requestStoragePermission(
                             context = context,
@@ -565,7 +568,7 @@ fun MainScreen(
             },
             dismissButton = {
                 TextButton(
-                    onClick = buttonInfoAction("main.dismiss_permission_dialog", "Not now") {
+                    onClick = {
                         showPermissionDialog = false
                     }
                 ) {

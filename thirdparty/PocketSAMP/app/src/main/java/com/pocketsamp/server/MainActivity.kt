@@ -80,12 +80,12 @@ enum class AppTab(val label: String, val icon: ImageVector) {
     // CircledA, then X1 = Help, X2 = Dashboard, X3 = Console, X4 = Files,
     // X5 = Crash Logs, X6 = Config. The hide/show button keeps its own letter (X)
     // so it never joins the sequence.
-    HELP("Help", _Icons.CircledB),
-    DASHBOARD("Dashboard", _Icons.CircledC),
-    CONSOLE("Console", _Icons.CircledD),
-    FILES("Files", _Icons.CircledE),
-    CRASHES("Crash Logs", _Icons.CircledF),
-    CONFIG("Config", _Icons.CircledG)
+    HELP("Help", _Icons.CircledX1),
+    DASHBOARD("Dashboard", _Icons.CircledX2),
+    CONSOLE("Console", _Icons.CircledX3),
+    FILES("Files", _Icons.CircledX4),
+    CRASHES("Crash Logs", _Icons.CircledX5),
+    CONFIG("Config", _Icons.CircledX6)
 }
 
 private const val RAIL_BACK_KEY = "rail.back"

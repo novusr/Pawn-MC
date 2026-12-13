@@ -55,6 +55,18 @@ class FileManagerIconTest {
     }
 
     @Test
+    fun circledSeriesIconsExistForEveryRailTab() {
+        val series = listOf(
+            _Icons.CircledX1, _Icons.CircledX2, _Icons.CircledX3,
+            _Icons.CircledX4, _Icons.CircledX5, _Icons.CircledX6
+        )
+        series.forEachIndexed { index, icon ->
+            assertNotNull("_Icons.CircledX${index + 1} should be created", icon)
+            assertEquals("_Icons.CircledX${index + 1}", icon.name)
+        }
+    }
+
+    @Test
     fun circledHAndXIconsAreNotNull() {
         assertNotNull("_Icons.CircledH should be created", _Icons.CircledH)
         assertEquals("_Icons.CircledH", _Icons.CircledH.name)

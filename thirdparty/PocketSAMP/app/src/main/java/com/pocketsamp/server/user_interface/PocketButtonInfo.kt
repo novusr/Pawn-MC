@@ -5,7 +5,9 @@ import com.pocketsamp.server.DisnotifyBridge
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
@@ -99,9 +101,9 @@ private class ButtonInfoController {
                         Locales.text(lang, "button.info.note"),
                         Locales.text(lang, "button.info.note.generic")
                     )
-                    // Middle action, shown between "Close" and "Continue": asks the
-                    // host (PawnMC) to create the `Documents/PawnMC/._DISABLE_BUTTON_INFO`
-                    // marker so no further button-help dialog appears.
+                    // Full-width "Don't notify" below the content: as a small inline
+                    // button its taps used to land only sometimes, so it gets a wide,
+                    // tall target the pointer always reaches.
                     Button(
                         onClick = {
                             runCatching {
@@ -117,7 +119,10 @@ private class ButtonInfoController {
                             containerColor = SampThemeColors.surface,
                             contentColor = SampThemeColors.accent
                         ),
-                        shape = RoundedCornerShape(10.dp)
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 44.dp)
                     ) {
                         Text(Locales.text(lang, "button.info.disable_notifications"))
                     }
