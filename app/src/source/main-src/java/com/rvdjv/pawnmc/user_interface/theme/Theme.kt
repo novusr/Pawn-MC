@@ -148,22 +148,36 @@ fun PawnMCTheme(
 }
 
 /**
- * Wraps section containers that must display in a dark theme even when the overall
- * theme is light/white (e.g. main action card, compiler log container, settings promo).
+ * Wraps section containers of the main screen (main action card, compiler log
+ * container, settings promo).
+ *
+ * Behaviour depends on the surrounding theme:
+ *
+ * - **Dark theme:** the containers keep the dark theme untouched - near-black
+ *   surfaces, cream text - exactly as the theme designed them. Nothing is
+ *   overridden here.
+ * - **Light theme:** the containers used to punch near-black rectangles into a
+ *   white screen. They now share one warm paper colour (E6E5E3) with near-black
+ *   ink (the same ink the PocketSAMP console uses on its light surfaces), so
+ *   the cards blend in and stay readable.
  */
 @Composable
 fun DarkSectionContainer(
     content: @Composable () -> Unit
 ) {
-    // Section containers on the main screen (browse-file card, compiler output,
-    // settings promo) no longer paint the dark theme's near-black surface. They
-    // share one light paper colour (E6E5E3) while still keeping the dark scheme's
-    // typography, so text stays readable but the cards no longer read as black boxes.
-    //
-    // The text colours are pinned to near-black ink (same ink the PocketSAMP
-    // console uses on its light surfaces): the scheme's cream `onSurface` and grey
-    // `onSurfaceVariant` both washed out against light paper, and the promo card
-    // and compiler output were barely legible as a result.
+    val scheme = MaterialTheme.colorScheme
+    val onDarkCanvas = scheme.onBackground.luminance() > 0.5f
+    if (onDarkCanvas) {
+        // Dark theme: pass through untouched. The near-black boxes belong to this
+        // theme and stay exactly as its palette defines them.
+        MaterialTheme(
+            colorScheme = DarkColorScheme.copy(),
+            typography = Typography,
+            content = content
+        )
+        return
+    }
+    // Light theme: paper containers with console ink.
     val containerColor = Color(0xFFE6E5E3)
     val ink = Color(0xFF1D1F1B)
     val inkSecondary = Color(0xFF55584F)

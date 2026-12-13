@@ -1799,19 +1799,21 @@ internal fun explainHighlightedText(
 /** True when the current app surface is dark enough for the bright gold. */
 @Composable
 internal fun isDarkSurface(): Boolean =
+    // The main-screen section containers are the one exception: in the light
+    // theme they render on light paper (#E6E5E3) while keeping the dark scheme
+    // object, so the gold tuned for dark canvases would wash out there. The
+    // pairing is the giveaway: the container pairs a dark surface value with a
+    // near-black ink, a combination no real dark theme has (dark themes pair a
+    // dark surface with a light cream/grey ink).
     MaterialTheme.colorScheme.surface.luminance() < 0.5f &&
-        // The main-screen section containers are the one exception: they render on
-        // light paper (#E6E5E3) while keeping the dark scheme object, so the gold
-        // tuned for dark canvases would wash out. The ink colour is the giveaway -
-        // the container overrides it to near-black, which no dark canvas does.
-        MaterialTheme.colorScheme.onSurface.luminance() > 0.5f
+        MaterialTheme.colorScheme.onSurface.luminance() < 0.5f
 
 /**
  * Colour of the default compiler-output body text.
  *
- * On the dark canvas it stays the scheme's variant grey; on the light paper
- * container it switches to the near-black console ink PocketSAMP's log uses, so
- * the default log stops looking faint and half-erased.
+ * On a real dark canvas it stays the dark theme's variant grey, untouched. On
+ * the light theme's paper container it switches to the near-black console ink
+ * PocketSAMP's log uses, so the default log stops looking faint there.
  */
 @Composable
 internal fun OutputLogColor(): Color =
