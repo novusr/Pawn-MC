@@ -145,6 +145,13 @@ object Locales {
         Lang.ES to "No hay espacios de jugador configurados (maxplayers).",
         Lang.RU to "Ne zadan limit igrokov (maxplayers).",
         ),
+        "progress.boxes.title" to mapOf(
+        Lang.ID to "Enam kotak ini menandakan pemain: kotak pertama merah saat belum ada yang online.",
+        Lang.EN to "These six boxes indicate the players; the first one is red while nobody is online.",
+        Lang.TL to "Ang anim na kahon na ito ay nagsasaad ng mga player; pula ang una habang wala pang online.",
+        Lang.ES to "Estos seis cuadros indican a los jugadores; el primero esta en rojo mientras no haya nadie conectado.",
+        Lang.RU to "Eti shest yacheek pokazyvayut igrokov; pervaya krasnaya, poka nikogo net na servere.",
+        ),
         "progress.monitoring.active" to mapOf(
         Lang.ID to "Memantau server_log.txt setiap 2 menit.",
         Lang.EN to "Monitoring server_log.txt every 2 minutes.",

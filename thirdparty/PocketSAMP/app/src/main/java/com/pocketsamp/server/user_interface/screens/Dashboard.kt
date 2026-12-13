@@ -73,7 +73,6 @@ import com.pocketsamp.server.configuration._DirectoryManager
 import com.pocketsamp.server.service_handler.Status
 import com.pocketsamp.server.player_occupancy.PlayerOccupancyMonitor
 import com.pocketsamp.server.user_interface.theme.SampThemeColors
-import kotlinx.coroutines.delay
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.collectAsState
@@ -265,21 +264,6 @@ fun _Dashboard(
                     }
                 }
             }
-        }
-
-        SectionLabel(t("section.runtime"))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            RuntimeMetric(
-                title = "TRANSLATOR",
-                value = "QEMU-i386",
-                detail = t("spec.arch.note"),
-                modifier = Modifier.weight(1f)
-            )
-            RamProfileMetric(
-                isServerRunning = isRunning,
-                lang = lang,
-                modifier = Modifier.weight(1f)
-            )
         }
 
         if (!hasStoragePermission) {
@@ -581,85 +565,6 @@ private fun ConnectionAddress(
  * hardcoded estimate.
  */
 @Composable
-private fun RamProfileMetric(isServerRunning: Boolean, lang: Locales.Lang, modifier: Modifier = Modifier) {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    var profile by remember { mutableStateOf(readRamProfile(context, lang)) }
-
-    androidx.compose.runtime.LaunchedEffect(isServerRunning) {
-        while (true) {
-            profile = readRamProfile(context, lang)
-            // A running server churns memory (QEMU translation cache, MariaDB
-            // buffers), so it is the only state worth polling continuously.
-            delay(if (isServerRunning) 11_000L else Long.MAX_VALUE)
-        }
-    }
-
-    RuntimeMetric(
-        title = Locales.text(lang, "spec.ram.title"),
-        value = profile.headline,
-        detail = profile.detail,
-        modifier = modifier
-    )
-}
-
-private data class RamProfile(val headline: String, val detail: String)
-
-private fun readRamProfile(context: android.content.Context, lang: Locales.Lang): RamProfile {
-    fun t(key: String): String = Locales.text(lang, key)
-    val activityManager = context.getSystemService(android.content.Context.ACTIVITY_SERVICE)
-        as? android.app.ActivityManager
-        ?: return RamProfile("~150 MB", t("spec.ram.note"))
-    val memoryInfo = android.app.ActivityManager.MemoryInfo()
-    activityManager.getMemoryInfo(memoryInfo)
-    val totalMb = memoryInfo.totalMem / (1024L * 1024L)
-    val availableMb = memoryInfo.availMem / (1024L * 1024L)
-    val usedMb = (totalMb - availableMb).coerceAtLeast(0L)
-    val percent = if (totalMb > 0) (usedMb * 100 / totalMb).coerceIn(0, 100) else 0L
-    return RamProfile(
-        headline = "$availableMb MB ${t("spec.ram.free")}",
-        detail = "$usedMb / ${totalMb} MB (${percent}%) " + t("spec.ram.note")
-    )
-}
-
-@Composable
-private fun RuntimeMetric(
-    title: String,
-    value: String,
-    detail: String,
-    modifier: Modifier = Modifier
-) {
-    Card(
-        modifier = modifier.border(1.dp, SampThemeColors.cardBorder, RoundedCornerShape(14.dp)),
-        colors = CardDefaults.cardColors(containerColor = SampThemeColors.card),
-        shape = RoundedCornerShape(14.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-    ) {
-        Column(
-            modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                color = SampThemeColors.textSecondary
-            )
-            Text(
-                text = value,
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                color = SampThemeColors.accent,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                text = detail,
-                style = MaterialTheme.typography.bodySmall,
-                color = SampThemeColors.textSecondary
-            )
-        }
-    }
-}
-
-@Composable
 private fun NoticeSurface(
     title: String,
     message: String,
@@ -755,13 +660,13 @@ private fun PlayerOccupancyCard(lang: Locales.Lang, isRunning: Boolean) {
     CardSurface {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
-                text = "These boxes indicate the players..",
+                text = t("progress.boxes.title"),
                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                 color = SampThemeColors.textPrimary
             )
 
             if (occupancy.max > 0) {
-                OccupancyGrid(occupied = occupancy.slots)
+                OccupancyGrid(occupied = occupancy.slots, maxSlots = occupancy.max)
             } else {
                 Text(
                     text = t("progress.no.maxplayers"),
@@ -818,30 +723,45 @@ private fun PlayerOccupancyCard(lang: Locales.Lang, isRunning: Boolean) {
 }
 
 @Composable
-private fun OccupancyGrid(occupied: List<Boolean>) {
-    // Responsive: rows wrap to the card width without scrolling, cells share
-    // the space evenly via weight.
-    val rows = occupied.chunked(10)
+private fun OccupancyGrid(occupied: List<Boolean>, maxSlots: Int) {
+    // Fixed at six boxes: the full mirror of `maxplayers` grew into a wall of
+    // squares nobody counted, and six read at a glance.
+    val visibleBoxes = 6
+    // Box one is red whenever nobody is online: an explicit "the counter works,
+    // there is just nobody in it" marker. As soon as a player joins it takes
+    // the accent colour of an occupied slot, and the red comes back when the
+    // last one leaves.
+    val emptyMarker = SampThemeColors.danger
+    val rows = List(visibleBoxes) { index ->
+        when {
+            index < occupied.size -> occupied[index]
+            index == 0 -> false
+            else -> false
+        }
+    }
+    val anyPlayer = occupied.any { it }
     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        rows.forEach { row ->
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(5.dp)
-            ) {
-                row.forEach { isOccupied ->
-                    val cellColor by animateColorAsState(
-                        targetValue = if (isOccupied) SampThemeColors.accent else SampThemeColors.cardBorder,
-                        animationSpec = tween(durationMillis = 300),
-                        label = "cellColor"
-                    )
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .aspectRatio(1f)
-                            .clip(RoundedCornerShape(3.dp))
-                            .background(cellColor)
-                    )
-                }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            rows.forEachIndexed { index, isOccupied ->
+                val cellColor by animateColorAsState(
+                    targetValue = when {
+                        index == 0 && !anyPlayer -> emptyMarker
+                        isOccupied -> SampThemeColors.accent
+                        else -> SampThemeColors.cardBorder
+                    },
+                    animationSpec = tween(durationMillis = 300),
+                    label = "cellColor"
+                )
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .aspectRatio(1f)
+                        .clip(RoundedCornerShape(3.dp))
+                        .background(cellColor)
+                )
             }
         }
     }
