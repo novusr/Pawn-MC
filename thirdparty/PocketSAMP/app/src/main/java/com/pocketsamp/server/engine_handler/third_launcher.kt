@@ -123,6 +123,13 @@ internal object ThirdLauncher {
      * used when that copy is refused. Cheap when the copy already runs: the first
      * [findQemu] returns and nothing is copied. Returns true when a runnable
      * translator exists afterwards.
+     *
+     * Some installers (work-profile splits, direct APK drops, hardened OEMs) mount
+     * even `nativeLibraryDir` read-only for the app, so every write there fails;
+     * `code_cache` is then tried, because on a large share of devices that
+     * sub-mount is exec-permitted even though `files/` is not. Each staged target
+     * is verified with a real fork-and-exec probe ([probeExecution]) instead of
+     * trusting the exec bit — a noexec mount reports the bit but rejects exec().
      */
     fun stageTranslator(context: Context): Boolean {
         if (findQemu(context) != null) return true
@@ -130,6 +137,7 @@ internal object ThirdLauncher {
         if (!source.isFile || source.length() == 0L) return false
         val targets = listOf(
             File(context.applicationInfo.nativeLibraryDir, "libqemu-i386.so"),
+            File(context.codeCacheDir, "libqemu-i386.so"),
             File(context.codeCacheDir, "native/libqemu-i386.so"),
             File(context.cacheDir, "native/libqemu-i386.so")
         )
@@ -148,12 +156,14 @@ internal object ThirdLauncher {
     /** Why no runnable translator was found, for the "cannot start" diagnostics. */
     fun translatorSearchNote(context: Context): String {
         val source = File(context.filesDir, "arm64-v8a/libqemu-i386.so")
+        val nativeTarget = File(context.applicationInfo.nativeLibraryDir, "libqemu-i386.so")
         return when {
             !source.isFile || source.length() == 0L ->
                 "No libqemu-i386.so was unpacked (expected ${source.absolutePath})."
             else ->
                 "libqemu-i386.so exists at ${source.absolutePath} but the app's storage is mounted noexec; " +
-                    "copying it to ${File(context.applicationInfo.nativeLibraryDir, "libqemu-i386.so").absolutePath} was refused."
+                    "copying it to ${nativeTarget.absolutePath} (and the code_cache fallbacks) failed, " +
+                    "because every candidate mount refuses exec() on this device."
         }
     }
 
@@ -166,24 +176,36 @@ internal object ThirdLauncher {
      * set again. And the app's data partition is mounted `noexec`: there
      * `setExecutable(true)` reports success and `exec()` still fails with EACCES,
      * which is exactly `error=13, Permission denied` at the ProcessBuilder. Local
-     * ARM executables therefore must live outside the data partition; i386 and
-     * foreign files keep the plain executable-bit check.
+     * ARM executables therefore must prove themselves with a real fork-and-exec
+     * probe ([probeExecution]); i386 and foreign files keep the plain
+     * executable-bit check (they always run through the translator anyway).
      */
     private fun isRunnableFile(file: File): Boolean {
         if (!file.isFile || file.length() == 0L) return false
-        if (file.canExecute()) return true
+        if (file.canExecute() && probeExecution(file)) return true
         return when (kindOf(file)) {
-            Kind.AARCH64, Kind.ARM -> file.canRead() && isOnExecMount(file) &&
-                file.setExecutable(true, false)
+            Kind.AARCH64, Kind.ARM -> file.canRead() &&
+                file.setExecutable(true, false) && probeExecution(file)
             else -> runCatching { file.setExecutable(true, false) }.getOrDefault(false)
         }
     }
 
-    /** False when [file] sits in the app's own `noexec` data directory. */
-    private fun isOnExecMount(file: File): Boolean {
-        val path = file.absolutePath
-        return !(path.startsWith("/data/data/") || path.contains("/files/"))
-    }
+    /**
+     * Empirically verifies that [file] can be exec()'d by this app: spawns it with
+     * a harmless `--version` and checks the process was actually created. On a
+     * noexec mount the exec bit reads as set yet the fork fails with EACCES, which
+     * is exactly what the old path-prefix deny-list tried (and failed) to predict;
+     * vendor mounts differ too much for a name-based rule, and `code_cache` is
+     * exec-permitted on many devices where `files/` is not.
+     */
+    private fun probeExecution(file: File): Boolean = runCatching {
+        val process = ProcessBuilder(file.absolutePath, "--version")
+            .redirectErrorStream(true)
+            .start()
+        // Drain output so a chatty binary cannot block on a full pipe.
+        process.inputStream.use { it.read(ByteArray(1024)) }
+        process.waitFor() >= 0
+    }.getOrDefault(false)
 
     /**
      * Locates the PRoot launcher, if one is packaged.

@@ -8,8 +8,10 @@ objects) that cannot be built on the device. Unpacked into the app's private
 ``filesDir`` is on Android's ``noexec`` data partition: the file exists and can
 carry the exec bit, yet ``exec()`` still fails with ``EACCES`` — the
 ``error=13, Permission denied`` a start used to report. After unpacking,
-``ThirdLauncher.stageTranslator`` copies the translator next to the APK's own
-libraries (``nativeLibraryDir``), the one directory Android guarantees is
-executable, and ``ThirdLauncher.findQemu`` only accepts a file that is really
-runnable. The staged copy is retried on every start and by every re-prepare, so a
-copy that a cleanup removed (or that was blocked) heals itself.
+``ThirdLauncher.stageTranslator`` stages the translator into an exec-permitted
+location — first ``nativeLibraryDir``, then the ``code_cache`` mounts, which
+many devices keep exec-permitted even where ``files/`` is not — and verifies
+each candidate with a real fork-and-exec probe instead of trusting the exec bit
+(``ThirdLauncher.findQemu`` only accepts a file that is really runnable). The
+staged copy is retried on every start and by every re-prepare, so a copy that a
+cleanup removed (or that was blocked) heals itself.
