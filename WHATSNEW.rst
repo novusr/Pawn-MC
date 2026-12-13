@@ -1,6 +1,23 @@
 WHAT'S NEW
 ==========
 
+Demo templates get their own tabs, and their explainer back
+-----------------------------------------------------------
+The starter templates from the last update got some follow-up care:
+
+* ``error.pwn`` and ``warning.pwn`` now open as workspace tabs beside
+  ``normal.pwn`` whenever the starter templates are written, so the error and
+  warning demos sit one tab away exactly like the starter itself.
+* Compiles started from the Developer Portal now tell the Explainer which file
+  was compiled. Without that, error.pwn's diagnostics were recorded under the
+  previous compile's file and the console printed no ``<<error>>`` lines at
+  all.
+* The Explainer also keys its explanation off the located diagnostic instead of
+  the first severity word anywhere on the line: ``error.pwn(5) : error 017``
+  used to resolve to the ``error`` inside the filename — which carries no code
+  — so those lines got no explanation, while any other filename worked fine.
+  Both demo filenames are now covered by regression tests.
+
 A friendlier interface, download dialogs, and friendlier starter files
 -----------------------------------------------------------------------
 This update is mostly about the interface — the main screen, the editor, and the

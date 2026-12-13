@@ -548,4 +548,33 @@ class ExplanationTableTest {
         assertTrue("must keep first sentence", rendered.contains("is truncated"))
         assertFalse("must not start with code prefix", rendered.startsWith("Warning 200:"))
     }
+
+    @Test
+    fun `a diagnostic in a file named error pwn still gets its marker and code`() {
+        // The severity word inside the FILENAME must not swallow the diagnostic one:
+        // matching `error` in `error.pwn` resolved to a codeless match, and the line
+        // printed no `<<error>>` explanation at all while any other file did.
+        val located = Explainer.locatedDiagnostic(
+            "error.pwn(5) : error 017: undefined symbol \"undefinedVariable\"",
+            ContentConfig.AppLanguage.EN,
+            "<<error>>"
+        )
+        assertNotNull("the line has to be a located diagnostic", located)
+        assertEquals("17", located?.code)
+        assertEquals("error.pwn", located?.file)
+        assertEquals(5, located?.line)
+    }
+
+    @Test
+    fun `a warning in a file named warning pwn still gets its marker and code`() {
+        val located = Explainer.locatedDiagnostic(
+            "warning.pwn(14) : warning 219: local variable \"unusedLocal\" is never used",
+            ContentConfig.AppLanguage.EN,
+            "<<warning>>"
+        )
+        assertNotNull("the line has to be a located diagnostic", located)
+        assertEquals("219", located?.code)
+        assertEquals("warning.pwn", located?.file)
+        assertEquals(14, located?.line)
+    }
 }

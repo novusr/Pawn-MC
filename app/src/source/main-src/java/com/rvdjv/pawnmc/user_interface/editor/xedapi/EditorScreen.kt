@@ -2880,7 +2880,12 @@ fun EditorScreen(
                                     val explainedOutput = Compiler.explainCompilerOutput(
                                         rawText = result.second,
                                         cacheDir = context.cacheDir,
-                                        language = appLanguage
+                                        language = appLanguage,
+                                        // Without the source the Explainer records the
+                                        // diagnostics under the *previous* compile's file:
+                                        // error.pwn's hints then landed in normal.pwn's
+                                        // record and this console printed no `<<>>` lines.
+                                        sourcePath = source.absolutePath
                                     ) + "\nExit code: ${result.first}"
                                     explainedOutput to result.first
                                 }

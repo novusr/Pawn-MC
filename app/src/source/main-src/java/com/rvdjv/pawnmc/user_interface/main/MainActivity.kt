@@ -289,6 +289,17 @@ class MainActivity : ComponentActivity() {
                 // `lastOpenedNonCompileFile` too, so every toggle back from the editor
                 // re-attached and re-opened the very same file. That is what kept
                 // duplicating tabs (`pawnmc-open-<nano>`) and re-opening workspaces.
+                // The demo templates (error.pwn / warning.pwn) that belong beside the
+                // starter: opened as workspace tabs once per starter rewrite, so the
+                // compile-error and compile-warning flows sit one tab away just like
+                // normal.pwn itself.
+                LaunchedEffect(viewModel.demoAnnouncementIds, hasStoragePermission(this@MainActivity)) {
+                    if (viewModel.demoAnnouncementIds == 0) return@LaunchedEffect
+                    viewModel.demoTemplatePaths().forEach { path ->
+                        editorViewModel.workspace.openExternalFile(File(path))
+                    }
+                }
+
                 // The file is announced once per path, plus once per outside document that
                 // the user opens (see [MainViewModel.externalAnnouncementId]).
                 LaunchedEffect(currentFilePath, viewModel.externalAnnouncementId) {

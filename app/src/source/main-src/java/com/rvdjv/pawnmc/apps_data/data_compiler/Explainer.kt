@@ -398,14 +398,29 @@ object Explainer {
         outputCache.useLines { lines ->
             lines.forEach { line ->
                 builder.appendLine(line)
-                val match = COMPILER_MESSAGE_REGEX.find(line)
+                // The explanation is keyed off the diagnostic occurrence: the severity
+                // word *after* a `path(line) :` prefix (or one standing alone). Matching
+                // any severity word anywhere made `error.pwn(5) : error 017` resolve to
+                // the `error` inside the filename - which carries no code - so the line
+                // got no explanation at all while a file named anything else did.
+                val locationMatch = DIAGNOSTIC_LOCATION_REGEX.find(line)
+                val match = when {
+                    locationMatch != null -> locationMatch
+                    // Codeless shapes (`user error: msg`) have no location prefix.
+                    USER_MESSAGE_REGEX.containsMatchIn(line) -> COMPILER_MESSAGE_REGEX.find(line)
+                    else -> null
+                }
                 // Every located error/warning also goes to the JSON the xed
                 // editor later reads, so its hints match this run.
                 locatedDiagnostic(line, n_language, kindMarker(match?.groupValues?.get(1).orEmpty()))
                     ?.let { located.add(it) }
                 if (match != null) {
-                    val kind = match.groupValues[1]
-                    val rawCode = codeFor(kind, match.groups[2]?.value)
+                    // The location regex (used on located lines) keeps the severity word
+                    // in group 3 and the code in group 4; the bare message regex uses
+                    // groups 1 and 2. Pick the right pair per matcher.
+                    val isLocated = match === locationMatch
+                    val kind = if (isLocated) match.groupValues[3] else match.groupValues[1]
+                    val rawCode = codeFor(kind, if (isLocated) match.groups[4]?.value else match.groups[2]?.value)
                     if (rawCode != null) {
                         val code = rawCode.trimStart('0').ifEmpty { "0" }
                         val explanation = Explanations.explanationFor(code, n_language)

@@ -526,7 +526,25 @@ class MainViewModel(
         selectFile(blank.absolutePath, openedFromIntent = false)
         workspaceAvailable = false
         temporaryFileNotice = TEMPORARY_FILE_NOTICE
+        // Open the two demo sources beside the starter, so the compile-error and
+        // compile-warning flows are one tab away the same way normal.pwn is.
+        demoAnnouncementIds++
         return selectedFilePath == blank.absolutePath
+    }
+
+    /**
+     * Bumped every time the starter templates were (re)written; the editor reads
+     * it and opens `error.pwn` / `warning.pwn` beside the starter as extra tabs.
+     */
+    var demoAnnouncementIds by mutableStateOf(0)
+        private set
+
+    /** Paths of the demo templates that belong beside the starter. */
+    fun demoTemplatePaths(): List<String> {
+        val dir = AppStorage.blankPawnTemplateFile().parentFile ?: return emptyList()
+        return listOf(ERROR_DEMO_FILE_NAME, WARNING_DEMO_FILE_NAME)
+            .map { File(dir, it).absolutePath }
+            .filter { File(it).isFile }
     }
 
     /** Writes a demo template once; an existing file is never overwritten. */
