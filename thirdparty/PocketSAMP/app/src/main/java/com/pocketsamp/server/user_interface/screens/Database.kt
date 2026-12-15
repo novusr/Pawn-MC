@@ -349,20 +349,11 @@ fun _Database(
                             onOpenphpMyAdmin
                         ),
                         label = {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    imageVector = Icons.Default.OpenInBrowser,
-                                    contentDescription = null,
-                                    tint = ServerThemeColors.accent,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Text(
-                                    text = "Upravlenie",
-                                    fontSize = 12.sp,
-                                    color = ServerThemeColors.textPrimary,
-                                    modifier = Modifier.padding(start = 4.dp)
-                                )
-                            }
+                            Text(
+                                text = "Upravlenie",
+                                fontSize = 12.sp,
+                                color = ServerThemeColors.textPrimary
+                            )
                         },
                         colors = FilterChipDefaults.filterChipColors(
                             containerColor = ServerThemeColors.card,

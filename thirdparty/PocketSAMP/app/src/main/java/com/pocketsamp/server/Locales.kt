@@ -2012,11 +2012,11 @@ object Locales {
         Lang.RU to "Aktivno",
         ),
         "db.stopped" to mapOf(
-        Lang.ID to "Upravlenie = Membuka phpMyAdmin.",
-        Lang.EN to "Upravlenie = Open phpMyAdmin.",
-        Lang.TL to "Upravlenie = Buksan ang phpMyAdmin.",
-        Lang.ES to "Upravlenie = Abrir phpMyAdmin.",
-        Lang.RU to "Upravlenie = Otkryt phpMyAdmin.",
+        Lang.ID to "Upravlenie: Membuka phpMyAdmin.",
+        Lang.EN to "Upravlenie: Open phpMyAdmin.",
+        Lang.TL to "Upravlenie: Buksan ang phpMyAdmin.",
+        Lang.ES to "Upravlenie: Abrir phpMyAdmin.",
+        Lang.RU to "Upravlenie: Otkryt phpMyAdmin.",
         ),
         "dash.copy.local" to mapOf(
         Lang.ID to "Salin IP localhost",

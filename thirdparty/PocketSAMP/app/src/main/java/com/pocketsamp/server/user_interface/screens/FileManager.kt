@@ -31,7 +31,6 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.automirrored.filled.NoteAdd
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Unarchive
-import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
@@ -705,8 +704,6 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
             },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Icon(Icons.Default.UploadFile, contentDescription = null)
-            Spacer(Modifier.size(6.dp))
             Text(t("files.upload"), maxLines = 1)
         }
 
