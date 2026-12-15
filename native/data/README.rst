@@ -94,10 +94,8 @@ Top-level groups and what they cover (table counts):
 
 * ``app`` (5) - app-level strings: the title, taglines shown on the main
   screen header, and similar one-off phrases.
-* ``button`` (80) - the "button help" popups. Each actionable button in the UI
-  has a help dialog explaining what the button does, its benefit and a note;
-  these tables hold the label lines, the "What it does / Benefit / Note"
-  headers, and the dialog buttons ("Continue", "Close", "Don't notify").
+* ``button`` - replaced by ``_titles.toml``: the button-info dialog is gone and
+  the toast titles now live in their own file (see below).
 * ``editor`` (70) - strings for the Xed editor screens: toolbar labels, save
   and search dialogs, workspace panel rows, the compile button, and the
   notice dialogs.
@@ -206,5 +204,23 @@ Adding data
 3. Fill all five locale leaves; only ``_explainer.toml`` and
    ``_extraction.toml`` fall back to ``en``.
 4. One line per explanation in the explainer; no hedges.
+
+===============
+_titles.toml
+===============
+
+Purpose: the titles of the button-info toasts. Each wrapped button shows a
+short toast carrying only its title; these tables localize that title.
+
+Naming and layout::
+
+    [button.info.title.main.compile]
+    id = "Kompilasi"
+    en = "Compile"
+    ...
+
+The lookup key is ``button.info.title.<button id>``; a missing key falls back
+to the caller-supplied label, so only buttons whose label differs from the
+title really need an entry.
 5. Keep the header comments at the top of each file accurate - they are the
    format contract the readers rely on.

@@ -184,6 +184,14 @@ class AppLocalization private constructor(private val entries: Map<String, Strin
          */
         private const val ASSET_PATH = "_extraction.toml"
 
+        /**
+         * Button-info titles shipped as a second asset. The lookup key is
+         * `button.info.title.<id>` with the languages as leaves, exactly the shape
+         * `parseLocalizationData` already understands, so the toast table merges into
+         * the same entry map.
+         */
+        private const val TITLES_ASSET_PATH = "_titles.toml"
+
         /** Language codes the localisation tables may use as leaf fields. */
         private val LANGUAGES = setOf("id", "en", "es", "ru", "tl")
 
@@ -238,7 +246,15 @@ class AppLocalization private constructor(private val entries: Map<String, Strin
                     .firstOrNull { it.isNotBlank() }
             } else null
 
-            return AppLocalization(parseLocalizationData(assetData ?: fileData.orEmpty()))
+            val mainTable = parseLocalizationData(assetData ?: fileData.orEmpty())
+            // The toast titles ride along: a failed read only means the titles fall
+            // back to the caller's label, so a missing asset must not break the load.
+            val titleTable = runCatching {
+                parseLocalizationData(
+                    n_context.assets.open(TITLES_ASSET_PATH).bufferedReader().use { it.readText() }
+                )
+            }.getOrDefault(emptyMap())
+            return AppLocalization(mainTable + titleTable)
         }
 
         /**

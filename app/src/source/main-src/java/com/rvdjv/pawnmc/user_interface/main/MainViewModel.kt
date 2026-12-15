@@ -1148,6 +1148,17 @@ class MainViewModel(
             kotlinx.coroutines.delay(slowCompileThresholdMs)
             if (isCompiling) {
                 outputText += "\n" + CompileBanter.nextBlock()
+                // The console may be scrolled away or the user may be in the editor,
+                // so the banter also raises a toast announcing fresh output.
+                context?.let { appContext ->
+                    android.widget.Toast.makeText(
+                        appContext,
+                        appContext.getString(
+                            com.rvdjv.pawnmc.R.string.compile_banter_new_output
+                        ),
+                        android.widget.Toast.LENGTH_SHORT
+                    ).show()
+                }
             }
         }
     }

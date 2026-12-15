@@ -9,4 +9,7 @@
     <string name="n_duration">Duration</string>
     <string name="n_elapsedLabel">Elapsed</string>
     <string name="n_sourceFile">Source file</string>
+
+    <!-- Toast raised when the slow-compile banter writes new output to the console. -->
+    <string name="compile_banter_new_output">New output in the compiler log</string>
 </resources>

@@ -1,0 +1,728 @@
+# PawnMC button info titles - 2026 format
+#
+# Naming: _titles.toml
+# The toast shown when a wrapped button is tapped carries only the button's title.
+# Each table is keyed `button.info.title.<button id>`, matching the lookup
+#   localizer.get("button.info.title.<id>", language, label)
+# Leaves are id, en, tl, ru, es. Missing keys fall back to the caller's label.
+
+[button.info.title.main.compile]
+id = "Kompilasi"
+en = "Compile"
+tl = "I-compile"
+ru = "Kompilyatsiya"
+es = "Compilar"
+
+[button.info.title.main.cancel_compile]
+id = "Batalkan kompilasi"
+en = "Cancel compilation"
+tl = "Kanselahin ang compilation"
+ru = "Otmenit kompilyatsiyu"
+es = "Cancelar compilacion"
+
+[button.info.title.main.archive_amx]
+id = "Arsip .amx"
+en = "Archive .amx"
+tl = "I-archive ang .amx"
+ru = "Arkhiv .amx"
+es = "Archivar .amx"
+
+[button.info.title.main.select_file]
+id = "Pilih file"
+en = "Browse file"
+tl = "Pumili ng file"
+ru = "Vybrat fayl"
+es = "Elegir archivo"
+
+[button.info.title.main.download_output]
+id = "Unduh output"
+en = "Download output"
+tl = "I-download ang output"
+ru = "Skachat vyvod"
+es = "Descargar salida"
+
+[button.info.title.main.copy_output]
+id = "Salin output"
+en = "Copy output"
+tl = "Kopyahin ang output"
+ru = "Kopirovat vyvod"
+es = "Copiar salida"
+
+[button.info.title.main.scroll_to_guide]
+id = "Gulir ke panduan"
+en = "Scroll to guide"
+tl = "I-scroll sa gabay"
+ru = "Prokrutit k guidu"
+es = "Desplazar a la guia"
+
+[button.info.title.main.toggle_actions]
+id = "Tampilkan menu"
+en = "Show menu"
+tl = "Ipakita ang menu"
+ru = "Pokazat menu"
+es = "Mostrar menu"
+
+[button.info.title.main.dismiss_compile_notice]
+id = "Tutup pemberitahuan"
+en = "Dismiss notice"
+tl = "Isara ang paalala"
+ru = "Zakryt uvedomlenie"
+es = "Cerrar aviso"
+
+[button.info.title.navigation.back]
+id = "Kembali"
+en = "Back"
+tl = "Bumalik"
+ru = "Nazad"
+es = "Atras"
+
+[button.info.title.settings.scroll]
+id = "Gulir pengaturan"
+en = "Scroll settings"
+tl = "I-scroll ang settings"
+ru = "Prokrutit nastroyki"
+es = "Desplazar ajustes"
+
+[button.info.title.settings.language]
+id = "Bahasa"
+en = "Language"
+tl = "Wika"
+ru = "Yazyk"
+es = "Idioma"
+
+[button.info.title.settings.theme]
+id = "Tema"
+en = "Theme"
+tl = "Tema"
+ru = "Tema"
+es = "Tema"
+
+[button.info.title.settings.theme.close]
+id = "Tutup tema"
+en = "Close theme"
+tl = "Isara ang tema"
+ru = "Zakryt temu"
+es = "Cerrar tema"
+
+[button.info.title.settings.update]
+id = "Pembaruan"
+en = "Update"
+tl = "Update"
+ru = "Obnovlenie"
+es = "Actualizar"
+
+[button.info.title.settings.update_notes.close]
+id = "Tutup catatan"
+en = "Close notes"
+tl = "Isara ang tala"
+ru = "Zakryt zametki"
+es = "Cerrar notas"
+
+[button.info.title.settings.install_update]
+id = "Pasang pembaruan"
+en = "Install update"
+tl = "I-install ang update"
+ru = "Ustanovit obnovlenie"
+es = "Instalar actualizacion"
+
+[button.info.title.settings.force_reinstall]
+id = "Pasang ulang"
+en = "Reinstall"
+tl = "Muling i-install"
+ru = "Pereustanovit"
+es = "Reinstalar"
+
+[button.info.title.settings.restart]
+id = "Mulai ulang"
+en = "Restart"
+tl = "I-restart"
+ru = "Perezapustit"
+es = "Reiniciar"
+
+[button.info.title.settings.restart.later]
+id = "Nanti"
+en = "Later"
+tl = "Mamaya"
+ru = "Pozzhe"
+es = "Despues"
+
+[button.info.title.settings.manual_restart.cancel]
+id = "Batal"
+en = "Cancel"
+tl = "Kanselahin"
+ru = "Otmena"
+es = "Cancelar"
+
+[button.info.title.settings.compiler.cancel]
+id = "Batal"
+en = "Cancel"
+tl = "Kanselahin"
+ru = "Otmena"
+es = "Cancelar"
+
+[button.info.title.settings.language.close]
+id = "Tutup bahasa"
+en = "Close language"
+tl = "Isara ang wika"
+ru = "Zakryt yazyk"
+es = "Cerrar idioma"
+
+[button.info.title.settings.autoclose.close]
+id = "Tutup auto-close"
+en = "Close auto-close"
+tl = "Isara ang auto-close"
+ru = "Zakryt auto-close"
+es = "Cerrar auto-close"
+
+[button.info.title.settings.toggle_compiler_mode]
+id = "Mode compiler"
+en = "Compiler mode"
+tl = "Mode ng compiler"
+ru = "Rezhim kompilyatora"
+es = "Modo del compilador"
+
+[button.info.title.settings.option.debug]
+id = "Debug"
+en = "Debug"
+tl = "Debug"
+ru = "Otladka"
+es = "Depuracion"
+
+[button.info.title.settings.option.optimization]
+id = "Optimasi"
+en = "Optimization"
+tl = "Optimization"
+ru = "Optimizatsiya"
+es = "Optimizacion"
+
+[button.info.title.settings.include.path]
+id = "Path include"
+en = "Include path"
+tl = "Path ng include"
+ru = "Put include"
+es = "Ruta de includes"
+
+[button.info.title.settings.include.remove]
+id = "Hapus include"
+en = "Remove include"
+tl = "Alisin ang include"
+ru = "Udalit include"
+es = "Quitar include"
+
+[button.info.title.filebrowser.parent]
+id = "Folder atas"
+en = "Parent folder"
+tl = "Parent folder"
+ru = "Roditelskaya papka"
+es = "Carpeta superior"
+
+[button.info.title.filebrowser.select_folder]
+id = "Pilih folder ini"
+en = "Select this folder"
+tl = "Piliin ang folder na ito"
+ru = "Vybrat etu papku"
+es = "Elegir esta carpeta"
+
+[button.info.title.filebrowser.open_entry]
+id = "Buka"
+en = "Open"
+tl = "Buksan"
+ru = "Otkryt"
+es = "Abrir"
+
+[button.info.title.workspace.create_file]
+id = "Buat file Pawn"
+en = "Create Pawn file"
+tl = "Gumawa ng Pawn file"
+ru = "Sozdat fayl Pawn"
+es = "Crear archivo Pawn"
+
+[button.info.title.workspace.create_file.cancel]
+id = "Batal"
+en = "Cancel"
+tl = "Kanselahin"
+ru = "Otmena"
+es = "Cancelar"
+
+[button.info.title.workspace.create_folder]
+id = "Buat folder"
+en = "Create folder"
+tl = "Gumawa ng folder"
+ru = "Sozdat papku"
+es = "Crear carpeta"
+
+[button.info.title.workspace.create_folder.cancel]
+id = "Batal"
+en = "Cancel"
+tl = "Kanselahin"
+ru = "Otmena"
+es = "Cancelar"
+
+[button.info.title.workspace.open_file]
+id = "Buka file"
+en = "Open file"
+tl = "Buksan ang file"
+ru = "Otkryt fayl"
+es = "Abrir archivo"
+
+[button.info.title.workspace.open_folder]
+id = "Buka folder"
+en = "Open folder"
+tl = "Buksan ang folder"
+ru = "Otkryt papku"
+es = "Abrir carpeta"
+
+[button.info.title.workspace.open.cancel]
+id = "Batal"
+en = "Cancel"
+tl = "Kanselahin"
+ru = "Otmena"
+es = "Cancelar"
+
+[button.info.title.workspace.browse_files]
+id = "Lihat file"
+en = "Browse files"
+tl = "Tingnan ang files"
+ru = "Prosmotr faylov"
+es = "Ver archivos"
+
+[button.info.title.workspace.close]
+id = "Tutup workspace"
+en = "Close workspace"
+tl = "Isara ang workspace"
+ru = "Zakryt workspace"
+es = "Cerrar workspace"
+
+[button.info.title.workspace.close.cancel]
+id = "Batal"
+en = "Cancel"
+tl = "Kanselahin"
+ru = "Otmena"
+es = "Cancelar"
+
+[button.info.title.workspace.close_all]
+id = "Tutup semua tab"
+en = "Close all tabs"
+tl = "Isara lahat ng tab"
+ru = "Zakryt vse vkladki"
+es = "Cerrar todas las pestanas"
+
+[button.info.title.workspace.save_and_close]
+id = "Simpan dan tutup"
+en = "Save and close"
+tl = "I-save at isara"
+ru = "Sokhranit i zakryt"
+es = "Guardar y cerrar"
+
+[button.info.title.workspace.discard_and_close]
+id = "Buang dan tutup"
+en = "Discard and close"
+tl = "Iwasto at isara"
+ru = "Otklonit i zakryt"
+es = "Descartar y cerrar"
+
+[button.info.title.workspace.save_before_open]
+id = "Simpan dulu"
+en = "Save first"
+tl = "I-save muna"
+ru = "Snachala sokhranit"
+es = "Guardar primero"
+
+[button.info.title.workspace.discard_before_open]
+id = "Buang saja"
+en = "Discard it"
+tl = "Iwasto ito"
+ru = "Otklonit"
+es = "Descartar"
+
+[button.info.title.workspace.expand]
+id = "Perluas"
+en = "Expand"
+tl = "Palawakin"
+ru = "Razvernut"
+es = "Expandir"
+
+[button.info.title.workspace.toggle_folder]
+id = "Buka/tutup folder"
+en = "Toggle folder"
+tl = "Buksan/isara ang folder"
+ru = "Papka otkr/zakr"
+es = "Alternar carpeta"
+
+[button.info.title.workspace.folder_picker.cancel]
+id = "Batal"
+en = "Cancel"
+tl = "Kanselahin"
+ru = "Otmena"
+es = "Cancelar"
+
+[button.info.title.workspace.folder_source.close]
+id = "Tutup sumber"
+en = "Close source"
+tl = "Isara ang source"
+ru = "Zakryt istochnik"
+es = "Cerrar fuente"
+
+[button.info.title.xed.compile]
+id = "Kompilasi"
+en = "Compile"
+tl = "I-compile"
+ru = "Kompilyatsiya"
+es = "Compilar"
+
+[button.info.title.xed.save]
+id = "Simpan"
+en = "Save"
+tl = "I-save"
+ru = "Sokhranit"
+es = "Guardar"
+
+[button.info.title.xed.save_all]
+id = "Simpan semua"
+en = "Save all"
+tl = "I-save lahat"
+ru = "Sokhranit vse"
+es = "Guardar todo"
+
+[button.info.title.xed.save_as]
+id = "Simpan sebagai"
+en = "Save as"
+tl = "I-save bilang"
+ru = "Sokhranit kak"
+es = "Guardar como"
+
+[button.info.title.xed.save_before_exit]
+id = "Simpan sebelum keluar"
+en = "Save before exit"
+tl = "I-save bago lumabas"
+ru = "Sokhranit pered vyhodom"
+es = "Guardar antes de salir"
+
+[button.info.title.xed.discard_changes]
+id = "Buang perubahan"
+en = "Discard changes"
+tl = "Iwasto ang mga pagbabago"
+ru = "Otklonit izmeneniya"
+es = "Descartar cambios"
+
+[button.info.title.xed.exit.cancel]
+id = "Batal"
+en = "Cancel"
+tl = "Kanselahin"
+ru = "Otmena"
+es = "Cancelar"
+
+[button.info.title.xed.search]
+id = "Cari"
+en = "Search"
+tl = "Maghanap"
+ru = "Poisk"
+es = "Buscar"
+
+[button.info.title.xed.search.close]
+id = "Tutup pencarian"
+en = "Close search"
+tl = "Isara ang paghahanap"
+ru = "Zakryt poisk"
+es = "Cerrar busqueda"
+
+[button.info.title.xed.search_workspace]
+id = "Cari di workspace"
+en = "Search workspace"
+tl = "Maghanap sa workspace"
+ru = "Poisk v workspace"
+es = "Buscar en workspace"
+
+[button.info.title.xed.replace]
+id = "Ganti"
+en = "Replace"
+tl = "Palitan"
+ru = "Zamenit"
+es = "Reemplazar"
+
+[button.info.title.xed.replace_all]
+id = "Ganti semua"
+en = "Replace all"
+tl = "Palitan lahat"
+ru = "Zamenit vse"
+es = "Reemplazar todo"
+
+[button.info.title.xed.replace_all_files]
+id = "Ganti di semua file"
+en = "Replace in all files"
+tl = "Palitan sa lahat ng file"
+ru = "Zamenit vo vseh faylah"
+es = "Reemplazar en todos"
+
+[button.info.title.xed.replace_file]
+id = "Ganti di file ini"
+en = "Replace in this file"
+tl = "Palitan sa file na ito"
+ru = "Zamenit v etom fayle"
+es = "Reemplazar en este archivo"
+
+[button.info.title.xed.next_match]
+id = "Cocok berikutnya"
+en = "Next match"
+tl = "Susunod na tugma"
+ru = "Sleduyushchee sovpadenie"
+es = "Siguiente coincidencia"
+
+[button.info.title.xed.previous_match]
+id = "Cocok sebelumnya"
+en = "Previous match"
+tl = "Nakaraang tugma"
+ru = "Predydushchee sovpadenie"
+es = "Coincidencia anterior"
+
+[button.info.title.xed.jump_line]
+id = "Ke baris"
+en = "Jump to line"
+tl = "Pumunta sa linya"
+ru = "Pereyti k stroke"
+es = "Ir a la linea"
+
+[button.info.title.xed.jump_line.cancel]
+id = "Batal"
+en = "Cancel"
+tl = "Kanselahin"
+ru = "Otmena"
+es = "Cancelar"
+
+[button.info.title.xed.jump_bracket]
+id = "Lompat kurung"
+en = "Jump bracket"
+tl = "Talon sa bracket"
+ru = "Pereyti k skobke"
+es = "Ir al corchete"
+
+[button.info.title.xed.undo]
+id = "Urungkan"
+en = "Undo"
+tl = "I-undo"
+ru = "Otmenit deystvie"
+es = "Deshacer"
+
+[button.info.title.xed.redo]
+id = "Ulangi"
+en = "Redo"
+tl = "I-redo"
+ru = "Povtorit"
+es = "Rehacer"
+
+[button.info.title.xed.select_all]
+id = "Pilih semua"
+en = "Select all"
+tl = "Piliin lahat"
+ru = "Vybrat vse"
+es = "Seleccionar todo"
+
+[button.info.title.xed.insert_tab]
+id = "Sisip tab"
+en = "Insert tab"
+tl = "Magpasok ng tab"
+ru = "Vstavit tab"
+es = "Insertar tab"
+
+[button.info.title.xed.toggle_word_wrap]
+id = "Word wrap"
+en = "Word wrap"
+tl = "Word wrap"
+ru = "Pereos po slovam"
+es = "Ajuste de linea"
+
+[button.info.title.xed.toggle_line_numbers]
+id = "Nomor baris"
+en = "Line numbers"
+tl = "Mga numero ng linya"
+ru = "Nomera strok"
+es = "Numeros de linea"
+
+[button.info.title.xed.toggle_gutter]
+id = "Gutter"
+en = "Gutter"
+tl = "Gutter"
+ru = "Gutter"
+es = "Gutter"
+
+[button.info.title.xed.toggle_read_only]
+id = "Baca saja"
+en = "Read only"
+tl = "Basahin lamang"
+ru = "Tolko chtenie"
+es = "Solo lectura"
+
+[button.info.title.xed.toggle_auto_close]
+id = "Auto-close kurung"
+en = "Bracket auto-close"
+tl = "Auto-close ng bracket"
+ru = "Avtozakrytie skobok"
+es = "Auto-cierre de llaves"
+
+[button.info.title.xed.toggle_quick_keys]
+id = "Tombol cepat"
+en = "Quick keys"
+tl = "Mabilis na key"
+ru = "Bystrye klavishi"
+es = "Teclas rapidas"
+
+[button.info.title.xed.toggle_symbol_keys]
+id = "Tombol simbol"
+en = "Symbol keys"
+tl = "Key ng simbolo"
+ru = "Simvolnye klavishi"
+es = "Teclas de simbolos"
+
+[button.info.title.xed.toggle_workspace_panel]
+id = "Panel workspace"
+en = "Workspace panel"
+tl = "Panel ng workspace"
+ru = "Panel workspace"
+es = "Panel de workspace"
+
+[button.info.title.xed.toggle_floating_buttons]
+id = "Tombol melayang"
+en = "Floating buttons"
+tl = "Mga floating button"
+ru = "Plavayushchie knopki"
+es = "Botones flotantes"
+
+[button.info.title.xed.workspace]
+id = "Workspace"
+en = "Workspace"
+tl = "Workspace"
+ru = "Workspace"
+es = "Workspace"
+
+[button.info.title.xed.add_file_menu]
+id = "Tambah file"
+en = "Add file"
+tl = "Magdagdag ng file"
+ru = "Dobavit fayl"
+es = "Anadir archivo"
+
+[button.info.title.xed.about]
+id = "Tentang"
+en = "About"
+tl = "Tungkol"
+ru = "O programme"
+es = "Acerca de"
+
+[button.info.title.xed.about.close]
+id = "Tutup"
+en = "Close"
+tl = "Isara"
+ru = "Zakryt"
+es = "Cerrar"
+
+[button.info.title.xed.hash]
+id = "Hash"
+en = "Hash"
+tl = "Hash"
+ru = "Hash"
+es = "Hash"
+
+[button.info.title.xed.hash.close]
+id = "Tutup hash"
+en = "Close hash"
+tl = "Isara ang hash"
+ru = "Zakryt hash"
+es = "Cerrar hash"
+
+[button.info.title.xed.notice.dismiss]
+id = "Tutup catatan"
+en = "Dismiss notice"
+tl = "Isara ang paalala"
+ru = "Zakryt zamechanie"
+es = "Cerrar aviso"
+
+[button.info.title.xed.retry_open]
+id = "Coba lagi"
+en = "Retry open"
+tl = "Subukan muli"
+ru = "Povtorit otkrytie"
+es = "Reintentar apertura"
+
+[button.info.title.xed.tool_panel.close]
+id = "Tutup panel"
+en = "Close panel"
+tl = "Isara ang panel"
+ru = "Zakryt panel"
+es = "Cerrar panel"
+
+[button.info.title.xed.tool_panel.cancel]
+id = "Batal"
+en = "Cancel"
+tl = "Kanselahin"
+ru = "Otmena"
+es = "Cancelar"
+
+[button.info.title.xed.options]
+id = "Opsi"
+en = "Options"
+tl = "Mga opsyon"
+ru = "Optsii"
+es = "Opciones"
+
+[button.info.title.portal.run]
+id = "Jalankan"
+en = "Run"
+tl = "Patakbuhin"
+ru = "Zapustit"
+es = "Ejecutar"
+
+[button.info.title.portal.close]
+id = "Tutup portal"
+en = "Close portal"
+tl = "Isara ang portal"
+ru = "Zakryt portal"
+es = "Cerrar portal"
+
+[button.info.title.portal.copy]
+id = "Salin"
+en = "Copy"
+tl = "Kopyahin"
+ru = "Kopirovat"
+es = "Copiar"
+
+[button.info.title.portal.download]
+id = "Unduh"
+en = "Download"
+tl = "I-download"
+ru = "Skachat"
+es = "Descargar"
+
+[button.info.title.phpmyadmin.back]
+id = "Kembali"
+en = "Back"
+tl = "Bumalik"
+ru = "Nazad"
+es = "Atras"
+
+[button.info.title.phpmyadmin.close]
+id = "Tutup"
+en = "Close"
+tl = "Isara"
+ru = "Zakryt"
+es = "Cerrar"
+
+[button.info.title.storage.request_access]
+id = "Beri akses"
+en = "Grant access"
+tl = "Ibigay ang access"
+ru = "Dat dostup"
+es = "Conceder acceso"
+
+[button.info.title.folder_picker.builtin]
+id = "Pemilih bawaan"
+en = "Built-in picker"
+tl = "Built-in picker"
+ru = "Vstroennyi vybor"
+es = "Selector integrado"
+
+[button.info.title.folder_picker.system]
+id = "Pemilih sistem"
+en = "System picker"
+tl = "System picker"
+ru = "Sistemnyi vybor"
+es = "Selector del sistema"
