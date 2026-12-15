@@ -188,6 +188,10 @@ private class ButtonInfoController(
                     }
                 }
             },
+            // Required by the `text` overload of AlertDialog, but intentionally empty:
+            // both actions ("Don't notify" and "Continue") are rendered stacked inside
+            // the text column above, and Close was dropped, so this slot stays blank.
+            confirmButton = {},
             // The Close button was dropped together with the title: dismissing is
             // still available via the system back gesture / tap outside, and every
             // meaningful choice is represented by the stacked actions.
