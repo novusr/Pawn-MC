@@ -149,18 +149,32 @@ fun PawnMCTheme(
 }
 
 /**
+ * Forces the dark palette regardless of the app theme. The main screen is the
+ * only consumer: it must look the same - black surfaces, dark containers, cream
+ * ink - whether the app runs in light or dark theme, while other interfaces
+ * (editor, PocketSAMP) keep following the chosen theme.
+ */
+@Composable
+fun MainDarkTheme(
+    content: @Composable () -> Unit
+) {
+    MaterialTheme(
+        colorScheme = DarkColorScheme,
+        typography = Typography,
+        content = content
+    )
+}
+
+/**
  * Wraps section containers of the main screen (main action card, compiler log
  * container, settings promo).
- *
- * Behaviour depends on the surrounding theme:
  *
  * - **Dark theme:** the containers keep the dark theme untouched - near-black
  *   surfaces, cream text - exactly as the theme designed them. Nothing is
  *   overridden here.
- * - **Light theme:** the containers used to punch near-black rectangles into a
- *   white screen. They now share one warm paper colour (E6E5E3) with near-black
- *   ink (the same ink the PocketSAMP console uses on its light surfaces), so
- *   the cards blend in and stay readable.
+ * - **Light theme:** the main screen now always renders dark (see
+ *   [MainDarkTheme]), so this paper-container branch only remains for callers
+ *   outside it.
  */
 @Composable
 fun DarkSectionContainer(

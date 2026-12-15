@@ -1,4 +1,4 @@
-package com.rvdjv.pawnmc.user_interface.main
+﻿package com.rvdjv.pawnmc.user_interface.main
 
 import android.Manifest
 import android.content.ClipData
@@ -104,7 +104,7 @@ import com.rvdjv.pawnmc.apps_data.data_config.AppLocalization
 import com.rvdjv.pawnmc.apps_data.data_config.AppStorage
 import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
 import com.rvdjv.pawnmc.user_interface.common.Button.buttonInfoAction
-import com.rvdjv.pawnmc.apps_data.data_compiler.amxArchive
+import com.rvdjv.pawnmc.apps_data.data_compiler.AmxToArchive
 import com.rvdjv.pawnmc.apps_data.data_compiler.Explainer
 import com.rvdjv.pawnmc.apps_data.data_runtime.PocketSampGateway
 import com.rvdjv.pawnmc.BuildConfig
@@ -298,26 +298,26 @@ fun MainScreen(
         }
     }
     val archiveScope = rememberCoroutineScope()
-    var pendingamxArchive by remember { mutableStateOf<File?>(null) }
-    var isamxArchiveFlowActive by remember { mutableStateOf(false) }
+    var pendingAmxToArchive by remember { mutableStateOf<File?>(null) }
+    var isAmxToArchiveFlowActive by remember { mutableStateOf(false) }
     val archiveFolderPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocumentTree()
     ) { treeUri ->
-        val archive = pendingamxArchive
-        pendingamxArchive = null
+        val archive = pendingAmxToArchive
+        pendingAmxToArchive = null
         if (archive == null) {
-            isamxArchiveFlowActive = false
+            isAmxToArchiveFlowActive = false
             return@rememberLauncherForActivityResult
         }
         if (treeUri == null) {
             archiveScope.launch(NonCancellable) {
                 withContext(NonCancellable + Dispatchers.IO) {
-                    runCatching { amxArchive.deleteTemporaryZip(archive) }
+                    runCatching { AmxToArchive.deleteTemporaryZip(archive) }
                         .onFailure {
-                            Log.e("amxArchive", "Could not remove the cancelled temporary archive.", it)
+                            Log.e("AmxToArchive", "Could not remove the cancelled temporary archive.", it)
                         }
                 }
-                isamxArchiveFlowActive = false
+                isAmxToArchiveFlowActive = false
             }
             return@rememberLauncherForActivityResult
         }
@@ -327,7 +327,7 @@ fun MainScreen(
             var cancellation: CancellationException? = null
             try {
                 withContext(Dispatchers.IO) {
-                    amxArchive.saveToFolder(context, archive, treeUri)
+                    AmxToArchive.saveToFolder(context, archive, treeUri)
                 }
             } catch (error: Exception) {
                 if (error is CancellationException) cancellation = error else saveFailure = error
@@ -336,7 +336,7 @@ fun MainScreen(
             var cleanupFailure: Exception? = null
             try {
                 withContext(NonCancellable + Dispatchers.IO) {
-                    amxArchive.deleteTemporaryZip(archive)
+                    AmxToArchive.deleteTemporaryZip(archive)
                 }
             } catch (error: Exception) {
                 cleanupFailure = error
@@ -344,12 +344,12 @@ fun MainScreen(
 
             cancellation?.let { cancelled ->
                 cleanupFailure?.let(cancelled::addSuppressed)
-                isamxArchiveFlowActive = false
+                isAmxToArchiveFlowActive = false
                 throw cancelled
             }
             val savedFailure = saveFailure
             if (savedFailure != null) {
-                Log.e("amxArchive", "Could not save the .amx archive.", savedFailure)
+                Log.e("AmxToArchive", "Could not save the .amx archive.", savedFailure)
                 Toast.makeText(
                     context,
                     "Failed to save .amx archive: ${savedFailure.message ?: "unknown error"}",
@@ -359,41 +359,41 @@ fun MainScreen(
                 Toast.makeText(context, ".amx archive saved successfully", Toast.LENGTH_SHORT).show()
             }
             if (cleanupFailure != null) {
-                Log.e("amxArchive", "Could not remove the temporary .amx archive.", cleanupFailure)
+                Log.e("AmxToArchive", "Could not remove the temporary .amx archive.", cleanupFailure)
             }
-            isamxArchiveFlowActive = false
+            isAmxToArchiveFlowActive = false
         }
     }
 
     fun archiveCompiledAmx() {
         val amxFile = viewModel.archiveableAmxOutput
-        if (amxFile == null || viewModel.isCompiling || isamxArchiveFlowActive) {
-            viewModel.refreshamxArchiveAvailability()
+        if (amxFile == null || viewModel.isCompiling || isAmxToArchiveFlowActive) {
+            viewModel.refreshAmxToArchiveAvailability()
             return
         }
-        isamxArchiveFlowActive = true
+        isAmxToArchiveFlowActive = true
         archiveScope.launch {
             var createdArchive: File? = null
             try {
                 val archive = withContext(Dispatchers.IO) {
-                    amxArchive.createZip(amxFile, context.cacheDir)
+                    AmxToArchive.createZip(amxFile, context.cacheDir)
                 }
                 createdArchive = archive
-                pendingamxArchive = archive
+                pendingAmxToArchive = archive
                 archiveFolderPicker.launch(null)
             } catch (error: Exception) {
-                pendingamxArchive = null
+                pendingAmxToArchive = null
                 createdArchive?.let { archive ->
                     withContext(NonCancellable + Dispatchers.IO) {
-                        runCatching { amxArchive.deleteTemporaryZip(archive) }
+                        runCatching { AmxToArchive.deleteTemporaryZip(archive) }
                             .onFailure {
-                                Log.e("amxArchive", "Could not remove the failed temporary archive.", it)
+                                Log.e("AmxToArchive", "Could not remove the failed temporary archive.", it)
                             }
                     }
                 }
-                isamxArchiveFlowActive = false
+                isAmxToArchiveFlowActive = false
                 if (error is CancellationException) throw error
-                Log.e("amxArchive", "Could not create the .amx archive.", error)
+                Log.e("AmxToArchive", "Could not create the .amx archive.", error)
                 Toast.makeText(
                     context,
                     "Failed to create .amx archive: ${error.message ?: "unknown error"}",
@@ -418,7 +418,7 @@ fun MainScreen(
                 val permissionGranted = hasStoragePermission(context)
                 isStoragePermissionGranted = permissionGranted
                 showPermissionDialog = !permissionGranted
-                viewModel.refreshamxArchiveAvailability()
+                viewModel.refreshAmxToArchiveAvailability()
                 if (!editorOpen) headerActionLocked = false
             }
         }
@@ -437,7 +437,7 @@ fun MainScreen(
     LaunchedEffect(viewModel.archiveableAmxOutput) {
         while (viewModel.archiveableAmxOutput != null) {
             delay(1000)
-            viewModel.refreshamxArchiveAvailability()
+            viewModel.refreshAmxToArchiveAvailability()
         }
     }
 
@@ -619,13 +619,13 @@ fun MainScreen(
             if (code == 0) {
                 Toast.makeText(
                     context,
-                    "Compilation successful — .amx generated",
+                    "Compilation successful â€” .amx generated",
                     Toast.LENGTH_SHORT
                 ).show()
             } else {
                 Toast.makeText(
                     context,
-                    "Compilation failed — check the output panel",
+                    "Compilation failed â€” check the output panel",
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -662,7 +662,7 @@ fun MainScreen(
             Column {
                 val canArchiveAmx = !viewModel.isCompiling &&
                     viewModel.archiveableAmxOutput != null &&
-                    !isamxArchiveFlowActive
+                    !isAmxToArchiveFlowActive
                 SmallFloatingActionButton(
                     onClick = buttonInfoAction("main.archive_amx", "Archive compiled .amx") {
                         if (canArchiveAmx) archiveCompiledAmx()

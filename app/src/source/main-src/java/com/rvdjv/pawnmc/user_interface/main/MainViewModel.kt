@@ -13,7 +13,7 @@ import java.io.FileOutputStream
 import java.io.IOException
 import com.rvdjv.pawnmc.apps_data.data_compiler.CaseConversion
 import com.rvdjv.pawnmc.apps_data.data_compiler.Compiler
-import com.rvdjv.pawnmc.apps_data.data_compiler.amxArchive
+import com.rvdjv.pawnmc.apps_data.data_compiler.AmxToArchive
 import com.rvdjv.pawnmc.apps_data.data_compiler.Runner
 import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
 import com.rvdjv.pawnmc.apps_data.data_config.AppStorage
@@ -349,7 +349,7 @@ class MainViewModel(
     val archiveableAmxOutput: File?
         get() {
             amxAvailabilityRevision
-            return compiledAmxOutput?.takeIf(amxArchive::isValidOutput)
+            return compiledAmxOutput?.takeIf(AmxToArchive::isValidOutput)
         }
 
     /**
@@ -424,8 +424,8 @@ class MainViewModel(
         n_editor_background_color = config.n_editor_background_color
     }
 
-    fun refreshamxArchiveAvailability() {
-        val n_isValid = compiledAmxOutput?.let(amxArchive::isValidOutput) == true
+    fun refreshAmxToArchiveAvailability() {
+        val n_isValid = compiledAmxOutput?.let(AmxToArchive::isValidOutput) == true
         if (cachedAmxOutputValidity != n_isValid) {
             cachedAmxOutputValidity = n_isValid
             amxAvailabilityRevision++
@@ -448,8 +448,8 @@ class MainViewModel(
 
         viewModelScope.launch {
             val n_output = withContext(Dispatchers.IO) {
-                amxArchive.outputFileFor(sourcePath, options)
-                    .takeIf(amxArchive::isValidOutput)
+                AmxToArchive.outputFileFor(sourcePath, options)
+                    .takeIf(AmxToArchive::isValidOutput)
             }
             if (n_generation == amxOutputGeneration) {
                 compiledAmxOutput = n_output

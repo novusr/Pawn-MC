@@ -10,7 +10,10 @@ import java.io.IOException
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
-internal object amxArchive {
+/**
+ * Turns a compiled .amx output into a ZIP archive (".amx → .zip") and saves it.
+ */
+internal object AmxToArchive {
     fun outputFileFor(sourcePath: String, options: List<String>): File {
         val source = File(sourcePath).absoluteFile
         val outputPath = explicitOutputPath(options)

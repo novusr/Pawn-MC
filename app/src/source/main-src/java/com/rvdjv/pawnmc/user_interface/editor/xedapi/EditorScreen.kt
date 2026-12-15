@@ -1,4 +1,4 @@
-package com.rvdjv.pawnmc.user_interface.editor.xedapi
+﻿package com.rvdjv.pawnmc.user_interface.editor.xedapi
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -208,7 +208,7 @@ fun EditorScreen(
     // Folder picker that saves the compiled .amx archive when the workspace panel's
     // download dialog picks "Compiled .amx". Mirrors the main screen's archive flow.
     val archiveScope = rememberCoroutineScope()
-    var pendingamxArchive by remember { mutableStateOf<java.io.File?>(null) }
+    var pendingAmxToArchive by remember { mutableStateOf<java.io.File?>(null) }
     // The compiled .amx of the most recent successful run, located by the editor
     // itself; null while nothing compilable is on disk (failed compile or none yet).
     var compiledAmxFile by remember { mutableStateOf<java.io.File?>(null) }
@@ -219,17 +219,17 @@ fun EditorScreen(
     val archiveFolderPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocumentTree()
     ) { treeUri ->
-        val archive = pendingamxArchive
-        pendingamxArchive = null
+        val archive = pendingAmxToArchive
+        pendingAmxToArchive = null
         if (archive == null || treeUri == null) return@rememberLauncherForActivityResult
         archiveScope.launch {
             val saved = runCatching {
-                com.rvdjv.pawnmc.apps_data.data_compiler.amxArchive.saveToFolder(
+                com.rvdjv.pawnmc.apps_data.data_compiler.AmxToArchive.saveToFolder(
                     context, archive, treeUri
                 )
             }
             runCatching {
-                com.rvdjv.pawnmc.apps_data.data_compiler.amxArchive.deleteTemporaryZip(archive)
+                com.rvdjv.pawnmc.apps_data.data_compiler.AmxToArchive.deleteTemporaryZip(archive)
             }
             Toast.makeText(
                 context,
@@ -245,12 +245,12 @@ fun EditorScreen(
         val amxFile = compiledAmxFile ?: return
         archiveScope.launch {
             runCatching {
-                val archive = com.rvdjv.pawnmc.apps_data.data_compiler.amxArchive
+                val archive = com.rvdjv.pawnmc.apps_data.data_compiler.AmxToArchive
                     .createZip(amxFile, context.cacheDir)
-                pendingamxArchive = archive
+                pendingAmxToArchive = archive
                 archiveFolderPicker.launch(null)
             }.onFailure {
-                pendingamxArchive = null
+                pendingAmxToArchive = null
                 Toast.makeText(
                     context,
                     "Failed to create .amx archive: ${it.message ?: "unknown error"}",
@@ -396,7 +396,7 @@ fun EditorScreen(
             editorCompileResultShown = true
             Toast.makeText(
                 context,
-                "Compilation finished — check output",
+                "Compilation finished â€” check output",
                 Toast.LENGTH_SHORT
             ).show()
         }
@@ -442,8 +442,8 @@ fun EditorScreen(
     /**
      * Master toggle for the whole floating-button stack.
      *
-     * Off hides every floating control — Developer Portal, orientation,
-     * workspace panel, the rectangle toolbar, the compile button — leaving only
+     * Off hides every floating control â€” Developer Portal, orientation,
+     * workspace panel, the rectangle toolbar, the compile button â€” leaving only
      * the code canvas. Toggled from the overflow menu ("Hide floating buttons"),
      * because a clean reading surface was the one thing the editor could not
      * offer while four buttons floated over it.
@@ -2892,9 +2892,9 @@ fun EditorScreen(
                                 onAmxCompilationFinished(source.absolutePath, manualOptions, exitCode)
                                 // The archive flow lives in the editor, so it tracks the
                                 // freshly written .amx itself instead of asking the host.
-                                compiledAmxFile = com.rvdjv.pawnmc.apps_data.data_compiler.amxArchive
+                                compiledAmxFile = com.rvdjv.pawnmc.apps_data.data_compiler.AmxToArchive
                                     .outputFileFor(source.absolutePath, manualOptions)
-                                    .takeIf(com.rvdjv.pawnmc.apps_data.data_compiler.amxArchive::isValidOutput)
+                                    .takeIf(com.rvdjv.pawnmc.apps_data.data_compiler.AmxToArchive::isValidOutput)
                                 // The compile above refreshed the diagnostics
                                 // JSON; apply the hints right away so the
                                 // comments show up while the user is still

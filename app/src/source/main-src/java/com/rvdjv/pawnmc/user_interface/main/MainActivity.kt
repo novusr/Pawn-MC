@@ -42,6 +42,7 @@ import com.rvdjv.pawnmc.user_interface.editor.xedapi.EditorViewModelFactoryForAc
 import com.rvdjv.pawnmc.user_interface.settings.SettingsActivity
 import com.rvdjv.pawnmc.user_interface.common.Button.ButtonInfoHost
 import com.rvdjv.pawnmc.user_interface.theme.PawnMCTheme
+import com.rvdjv.pawnmc.user_interface.theme.MainDarkTheme
 import com.rvdjv.pawnmc.user_interface.theme.resolveDarkTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -373,7 +374,15 @@ class MainActivity : ComponentActivity() {
                     // While a shortcut is still resolving, draw nothing rather than the main
                     // screen; once it fails, the main screen comes back with the error.
                     if (!editorVisible && xedShortcutOpened != null) {
-                        MainScreen(
+                        // The main screen always wears the dark palette, on every theme:
+                        // light and dark render it identically - black surfaces, dark
+                        // container boxes on every button (cancel compilation, amx to
+                        // archive, the scroll arrows), the dark-theme typography and text
+                        // colors on the compiler output - so it keeps its own signature
+                        // look with no white anywhere. The editor and PocketSAMP, drawn
+                        // right below, stay on the regular theme-driven scheme.
+                        MainDarkTheme {
+                            MainScreen(
                             viewModel = viewModel,
                             editorOpen = isEditorOpen,
                             onEditorClick = {
@@ -393,6 +402,7 @@ class MainActivity : ComponentActivity() {
                             initialUri = initialUri,
                             workspaceAvailable = editorViewModel.workspace.isWorkspaceOpen,
                         )
+                        }
                     }
                     if (editorVisible) {
                         EditorScreen(
