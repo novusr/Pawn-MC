@@ -14,6 +14,7 @@ import java.io.IOException
 import com.rvdjv.pawnmc.apps_data.data_compiler.CaseConversion
 import com.rvdjv.pawnmc.apps_data.data_compiler.Compiler
 import com.rvdjv.pawnmc.apps_data.data_compiler.AmxToArchive
+import com.rvdjv.pawnmc.apps_data.data_compiler.SlowCompileBanter
 import com.rvdjv.pawnmc.apps_data.data_compiler.Runner
 import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
 import com.rvdjv.pawnmc.apps_data.data_config.AppStorage
@@ -332,6 +333,12 @@ class MainViewModel(
 
     var isCompiling by mutableStateOf(false)
         private set
+
+    /** Seconds a compile must run before the slow-compile banter fires. */
+    private val slowCompileThresholdMs = 20_000L
+
+    /** Set once per compile, right after the threshold is crossed, by the watchdog. */
+    private var slowBanterJob: Job? = null
 
     /** The coroutine job of an in-flight compilation, so it can be cancelled. */
     private var compileJob: Job? = null
@@ -1018,6 +1025,7 @@ class MainViewModel(
         activeCompileStartedAt = System.currentTimeMillis()
         activeCompileSourcePath = sourcePath
         activeCompileVersion = config.n_compiler_version
+        startSlowCompileWatchdog()
         compileJob = viewModelScope.launch {
             val n_selectedVersion = config.n_compiler_version
             val n_options = config.buildOptions(n_selectedVersion)
@@ -1032,6 +1040,7 @@ class MainViewModel(
                 lastExitCode = -1
                 isCompiling = false
                 compileJob = null
+                stopSlowCompileWatchdog()
                 clearActiveCompileInfo()
                 return@launch
             }
@@ -1078,6 +1087,7 @@ class MainViewModel(
             lastExitCode = n_result.first
             isCompiling = false
             compileJob = null
+            stopSlowCompileWatchdog()
             clearActiveCompileInfo()
             recordAmxCompilation(sourcePath, n_options, n_result.first)
         }
@@ -1097,6 +1107,7 @@ class MainViewModel(
         compileJob?.cancel()
         compileJob = null
         isCompiling = false
+        stopSlowCompileWatchdog()
         clearActiveCompileInfo()
         val durationLabel = elapsedMs?.let {
             if (it >= 1000) String.format(java.util.Locale.getDefault(), "%.2f seconds", it / 1000.0)
@@ -1124,6 +1135,26 @@ class MainViewModel(
         activeCompileStartedAt = null
         activeCompileSourcePath = null
         activeCompileVersion = null
+    }
+
+    /**
+     * Starts the slow-compile watchdog: a timer that fires once, [slowCompileThresholdMs]
+     * into the current run, and dumps one block of unlocalized en-US banter into the
+     * console. Cancelling the run cancels the timer with it.
+     */
+    private fun startSlowCompileWatchdog() {
+        slowBanterJob?.cancel()
+        slowBanterJob = viewModelScope.launch {
+            kotlinx.coroutines.delay(slowCompileThresholdMs)
+            if (isCompiling) {
+                outputText += "\n" + SlowCompileBanter.nextBlock()
+            }
+        }
+    }
+
+    private fun stopSlowCompileWatchdog() {
+        slowBanterJob?.cancel()
+        slowBanterJob = null
     }
 
     fun getContentConfig(): ContentConfig = config
