@@ -14,7 +14,7 @@ import java.io.IOException
 import com.rvdjv.pawnmc.apps_data.data_compiler.CaseConversion
 import com.rvdjv.pawnmc.apps_data.data_compiler.Compiler
 import com.rvdjv.pawnmc.apps_data.data_compiler.AmxToArchive
-import com.rvdjv.pawnmc.apps_data.data_compiler.SlowCompileBanter
+import com.rvdjv.pawnmc.apps_data.data_compiler.CompileBanter
 import com.rvdjv.pawnmc.apps_data.data_compiler.Runner
 import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
 import com.rvdjv.pawnmc.apps_data.data_config.AppStorage
@@ -1147,7 +1147,7 @@ class MainViewModel(
         slowBanterJob = viewModelScope.launch {
             kotlinx.coroutines.delay(slowCompileThresholdMs)
             if (isCompiling) {
-                outputText += "\n" + SlowCompileBanter.nextBlock()
+                outputText += "\n" + CompileBanter.nextBlock()
             }
         }
     }
