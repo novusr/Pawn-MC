@@ -23,7 +23,6 @@ internal fun ButtonInfoHost(
     val controller = remember(context, localizer) {
         ButtonInfoController(context, localizer, language)
     }
-    controller.language = language
     CompositionLocalProvider(LocalButtonInfoController provides controller) {
         content()
     }
@@ -58,10 +57,8 @@ internal fun buttonInfoAction(
 private class ButtonInfoController(
     private val context: Context,
     private val localizer: AppLocalization,
-    language: ContentConfig.AppLanguage
+    private val language: ContentConfig.AppLanguage
 ) {
-    var language by androidx.compose.runtime.mutableStateOf(language)
-
     fun onClick(id: String, label: String, action: () -> Unit) {
         // Run the real action first: the toast is commentary, never a gate.
         action()

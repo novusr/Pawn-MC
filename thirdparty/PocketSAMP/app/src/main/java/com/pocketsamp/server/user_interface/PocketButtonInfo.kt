@@ -48,7 +48,7 @@ private class ButtonInfoController(private val context: android.content.Context)
         if (DisnotifyBridge.isSuppressed()) return
         Toast.makeText(
             context,
-            Locales.text(Locales.current, "button.info.title.$id", label),
+            Locales.text(Locales.current, "button.info.title.$id").takeIf { it != "button.info.title.$id" } ?: label,
             Toast.LENGTH_SHORT
         ).show()
     }
