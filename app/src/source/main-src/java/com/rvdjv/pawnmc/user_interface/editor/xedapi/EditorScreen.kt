@@ -396,7 +396,7 @@ fun EditorScreen(
             editorCompileResultShown = true
             Toast.makeText(
                 context,
-                "Compilation finished â€” check output",
+                "Compilation finished | check output",
                 Toast.LENGTH_SHORT
             ).show()
         }
@@ -442,8 +442,8 @@ fun EditorScreen(
     /**
      * Master toggle for the whole floating-button stack.
      *
-     * Off hides every floating control â€” Developer Portal, orientation,
-     * workspace panel, the rectangle toolbar, the compile button â€” leaving only
+     * Off hides every floating control | Developer Portal, orientation,
+     * workspace panel, the rectangle toolbar, the compile button | leaving only
      * the code canvas. Toggled from the overflow menu ("Hide floating buttons"),
      * because a clean reading surface was the one thing the editor could not
      * offer while four buttons floated over it.

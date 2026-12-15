@@ -619,13 +619,13 @@ fun MainScreen(
             if (code == 0) {
                 Toast.makeText(
                     context,
-                    "Compilation successful â€” .amx generated",
+                    "Compilation successful | .amx generated",
                     Toast.LENGTH_SHORT
                 ).show()
             } else {
                 Toast.makeText(
                     context,
-                    "Compilation failed â€” check the output panel",
+                    "Compilation failed | check the output panel",
                     Toast.LENGTH_LONG
                 ).show()
             }
