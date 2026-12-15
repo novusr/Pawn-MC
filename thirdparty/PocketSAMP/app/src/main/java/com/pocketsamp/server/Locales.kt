@@ -404,6 +404,13 @@ object Locales {
         Lang.RU to "Ne uvedomlyat",
         Lang.ES to "No avisar",
         ),
+        "button.info.permission.required" to mapOf(
+        Lang.ID to "Izin penyimpanan dibutuhkan dulu. Beri izin akses file semua agar tombol ini bisa jalan.",
+        Lang.EN to "Storage permission is required first. Grant all-files access so this action can run.",
+        Lang.TL to "Kailangan muna ng pahintulot sa storage. Igranti ang access sa lahat ng file para gumana ito.",
+        Lang.RU to "Snachala nuzhno razreshenie na khranilishche. Vedayte dostup ko vsem faylam, chtoby deystvie rabotalo.",
+        Lang.ES to "Primero se necesita el permiso de almacenamiento. Concede el acceso a todos los archivos para que esta accion funcione.",
+        ),
         "button.info.close" to mapOf(
         Lang.ID to "Tutup",
         Lang.EN to "Close",

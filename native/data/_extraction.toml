@@ -49,6 +49,13 @@ tl = "Huweg magpaabiso"
 ru = "Ne uvedomlyat"
 es = "No avisar"
 
+[button.info.permission.required]
+id = "Izin penyimpanan dibutuhkan dulu. Beri izin akses file semua agar tombol ini bisa jalan."
+en = "Storage permission is required first. Grant all-files access so this action can run."
+tl = "Kailangan muna ng pahintulot sa storage. Igranti ang access sa lahat ng file para gumana ito."
+ru = "Snachala nuzhno razreshenie na khranilishche. Vedayte dostup ko vsem faylam, chtoby deystvie rabotalo."
+es = "Primero se necesita el permiso de almacenamiento. Concede el acceso a todos los archivos para que esta accion funcione."
+
 [button.info.generic.details]
 id = "Tombol ini menjalankan tindakan yang ditunjukkan pada layar saat ini.\nGunakan untuk menyelesaikan langkah terkait di aplikasi.\nPeriksa pilihan dan file aktif sebelum melanjutkan."
 en = "This button performs the action shown on the current screen.\nUse it to complete the related step in the app.\nCheck the active file and selection before continuing."

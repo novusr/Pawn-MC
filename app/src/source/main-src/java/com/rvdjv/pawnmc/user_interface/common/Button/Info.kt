@@ -105,9 +105,10 @@ private class ButtonInfoController(
                 ButtonInfoSession.acknowledged += help.id
                 pending = null
             },
-            title = {
-                Text(help.label)
-            },
+            // No title: the action id (e.g. "main.header.expand") is developer
+            // vocabulary, not user-facing copy, so the dialog opens straight on the
+            // three info sections and the compact layout below absorbs the space the
+            // title used to take.
             text = {
                 androidx.compose.foundation.layout.Column {
                     InfoSection(
@@ -134,6 +135,19 @@ private class ButtonInfoController(
                             if (created) {
                                 ButtonInfoSession.acknowledged.clear()
                                 pending = null
+                            } else {
+                                // The marker lives in shared storage, so without the
+                                // all-files grant it cannot be created. Say so instead of
+                                // failing silently.
+                                android.widget.Toast.makeText(
+                                    context,
+                                    localizer.get(
+                                        "button.info.permission.required",
+                                        language,
+                                        "Grant storage permission first"
+                                    ),
+                                    android.widget.Toast.LENGTH_LONG
+                                ).show()
                             }
                         },
                         colors = ButtonDefaults.buttonColors(
@@ -151,40 +165,32 @@ private class ButtonInfoController(
                     ) {
                         Text(localizer.get("button.info.disable_notifications", language, "Don't notify"))
                     }
+                    // Full-width "Continue" directly below "Don't notify", styled the
+                    // same and sharing the same tap target, so the two stacked actions
+                    // read as one pair.
+                    Button(
+                        onClick = {
+                            ButtonInfoSession.acknowledged += help.id
+                            pending = null
+                            help.action()
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        ),
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier
+                            .padding(top = 4.dp)
+                            .fillMaxWidth()
+                            .heightIn(min = 44.dp)
+                    ) {
+                        Text(localizer.get("button.info.continue", language, "Continue"))
+                    }
                 }
             },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        ButtonInfoSession.acknowledged += help.id
-                        pending = null
-                        help.action()
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                    ),
-                    shape = RoundedCornerShape(10.dp),
-                    modifier = Modifier.padding(start = 4.dp)
-                ) {
-                    Text(localizer.get("button.info.continue", language, "Continue"))
-                }
-            },
-            dismissButton = {
-                Button(
-                    onClick = {
-                        ButtonInfoSession.acknowledged += help.id
-                        pending = null
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        contentColor = MaterialTheme.colorScheme.onSurface
-                    ),
-                    shape = RoundedCornerShape(10.dp)
-                ) {
-                    Text(localizer.get("button.info.close", language, "Close"))
-                }
-            },
+            // The Close button was dropped together with the title: dismissing is
+            // still available via the system back gesture / tap outside, and every
+            // meaningful choice is represented by the stacked actions.
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.76f)
         )
     }
