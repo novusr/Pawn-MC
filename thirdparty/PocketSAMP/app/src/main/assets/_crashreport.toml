@@ -1,0 +1,114 @@
+# PawnMC / PocketSAMP crash report localisation - 2026 format
+# Every table holds the same keys per language; leaves are id/en/tl/es/ru.
+
+[crashreport.clipboard.header]
+id = "========================================="
+en = "========================================="
+tl = "========================================="
+es = "========================================="
+ru = "========================================="
+
+[crashreport.clipboard.title]
+id = "LAPORAN CRASH PAWNMC/POCKETSAMP"
+en = "PAWNMC/POCKETSAMP CRASH REPORT"
+tl = "LAPORAN CRASH PAWNMC/POCKETSAMP"
+es = "INFORME DE FALLO PAWNMC/POCKETSAMP"
+ru = "OTCHYOT O KRAKHE PAWNMC/POCKETSAMP"
+
+[crashreport.clipboard.report_id]
+id = "ID Laporan"
+en = "Report ID"
+tl = "ID ng Lahiang"
+es = "ID del informe"
+ru = "ID otchyota"
+
+[crashreport.clipboard.date_time]
+id = "Tanggal & Waktu"
+en = "Date & Time"
+tl = "Petsa & Oras"
+es = "Fecha y hora"
+ru = "Data i vremya"
+
+[crashreport.clipboard.thread]
+id = "Thread"
+en = "Thread"
+tl = "Thread"
+es = "Hilo"
+ru = "Potok"
+
+[crashreport.clipboard.exception]
+id = "Exception"
+en = "Exception"
+tl = "Exception"
+es = "Excepcion"
+ru = "Isklyuchenie"
+
+[crashreport.clipboard.message]
+id = "Pesan"
+en = "Message"
+tl = "Mensahe"
+es = "Mensaje"
+ru = "Soobshcheniye"
+
+[crashreport.clipboard.device_info]
+id = "INFORMASI PERANGKAT"
+en = "DEVICE INFORMATION"
+tl = "IMPORMASYON NG SANG-AYON"
+es = "INFORMACION DEL DISPOSITIVO"
+ru = "INFORMATSIYA OB USTROJSTVE"
+
+[crashreport.clipboard.stack_trace]
+id = "STACK TRACE LENGKAP"
+en = "FULL STACK TRACE"
+tl = "BUONG STACK TRACE"
+es = "RASTRA DE PILA COMPLETA"
+ru = "POLNAYA TRASSIROVKA"
+
+[crashreport.device.app_version]
+id = "Versi Aplikasi"
+en = "App Version"
+tl = "Bersyon ng App"
+es = "Version de la app"
+ru = "Versiya prilozheniya"
+
+[crashreport.device.device_model]
+id = "Model Perangkat"
+en = "Device Model"
+tl = "Model ng Device"
+es = "Modelo del dispositivo"
+ru = "Model ustroystva"
+
+[crashreport.device.android_os]
+id = "OS Android"
+en = "Android OS"
+tl = "OS Android"
+es = "SO Android"
+ru = "OS Android"
+
+[crashreport.device.build_id]
+id = "Build ID"
+en = "Build ID"
+tl = "Build ID"
+es = "Build ID"
+ru = "ID sborki"
+
+[crashreport.device.supported_abis]
+id = "ABI yang Didukung"
+en = "Supported ABIs"
+tl = "Suportadong ABI"
+es = "ABI compatibles"
+ru = "Podderzhivaemye ABI"
+
+[crashreport.device.system_memory]
+id = "Memori Sistem"
+en = "System Memory"
+tl = "Memory ng Sistema"
+es = "Memoria del sistema"
+ru = "Pamyat sistemi"
+
+[crashreport.clipboard.footer]
+id = "========================================="
+en = "========================================="
+tl = "========================================="
+es = "========================================="
+ru = "========================================="

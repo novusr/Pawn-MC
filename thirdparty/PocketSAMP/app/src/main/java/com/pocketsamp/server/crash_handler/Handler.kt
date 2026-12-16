@@ -29,6 +29,10 @@ class Handler private constructor(private val application: Application) : Thread
                     Thread.setDefaultUncaughtExceptionHandler(handler)
                     isInstalled = true
                     Log.i(TAG, "Global Handler successfully initialized.")
+                    // Warm up the crash-report localisation so clipboard dumps and
+                    // device-info blocks are already translated when a crash fires.
+                    CrashReportLocales.load(application)
+                    CrashReportLocales.setLang(Locales.current)
                 }
             }
         }
@@ -54,13 +58,14 @@ class Handler private constructor(private val application: Application) : Thread
             val totalRamMb = memInfo.totalMem / (1024 * 1024)
             val availRamMb = memInfo.availMem / (1024 * 1024)
 
+            val l = CrashReportLocales
             return buildString {
-                appendLine("App Version      : $versionName (Build $versionCode)")
-                appendLine("Device Model     : ${Build.MANUFACTURER} ${Build.MODEL} (${Build.PRODUCT})")
-                appendLine("Android OS       : Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
-                appendLine("Build ID         : ${Build.DISPLAY}")
-                appendLine("Supported ABIs   : ${Build.SUPPORTED_ABIS.joinToString(", ")}")
-                appendLine("System Memory    : ${availRamMb}MB free of ${totalRamMb}MB")
+                appendLine("${l.text("crashreport.device.app_version")}      : $versionName (Build $versionCode)")
+                appendLine("${l.text("crashreport.device.device_model")} : ${Build.MANUFACTURER} ${Build.MODEL} (${Build.PRODUCT})")
+                appendLine("${l.text("crashreport.device.android_os")}       : Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
+                appendLine("${l.text("crashreport.device.build_id")}         : ${Build.DISPLAY}")
+                appendLine("${l.text("crashreport.device.supported_abis")}   : ${Build.SUPPORTED_ABIS.joinToString(", ")}")
+                appendLine("${l.text("crashreport.device.system_memory")}    : ${availRamMb}MB free of ${totalRamMb}MB")
             }
         }
     }
