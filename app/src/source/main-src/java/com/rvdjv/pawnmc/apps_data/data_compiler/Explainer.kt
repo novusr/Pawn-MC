@@ -28,6 +28,16 @@ object Explainer {
     private val QUOTED_VALUE_REGEX = Regex(""""([^"]*)"|'([^']+)'""")
 
     /**
+     * File path the compiler names in a `cannot read from file` / `cannot write to
+     * file` line when it is written WITHOUT quotes. The quoted shapes are already
+     * picked up by [QUOTED_VALUE_REGEX]; this one keeps a bare path such as
+     * `fatal error 100: cannot read from file: foo.pwn` from leaving every `%s` of
+     * the explanation empty.
+     */
+    private val UNQUOTED_FILE_PATH_REGEX =
+        Regex("""(?i)cannot\s+(?:read\s+from|write\s+to)\s+file\s*:?,?\s*([^\s"']\S*)""")
+
+    /**
      * Shape of a diagnostic line the Pawn compilers emit:
      * `<path>(<line>) : error 017: undefined symbol "x"`.
      *
@@ -186,7 +196,13 @@ object Explainer {
     internal fun explanationText(line: String, explanation: String): String {
         val quotedValues = QUOTED_VALUE_REGEX.findAll(line).map { match ->
             (match.groups[1]?.value ?: match.groups[2]?.value).orEmpty()
-        }.toList()
+        }.toMutableList()
+        // A bare path after `cannot read/write to file:` counts as one more quoted
+        // value for the `%s` slots, so an extended clause that repeats the file name
+        // (`the #include "%s" spelling is wrong`) still names the same file.
+        if (quotedValues.isEmpty()) {
+            UNQUOTED_FILE_PATH_REGEX.find(line)?.groupValues?.get(1)?.let { quotedValues.add(it.trim('.', ',', ';')) }
+        }
         val argumentIndex = ARGUMENT_INDEX_REGEX.find(line)?.groupValues?.get(1).orEmpty()
         val lineIndex = LINE_INDEX_REGEX.find(line)?.groupValues?.get(1).orEmpty()
         val value = VALUE_NUMBER_REGEX.find(line)?.groupValues?.get(1).orEmpty()
