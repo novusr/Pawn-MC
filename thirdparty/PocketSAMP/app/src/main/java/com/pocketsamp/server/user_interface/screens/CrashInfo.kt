@@ -214,14 +214,14 @@ private fun CrashDetailView(
                 Text(t("crash.copy"), fontWeight = FontWeight.Bold)
             }
 
-            if (isCrashDialog && onRestart != null) {
+            if (onRestart != null) {
                 Button(
-                    onClick = pocketButtonInfoAction("crashes.restart", t("crash.reopen"), onRestart),
+                    onClick = pocketButtonInfoAction("crashes.restart", t("crash.restart"), onRestart),
                     colors = ButtonDefaults.buttonColors(containerColor = ServerThemeColors.success, contentColor = ServerThemeColors.bg),
                     shape = RoundedCornerShape(8.dp),
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text(t("crash.reopen"), fontWeight = FontWeight.Bold)
+                    Text(t("crash.restart"), fontWeight = FontWeight.Bold)
                 }
             } else {
                 OutlinedButton(

@@ -36,7 +36,15 @@ class CrashDialog : ComponentActivity() {
         }
     }
 
+    /** Restarts the whole app in a clean task and kills the current process so nothing of the crashed session lingers. */
     private fun restartApp() {
+        // Drop the crash-report cache so the relaunched process starts with a fresh,
+        // empty crash list instead of re-showing the same fatal report.
+        try {
+            com.pocketsamp.server.crash_handler.Manager.clearAllCrashes(this)
+        } catch (ignored: Exception) {
+            // Best effort: the relaunch still proceeds even if the cache cannot be cleared.
+        }
         val intent = Intent(this, MainActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         }

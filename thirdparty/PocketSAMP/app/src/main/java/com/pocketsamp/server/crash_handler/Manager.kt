@@ -113,22 +113,23 @@ object Manager {
     }
 
     fun formatForClipboard(report: Report): String {
+        val l = CrashReportLocales
         return buildString {
-            appendLine("=========================================")
-            appendLine(" PAWNMC/POCKETSAMP CRASH REPORT ")
-            appendLine("=========================================")
-            appendLine("Report ID    : ${report.id}")
-            appendLine("Date & Time  : ${report.formattedDate}")
-            appendLine("Thread       : ${report.threadName}")
-            appendLine("Exception    : ${report.exceptionClass}")
-            appendLine("Message      : ${report.message ?: "(none)"}")
+            appendLine(l.text("crashreport.clipboard.header"))
+            appendLine(" ${l.text("crashreport.clipboard.title")} ")
+            appendLine(l.text("crashreport.clipboard.header"))
+            appendLine("${l.text("crashreport.clipboard.report_id")}    : ${report.id}")
+            appendLine("${l.text("crashreport.clipboard.date_time")}  : ${report.formattedDate}")
+            appendLine("${l.text("crashreport.clipboard.thread")}       : ${report.threadName}")
+            appendLine("${l.text("crashreport.clipboard.exception")}    : ${report.exceptionClass}")
+            appendLine("${l.text("crashreport.clipboard.message")}      : ${report.message ?: l.text("crashreport.clipboard.message")}")
             appendLine("-----------------------------------------")
-            appendLine("DEVICE INFORMATION:")
+            appendLine(l.text("crashreport.clipboard.device_info"))
             appendLine(report.deviceInfo)
             appendLine("-----------------------------------------")
-            appendLine("FULL STACK TRACE:")
+            appendLine(l.text("crashreport.clipboard.stack_trace"))
             appendLine(report.stackTrace)
-            appendLine("=========================================")
+            appendLine(l.text("crashreport.clipboard.footer"))
         }
     }
 }

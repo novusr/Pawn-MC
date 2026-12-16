@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.os.Process
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.BackHandler
@@ -113,6 +114,30 @@ class MainActivity : ComponentActivity() {
 
     /** Host hook invoked when the user leaves while no server is running. */
     var onNavigateBack: (() -> Unit)? = null
+
+    /** Guards against accidental rapid back-and-forth navigation from the main interface. */
+    private var lastBackPressTime = 0L
+    private const val BACK_DEBOUNCE_MS = 2000L
+
+    /**
+     * Handles a back press from the main interface: shows a toast and cancels the
+     * navigation unless the previous back press was less than [BACK_DEBOUNCE_MS] ago.
+     * Returns `true` when the navigation should proceed.
+     */
+    private fun handleBackPress(): Boolean {
+        val now = System.currentTimeMillis()
+        if (now - lastBackPressTime < BACK_DEBOUNCE_MS) {
+            lastBackPressTime = 0L
+            return true
+        }
+        lastBackPressTime = now
+        android.widget.Toast.makeText(
+            this,
+            Locales.text(Locales.current, "back.again"),
+            android.widget.Toast.LENGTH_SHORT
+        ).show()
+        return false
+    }
 
     private val assetExtractor by lazy { ThirdExtractor(this) }
     private val openFilesManager = mutableStateOf(false)
@@ -308,7 +333,7 @@ class MainActivity : ComponentActivity() {
                     moveTaskToBack(true)
                 } else {
                     val callback = onNavigateBack
-                    if (callback != null) callback() else finish()
+                    if (callback != null) callback() else if (handleBackPress()) finish()
                 }
             }
         })
@@ -431,7 +456,7 @@ class MainActivity : ComponentActivity() {
                 when {
                     key == RAIL_BACK_KEY -> {
                         val callback = onNavigateBack
-                        if (callback != null) callback() else finish()
+                        if (callback != null) callback() else if (handleBackPress()) finish()
                     }
                     key == RAIL_COLLAPSE_KEY -> railCollapsed = !railCollapsed
                     key.startsWith(RAIL_TAB_PREFIX) -> {
@@ -549,7 +574,7 @@ class MainActivity : ComponentActivity() {
                             lang = lang,
                             onNavigateBack = {
                                 val callback = onNavigateBack
-                                if (callback != null) callback() else finish()
+                                if (callback != null) callback() else if (handleBackPress()) finish()
                             }
                         )
                         AppTab.CONSOLE -> _Console(
@@ -557,7 +582,9 @@ class MainActivity : ComponentActivity() {
                             onClearLogs = { RuntimeService.clearLogs() }
                         )
                         AppTab.FILES -> _FileManager(status = serverStatus, lang = lang)
-                        AppTab.CRASHES -> _CrashInfo()
+                        AppTab.CRASHES -> _CrashInfo(
+                            onRestartApp = { restartAppFromMain() }
+                        )
                         AppTab.CONFIG -> _Configuration()
                         AppTab.HELP -> _Help(lang = lang)
                     }
@@ -601,7 +628,7 @@ class MainActivity : ComponentActivity() {
                                 "Return to PawnMC"
                             ) {
                                 val callback = onNavigateBack
-                                if (callback != null) callback() else finish()
+                                if (callback != null) callback() else if (handleBackPress()) finish()
                             }
                             Box(
                                 modifier = floatingRailItemModifier(
@@ -732,6 +759,21 @@ class MainActivity : ComponentActivity() {
             action = RuntimeService.ACTION_STOP
         }
         startService(intent)
+    }
+
+    /** Restarts PocketSAMP from the main interface: clears crash state, relaunches MainActivity, kills the process. */
+    private fun restartAppFromMain() {
+        try {
+            com.pocketsamp.server.crash_handler.Manager.clearAllCrashes(this)
+        } catch (ignored: Exception) {
+            // Best effort: the relaunch still proceeds even if the cache cannot be cleared.
+        }
+        val intent = Intent(this, MainActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        }
+        startActivity(intent)
+        finish()
+        Process.killProcess(Process.myPid())
     }
 }
 

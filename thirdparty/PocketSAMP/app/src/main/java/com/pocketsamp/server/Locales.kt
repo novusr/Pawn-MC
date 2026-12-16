@@ -783,6 +783,20 @@ object Locales {
         Lang.ES to "Tu celular",
         Lang.RU to "Vash telefon",
         ),
+        "crash.restart" to mapOf(
+        Lang.ID to "Mulai Ulang Aplikasi",
+        Lang.EN to "Restart App",
+        Lang.TL to "I-restart ang App",
+        Lang.ES to "Reiniciar app",
+        Lang.RU to "Perezapustit app",
+        ),
+        "back.again" to mapOf(
+        Lang.ID to "Tekan kembali lagi untuk keluar",
+        Lang.EN to "Press back again to exit",
+        Lang.TL to "I-click muli ang back para lumabas",
+        Lang.ES to "Presiona back de nuevo para salir",
+        Lang.RU to "Snovye nazhmite nazad, chtovo vyyti",
+        ),
         /*
          * --- dashboard and guide ----------------------------------------------------
          */
