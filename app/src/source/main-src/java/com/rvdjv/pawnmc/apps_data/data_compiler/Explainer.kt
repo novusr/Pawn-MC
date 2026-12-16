@@ -215,13 +215,23 @@ object Explainer {
 
         val n_rendered = FORMAT_PLACEHOLDER_REGEX.replace(explanation) { match ->
             val filled = when (match.groupValues[1]) {
-                "s" -> quotedValues.getOrNull(quotedValueIndex++)
-                    ?: quotedValues.lastOrNull()
-                    // An empty `user error:` message must fall through to the sentinel too:
-                    // the table writes `"%s"`, so leaving the value empty would print `""`
-                    // instead of letting the cleanup below drop the quotes with it.
-                    ?: userText.takeIf { it.isNotEmpty() }
-                    ?: MISSING_STRING_VALUE
+                "s" -> {
+                    val index = quotedValueIndex++
+                    quotedValues.getOrNull(index)
+                        // Extended clauses repeat the values: `A A` (`the #include
+                        // "%s" spelling is wrong`), `A B A` (`%d characters of
+                        // "%s"`) and even `A B B A` (warning 230, `state "%s" in
+                        // function "%s" ... function "%s" for state "%s"`). Once
+                        // the sequential run is used up, cycle back in reverse so
+                        // each pattern re-reads the value it named first.
+                        ?: quotedValues.getOrNull(quotedValues.size - 1 - (index - quotedValues.size))
+                            ?: quotedValues.lastOrNull()
+                        // An empty `user error:` message must fall through to the sentinel too:
+                        // the table writes `"%s"`, so leaving the value empty would print `""`
+                        // instead of letting the cleanup below drop the quotes with it.
+                        ?: userText.takeIf { it.isNotEmpty() }
+                        ?: MISSING_STRING_VALUE
+                }
                 "d" -> {
                     val context = (
                         explanation.substring(0, match.range.first) +
@@ -232,7 +242,12 @@ object Explainer {
                         Regex("(?i)\\bline\\b").containsMatchIn(context) -> lineIndex
                         Regex("(?i)\\bvalue\\b").containsMatchIn(context) -> value
                         Regex("(?i)\\bcharacters?\\b").containsMatchIn(context) -> characterCount
-                        else -> ""
+                        // A repeated `%d` names the same number as its first
+                        // occurrence (error 030: `line %d` then `line %d` again),
+                        // so fall back to whichever number the line itself carried
+                        // instead of printing nothing.
+                        else -> listOf(argumentIndex, lineIndex, value, characterCount)
+                            .firstOrNull { it.isNotEmpty() } ?: ""
                     }
                 }
                 "ld" -> byteCount
