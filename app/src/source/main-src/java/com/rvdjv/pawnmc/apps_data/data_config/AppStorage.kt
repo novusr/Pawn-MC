@@ -37,6 +37,22 @@ internal object AppStorage {
         return runCatching { root.ensureDir() }.getOrNull()?.takeIf { it.isDirectory }
     }
 
+    /**
+     * The app directory the user can browse: `Documents/PawnMC` when public storage
+     * is available, otherwise an app-private fallback under `files/`.
+     *
+     * Never throws: every storage probe is wrapped so a rapidly changing storage
+     * state (SD card pulled, user profile switched, all-files access revoked mid
+     * session) degrades to the private root instead of surfacing EACCES.
+     */
+    fun dataRoot(context: Context): File {
+        return documentsRoot(context)?.let { return it }
+        val external = runCatching { context.getExternalFilesDir(null) }.getOrNull()
+        val base = if (external != null) File(external, PUBLIC_DIR_NAME) else context.filesDir
+        return runCatching { File(base, PUBLIC_DIR_NAME).ensureDir() }
+            .getOrDefault(File(context.filesDir, PUBLIC_DIR_NAME).apply { mkdirs() })
+    }
+
     /** Marker that suppresses button-help dialogs: `Documents/PawnMC/._DISABLE_BUTTON_INFO`. */
     fun disnotifyMarker(context: Context): File? =
         documentsRoot(context)?.let { File(it, "._DISABLE_BUTTON_INFO") }
@@ -116,13 +132,6 @@ internal object AppStorage {
     /** `files/.pawnmc`, the hidden app-private root. */
     fun privateRoot(context: Context): File =
         File(context.filesDir, ".pawnmc").ensureDir()
-
-    /** The app directory the user can browse: `Documents/PawnMC`. */
-    fun dataRoot(context: Context): File {
-        documentsRoot(context)?.let { return it }
-        val external = runCatching { context.getExternalFilesDir(null) }.getOrNull()
-        return if (external != null) File(external, PUBLIC_DIR_NAME).ensureDir() else privateRoot(context)
-    }
 
     /** True when [dataRoot] points at the public Documents tree. */
     fun isDataRootPublic(context: Context): Boolean = documentsRoot(context) != null
