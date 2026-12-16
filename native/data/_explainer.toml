@@ -672,25 +672,25 @@ en = "Error 093: \"__addressof\" operator is invalid in preprocessor expressions
 id = "Error 093: \"__addressof\" operator is invalid in preprocessor expressions. Pakai '#pragma option -d0' atau hapus '__addressof'."
 
 [explain."100"]
-en = "Fatal error 100: cannot read from file: \"%s\". The path or the #include spelling is wrong, or the file is not readable."
-id = "Fatal error 100: cannot read from file: \"%s\". Path atau ejaan #include salah, atau berkasnya gak bisa dibaca."
-tl = "Fatal error 100: cannot read from file: \"%s\". Mali ang path o spelling ng #include, o hindi mabasa ang file."
-es = "Fatal error 100: cannot read from file: \"%s\". La ruta o el #include están mal escritos, o el archivo no se puede leer."
-ru = "Fatal error 100: cannot read from file: \"%s\". Put ili #include napisany neverno, ili fajl nevozmozhno prochitat."
+en = "Fatal error 100: cannot read from file: \"%s\". The path or the #include \"%s\" spelling is wrong, or the file is not readable."
+id = "Fatal error 100: cannot read from file: \"%s\". Path atau ejaan #include \"%s\" salah, atau berkasnya gak bisa dibaca."
+tl = "Fatal error 100: cannot read from file: \"%s\". Mali ang path o spelling ng #include \"%s\", o hindi mabasa ang file."
+es = "Fatal error 100: cannot read from file: \"%s\". La ruta o el #include \"%s\" está mal escrito, o el archivo no se puede leer."
+ru = "Fatal error 100: cannot read from file: \"%s\". Put ili #include \"%s\" napisany neverno, ili fajl nevozmozhno prochitat."
 
 [explain."101"]
-en = "Fatal error 101: cannot write to file: \"%s\". The folder does not exist or the app cannot write into it."
-id = "Fatal error 101: cannot write to file: \"%s\". Folder tujuannya gak ada atau gak bisa ditulis aplikasi."
-tl = "Fatal error 101: cannot write to file: \"%s\". Wala ang destination folder o hindi makasulat doon ang app."
-es = "Fatal error 101: cannot write to file: \"%s\". La carpeta no existe o la app no puede escribir en ella."
-ru = "Fatal error 101: cannot write to file: \"%s\". Papki net ili u prilozheniya net prav zapisi v neyo."
+en = "Fatal error 101: cannot write to file: \"%s\". The folder of \"%s\" does not exist or the app cannot write into \"%s\"."
+id = "Fatal error 101: cannot write to file: \"%s\". Folder \"%s\" gak ada atau aplikasi gak bisa menulis ke \"%s\"."
+tl = "Fatal error 101: cannot write to file: \"%s\". Wala ang folder ng \"%s\" o hindi makasulat ang app sa \"%s\"."
+es = "Fatal error 101: cannot write to file: \"%s\". La carpeta de \"%s\" no existe o la app no puede escribir en \"%s\"."
+ru = "Fatal error 101: cannot write to file: \"%s\". Papki \"%s\" net ili u prilozheniya net prav zapisi v \"%s\"."
 
 [explain."102"]
 es = "Fatal error 102: table overflow: \"%s\". Demasiados símbolos o cadenas para el límite del compiler."
 ru = "Fatal error 102: table overflow: \"%s\". Slishkom mnogo simvolov ili strok dlya predela kompilyatora."
 tl = "Fatal error 102: table overflow: \"%s\". Sobrang dami ng symbol o string para sa limit ng compiler."
-en = "Fatal error 102: table overflow: \"%s\". Too many symbols or strings for the compiler's table."
-id = "Fatal error 102: table overflow: \"%s\". Terlalu banyak simbol atau string untuk tabel compiler."
+en = "Fatal error 102: table overflow: \"%s\". The \"%s\" table holds too many symbols or strings for the compiler."
+id = "Fatal error 102: table overflow: \"%s\". Tabel \"%s\" memuat terlalu banyak simbol atau string untuk compiler."
 
 [explain."103"]
 es = "Fatal error 103: insufficient memory. El dispositivo se quedó sin memoria al compilar un script enorme."
@@ -738,8 +738,8 @@ id = "Fatal error 108: codepage mapping file not found. Hapus '-p' atau pakai co
 es = "Fatal error 109: invalid path: \"%s\". Una ruta de include del 'pawn.cfg' o de '#' no es válida."
 ru = "Fatal error 109: invalid path: \"%s\". Put v 'pawn.cfg' ili v '#' nedopustim."
 tl = "Fatal error 109: invalid path: \"%s\". Hindi valid ang path sa 'pawn.cfg' o sa '#'."
-en = "Fatal error 109: invalid path: \"%s\". A path in 'pawn.cfg' or on a '#' line is not valid."
-id = "Fatal error 109: invalid path: \"%s\". Path di 'pawn.cfg' atau baris '#' gak valid."
+en = "Fatal error 109: invalid path: \"%s\". The path \"%s\" in 'pawn.cfg' or on a '#' line is not valid."
+id = "Fatal error 109: invalid path: \"%s\". Path \"%s\" di 'pawn.cfg' atau baris '#' gak valid."
 
 [explain."110"]
 es = "Fatal error 110: assertion failed: %s. Error interno del compiler; simplificá la línea e intentá de nuevo."
