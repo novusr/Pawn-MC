@@ -225,10 +225,10 @@ id = "Error 029: invalid expression, assumed zero. Biasanya operator tanpa opera
 
 [explain."030"]
 es = "Error 030: compound statement not closed at the end of file (started at line %d). Falta el '}' de esa línea."
-ru = "Error 030: compound statement not closed at the end of file (started at line %d). Net '}' dlya skobki iz etoj stroki."
-tl = "Error 030: compound statement not closed at the end of file (started at line %d). Kulang ang '}' ng linyang iyon."
-en = "Error 030: compound statement not closed at the end of file (started at line %d). The '}' for that line is missing."
-id = "Error 030: compound statement not closed at the end of file (started at line %d). '}' untuk baris itu belum ada."
+ru = "Error 030: compound statement not closed at the end of file (started at line %d). Propushchennaya '}' otvetnaet '{' so stroki %d."
+tl = "Error 030: compound statement not closed at the end of file (started at line %d). Ang kulang na '}' ay para sa '{' sa linya %d."
+en = "Error 030: compound statement not closed at the end of file (started at line %d). The missing '}' belongs to the '{' on line %d."
+id = "Error 030: compound statement not closed at the end of file (started at line %d). '}' yang hilang milik '{' di baris %d."
 
 [explain."031"]
 es = "Error 031: unknown directive. '#pragma' o '#define' está mal escrito, o es una directiva que Pawn no tiene."
@@ -253,17 +253,17 @@ id = "Error 033: array must be indexed (variable \"%s\"). '[i]' belum ada: 'a' d
 
 [explain."034"]
 es = "Error 034: argument does not have a default value (argument %d). El opcional se omitió, pero el parámetro no declara '= valor'."
-ru = "Error 034: argument does not have a default value (argument %d). Neobyazatelnyj argument propushchen, no u parametra net '= znachenie'."
-tl = "Error 034: argument does not have a default value (argument %d). Nilaktawan ang optional argument pero walang '= value' ang parameter."
-en = "Error 034: argument does not have a default value (argument %d). The optional argument was skipped, but the parameter declares no '= value'."
-id = "Error 034: argument does not have a default value (argument %d). Argumen opsional dilewati, padahal parameter gak punya '= nilai'."
+ru = "Error 034: argument does not have a default value (argument %d). Argument %d neobyazatelen v vyzove, no u parametra net '= znachenie'."
+tl = "Error 034: argument does not have a default value (argument %d). Optional ang argument %d sa tawag pero walang '= value' ang parameter."
+en = "Error 034: argument does not have a default value (argument %d). Argument %d is optional in the call but its parameter declares no '= value'."
+id = "Error 034: argument does not have a default value (argument %d). Argumen %d opsional di pemanggilan, tetapi parameternya gak punya '= nilai'."
 
 [explain."035"]
 es = "Error 035: argument type mismatch (argument %d). Se pasó un array donde va un valor, o al revés."
-ru = "Error 035: argument type mismatch (argument %d). Peredan massiv vmesto znacheniya ili naoborot."
-tl = "Error 035: argument type mismatch (argument %d). Array ang ipinasa kung saan value ang kailangan, o baliktad."
-en = "Error 035: argument type mismatch (argument %d). An array was passed where a value belongs, or the other way round."
-id = "Error 035: argument type mismatch (argument %d). Array dikirim padahal butuh nilai, atau sebaliknya."
+ru = "Error 035: argument type mismatch (argument %d). Argument %d poluchil massiv vmesto znacheniya ili naoborot."
+tl = "Error 035: argument type mismatch (argument %d). Nakatanggap ng array ang argument %d kung saan value ang kailangan, o baliktad."
+en = "Error 035: argument type mismatch (argument %d). Argument %d got an array where a value belongs, or the other way round."
+id = "Error 035: argument type mismatch (argument %d). Argumen %d menerima array padahal butuh nilai, atau sebaliknya."
 
 [explain."036"]
 es = "Error 036: empty statement. Un ';' de más dejó una instrucción vacía en mitad de una expresión."
@@ -294,11 +294,11 @@ en = "Error 039: constant symbol has no size. 'sizeof' was given a constant such
 id = "Error 039: constant symbol has no size. 'sizeof' dipakai pada konstanta seperti 'MAX_PLAYERS'."
 
 [explain."040"]
-en = "Error 040: duplicate \"case\" label (value %d). The same value is listed twice in one switch; merge the cases."
-id = "Error 040: duplicate \"case\" label (value %d). Nilai yang sama tercantum dua kali di satu switch; gabungkan case-nya."
-tl = "Error 040: duplicate \"case\" label (value %d). Doble ang parehong value sa isang switch; pagsamahin ang case."
-es = "Error 040: duplicate \"case\" label (value %d). El mismo valor aparece dos veces en un switch; unificá los case."
-ru = "Error 040: duplicate \"case\" label (value %d). Odno znachenie perechisleno dvazhdy v odnom switch; obedinite case."
+en = "Error 040: duplicate \"case\" label (value %d). The value %d is listed twice in one switch; merge the cases."
+id = "Error 040: duplicate \"case\" label (value %d). Nilai %d tercantum dua kali di satu switch; gabungkan case-nya."
+tl = "Error 040: duplicate \"case\" label (value %d). Doble ang value %d sa isang switch; pagsamahin ang case."
+es = "Error 040: duplicate \"case\" label (value %d). El valor %d aparece dos veces en un switch; unificá los case."
+ru = "Error 040: duplicate \"case\" label (value %d). Znachenie %d perechisleno dvazhdy v odnom switch; obedinite case."
 
 [explain."041"]
 es = "Error 041: invalid ellipsis, array size is not known. Un '...' recibe 'new a[]' sin tamaño fijo."
@@ -470,10 +470,10 @@ id = "Error 064: cannot change predefined operators. 'operator+' untuk int atau 
 
 [explain."065"]
 es = "Error 065: function argument may only have a single tag (argument %d). Quedó 'Float:int:x' en vez de 'Float:x'."
-ru = "Error 065: function argument may only have a single tag (argument %d). Ostalis 'Float:int:x' vmesto 'Float:x'."
-tl = "Error 065: function argument may only have a single tag (argument %d). Naiwan ang 'Float:int:x' kaysa sa 'Float:x'."
-en = "Error 065: function argument may only have a single tag (argument %d). 'Float:int:x' was written instead of 'Float:x'."
-id = "Error 065: function argument may only have a single tag (argument %d). Tertulis 'Float:int:x' padahal seharusnya 'Float:x'."
+ru = "Error 065: function argument may only have a single tag (argument %d). V argumente %d ostalsya 'Float:int:x' vmesto 'Float:x'."
+tl = "Error 065: function argument may only have a single tag (argument %d). Naisulat na 'Float:int:x' ang argument %d kaysa sa 'Float:x'."
+en = "Error 065: function argument may only have a single tag (argument %d). Argument %d was written 'Float:int:x' instead of 'Float:x'."
+id = "Error 065: function argument may only have a single tag (argument %d). Argumen %d tertulis 'Float:int:x' padahal seharusnya 'Float:x'."
 
 [explain."066"]
 es = "Error 066: function argument may not be a reference argument or an array (argument \"%s\"). Quitá el '&' o el '[]' del parámetro."
@@ -700,11 +700,11 @@ en = "Fatal error 103: insufficient memory. The device ran out of memory on a ve
 id = "Fatal error 103: insufficient memory. Memori perangkat habis saat mengompilasi skrip sangat besar."
 
 [explain."104"]
-es = "Fatal error 104: invalid assembler instruction \"%s\". Un 'asm' usa una instrucción que el compiler no conoce."
-ru = "Fatal error 104: invalid assembler instruction \"%s\". Blok 'asm' ispolzuet neizvestnuyu kompilyatoru instruktsiyu."
-tl = "Fatal error 104: invalid assembler instruction \"%s\". Gumamit ng instruction na hindi kilala ng compiler ang 'asm'."
-en = "Fatal error 104: invalid assembler instruction \"%s\". An 'asm' block uses an instruction the compiler does not know."
-id = "Fatal error 104: invalid assembler instruction \"%s\". Blok 'asm' memakai instruksi yang gak dikenal compiler."
+es = "Fatal error 104: invalid assembler instruction \"%s\". Un 'asm' usa \"%s\", una instrucción que el compiler no conoce."
+ru = "Fatal error 104: invalid assembler instruction \"%s\". Blok 'asm' ispolzuet \"%s\" - neizvestnuyu kompilyatoru instruktsiyu."
+tl = "Fatal error 104: invalid assembler instruction \"%s\". Gumamit ang 'asm' block ng \"%s\", instruction na hindi kilala ng compiler."
+en = "Fatal error 104: invalid assembler instruction \"%s\". The 'asm' block uses \"%s\", an instruction the compiler does not know."
+id = "Fatal error 104: invalid assembler instruction \"%s\". Blok 'asm' memakai \"%s\", instruksi yang gak dikenal compiler."
 
 [explain."105"]
 es = "Fatal error 105: numeric overflow, exceeding capacity. Una constante o 'asm' excede el rango de un cell."
@@ -714,11 +714,11 @@ en = "Fatal error 105: numeric overflow, exceeding capacity. A constant or an 'a
 id = "Fatal error 105: numeric overflow, exceeding capacity. Konstanta atau nilai 'asm' melewati rentang cell."
 
 [explain."106"]
-es = "Fatal error 106: compiled script exceeds the maximum memory size (%ld bytes). Dividí el script o bajá el uso de globals y strings."
-ru = "Fatal error 106: compiled script exceeds the maximum memory size (%ld bytes). Razbejte skript ili umenshite globals i stroki."
-tl = "Fatal error 106: compiled script exceeds the maximum memory size (%ld bytes). Hatiin ang script o bawasan ang globals at string."
-en = "Fatal error 106: compiled script exceeds the maximum memory size (%ld bytes). Split the script or cut down globals and strings."
-id = "Fatal error 106: compiled script exceeds the maximum memory size (%ld bytes). Pecah skrip atau kurangi global dan string."
+es = "Fatal error 106: compiled script exceeds the maximum memory size (%ld bytes). El script necesita %ld bytes; dividilo o bajá el uso de globals y strings."
+ru = "Fatal error 106: compiled script exceeds the maximum memory size (%ld bytes). Skriptu nuzhno %ld bajt; razbejte skript ili umenshite globals i stroki."
+tl = "Fatal error 106: compiled script exceeds the maximum memory size (%ld bytes). Nangangailangan ng %ld bytes ang script; hatiin ito o bawasan ang globals at string."
+en = "Fatal error 106: compiled script exceeds the maximum memory size (%ld bytes). The script needs %ld bytes; split it or cut down globals and strings."
+id = "Fatal error 106: compiled script exceeds the maximum memory size (%ld bytes). Skrip butuh %ld byte; pecah skrip atau kurangi global dan string."
 
 [explain."107"]
 es = "Fatal error 107: too many error messages on one line. Una sola línea disparó un error en cascada; arreglá el primero."
@@ -770,11 +770,11 @@ es = "user warning: %s. Lo genera una linea '#warning' del script; el texto desp
 ru = "user warning: %s. Eto porozhdaet stroka '#warning' v skripte; tekst posle dvoetochiya - napisannoe vami soobshchenie."
 
 [explain."200"]
-en = "Warning 200: symbol \"%s\" is truncated to %d characters. The name is too long; Pawn keeps only %d characters of it."
-id = "Warning 200: symbol \"%s\" is truncated to %d characters. Nama terlalu panjang; Pawn hanya menyimpan %d karakternya."
-tl = "Warning 200: symbol \"%s\" is truncated to %d characters. Sobrang haba ng pangalan; %d characters lang ang itinatabi ng Pawn."
-es = "Warning 200: symbol \"%s\" is truncated to %d characters. El nombre es demasiado largo; Pawn solo conserva %d caracteres."
-ru = "Warning 200: symbol \"%s\" is truncated to %d characters. Imya slishkom dlinnoe; Pawn sokhranyaet tolko %d simvolov."
+en = "Warning 200: symbol \"%s\" is truncated to %d characters. The name is too long; Pawn keeps only %d characters of \"%s\"."
+id = "Warning 200: symbol \"%s\" is truncated to %d characters. Nama terlalu panjang; Pawn hanya menyimpan %d karakter dari \"%s\"."
+tl = "Warning 200: symbol \"%s\" is truncated to %d characters. Sobrang haba ng pangalan; %d characters lang ng \"%s\" ang itinatabi ng Pawn."
+es = "Warning 200: symbol \"%s\" is truncated to %d characters. El nombre es demasiado largo; Pawn solo conserva %d caracteres de \"%s\"."
+ru = "Warning 200: symbol \"%s\" is truncated to %d characters. Imya slishkom dlinnoe; Pawn sokhranyaet tolko %d simvolov iz \"%s\"."
 
 [explain."201"]
 es = "Warning 201: redefinition of constant/macro (symbol \"%s\"). El mismo '#define' aparece dos veces con valores distintos."
@@ -980,11 +980,11 @@ en = "Warning 229: index tag mismatch (symbol \"%s\"): expected tag %s but found
 id = "Warning 229: index tag mismatch (symbol \"%s\"): expected tag %s but found %s. Array 'bool' diindeks dengan nilai tanpa tag."
 
 [explain."230"]
-es = "Warning 230: no implementation for state \"%s\" in function \"%s\", no fall-back. Ese estado no tiene función y no hay 'default'."
-ru = "Warning 230: no implementation for state \"%s\" in function \"%s\", no fall-back. U sostoyaniya net funktsii i net 'default'."
-tl = "Warning 230: no implementation for state \"%s\" in function \"%s\", no fall-back. Walang function ang state at walang 'default'."
-en = "Warning 230: no implementation for state \"%s\" in function \"%s\", no fall-back. That state has no function and no 'default'."
-id = "Warning 230: no implementation for state \"%s\" in function \"%s\", no fall-back. State itu gak punya fungsi dan gak punya 'default'."
+es = "Warning 230: no implementation for state \"%s\" in function \"%s\", no fall-back. La función \"%s\" no tiene rama para el estado \"%s\" ni 'default'."
+ru = "Warning 230: no implementation for state \"%s\" in function \"%s\", no fall-back. U funktsii \"%s\" net vetvi dlya sostoyaniya \"%s\" i net 'default'."
+tl = "Warning 230: no implementation for state \"%s\" in function \"%s\", no fall-back. Walang branch para sa state \"%s\" ang function \"%s\" at walang 'default'."
+en = "Warning 230: no implementation for state \"%s\" in function \"%s\", no fall-back. Function \"%s\" has no branch for state \"%s\" and no 'default'."
+id = "Warning 230: no implementation for state \"%s\" in function \"%s\", no fall-back. Fungsi \"%s\" gak punya cabang untuk state \"%s\" dan gak punya 'default'."
 
 [explain."231"]
 es = "Warning 231: state specification on forward declaration is ignored. Poné los estados en la definición, no en el 'forward'."
