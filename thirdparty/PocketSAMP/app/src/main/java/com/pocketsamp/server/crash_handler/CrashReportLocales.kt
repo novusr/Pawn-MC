@@ -63,7 +63,7 @@ object CrashReportLocales {
         for (line in raw.lineSequence()) {
             val clean = stripComment(line).trim()
             if (clean.isEmpty()) continue
-            if (clean.startsWith("[") && clean.endsWith("]") && !clean.startsWith("[[") {
+            if (clean.startsWith("[") && clean.endsWith("]")) {
                 currentTable = clean.substring(1, clean.length - 1).trim()
                 continue
             }
