@@ -46,7 +46,8 @@ internal object AppStorage {
      * session) degrades to the private root instead of surfacing EACCES.
      */
     fun dataRoot(context: Context): File {
-        return documentsRoot(context)?.let { return it }
+        val fromDocuments = documentsRoot(context)
+        if (fromDocuments != null) return fromDocuments
         val external = runCatching { context.getExternalFilesDir(null) }.getOrNull()
         val base = if (external != null) File(external, PUBLIC_DIR_NAME) else context.filesDir
         return runCatching { File(base, PUBLIC_DIR_NAME).ensureDir() }

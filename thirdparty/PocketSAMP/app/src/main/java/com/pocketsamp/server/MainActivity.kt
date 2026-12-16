@@ -117,7 +117,7 @@ class MainActivity : ComponentActivity() {
 
     /** Guards against accidental rapid back-and-forth navigation from the main interface. */
     private var lastBackPressTime = 0L
-    private const val BACK_DEBOUNCE_MS = 2000L
+    private val BACK_DEBOUNCE_MS = 2000L
 
     /**
      * Handles a back press from the main interface: shows a toast and cancels the

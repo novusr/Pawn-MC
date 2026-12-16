@@ -3,6 +3,7 @@ package com.pocketsamp.server.crash_handler
 import android.app.ActivityManager
 import android.app.Application
 import android.content.Context
+import com.pocketsamp.server.Locales
 import android.content.Intent
 import android.os.Build
 import android.os.Process
