@@ -87,7 +87,6 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -1598,7 +1597,6 @@ internal fun OutputPanel(
                 Text(
                     text = explainHighlightedText(outputText),
                     fontFamily = FontFamily.Monospace,
-                    fontStyle = if (isPlaceholder) FontStyle.Italic else FontStyle.Normal,
                     style = MaterialTheme.typography.bodySmall,
                     // Default log body text. The washed-grey variant colour barely
                     // registered on the light paper container; the console ink the
