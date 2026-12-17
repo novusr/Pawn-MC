@@ -12,6 +12,7 @@ import io.github.rosemoe.sora.lang.completion.CompletionHelper
 import io.github.rosemoe.sora.lang.completion.CompletionItemKind
 import io.github.rosemoe.sora.lang.completion.CompletionPublisher
 import io.github.rosemoe.sora.lang.completion.SimpleCompletionItem
+import com.rvdjv.pawnmc.user_interface.editor.xedapi.CompletionBulletIcon
 import io.github.rosemoe.sora.lang.format.Formatter
 import io.github.rosemoe.sora.lang.smartEnter.NewlineHandler
 import io.github.rosemoe.sora.text.CharPosition
@@ -23,9 +24,28 @@ class CodeLanguage(
     private val appLanguage: ContentConfig.AppLanguage = ContentConfig.AppLanguage.EN
 ) : Language {
 
+    /**
+     * Bullet icon for one completion row.
+     *
+     * Roman-numeral rank: `I` functions, `II` callbacks, `III` everything else
+     * (three strokes is the cap). The colour is fixed, not per kind: orange left
+     * half, red right half.
+     */
+    private fun completionBulletIcon(kind: CompletionItemKind): android.graphics.drawable.Drawable {
+        val strokes = when (kind) {
+            CompletionItemKind.Function -> "I"
+            CompletionItemKind.Interface -> "II"
+            else -> "III"
+        }
+        return CompletionBulletIcon(strokes, BULLET_ORANGE, BULLET_RED)
+    }
+
     private companion object {
         const val COMPLETION_IDLE_DELAY_MS = 2_500L
         const val COMPLETION_CANCEL_CHECK_MS = 50L
+        // Fixed two-tone of the autocomplete bullet: orange left half, red right half.
+        const val BULLET_ORANGE = 0xFFFF9800.toInt()
+        const val BULLET_RED = 0xFFE53935.toInt()
     }
 
     @Volatile
@@ -144,8 +164,28 @@ class CodeLanguage(
                 item.name
             )
             completion.kind(itemKind)
+            // Custom bullet: sora's auto drawer names each kind with its first letter
+            // (an `F` for every function) and tints per kind. Our icon uses the
+            // Roman-numeral rank (I / II / III) and the fixed orange-red two-tone.
+            completion.icon = completionBulletIcon(itemKind)
             publisher.addItem(completion)
         }
+    }
+
+    /**
+     * Bullet icon for one completion row.
+     *
+     * Roman-numeral rank: `I` functions, `II` callbacks, `III` everything else
+     * (three strokes is the cap). The colour is fixed, not per kind: orange left
+     * half, red right half.
+     */
+    private fun completionBulletIcon(kind: CompletionItemKind): android.graphics.drawable.Drawable {
+        val strokes = when (kind) {
+            CompletionItemKind.Function -> "I"
+            CompletionItemKind.Interface -> "II"
+            else -> "III"
+        }
+        return CompletionBulletIcon(strokes, BULLET_ORANGE, BULLET_RED)
     }
 
     override fun getIndentAdvance(content: ContentReference, line: Int, column: Int): Int {
