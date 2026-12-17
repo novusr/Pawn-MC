@@ -117,6 +117,7 @@ import com.rvdjv.pawnmc.user_interface.theme.PawnMCTheme
 import com.rvdjv.pawnmc.user_interface.theme.DarkSectionContainer
 import com.rvdjv.pawnmc.user_interface.common.OverlayScrollbar
 import com.rvdjv.pawnmc.user_interface.common.LazyListScrollbar
+import com.rvdjv.pawnmc.user_interface.common.floatingDrag
 import com.rvdjv.pawnmc.user_interface.common.lineCountOf
 import com.rvdjv.pawnmc.user_interface.theme.status_error
 import com.rvdjv.pawnmc.user_interface.theme.status_error_container
@@ -666,10 +667,14 @@ fun MainScreen(
                     onClick = buttonInfoAction("main.archive_amx", "Archive compiled .amx") {
                         if (canArchiveAmx) archiveCompiledAmx()
                     },
-                    modifier = Modifier.semantics {
-                        contentDescription = "Archive compiled .amx"
-                        if (!canArchiveAmx) disabled()
-                    },
+                    // Press-and-hold dragging: the three main-screen FABs follow the
+                    // same movable gesture the editor's floating buttons use.
+                    modifier = Modifier
+                        .semantics {
+                            contentDescription = "Archive compiled .amx"
+                            if (!canArchiveAmx) disabled()
+                        }
+                        .floatingDrag(),
                     containerColor = if (canArchiveAmx) {
                         MaterialTheme.colorScheme.tertiaryContainer
                     } else {
@@ -699,6 +704,8 @@ fun MainScreen(
                             Toast.makeText(context, "Compilation cancelled", Toast.LENGTH_SHORT).show()
                         }
                     },
+                    // Movable by press-and-hold, like the editor's floating buttons.
+                    modifier = Modifier.floatingDrag(),
                     containerColor = if (isCompiling) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.surfaceContainerHighest,
                     contentColor = if (isCompiling) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onSurfaceVariant
                 ) {
@@ -738,6 +745,8 @@ fun MainScreen(
                             }
                         }
                     },
+                    // Movable by press-and-hold, like the editor's floating buttons.
+                    modifier = Modifier.floatingDrag(),
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 ) {
