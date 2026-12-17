@@ -110,6 +110,7 @@ import com.rvdjv.pawnmc.user_interface.editor.workspace.IncludePathInfoDialog
 import com.rvdjv.pawnmc.user_interface.editor.workspace.buildFolderPickerIntentAt
 import com.rvdjv.pawnmc.user_interface.editor.workspace.resolveTreeToFile
 import com.rvdjv.pawnmc.user_interface.common.ScrollStateVerticalScrollbar
+import com.rvdjv.pawnmc.user_interface.common.floatingDrag
 import com.rvdjv.pawnmc.user_interface.common.lineCountOf
 import com.rvdjv.pawnmc.user_interface.common.Button.buttonInfoAction
 import java.io.File
@@ -531,6 +532,9 @@ fun SettingsScreen(
                         }
                     }
                 },
+                // Movable by press-and-hold: the same gesture the main screen's fast
+                // scroll FAB carries, copied from the editor's floating buttons.
+                modifier = Modifier.floatingDrag(),
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer
             ) {
