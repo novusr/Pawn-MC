@@ -240,9 +240,39 @@ class OpenDocument(val file: File, displayName: String? = null) {
     }
 
     suspend fun loadFromDisk() {
-        content = withContext(Dispatchers.IO) { file.readText() }
+        content = withContext(Dispatchers.IO) { readTextWithRetry(file) }
         markSaved()
         isLoaded = true
+    }
+
+    /**
+     * Reads [file], retrying the read a few times before giving up.
+     *
+     * Shared-storage reads (FUSE) occasionally fail with `EACCES (Permission denied)`
+     * right after the file was created or rewritten by another process, even though
+     * the all-files grant is valid - the reported case was the freshly written
+     * `error.pwn` demo template, while the sibling templates opened normally, and a
+     * manual retry always succeeded. A short spaced retry absorbs that transient
+     * state instead of dropping the tab.
+     */
+    private fun readTextWithRetry(file: File, attempts: Int = 3): String {
+        var lastError: Exception? = null
+        repeat(attempts) { attempt ->
+            try {
+                return file.readText()
+            } catch (e: Exception) {
+                lastError = e
+                if (attempt < attempts - 1) {
+                    try {
+                        Thread.sleep(250L * (attempt + 1))
+                    } catch (interrupted: InterruptedException) {
+                        Thread.currentThread().interrupt()
+                        throw e
+                    }
+                }
+            }
+        }
+        throw lastError ?: IllegalStateException("Read failed without an exception")
     }
 }
 
