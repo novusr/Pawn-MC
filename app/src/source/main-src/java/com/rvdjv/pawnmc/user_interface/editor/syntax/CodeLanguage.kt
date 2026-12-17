@@ -24,22 +24,6 @@ class CodeLanguage(
     private val appLanguage: ContentConfig.AppLanguage = ContentConfig.AppLanguage.EN
 ) : Language {
 
-    /**
-     * Bullet icon for one completion row.
-     *
-     * Roman-numeral rank: `I` functions, `II` callbacks, `III` everything else
-     * (three strokes is the cap). The colour is fixed, not per kind: orange left
-     * half, red right half.
-     */
-    private fun completionBulletIcon(kind: CompletionItemKind): android.graphics.drawable.Drawable {
-        val strokes = when (kind) {
-            CompletionItemKind.Function -> "I"
-            CompletionItemKind.Interface -> "II"
-            else -> "III"
-        }
-        return CompletionBulletIcon(strokes, BULLET_ORANGE, BULLET_RED)
-    }
-
     private companion object {
         const val COMPLETION_IDLE_DELAY_MS = 2_500L
         const val COMPLETION_CANCEL_CHECK_MS = 50L
