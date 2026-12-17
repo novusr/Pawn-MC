@@ -298,7 +298,14 @@ internal class GutterScrollbarView(
         val usable = (trackBottom - trackTop).coerceAtLeast(1f)
 
         // Thumb: as long as the visible share of the document, never shorter than a grip.
-        val thumbHeight = (usable * (visible / total)).coerceIn(dp(16f), usable)
+        // The grip minimum is applied only while the track is actually tall enough to
+        // hold it: right after the screen-mode toggle the view still reports the old
+        // (landscape) height for a frame or two, and coercing into `dp(16f)..usable`
+        // with usable < the grip threw "Cannot coerce value to an empty range:
+        // maximum 31.8 is less than minimum 42.4".
+        val thumbHeight = (usable * (visible / total))
+            .coerceAtMost(usable)
+            .coerceAtLeast(minOf(dp(16f), usable))
         val maxScroll = metrics.scrollableLines
         val progress = if (maxScroll <= 0f) {
             0f
