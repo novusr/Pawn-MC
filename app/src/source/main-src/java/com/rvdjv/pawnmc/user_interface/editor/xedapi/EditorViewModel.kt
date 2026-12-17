@@ -236,7 +236,7 @@ class EditorViewModel(
                             ensureParentDirectory(file)
                             file.writeText(text)
                         }
-                    } ?: file.readText()
+                    } ?: readTextWithRetry(file)
                 }
                 if (generation != loadGeneration || n_path != filePath) return@launch
                 val editedDuringLoad = latestEditorContent != contentAtLoadStart
@@ -260,6 +260,34 @@ class EditorViewModel(
         latestEditorContent = newContent
         val original = lastSavedContent ?: ""
         hasUnsavedChanges = !isTemporaryFile && newContent != original
+    }
+
+    /**
+     * Reads [file], retrying a few times before failing.
+     *
+     * Same rationale as the workspace reader: a read from shared storage can fail
+     * with `EACCES (Permission denied)` for one attempt while the grant is valid,
+     * and a retry immediately after succeeds (the reported case was the freshly
+     * written `error.pwn` demo template).
+     */
+    private fun readTextWithRetry(file: File, attempts: Int = 3): String {
+        var lastError: Exception? = null
+        repeat(attempts) { attempt ->
+            try {
+                return file.readText()
+            } catch (e: Exception) {
+                lastError = e
+                if (attempt < attempts - 1) {
+                    try {
+                        Thread.sleep(250L * (attempt + 1))
+                    } catch (interrupted: InterruptedException) {
+                        Thread.currentThread().interrupt()
+                        throw e
+                    }
+                }
+            }
+        }
+        throw lastError ?: IllegalStateException("Read failed without an exception")
     }
 
     fun saveFile(contentToSave: String, onSaved: (Boolean) -> Unit = {}) {
