@@ -5,6 +5,7 @@ import android.graphics.ColorFilter
 import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.Rect
+import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import kotlin.math.min
 
@@ -42,6 +43,9 @@ internal class CompletionBulletIcon(
         style = Paint.Style.FILL
     }
     private val bounds = Rect()
+    // Float-precision scratch rect for drawRoundRect, which takes a RectF (the
+    // int-based `bounds` is only the Drawable's frame, reported by the host).
+    private val strokeRect = RectF()
 
     override fun draw(canvas: Canvas) {
         val rect = bounds.takeIf { !it.isEmpty } ?: copyBounds().also { bounds.set(it) }
@@ -83,28 +87,28 @@ internal class CompletionBulletIcon(
         repeat(strokeCount) {
             val strokeCentre = strokeLeft + strokeCrossWidth / 2f
             // The spine: one vertical bar, sans-serif core.
-            rect.set(
+            strokeRect.set(
                 strokeCentre - strokeBarWidth / 2f,
                 numeralTop,
                 strokeCentre + strokeBarWidth / 2f,
                 numeralBottom
             )
-            canvas.drawRoundRect(rect, strokeBarWidth / 2f, strokeBarWidth / 2f, barPaint)
+            canvas.drawRoundRect(strokeRect, strokeBarWidth / 2f, strokeBarWidth / 2f, barPaint)
             // The two horizontal crossbars: the serifs that make it read as "I".
-            rect.set(
+            strokeRect.set(
                 strokeCentre - strokeCrossWidth / 2f,
                 numeralTop,
                 strokeCentre + strokeCrossWidth / 2f,
                 numeralTop + crossThickness
             )
-            canvas.drawRoundRect(rect, crossThickness / 2f, crossThickness / 2f, barPaint)
-            rect.set(
+            canvas.drawRoundRect(strokeRect, crossThickness / 2f, crossThickness / 2f, barPaint)
+            strokeRect.set(
                 strokeCentre - strokeCrossWidth / 2f,
                 numeralBottom - crossThickness,
                 strokeCentre + strokeCrossWidth / 2f,
                 numeralBottom
             )
-            canvas.drawRoundRect(rect, crossThickness / 2f, crossThickness / 2f, barPaint)
+            canvas.drawRoundRect(strokeRect, crossThickness / 2f, crossThickness / 2f, barPaint)
             strokeLeft += strokeCrossWidth + gap
         }
     }
