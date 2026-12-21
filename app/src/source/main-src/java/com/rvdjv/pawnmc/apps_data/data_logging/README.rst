@@ -1,9 +1,8 @@
 data_logging
 ============
 
-Penyimpanan riwayat dan ekspor log. Semua penulisan berjalan di
-``Dispatchers.IO`` dan dibatasi jumlah entrinya agar folderlog tidak tumbuh
-tanpa batas.
+History storage and log export. Every write runs on ``Dispatchers.IO`` and the
+entry count is capped so the log folders cannot grow without bound.
 
 English
 -------
@@ -11,17 +10,22 @@ English
 History storage and log export. Every write runs on ``Dispatchers.IO`` and the
 entry count is capped so the log folders cannot grow without bound.
 
-Berkas
-------
+Files
+-----
 
 ``compiler/Store.kt``
-    ``_compiler_store`` - riwayat kompilasi: waktu, path sumber, exit code,
-    durasi, versi kompiler, dan keluaran mentah.
+    ``_compiler_store`` - compile history: timestamp, source path, exit code,
+    duration, compiler version, and raw output.
 
 ``pocket/Store.kt``
-    Riwayat keluaran server PocketSAMP.
+    PocketSAMP server output history.
+
+``app/Store.kt``
+    ``_app_crash_store`` - app crash reports (uncaught exceptions), stored in
+    ``app_crash_logging.db`` inside ``Documents/PawnMC/logs`` and loaded back
+    by PocketSAMP's Crash Info page.
 
 ``LogExport.kt``
-    ``_log_export`` - kepala log (tanggal, versi app, perangkat, info
-    kompilasi) plus penulisan file ``.log`` dan penyalinan ke clipboard dengan
-    pemotongan aman untuk log panjang.
+    ``_log_export`` - log header (date, app version, device, compile info)
+    plus ``.log`` file writing and clipboard copy with safe truncation for
+    long logs.
