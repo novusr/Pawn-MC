@@ -742,7 +742,9 @@ class ContentConfig private constructor(context: Context) {
 
             // Behind the scenes the compiled options are written to the native layer
             // with `-C+` (compact bytecode encoding) and `-v0` (quiet verbosity) and
-            // warning 217 (loose indentation) silenced. A user-supplied custom flag
+            // warning 217 (loose indentation) silenced. The `PAWN_MOBILE_COMPILER=1`
+            // define (no leading dash) is also injected so includes can detect the
+            // mobile compiler. A user-supplied custom flag
             // that explicitly names the same option wins: the behind-the-scenes
             // default is dropped and the user's spelling is kept verbatim.
             val custom = customFlags.trim()
@@ -754,6 +756,7 @@ class ContentConfig private constructor(context: Context) {
             if (customOptions.none { isCompactEncodingFlag(it) }) { options.add("-C+") }
             if (customOptions.none { isVerbosityFlag(it) }) { options.add("-v0") }
             if (customOptions.none { isWarning217Flag(it) }) { options.add("-w217") }
+            if (customOptions.none { isMobileCompilerDefine(it) }) { options.add("PAWN_MOBILE_COMPILER=1") }
             if (customOptions.none { isWarning200Flag(it) }) { options.add("-w200") }
             if (customOptions.isNotEmpty()) {
                 options.addAll(
@@ -766,6 +769,10 @@ class ContentConfig private constructor(context: Context) {
             }
             return options
         }
+
+        /** Matches the `PAWN_MOBILE_COMPILER=1` define (no leading dash) in any spelling. */
+        internal fun isMobileCompilerDefine(option: String): Boolean =
+            option.equals("PAWN_MOBILE_COMPILER=1", ignoreCase = true)
 
         /** Matches `-C+` / `-C-` (compact encoding toggle) in any spelling. */
         internal fun isCompactEncodingFlag(option: String): Boolean =
