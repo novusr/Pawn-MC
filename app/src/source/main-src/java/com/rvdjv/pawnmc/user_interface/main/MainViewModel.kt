@@ -127,6 +127,8 @@ class MainViewModel(
         """.trimIndent()
         private const val LEGACY_BLANK_TEMPLATE_SHA256 =
             "1a98722d2f1a42ed4220556e0943a979e2f562cc41d1b8ea28f0fc1cbda512ff"
+        /** Settling beat after writing a starter template, before anything reads it back. */
+        private const val TEMPLATE_SETTLE_MS = 120L
         const val IGNORE_CASE_BUSY_NOTICE =
             "Ignore case is enabled. Backing up this folder and converting every file name and #include reference to lowercase..."
         const val IGNORE_CASE_DONE_NOTICE =
@@ -505,6 +507,10 @@ class MainViewModel(
             }
             writeDemoTemplateOnce(File(templateDirectory, ERROR_DEMO_FILE_NAME), ERROR_DEMO_FILE_CONTENT)
             writeDemoTemplateOnce(File(templateDirectory, WARNING_DEMO_FILE_NAME), WARNING_DEMO_FILE_CONTENT)
+            // The blank starter is staged then renamed; give the rename the same
+            // settling beat the demo templates get, so the selectFile read below
+            // never races a name that the directory entry has not published yet.
+            Thread.sleep(TEMPLATE_SETTLE_MS)
             val isLegacyDefault = blank.isFile && run {
                 val digest = java.security.MessageDigest.getInstance("SHA-256")
                     .digest(blank.readBytes())
@@ -554,11 +560,25 @@ class MainViewModel(
             .filter { File(it).isFile }
     }
 
-    /** Writes a demo template once; an existing file is never overwritten. */
+    /**
+     * Writes a demo template once; an existing file is never overwritten.
+     *
+     * Two safeguards against the "error.pwn can't be opened, retry succeeds"
+     * report: the stream is flushed and its FD is synced (`getFD().sync()`) so the
+     * bytes are on storage before the write call returns, and a short settling
+     * delay follows the sync - shared storage (FUSE) can report a fresh file
+     * readable while its metadata is still propagating, which is exactly the
+     * window where the editor's first read failed and the manual retry worked.
+     */
     private fun writeDemoTemplateOnce(target: File, content: String) {
         if (target.isFile) return
         runCatching {
-            FileOutputStream(target).bufferedWriter().use { it.write(content) }
+            FileOutputStream(target).use { stream ->
+                stream.bufferedWriter().use { it.write(content) }
+                stream.fd.sync()
+            }
+            // Give FUSE a beat to settle the new inode before anything reads it.
+            Thread.sleep(TEMPLATE_SETTLE_MS)
         }
     }
 
