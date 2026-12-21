@@ -20,6 +20,10 @@ import kotlin.math.min
  *  - the letter becomes a Roman-numeral rank: `I` for functions, `II` for
  *    callbacks, and `III` for everything else (the cap is three strokes), so the
  *    rows no longer carry an arbitrary letter;
+ *  - the numeral is drawn as strokes, not text: a sans-serif capital I is just a
+ *    plain bar, so each stroke is a vertical bar topped and tailed by two short
+ *    horizontal crossbars - the serif look the previous build drew by handing the
+ *    glyph to a font the device rendered as a bare standard `i`;
  *  - the colour is fixed: the circle is a vertical two-tone, orange on the left
  *    half and red on the right half, the same on every row in every theme.
  */
@@ -32,10 +36,10 @@ internal class CompletionBulletIcon(
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
     }
-    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    // Stroke paints, not text: the numeral is geometry (bars + crossbars), so no
+    // font can turn it back into a lowercase letter on some device.
+    private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        textAlign = Paint.Align.CENTER
-        isFakeBoldText = true
     }
     private val bounds = Rect()
 
@@ -61,28 +65,58 @@ internal class CompletionBulletIcon(
         canvas.drawCircle(cx, cy, radius, fillPaint)
         canvas.restore()
 
-        // Roman numerals, centred, white ink so it reads on both halves.
-        textPaint.color = WHITE
-        textPaint.textSize = size * 0.42f
-        val textWidth = textPaint.measureText(strokes)
-        val metrics = textPaint.fontMetrics
-        val textHeight = metrics.descent - metrics.ascent
-        canvas.drawText(
-            strokes,
-            cx,
-            cy - textHeight / 2f - metrics.ascent,
-            textPaint
-        )
+        // Roman numeral as strokes: each stroke is a sans-serif capital I - a
+        // vertical bar with two horizontal crossbars (top and bottom serifs),
+        // centred, white ink so it reads on both halves. Strokes are packed
+        // side by side across the middle so II and III stay one glyph-width wide.
+        barPaint.color = WHITE
+        val strokeCount = strokes.length.coerceIn(1, 3)
+        val strokeBarWidth = size * 0.09f
+        val strokeCrossWidth = size * 0.30f
+        val numeralHeight = size * 0.46f
+        val numeralTop = cy - numeralHeight / 2f
+        val numeralBottom = cy + numeralHeight / 2f
+        val crossThickness = size * 0.075f
+        val gap = size * 0.06f
+        val totalWidth = strokeCount * strokeCrossWidth + (strokeCount - 1) * gap
+        var strokeLeft = cx - totalWidth / 2f
+        repeat(strokeCount) {
+            val strokeCentre = strokeLeft + strokeCrossWidth / 2f
+            // The spine: one vertical bar, sans-serif core.
+            rect.set(
+                strokeCentre - strokeBarWidth / 2f,
+                numeralTop,
+                strokeCentre + strokeBarWidth / 2f,
+                numeralBottom
+            )
+            canvas.drawRoundRect(rect, strokeBarWidth / 2f, strokeBarWidth / 2f, barPaint)
+            // The two horizontal crossbars: the serifs that make it read as "I".
+            rect.set(
+                strokeCentre - strokeCrossWidth / 2f,
+                numeralTop,
+                strokeCentre + strokeCrossWidth / 2f,
+                numeralTop + crossThickness
+            )
+            canvas.drawRoundRect(rect, crossThickness / 2f, crossThickness / 2f, barPaint)
+            rect.set(
+                strokeCentre - strokeCrossWidth / 2f,
+                numeralBottom - crossThickness,
+                strokeCentre + strokeCrossWidth / 2f,
+                numeralBottom
+            )
+            canvas.drawRoundRect(rect, crossThickness / 2f, crossThickness / 2f, barPaint)
+            strokeLeft += strokeCrossWidth + gap
+        }
     }
 
     override fun setAlpha(alpha: Int) {
         fillPaint.alpha = alpha
-        textPaint.alpha = alpha
+        barPaint.alpha = alpha
     }
 
     override fun setColorFilter(colorFilter: ColorFilter?) {
         fillPaint.colorFilter = colorFilter
-        textPaint.colorFilter = colorFilter
+        barPaint.colorFilter = colorFilter
     }
 
     @Deprecated("Deprecated in Java")
