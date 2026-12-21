@@ -2230,19 +2230,12 @@ object Locales {
         Lang.ES to "La aplicación falló (en pausa)",
         Lang.RU to "Prilozhenie upalo (priostanovleno)",
         ),
-        "crash.desc.dialog" to mapOf(
-        Lang.ID to "Proses dipenjara, biar kamu bisa menyalin log error sebelum restart.",
-        Lang.EN to "The process has been locked up so you can copy the error log before restarting.",
-        Lang.TL to "Ikinulong muna ang proseso para makopya mo ang error log bago ito i-restart.",
-        Lang.ES to "El proceso quedó detenido, así podés copiar el registro de errores antes de reiniciarlo.",
-        Lang.RU to "Protsess vzyat pod strazhu, chtoby ty mog skopirovat zhurnal oshibok pered perezapuskom.",
-        ),
         "crash.desc" to mapOf(
-        Lang.ID to "Semua riwayat crash sistem tersimpan di sini.",
-        Lang.EN to "All system crash history is stored here.",
-        Lang.TL to "Dito nakaimbak ang lahat ng kasaysayan ng pag-crash ng system.",
-        Lang.ES to "Aquí se guarda todo el historial de fallos del sistema.",
-        Lang.RU to "Zdes khranitsya vsya istoriya sistemnykh sboev.",
+        Lang.ID to "Riwayat crash aplikasi tersimpan di sini — laporan crash PawnMC dan PocketSAMP dimuat dari file database app_crash_logging.db di folder logs.",
+        Lang.EN to "App crash history lives here — PawnMC and PocketSAMP reports load from the app_crash_logging.db database file in the logs folder.",
+        Lang.TL to "Nakaimbak dito ang kasaysayan ng pag-crash ng app — mula sa app_crash_logging.db database file sa logs folder ang mga report ng PawnMC at PocketSAMP.",
+        Lang.ES to "Aquí se guarda el historial de fallos de la app: los informes de PawnMC y PocketSAMP se cargan desde el archivo de base de datos app_crash_logging.db en la carpeta logs.",
+        Lang.RU to "Istorija sboev prilozhenija khranitsya zdes — otchety PawnMC i PocketSAMP zagruzhayutsya iz fajla bazy dannykh app_crash_logging.db v papke logs.",
         ),
         "crash.tab.detail" to mapOf(
         Lang.ID to "Detail crash",
@@ -2265,12 +2258,12 @@ object Locales {
         Lang.ES to "Elige un fallo en la pestaña Historial para ver los detalles.",
         Lang.RU to "Vyberite sboj na vkladke «Istoriya», chtoby uvidet podrobnosti.",
         ),
-        "crash.empty.history" to mapOf(
-        Lang.ID to "Belum ada riwayat crash. Sistem berjalan stabil.",
-        Lang.EN to "Zero crash stories so far. The system is cruising.",
-        Lang.TL to "Wala pang kasaysayan ng crash. Maayos naakbo ang system.",
-        Lang.ES to "Aún no hay historial de fallos. El sistema funciona con normalidad.",
-        Lang.RU to "Istoriya sboev pusta. Sistema rabotaet stabilno.",
+        "crash.desc.dialog" to mapOf(
+        Lang.ID to "Laporan crash aplikasi ini sudah dicatat. Salin dulu log errornya sebelum restart.",
+        Lang.EN to "This app crash report has been recorded. Copy the error log before restarting.",
+        Lang.TL to "Naitala na ang crash report ng app na ito. Kopyahin muna ang error log bago i-restart.",
+        Lang.ES to "Este informe de fallo de la app ya quedó registrado. Copia el registro de errores antes de reiniciar.",
+        Lang.RU to "Otchyot o sboe prilozheniya zapisan. Skopiruyte zhurnal oshibok pered perezapuskom.",
         ),
         "crash.copied" to mapOf(
         Lang.ID to "Log crash berhasil disalin ke clipboard.",
@@ -2278,6 +2271,13 @@ object Locales {
         Lang.TL to "Nakopya sa clipboard ang crash log.",
         Lang.ES to "Registro de fallos copiado al portapapeles.",
         Lang.RU to "Zhurnal sboya skopirovan v bufer obmena.",
+        ),
+        "crash.empty.history" to mapOf(
+        Lang.ID to "Belum ada laporan crash aplikasi. Aplikasi berjalan stabil.",
+        Lang.EN to "No app crash reports yet. The app is running smoothly.",
+        Lang.TL to "Wala pang crash report ng app. Maayos ang takbo ng app.",
+        Lang.ES to "Aún no hay informes de fallos de la app. La aplicación funciona con normalidad.",
+        Lang.RU to "Otchyotov o sboyakh prilozheniya poka net. Prilozhenie rabotaet stabilno.",
         ),
         "crash.time" to mapOf(
         Lang.ID to "Waktu: {value}",

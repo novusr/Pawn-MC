@@ -188,8 +188,10 @@ internal object HelpContent {
             HelpSection(
                 "crashes",
                 "Crash Logs",
-                "Lihat dan salin laporan crash aplikasi.\n\n" +
-                    "- Hapus laporan lama untuk merapikan daftar"
+                "Lihat dan salin laporan crash aplikasi — baik crash PawnMC maupun PocketSAMP.\n\n" +
+                    "- laporan dimuat dari file database app_crash_logging.db di folder Documents/PawnMC/logs\n" +
+                    "- salin laporan untuk dilampirkan ke laporan bug\n" +
+                    "- hapus laporan lama untuk merapikan daftar"
             ),
             HelpSection(
                 "config",
@@ -223,8 +225,10 @@ internal object HelpContent {
             HelpSection(
                 "crashes",
                 "Crash logs",
-                "View and copy reports when the app stops unexpectedly.\n\n" +
-                    "- Delete old reports to keep the list tidy"
+                "View and copy app crash reports — both PawnMC's and PocketSAMP's.\n\n" +
+                    "- reports load from the app_crash_logging.db database file in Documents/PawnMC/logs\n" +
+                    "- copy a report to attach it to a bug report\n" +
+                    "- delete old reports to keep the list tidy"
             ),
             HelpSection(
                 "config",
@@ -261,8 +265,10 @@ internal object HelpContent {
             HelpSection(
                 "crashes",
                 "Crash Logs",
-                "Tingnan at kopyahin ang mga crash report ng app.\n\n" +
-                    "- Burahin ang mga lumang report para maayos ang listahan"
+                "Tingnan at kopyahin ang mga crash report ng app — PawnMC at PocketSAMP.\n\n" +
+                    "- ang mga report ay mula sa app_crash_logging.db database file sa Documents/PawnMC/logs\n" +
+                    "- kopyahin ang report para ikabit sa bug report\n" +
+                    "- burahin ang mga lumang report para maayos ang listahan"
             ),
             HelpSection(
                 "config",
@@ -299,8 +305,10 @@ internal object HelpContent {
             HelpSection(
                 "crashes",
                 "Crash Logs",
-                "Ve y copia los informes de fallos de la app.\n\n" +
-                    "- Borra los informes antiguos para ordenar la lista"
+                "Ve y copia los informes de fallos de la app: los de PawnMC y los de PocketSAMP.\n\n" +
+                    "- los informes se cargan desde el archivo de base de datos app_crash_logging.db en Documents/PawnMC/logs\n" +
+                    "- copia un informe para adjuntarlo a un reporte de error\n" +
+                    "- borra los informes antiguos para ordenar la lista"
             ),
             HelpSection(
                 "config",
@@ -337,8 +345,10 @@ internal object HelpContent {
             HelpSection(
                 "crashes",
                 "Crash Logs",
-                "Smotrite i kopirujte otchyoty o sboyakh prilozheniya.\n\n" +
-                    "- Udalyajte starye otchyoty, chtoby spisok ostavalsya poryadochnym"
+                "Smotrite i kopirujte otchyoty o sboyakh prilozheniya — i PawnMC, i PocketSAMP.\n\n" +
+                    "- otchety zagruzhayutsya iz fajla bazy dannykh app_crash_logging.db v Documents/PawnMC/logs\n" +
+                    "- skopirujte otchyot, chtoby prilozhit k soobshcheniyu ob oshibke\n" +
+                    "- udalyajte starye otchyoty, chtoby spisok ostavalsya poryadochnym"
             ),
             HelpSection(
                 "config",
