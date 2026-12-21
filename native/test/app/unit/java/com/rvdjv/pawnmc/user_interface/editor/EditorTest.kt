@@ -44,6 +44,11 @@ class EditorTest {
 
     @Before
     fun setMainDispatcher() {
+        // A previous test class can leave the main dispatcher installed when its
+        // own @After never ran (class-level failure), and setMain then throws
+        // IllegalStateException - the "new Pawn file names" test reported exactly
+        // that from this line. Resetting first makes the install unconditional.
+        runCatching { CoroutineDispatchers.resetMain() }
         CoroutineDispatchers.setMain(CoroutineDispatchers.Unconfined)
         AppStorage.sharedStorageRootOverride = { tempFolder.root }
     }
