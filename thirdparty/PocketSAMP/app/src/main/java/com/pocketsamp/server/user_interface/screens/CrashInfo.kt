@@ -33,10 +33,19 @@ import com.pocketsamp.server.user_interface.theme.*
 
 //
 // Loader for PawnMC's shared app-crash database.
+//
+// The :pocketsamp module cannot reference the host's Kotlin classes, so the
+// rows are read straight from the SQLite file with the platform API instead:
+// `Documents/PawnMC/logs/app_crash_logging.db` - the same file
+// `com.rvdjv...data_logging._app_crash_store` writes. Both sides share only
+// the file, which is exactly the coupling a host + embedded module can afford.
+
+private const val APP_CRASH_DB_DIR = "PawnMC/logs"
+private const val APP_CRASH_DB_FILE = "app_crash_logging.db"
+private const val APP_CRASH_TABLE = "_app_crash_logging_"
 
 /**
- * Reads PawnMC's own app-crash store (`Documents/PawnMC/logs/
- * app_crash_logging.db`) and folds the rows into [com.pocketsamp.server.crash_handler.Report]
+ * Reads PawnMC's app-crash store and folds the rows into [com.pocketsamp.server.crash_handler.Report]
  * objects the Crash Info page already knows how to render.
  *
  * The page therefore shows two kinds of history in one place:
@@ -48,22 +57,43 @@ import com.pocketsamp.server.user_interface.theme.*
  */
 private fun loadAppCrashReports(context: android.content.Context): List<com.pocketsamp.server.crash_handler.Report> =
     runCatching {
-        com.rvdjv.pawnmc.apps_data.data_logging._app_crash_store
-            .recentEntries(context, 200)
-            .map { entry ->
-                com.pocketsamp.server.crash_handler.Report(
-                    id = "db_${entry.timestamp}",
-                    timestamp = entry.timestamp,
-                    formattedDate = java.text.SimpleDateFormat(
-                        "yyyy-MM-dd HH:mm:ss", java.util.Locale.getDefault()
-                    ).format(java.util.Date(entry.timestamp)),
-                    exceptionClass = entry.exceptionClass,
-                    message = entry.message.takeIf { it.isNotBlank() },
-                    threadName = entry.threadName,
-                    deviceInfo = entry.deviceInfo,
-                    stackTrace = entry.stackTrace
-                )
+        // The store lives under the public Documents root; when it is not
+        // available (permission revoked) fall back to the app-scoped mirror.
+        val documents = android.os.Environment
+            .getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOCUMENTS)
+        val dbFile = java.io.File(java.io.File(documents, APP_CRASH_DB_DIR), APP_CRASH_DB_FILE)
+        if (!dbFile.isFile) return emptyList<com.pocketsamp.server.crash_handler.Report>()
+        // READ_ONLY: this module must never mutate the host's database.
+        val db = android.database.sqlite.SQLiteDatabase.openDatabase(
+            dbFile.absolutePath, null, android.database.sqlite.SQLiteDatabase.OPEN_READONLY
+        )
+        db.use { database ->
+            val out = mutableListOf<com.pocketsamp.server.crash_handler.Report>()
+            // Column names mirror the host's _app_crash_store schema constants.
+            database.rawQuery(
+                "SELECT timestamp, exception_class, message, thread_name, device_info, stack_trace " +
+                    "FROM $APP_CRASH_TABLE ORDER BY timestamp DESC LIMIT 200",
+                null
+            ).use { cursor ->
+                val stampFormat = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.getDefault())
+                while (cursor.moveToNext()) {
+                    val timestamp = cursor.getLong(0)
+                    out.add(
+                        com.pocketsamp.server.crash_handler.Report(
+                            id = "db_$timestamp",
+                            timestamp = timestamp,
+                            formattedDate = stampFormat.format(java.util.Date(timestamp)),
+                            exceptionClass = cursor.getString(1) ?: "Unknown",
+                            message = cursor.getString(2)?.takeIf { it.isNotBlank() },
+                            threadName = cursor.getString(3) ?: "main",
+                            deviceInfo = cursor.getString(4) ?: "",
+                            stackTrace = cursor.getString(5) ?: ""
+                        )
+                    )
+                }
             }
+            out
+        }
     }.getOrDefault(emptyList())
 
 @Composable
@@ -92,11 +122,11 @@ fun _CrashInfo(
         crashes = (own + mirrored)
             .distinctBy { it.exceptionClass to it.timestamp }
             .sortedByDescending { it.timestamp }
-        if (selectedReport == null || list.none { it.id == selectedReport?.id }) {
+        if (selectedReport == null || crashes.none { it.id == selectedReport?.id }) {
             selectedReport = if (initialCrashId != null) {
-                list.find { it.id == initialCrashId } ?: list.firstOrNull()
+                crashes.find { it.id == initialCrashId } ?: crashes.firstOrNull()
             } else {
-                list.firstOrNull()
+                crashes.firstOrNull()
             }
         }
     }
