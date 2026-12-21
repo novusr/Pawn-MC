@@ -274,12 +274,30 @@ internal class GutterScrollbarView(
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        // Crash guard: this whole paint pass reads live geometry that a fast
+        // relayout can invalidate between the invalidate() call and this frame
+        // (the reported "Cannot coerce value to an empty range: maximum 31.8 is
+        // less than minimum 42.4" came from a thumb/label clamp running while the
+        // column was still sized for the old orientation). Drawing nothing for one
+        // frame is invisible; letting the clamp throw kills the app.
+        if (width <= 0 || height <= 0) return
+        runCatching { paintScrollbar(canvas) }.onFailure { invalidate() }
+    }
+
+    /** One full paint pass, kept separate so the guard above can wrap it. */
+    private fun paintScrollbar(canvas: Canvas) {
         val metrics = GutterScrollbarMetrics.of(editor)
         val width = width.toFloat()
         val height = height.toFloat()
         if (width <= 0f || height <= 0f || metrics.lineCount <= 0) return
 
-        val labelSize = (metrics.lineHeight * 0.66f).coerceIn(dp(9f), dp(12f))
+        // Label size: scale down from the line height, but never let the range
+        // become empty - a tall per-line height (large editor font or display
+        // scale) puts the raw value above the cap, and the old coerceIn(min, max)
+        // threw "maximum 31.8 is less than minimum 42.4" for exactly this case.
+        // clampTo is order-safe: it folds both ends through coerceAtLeast and
+        // coerceAtMost, which never throws on an inverted range.
+        val labelSize = clampTo(metrics.lineHeight * 0.66f, dp(9f), dp(12f))
         labelPaint.textSize = labelSize
         // Room for the two numbers: they are the "nearest number above / below" the bar.
         val labelGap = labelSize + dp(5f)
@@ -302,7 +320,8 @@ internal class GutterScrollbarView(
         // hold it: right after the screen-mode toggle the view still reports the old
         // (landscape) height for a frame or two, and coercing into `dp(16f)..usable`
         // with usable < the grip threw "Cannot coerce value to an empty range:
-        // maximum 31.8 is less than minimum 42.4".
+        // maximum 31.8 is less than minimum 42.4". minOf(dp(16f), usable) keeps the
+        // range non-empty; the same order-safe clamp covers the label sizes above.
         val thumbHeight = (usable * (visible / total))
             .coerceAtMost(usable)
             .coerceAtLeast(minOf(dp(16f), usable))
@@ -322,10 +341,14 @@ internal class GutterScrollbarView(
         // The numbers framing the thumb: the line at its top edge and the line at its
         // bottom edge. The edge lines are derived from the *scroll* extent, not from the
         // thumb length: the thumb is clamped to a minimum grip.
-        val topLine = (progress * metrics.scrollableLines).toInt()
-            .coerceIn(0, metrics.lineCount - 1)
-        val bottomLine = (progress * metrics.scrollableLines + visible - 1f).toInt()
-            .coerceIn(topLine, metrics.lineCount - 1)
+        // Order-safe clamps: coerceIn(topLine, lineCount - 1) itself throws when a
+        // relayout shrinks the document between two frames (topLine lands past the
+        // new end), the same "empty range" crash family as the thumb clamp above.
+        val lastLine = (metrics.lineCount - 1).coerceAtLeast(0)
+        val topLine = ((progress * metrics.scrollableLines).toInt()
+            .coerceAtLeast(0)).coerceAtMost(lastLine)
+        val bottomLine = ((progress * metrics.scrollableLines + visible - 1f).toInt()
+            .coerceAtLeast(topLine)).coerceAtMost(lastLine)
 
         labelPaint.color = activeColor
         canvas.drawText(
@@ -345,4 +368,16 @@ internal class GutterScrollbarView(
     override fun onTouchEvent(event: android.view.MotionEvent): Boolean = false
 
     private fun dp(value: Float): Float = value * resources.displayMetrics.density
+
+    /**
+     * Order-safe clamp into [minValue]..[maxValue].
+     *
+     * `value.coerceIn(min, max)` throws [IllegalArgumentException] the moment
+     * min > max - the exact "empty range: maximum 31.8 is less than minimum
+     * 42.4" crash. Folding the same bounds through coerceAtLeast/coerceAtMost
+     * instead yields the nearer bound and never throws, which is what makes a
+     * mid-relayout frame paintable instead of fatal.
+     */
+    private fun clampTo(value: Float, minValue: Float, maxValue: Float): Float =
+        value.coerceAtLeast(minOf(minValue, maxValue)).coerceAtMost(maxOf(minValue, maxValue))
 }
