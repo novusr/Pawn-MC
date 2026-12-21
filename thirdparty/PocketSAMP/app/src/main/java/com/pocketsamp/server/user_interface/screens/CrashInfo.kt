@@ -31,6 +31,41 @@ import com.pocketsamp.server.crash_handler.Report
 import com.pocketsamp.server.user_interface.pocketButtonInfoAction
 import com.pocketsamp.server.user_interface.theme.*
 
+//
+// Loader for PawnMC's shared app-crash database.
+
+/**
+ * Reads PawnMC's own app-crash store (`Documents/PawnMC/logs/
+ * app_crash_logging.db`) and folds the rows into [com.pocketsamp.server.crash_handler.Report]
+ * objects the Crash Info page already knows how to render.
+ *
+ * The page therefore shows two kinds of history in one place:
+ * - crashes intercepted by the embedded PocketSAMP process (its own .txt files), and
+ * - crashes of the host app PawnMC itself, recorded in the shared SQLite db.
+ *
+ * Anything unreadable (no public storage, locked db, mid-write row) degrades to
+ * an empty list, never an exception: a crash viewer that crashes is useless.
+ */
+private fun loadAppCrashReports(context: android.content.Context): List<com.pocketsamp.server.crash_handler.Report> =
+    runCatching {
+        com.rvdjv.pawnmc.apps_data.data_logging._app_crash_store
+            .recentEntries(context, 200)
+            .map { entry ->
+                com.pocketsamp.server.crash_handler.Report(
+                    id = "db_${entry.timestamp}",
+                    timestamp = entry.timestamp,
+                    formattedDate = java.text.SimpleDateFormat(
+                        "yyyy-MM-dd HH:mm:ss", java.util.Locale.getDefault()
+                    ).format(java.util.Date(entry.timestamp)),
+                    exceptionClass = entry.exceptionClass,
+                    message = entry.message.takeIf { it.isNotBlank() },
+                    threadName = entry.threadName,
+                    deviceInfo = entry.deviceInfo,
+                    stackTrace = entry.stackTrace
+                )
+            }
+    }.getOrDefault(emptyList())
+
 @Composable
 fun _CrashInfo(
     initialCrashId: String? = null,
@@ -45,8 +80,18 @@ fun _CrashInfo(
     var activeSubTab by remember { mutableStateOf(if (initialCrashId != null) 0 else 1) }
 
     fun refresh() {
-        val list = Manager.getAllCrashes(context)
-        crashes = list
+        // Two sources, one list: PocketSAMP's own .txt reports plus PawnMC's
+        // shared app-crash SQLite store (`Documents/PawnMC/logs/
+        // app_crash_logging.db`). The db is loaded best-effort — when it cannot
+        // be opened (storage revoked, mid-write) the page still shows the .txt
+        // reports instead of crashing.
+        val own = Manager.getAllCrashes(context)
+        val mirrored = loadAppCrashReports(context)
+        // Newest first, and deduplicated by (class, timestamp) so a crash that
+        // was both saved as a .txt and mirrored into the db shows once.
+        crashes = (own + mirrored)
+            .distinctBy { it.exceptionClass to it.timestamp }
+            .sortedByDescending { it.timestamp }
         if (selectedReport == null || list.none { it.id == selectedReport?.id }) {
             selectedReport = if (initialCrashId != null) {
                 list.find { it.id == initialCrashId } ?: list.firstOrNull()

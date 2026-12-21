@@ -17,6 +17,16 @@ object Manager {
     private const val DIR_NAME = "crash_reports"
     private const val DELIMITER = "===POCKETSAMP_CRASH_FIELD==="
 
+    /*
+     * Sink into PawnMC's own app-crash store (`Documents/PawnMC/logs/
+     * app_crash_logging.db`). The host registers it through ServerApp.install,
+     * so every intercepted crash is *also* written to PawnMC's shared SQLite
+     * database and shows up on the Crash Info page even after the PocketSAMP
+     * side's own .txt reports are cleared.
+     */
+    @Volatile
+    var appCrashSink: ((report: Report) -> Unit)? = null
+
     private val _crashesFlow = MutableStateFlow<List<Report>>(emptyList())
     val crashesFlow: StateFlow<List<Report>> = _crashesFlow.asStateFlow()
 

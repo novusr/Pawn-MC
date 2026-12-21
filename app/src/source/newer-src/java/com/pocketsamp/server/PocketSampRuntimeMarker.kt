@@ -24,6 +24,22 @@ internal object NewerPocketSampHook : PocketSampGateway.PocketSampHook {
         if (onConsoleLine != null) {
             com.pocketsamp.server.service_handler.RuntimeService.setConsoleLogSink(onConsoleLine)
         }
+        // Every crash PocketSAMP intercepts is mirrored into PawnMC's shared
+        // app-crash database (`Documents/PawnMC/logs/app_crash_logging.db`), so
+        // the Crash Info page reads one public store instead of private files.
+        com.pocketsamp.server.crash_handler.Manager.appCrashSink = { report ->
+            com.rvdjv.pawnmc.apps_data.data_logging._app_crash_store.record(
+                context,
+                com.rvdjv.pawnmc.apps_data.data_logging._app_crash_store.Entry(
+                    timestamp = report.timestamp,
+                    exceptionClass = report.exceptionClass,
+                    message = report.message ?: "No message provided",
+                    threadName = report.threadName,
+                    deviceInfo = report.deviceInfo,
+                    stackTrace = report.stackTrace
+                )
+            )
+        }
     }
 
     override fun launch(context: Context, language: String, theme: String) {

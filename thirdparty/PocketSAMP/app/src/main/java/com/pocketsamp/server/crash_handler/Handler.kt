@@ -105,6 +105,15 @@ class Handler private constructor(private val application: Application) : Thread
              * Save crash report persistently to disk
              */
             Manager.saveCrash(application, report)
+            // Mirror the same crash into PawnMC's shared app-crash store
+            // (`Documents/PawnMC/logs/app_crash_logging.db`), so the Crash Info
+            // page can load it from the public logs folder even after the
+            // PocketSAMP-side .txt history has been cleared.
+            try {
+                Manager.appCrashSink?.invoke(report)
+            } catch (e: Throwable) {
+                Log.e(TAG, "App-crash mirror failed", e)
+            }
 
             /*
              * Launch dedicated CrashDialog in a clean isolated task
