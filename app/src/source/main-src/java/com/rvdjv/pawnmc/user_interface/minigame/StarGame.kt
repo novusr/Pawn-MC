@@ -91,6 +91,13 @@ internal class StarHostViewModel : ViewModel() {
     /** Per-session guard so a second close of the same session cannot re-sync the same value. */
     private var committed = false
 
+    /**
+     * Session-scoped suppression set by the header's dismiss button: the panel stays hidden for the rest
+     * of this process session (every later compile in the same app run) and only comes back after the
+     * app is restarted, when a fresh ViewModel resets this to false.
+     */
+    private var dismissedForSession = false
+
     private var hostContext: Context? = null
     private var checkJob: Job? = null
 
@@ -107,6 +114,10 @@ internal class StarHostViewModel : ViewModel() {
         val previousJob = checkJob
         checkJob = viewModelScope.launch {
             previousJob?.join()
+            // The session dismiss is checked first: it hides the panel for the rest of
+            // this app run without writing anything to storage, so the next launch
+            // shows it again.
+            if (dismissedForSession) return@launch
             val hidden = withContext(Dispatchers.IO) { StarStorage.isNoStar(context) }
             if (hidden) return@launch
             // Only a fresh open reads the stored score; an already open session is never reset.
@@ -149,6 +160,17 @@ internal class StarHostViewModel : ViewModel() {
                 }
             }
         }
+    }
+
+    /**
+     * Header dismiss button: hides the Star panel for the rest of this app session (no marker written,
+     * nothing persisted) so later compiles in the same run stay clean. The current session total is
+     * synced on close first so the taps made before dismissing are not lost, then the session flag is set.
+     */
+    fun dismissForSession() {
+        if (!visible) return
+        close()
+        dismissedForSession = true
     }
 
     class Factory(private val context: Context) : ViewModelProvider.Factory {
@@ -280,6 +302,20 @@ internal fun StarGamePanel(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
                     )
+                    // Session dismiss: sits left of the expand toggle, matching the
+                    // Developer Portal / Workspace Editor header icon button size. Once
+                    // tapped the panel stays hidden for the rest of this app session and
+                    // only returns after an app restart.
+                    IconButton(
+                        onClick = { host.dismissForSession() },
+                        modifier = Modifier.size(40.dp).testTag("star_game_dismiss")
+                    ) {
+                        Icon(
+                            imageVector = _Icons.Strip,
+                            contentDescription = "Hide Star minigame for this session",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                     IconButton(
                         onClick = { isExpanded = !isExpanded },
                         modifier = Modifier.size(40.dp).testTag("star_game_expand")
