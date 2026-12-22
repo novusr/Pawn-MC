@@ -130,6 +130,11 @@ class MainActivity : ComponentActivity() {
         MainViewModelFactory(applicationContext)
     }
 
+    /** Star minigame session host; scoped to the activity so a run survives screen switches. */
+    private val starHostViewModel: com.rvdjv.pawnmc.user_interface.minigame.StarHostViewModel by viewModels {
+        com.rvdjv.pawnmc.user_interface.minigame.StarHostViewModel.Factory(applicationContext)
+    }
+
     /**
      * Editor view model scoped to the activity, not to the editor screen.
      *
@@ -364,6 +369,13 @@ class MainActivity : ComponentActivity() {
                 }
 
                 Box(modifier = Modifier.fillMaxSize()) {
+                    // Every compile the app starts - the main screen button, a pending
+                    // request, or the editor hand-off - flips viewModel.isCompiling; the
+                    // Star panel is driven off that edge only. It is checked again on
+                    // each compile, so a NoStar change applies to the next run at once.
+                    LaunchedEffect(viewModel.isCompiling) {
+                        if (viewModel.isCompiling) starHostViewModel.onCompileRequested()
+                    }
                     // A shortcut straight into Xed skips the main screen entirely: it is
                     // neither composed behind the editor nor shown for a frame before the
                     // editor appears, so the shortcut behaves like a direct transition
@@ -445,6 +457,10 @@ class MainActivity : ComponentActivity() {
                             },
                             onAmxCompilationStarted = {
                                 viewModel.clearCompiledAmxOutput()
+                                // The Portal's manual `pawncc` runs outside `viewModel.isCompiling`;
+                                // the editor still reports its start here, so the Star panel
+                                // sees every compile path (main button, editor, portal).
+                                starHostViewModel.onCompileRequested()
                             },
                             onAmxCompilationFinished = { source, options, exitCode ->
                                 viewModel.recordAmxCompilation(source, options, exitCode)
@@ -453,6 +469,11 @@ class MainActivity : ComponentActivity() {
                             onReturnToBlankPawn = { viewModel.ensureAndOpenBlankPawn() }
                         )
                     }
+                    // Star minigame floats above whichever screen started the compile;
+                    // it never blocks, cancels, or resets the compilation itself.
+                    com.rvdjv.pawnmc.user_interface.minigame.StarGameHost(
+                        host = starHostViewModel
+                    )
                 }
                 }
             }
