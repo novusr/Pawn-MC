@@ -2,7 +2,6 @@ package com.pocketsamp.server.engine_handler
 
 import android.content.Context
 import android.util.Log
-import com.pocketsamp.server.Locales
 import com.pocketsamp.server.configuration._DirectoryManager
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -19,8 +18,6 @@ class Server(private val context: Context) {
     }
 
     var onExit: ((exitCode: Int) -> Unit)? = null
-
-    private fun t(key: String): String = Locales.text(Locales.current, key)
 
     private val processRunner = ThirdProcess("SA-MP") { exitCode ->
         onExit?.invoke(exitCode)
@@ -184,8 +181,8 @@ class Server(private val context: Context) {
 
         if (qemuBinary == null && !useNativeX86) {
             scope.launch {
-                _serverLogs.emit(t("log.qemu.missing").replace("{dir}", nativeLibDir))
-                _serverLogs.emit(t("log.qemu.required"))
+                _serverLogs.emit("\$System [Runtime] QEMU binary (libqemu-i386.so) is nowhere in $nativeLibDir.")
+                _serverLogs.emit("\$System [Runtime] Needs the QEMU translator to run the 32-bit SA-MP server on ARM64.")
                 /*
                  * Name the real reason. "QEMU binary is nowhere in <dir>" was
                  * printed even when the file was right there in filesDir/arm64-v8a:
@@ -199,7 +196,7 @@ class Server(private val context: Context) {
 
         if (!serverBinary.isFile) {
             scope.launch {
-                _serverLogs.emit(t("log.binary.missing").replace("{dir}", serverBinary.parent.orEmpty()))
+                _serverLogs.emit("\$System [Runtime] samp03svr binary not found in ${serverBinary.parent.orEmpty()}")
             }
             return false
         }
@@ -207,8 +204,8 @@ class Server(private val context: Context) {
         val cfgFile = File(sampDir, "server.cfg")
         if (!cfgFile.isFile) {
             scope.launch {
-                _serverLogs.emit(t("log.cfg.missing").replace("{dir}", sampDir.absolutePath))
-                _serverLogs.emit(t("log.cfg.hint"))
+                _serverLogs.emit("\$System [Runtime] server cfg is not here: ${sampDir.absolutePath}")
+                _serverLogs.emit("\$System [Runtime] Make sure the folder has a valid SA-MP gamemode, or set it in the Config tab.")
             }
             return false
         }
@@ -237,7 +234,7 @@ class Server(private val context: Context) {
                         "# plugins removed: the plugins folder holds no .so files"
                     )
                     modified = true
-                    scope.launch { _serverLogs.emit(t("log.tuning.plugins.none")) }
+                    scope.launch { _serverLogs.emit("\$System [Plugins] Empty plugins folder — plugins line off so the server does not bail instantly.") }
                 }
             } else {
                 val currentListed = cfgContent
@@ -267,7 +264,7 @@ class Server(private val context: Context) {
                     }
                     modified = true
                     scope.launch {
-                        _serverLogs.emit(t("log.tuning.plugins").replace("{list}", wanted.joinToString(" ")))
+                        _serverLogs.emit("\$System [Plugins] plugins line matched to the folder: ${wanted.joinToString(" ")}")
                     }
                 }
             }
@@ -300,7 +297,7 @@ class Server(private val context: Context) {
                     }
                     modified = true
                     scope.launch {
-                        _serverLogs.emit(t("log.tuning.gamemode").replace("{mode}", availableModes.first()))
+                        _serverLogs.emit("\$System [Gamemode] gamemode0 line matched to the folder: ${availableModes.first()}")
                     }
                 }
             } else {
@@ -310,7 +307,7 @@ class Server(private val context: Context) {
                         "# gamemode0 removed: the gamemodes folder holds no .amx"
                     )
                     modified = true
-                    scope.launch { _serverLogs.emit(t("log.tuning.gamemode.none")) }
+                    scope.launch { _serverLogs.emit("\$System [Gamemode] No .amx in gamemodes — gamemode0 off so the server does not drop dead.") }
                 }
             }
 
@@ -318,7 +315,7 @@ class Server(private val context: Context) {
                 cfgContent = cfgContent.replace(Regex("""(?i)^\s*lanmode\s+0""", RegexOption.MULTILINE), "lanmode 1")
                 modified = true
                 scope.launch {
-                    _serverLogs.emit(t("log.tuning.lanmode"))
+                    _serverLogs.emit("\$System [Tuning] 'lanmode 1' on, so queries stop dropping on mobile launchers.")
                 }
             } else if (!cfgContent.contains(Regex("""(?i)^\s*lanmode""", RegexOption.MULTILINE))) {
                 cfgContent = "lanmode 1\n$cfgContent"
@@ -450,7 +447,7 @@ class Server(private val context: Context) {
             val reason = processRunner.lastStartFailure
             val detail = if (reason.isNullOrBlank()) "" else ": $reason"
             scope.launch {
-                _serverLogs.tryEmit("${t("log.server.start.refused")}$detail")
+                _serverLogs.tryEmit("\$System [Runtime] The server refused to start. Check its files and runtime in the folder.$detail")
                 /*
                  * EACCES on the translator is **not** a missing file, even though
                  * the OS reports it as "cannot run program / Permission denied".
@@ -460,7 +457,7 @@ class Server(private val context: Context) {
                 if (reason.orEmpty().contains("error=13") ||
                     reason.orEmpty().contains("Permission denied", ignoreCase = true)
                 ) {
-                    _serverLogs.tryEmit(t("log.qemu.exec.denied").replace("{path}", qemuBinary?.absolutePath.orEmpty()))
+                    _serverLogs.tryEmit("\$System [Runtime] The system refused to execute ${qemuBinary?.absolutePath.orEmpty()} (error 13, noexec): the file exists, but this app partition does not allow execution.")
                     _serverLogs.tryEmit(ThirdLauncher.translatorSearchNote(context))
                 }
             }

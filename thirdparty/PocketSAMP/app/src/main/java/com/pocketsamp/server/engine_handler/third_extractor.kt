@@ -7,7 +7,6 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileInputStream
 
-import com.pocketsamp.server.Locales
 import com.pocketsamp.server.configuration._DirectoryManager
 import com.pocketsamp.server.configuration.Reader as _Reader
 
@@ -26,8 +25,6 @@ class ThirdExtractor(private val context: Context) {
             return _DirectoryManager.getServerDirectory(context)
         }
     }
-
-    private fun t(key: String): String = Locales.text(Locales.current, key)
 
     suspend fun isExtracted(): Boolean = withContext(Dispatchers.IO) {
         val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
@@ -55,12 +52,12 @@ class ThirdExtractor(private val context: Context) {
     suspend fun extractAll(onProgress: (String) -> Unit) = withContext(Dispatchers.IO) {
         val filesDir = context.filesDir
 
-        onProgress(t("log.x.runtime"))
+        onProgress("\$System [Prepare] Attempting to strip down an important archive...")
         val rootfsDir = File(filesDir, "rootfs_i386")
         if (!rootfsDir.exists()) rootfsDir.mkdirs()
         extractRuntimeArchive(ThirdRuntime.ROOTFS_ARCHIVE, rootfsDir)
 
-        onProgress(t("log.x.samp"))
+        onProgress("\$System [Prepare] Attempting to rummage through an important archive...")
         // r_template.tar.gz is unpacked into the shared storage template area
         // (Download/.Pawn-MC/template/), so the base gamemode project is
         // user-visible and reusable; the File Manager defaults there when no
@@ -80,14 +77,14 @@ class ThirdExtractor(private val context: Context) {
             extractedServer.setExecutable(true, false)
         }
 
-        onProgress(t("log.x.mariadb"))
+        onProgress("\$System [Prepare] Attempting to shake the archive's confidence...")
         val mariadbDir = File(filesDir, "mariadb")
         if (!mariadbDir.exists()) mariadbDir.mkdirs()
 
         if (archiveExists(MARIADB_ARCHIVE)) {
             extractRuntimeArchive(MARIADB_ARCHIVE, mariadbDir)
         } else {
-            onProgress(t("log.x.bundle.missing").replace("{name}", MARIADB_ARCHIVE))
+            onProgress("\$System [Prepare] $MARIADB_ARCHIVE(gz) was not downloaded; SQL stays off.")
         }
 
         File(mariadbDir, "bin/mariadbd").let { if (it.exists()) it.setExecutable(true, false) }
@@ -104,7 +101,7 @@ class ThirdExtractor(private val context: Context) {
                 if (library.isFile) library.setExecutable(true, false)
             }
         } else {
-            onProgress(t("log.x.bundle.missing").replace("{name}", ThirdRuntime.ECOSYSTEM_ARCHIVE))
+            onProgress("\$System [Prepare] ${ThirdRuntime.ECOSYSTEM_ARCHIVE}(gz) was not downloaded; SQL stays off.")
         }
 
         /*
@@ -115,7 +112,7 @@ class ThirdExtractor(private val context: Context) {
          * is guaranteed) before the QEMU check below reports anything.
          */
         if (!ThirdLauncher.stageTranslator(context)) {
-            onProgress(t("log.x.qemu.stage.failed"))
+            onProgress("\$System [Runtime] The QEMU translator could not be staged into an executable folder; the runtime re-prepares so the copy is retried.")
         }
 
         val daemon = File(mariadbDir, "bin/mariadbd")
@@ -123,17 +120,17 @@ class ThirdExtractor(private val context: Context) {
             daemon.length() > 0L &&
             ThirdLauncher.kindOf(daemon) == ThirdLauncher.Kind.AARCH64
         if (!mariadbComplete) {
-            onProgress(t("log.x.daemon.missing"))
+            onProgress("\$System [Prepare] The MariaDB archive lacks bin/mariadbd; SQL stays off.")
         } else {
-            onProgress(t("log.x.daemon.ready").replace("{kb}", (daemon.length() / 1024).toString()).replace("{kind}", ThirdLauncher.kindOf(daemon).name))
+            onProgress("\$System [Prepare] MariaDB daemon ready: ${daemon.length() / 1024} KB, ${ThirdLauncher.kindOf(daemon).name}.")
         }
         if (ThirdLauncher.findQemu(context) == null) {
-            onProgress(t("log.x.qemu.error"))
-            onProgress(t("log.x.qemu.note"))
+            onProgress("\$System [Runtime] QEMU translator (libqemu-i386.so) unavailable; the x86 SA-MP server cannot run.")
+            onProgress("\$System [Runtime] MariaDB runs native ARM64 — no QEMU needed.")
             onProgress(ThirdLauncher.translatorSearchNote(context))
         }
 
-        onProgress(t("log.x.config"))
+        onProgress("\$System [SQL] Tuning the low-memory database...")
         val mariadbConfig = File(mariadbDir, "mysql_list.cnf")
         val renderedConfig = context.assets.open("mysql_list.cnf").bufferedReader().use { it.readText() }
         mariadbConfig.writeText(renderedConfig)
@@ -158,7 +155,7 @@ class ThirdExtractor(private val context: Context) {
             // "Setup wrapped up!" pair in the console.
         } else {
             File(filesDir, "runtime.ready").delete()
-            onProgress(t("log.x.incomplete"))
+            onProgress("\$System [Prepare] Runtime is incomplete; missing archives retry on next start.")
         }
     }
 
@@ -171,7 +168,7 @@ class ThirdExtractor(private val context: Context) {
         val stored = ThirdRuntime.archiveFile(context, archiveName)
         if (!stored.isFile || stored.length() == 0L) {
             throw IllegalStateException(
-                t("log.x.archive.notdownloaded").replace("{name}", archiveName).replace("{path}", stored.absolutePath)
+                "\$System [Prepare] Archive $archiveName was not downloaded; expected at ${stored.absolutePath}"
             )
         }
         Log.i(TAG, "Unpacking ${stored.absolutePath} into ${outputDir.absolutePath}")
