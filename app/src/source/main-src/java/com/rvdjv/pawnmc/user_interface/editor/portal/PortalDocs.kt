@@ -34,6 +34,7 @@ This console runs the bundled **native pawncc** plus a set of built-in commands.
 - `switch [3.10.7|3.10.11]` selects the compiler version; without an argument, it toggles the console version.
 - `clear` removes console history; the spelling `celar` is also accepted.
 - `disnotify` toggles button-info toasts. The `Documents/PawnMC/._DISABLE_BUTTON_INFO` marker silences them until the command removes it.
+- `nostar <enable|disable|status>` controls the Star compile minigame marker `Documents/PawnMC/._nostar`. `enable` hides the minigame on the next compile, `disable` removes the marker, `status` checks without changing anything.
 - `ls` lists the files and folders of the active workspace.
 - `whoami`, `time`, `date`, `version`, `deviceinfo`, `github` print the console user name, clock, date, PawnMC version, device information, and the repository link.
 - `which <command>` shows the location of a program or the name of a built-in command.

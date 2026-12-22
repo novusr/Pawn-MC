@@ -77,6 +77,7 @@ import androidx.compose.ui.zIndex
 import com.rvdjv.pawnmc.apps_data.data_compiler.Compiler
 import com.rvdjv.pawnmc.apps_data.data_config.AppStorage
 import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
+import com.rvdjv.pawnmc.apps_data.data_config.StarStorage
 import com.rvdjv.pawnmc.apps_data.data_logging._log_export
 import com.rvdjv.pawnmc.user_interface._Icons
 import com.rvdjv.pawnmc.user_interface.common.Button.buttonInfoAction
@@ -608,7 +609,63 @@ private suspend fun executeCommand(
                 )
             }
         }
+        "nostar" -> nostarCommand(tokens, context, text)
         else -> unknownCommand(command, text)
+    }
+}
+
+/**
+ * `nostar <enable|disable|status>` — controls the `Documents/PawnMC/._nostar` marker
+ * that hides the Star compile minigame. Pure in-process file work: no shell, no
+ * external process, and no duplicate marker (`disable` is a no-op when the marker
+ * is already gone, `enable` is a no-op when it already exists).
+ */
+private fun nostarCommand(
+    tokens: List<String>,
+    context: Context,
+    text: (String) -> String
+): PortalCommandResult {
+    val action = tokens.getOrNull(1)?.lowercase()
+    if (tokens.size > 2 || action !in setOf("enable", "disable", "status")) {
+        return PortalCommandResult(text("terminal.nostar.usage"))
+    }
+    return when (action) {
+        "enable" -> {
+            try {
+                StarStorage.enableNoStar(context)
+                PortalCommandResult(
+                    text("terminal.nostar.enabled")
+                        .replace("{path}", StarStorage.NOSTAR_MARKER_DISPLAY_PATH)
+                )
+            } catch (error: java.io.IOException) {
+                PortalCommandResult(
+                    text("terminal.nostar.failed").replace("{error}", error.message.orEmpty())
+                )
+            } catch (error: SecurityException) {
+                PortalCommandResult(
+                    text("terminal.nostar.failed").replace("{error}", error.message.orEmpty())
+                )
+            }
+        }
+        "disable" -> {
+            try {
+                StarStorage.disableNoStar(context)
+                PortalCommandResult(text("terminal.nostar.disabled"))
+            } catch (error: java.io.IOException) {
+                PortalCommandResult(
+                    text("terminal.nostar.failed").replace("{error}", error.message.orEmpty())
+                )
+            } catch (error: SecurityException) {
+                PortalCommandResult(
+                    text("terminal.nostar.failed").replace("{error}", error.message.orEmpty())
+                )
+            }
+        }
+        else -> when (val status = StarStorage.noStarStatus(context)) {
+            is StarStorage.NoStarStatus.Enabled -> PortalCommandResult(text("terminal.nostar.status.enabled"))
+            is StarStorage.NoStarStatus.Disabled -> PortalCommandResult(text("terminal.nostar.status.disabled"))
+            is StarStorage.NoStarStatus.Unavailable -> PortalCommandResult(text("terminal.nostar.status.unavailable"))
+        }
     }
 }
 

@@ -15,7 +15,7 @@ internal object PortalCommandParser {
     /** Every command the portal dispatches. */
     val commandNames = listOf(
         "help", "docs", "pawncc", "switch", "clear", "ls",
-        "whoami", "time", "date", "which", "deviceinfo", "version", "github", "disnotify"
+        "whoami", "time", "date", "which", "deviceinfo", "version", "github", "disnotify", "nostar"
     )
 
     /** True when the console command can be executed without launching an external process. */
@@ -24,7 +24,7 @@ internal object PortalCommandParser {
 
     /** Commands with no arguments of their own; `which`/`switch`/`pawncc` are separate. */
     private val argumentlessCommands =
-        commandNames.filterNot { it == "which" || it == "switch" || it == "pawncc" }
+        commandNames.filterNot { it == "which" || it == "switch" || it == "pawncc" || it == "nostar" }
     private val commandAliases = mapOf("celar" to "clear")
 
     /** Splits [command] on whitespace, honouring quotes; null on an unterminated quote. */
@@ -115,6 +115,12 @@ internal object PortalCommandParser {
             return listOf("pawncc", "mariadbd", "qemu-i386", "sh")
                 .filter { it.startsWith(arg, ignoreCase = true) }
                 .map { "which $it" }
+        }
+        if (trimmed.startsWith("nostar ", ignoreCase = true)) {
+            val arg = trimmed.substringAfter(' ').trim()
+            return listOf("enable", "disable", "status")
+                .filter { it.startsWith(arg, ignoreCase = true) }
+                .map { "nostar $it" }
         }
         return emptyList()
     }
