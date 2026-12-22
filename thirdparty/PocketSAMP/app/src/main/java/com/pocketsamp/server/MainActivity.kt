@@ -244,7 +244,7 @@ class MainActivity : ComponentActivity() {
     private suspend fun prepareRuntime() {
         val runtime = ThirdRuntime(applicationContext)
         if (!ThirdRuntime.isComplete(applicationContext)) {
-            RuntimeService.appendSystemLog("Prepare", Locales.text(Locales.current, "log.archive.prepare"))
+            RuntimeService.appendSystemLog("Prepare", "\$System [Prepare] Prepping the runtime archives...")
             runtime.sync { line ->
                 android.util.Log.i("RuntimeDownload", line)
                 RuntimeService.appendSystemLog("Prepare", line)
@@ -253,7 +253,7 @@ class MainActivity : ComponentActivity() {
             // the next entry into the screen retry, instead of unpacking a
             // partial set.
             if (!ThirdRuntime.isComplete(applicationContext)) {
-                RuntimeService.appendLog(Locales.text(Locales.current, "log.archive.failed"))
+                RuntimeService.appendLog("\$System [Prepare] Runtime archives did not download — check the connection and retry.")
                 downloadStarted = false
                 assetExtractorInitialised = false
                 return
@@ -261,7 +261,7 @@ class MainActivity : ComponentActivity() {
         }
         try {
             if (!assetExtractor.isExtracted()) {
-                RuntimeService.appendSystemLog("Prepare", Locales.text(Locales.current, "log.archive.extract"))
+                RuntimeService.appendSystemLog("Prepare", "\$System [Prepare] Unpacking the runtime archives...")
                 assetExtractor.extractAll { progress ->
                     RuntimeService.appendSystemLog("Prepare", progress)
                 }
@@ -273,10 +273,10 @@ class MainActivity : ComponentActivity() {
             if (assetExtractorInitialised) {
                 downloadStarted = true
                 if (announceReadyOnce()) {
-                    RuntimeService.appendLog(Locales.text(Locales.current, "log.x.complete"))
+                    RuntimeService.appendLog("\$System [Prepare] Setup wrapped up!")
                 }
             } else {
-                RuntimeService.appendLog(Locales.text(Locales.current, "log.x.incomplete"))
+                RuntimeService.appendLog("\$System [Prepare] Runtime is incomplete; missing archives retry on next start.")
                 downloadStarted = false
             }
         } catch (error: Exception) {
@@ -284,8 +284,7 @@ class MainActivity : ComponentActivity() {
             assetExtractorInitialised = false
             downloadStarted = false
             RuntimeService.appendLog(
-                Locales.text(Locales.current, "log.start.failed")
-                    .replace("{error}", error.message ?: error.javaClass.simpleName)
+                "\$System [Server] Did not fire up: ${error.message ?: error.javaClass.simpleName}"
             )
         }
     }
@@ -307,7 +306,7 @@ class MainActivity : ComponentActivity() {
             if (assetExtractorInitialised) {
                 downloadStarted = true
                 if (announceReadyOnce()) {
-                    RuntimeService.appendLog(Locales.text(Locales.current, "log.x.complete"))
+                    RuntimeService.appendLog("\$System [Prepare] Setup wrapped up!")
                 }
             } else {
                 assetExtractorInitialised = false
