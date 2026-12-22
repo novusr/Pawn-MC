@@ -1,7 +1,6 @@
 package com.pocketsamp.server.engine_handler
 
 import android.util.Log
-import com.pocketsamp.server.Locales
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
 import java.io.BufferedInputStream
@@ -21,8 +20,6 @@ internal object ThirdUnpacker {
     private const val TAR_MAGIC_OFFSET = 257
     private const val TAR_MAGIC_LENGTH = 5
     private val TAR_MAGICS = setOf("ustar")
-
-    private fun t(key: String): String = Locales.text(Locales.current, key)
 
     /** True when [candidate] really resolves to a path under [root]. */
     private fun isInside(root: File, candidate: File): Boolean {
@@ -52,7 +49,7 @@ internal object ThirdUnpacker {
             buffered.reset()
             val isGzip = b1 == 0x1f && b2 == 0x8b
             if (b1 == -1) {
-                throw IllegalArgumentException(t("log.unpack.empty"))
+                throw IllegalArgumentException("\$System [Unpack] Archive file is empty (0 bytes).")
             }
             if (!isGzip) {
                 // Reject non-tar payloads early: a plain-text stream would
@@ -69,7 +66,7 @@ internal object ThirdUnpacker {
                 val isTar = filled == TAR_HEADER_SIZE &&
                     String(header, TAR_MAGIC_OFFSET, TAR_MAGIC_LENGTH) in TAR_MAGICS
                 if (!isTar) {
-                    throw IllegalArgumentException(t("log.unpack.corrupt").replace("{reason}", "not a tar archive"))
+                    throw IllegalArgumentException("\$System [Unpack] Archive is corrupt: not a tar archive")
                 }
             }
 
@@ -198,10 +195,8 @@ internal object ThirdUnpacker {
                 }
             } catch (eof: java.io.EOFException) {
                 throw IllegalStateException(
-                    t("log.unpack.incomplete").replace(
-                        "{reason}",
-                        eof.message ?: "unexpected end of stream"
-                    ),
+                    "\$System [Unpack] Archive incomplete: the transfer ended early (" +
+                        (eof.message ?: "unexpected end of stream") + "). Grab the bundle again.",
                     eof
                 )
             } catch (e: java.io.IOException) {
@@ -210,11 +205,11 @@ internal object ThirdUnpacker {
                     raw.contains("truncated", ignoreCase = true)
                 ) {
                     throw IllegalStateException(
-                        t("log.unpack.incomplete").replace("{reason}", raw),
+                        "\$System [Unpack] Archive incomplete: the transfer ended early ($raw). Grab the bundle again.",
                         e
                     )
                 }
-                throw IllegalStateException(t("log.unpack.corrupt").replace("{reason}", raw), e)
+                throw IllegalStateException("\$System [Unpack] Archive is corrupt: $raw", e)
             }
         }
         return written

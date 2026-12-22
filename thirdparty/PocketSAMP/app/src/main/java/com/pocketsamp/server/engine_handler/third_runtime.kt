@@ -2,7 +2,6 @@ package com.pocketsamp.server.engine_handler
 
 import android.content.Context
 import android.util.Log
-import com.pocketsamp.server.Locales
 import com.pocketsamp.server.configuration._DirectoryManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -25,8 +24,6 @@ private data class RuntimeArchive(
  * Fetches the runtime archives from GitHub into `Documents/PawnMC/storage/`.
  */
 class ThirdRuntime(private val context: Context) {
-
-    private fun t(key: String): String = Locales.text(Locales.current, key)
 
     companion object {
         private const val TAG = "ThirdRuntime"
@@ -122,7 +119,7 @@ class ThirdRuntime(private val context: Context) {
             if (target.isFile && target.length() > 0L && matchesChecksum(target, archive)) {
                 // Progress for the skip too: a silent gap made the console look
                 // like the preparation never ran.
-                onProgress(t("log.dl.cached").replace("{name}", archive.fileName))
+                onProgress("\$System [Download] ${archive.fileName} is already here and checks out — moving on.")
                 continue
             }
             if (target.exists()) {
@@ -132,13 +129,13 @@ class ThirdRuntime(private val context: Context) {
                     return false
                 }
             }
-            onProgress(t("log.dl.downloading").replace("{name}", archive.fileName))
+            onProgress("\$System [Download] Pulling ${archive.fileName}...")
             if (!download(archive, target)) {
                 Log.w(TAG, "Could not download ${archive.fileName}")
                 return false
             }
         }
-        onProgress(t("log.dl.ready"))
+        onProgress("\$System [Download] Runtime archives ready to roll.")
         return true
     }
 
