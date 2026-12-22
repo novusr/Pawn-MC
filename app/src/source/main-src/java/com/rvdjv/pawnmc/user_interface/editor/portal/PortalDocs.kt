@@ -34,7 +34,7 @@ This console runs the bundled **native pawncc** plus a set of built-in commands.
 - `switch [3.10.7|3.10.11]` selects the compiler version; without an argument, it toggles the console version.
 - `clear` removes console history; the spelling `celar` is also accepted.
 - `disnotify` toggles button-info toasts. The `Documents/PawnMC/._DISABLE_BUTTON_INFO` marker silences them until the command removes it.
-- `nostar <enable|disable|status>` controls the Star compile minigame marker `Documents/PawnMC/._nostar`. `enable` hides the minigame on the next compile, `disable` removes the marker, `status` checks without changing anything.
+- `nostar <enable|disable|status>` controls the `Documents/PawnMC/._nostar` marker for the Star minigame shown when a compilation starts. `enable` creates the marker so the minigame stays hidden on the next compile, `disable` removes it so the minigame can appear again, `status` checks the state without touching storage.
 - `ls` lists the files and folders of the active workspace.
 - `whoami`, `time`, `date`, `version`, `deviceinfo`, `github` print the console user name, clock, date, PawnMC version, device information, and the repository link.
 - `which <command>` shows the location of a program or the name of a built-in command.
@@ -48,6 +48,7 @@ pawncc "gamemodes/test mode.pwn" -i=includes -o=mode.amx
 switch 3.10.11
 clear
 disnotify
+nostar status
 ```
 
 Only flags written in the command are passed to pawncc. PawnMC Settings for flags, optimization, and include paths are not added. Specify needed options yourself, for example `-i=includes`. Source files must use `.pwn`, `.pawn`, `.p`, or `.inc` and stay inside the workspace.
@@ -68,6 +69,7 @@ Console ini menjalankan **pawncc native** dan sekumpulan perintah bawaan. Input 
 - `switch [3.10.7|3.10.11]` memilih versi compiler; tanpa argumen, versi console berganti.
 - `clear` menghapus riwayat console; ejaan `celar` juga diterima.
 - `disnotify` mengaktifkan atau menonaktifkan toast info tombol. Marker `Documents/PawnMC/._DISABLE_BUTTON_INFO` membisukannya sampai perintah menghapus file tersebut.
+- `nostar <enable|disable|status>` mengontrol marker `Documents/PawnMC/._nostar` untuk minigame Star yang muncul saat kompilasi dimulai. `enable` membuat marker agar minigame tidak tampil pada kompilasi berikutnya, `disable` menghapus marker supaya minigame bisa muncul lagi, `status` memeriksa status tanpa mengubah penyimpanan.
 - `ls` menampilkan file dan folder di workspace aktif.
 - `whoami`, `time`, `date`, `version`, `deviceinfo`, `github` menampilkan nama pengguna console, jam, tanggal, versi PawnMC, informasi perangkat, dan tautan repositori.
 - `which <perintah>` menunjukkan lokasi program atau nama perintah bawaan.
@@ -81,6 +83,7 @@ pawncc "gamemodes/test mode.pwn" -i=includes -o=mode.amx
 switch 3.10.11
 clear
 disnotify
+nostar status
 ```
 
 Hanya flag yang ditulis pada perintah yang diteruskan ke pawncc. Konfigurasi flag, optimisasi, dan include path dari Settings PawnMC tidak ditambahkan. Sertakan sendiri opsi yang diperlukan, misalnya `-i=includes`. File sumber harus berekstensi `.pwn`, `.pawn`, `.p`, atau `.inc` dan berada di dalam workspace.
@@ -101,6 +104,7 @@ Pinapatakbo ng console na ito ang **native pawncc** kasama ang mga built-in na c
 - `switch [3.10.7|3.10.11]` pumipili ng bersyon ng compiler; kung walang argumento, papagpalitin ang bersyon ng console.
 - `clear` binubura ang history ng console; tinatanggap din ang baybay na `celar`.
 - `disnotify` ini-toggle ang mga button info toast. Kapag may `Documents/PawnMC/._DISABLE_BUTTON_INFO`, tahimik ang mga ito hanggang alisin ng command ang marker.
+- `nostar <enable|disable|status>` kontrolin ang `Documents/PawnMC/._nostar` marker para sa Star minigame na lumalabas kapag nagsimula ang kompilasyon. `enable` gumagawa ng marker para hindi na lumabas ang minigame sa susunod na kompilasyon, `disable` inaalis ang marker para muling lumabas ang minigame, `status` chinecheck ang estado nang hindi hinahawakan ang storage.
 - `ls` naglilista ng file at folder sa aktibong workspace.
 - `whoami`, `time`, `date`, `version`, `deviceinfo`, `github` nagpapakita ng pangalan ng user, oras, petsa, bersyon ng PawnMC, impormasyon ng device, at link ng repository.
 - `which <command>` nagpapakita ng lokasyon ng program o ng built-in na command.
@@ -114,6 +118,7 @@ pawncc "gamemodes/test mode.pwn" -i=includes -o=mode.amx
 switch 3.10.11
 clear
 disnotify
+nostar status
 ```
 
 Ang mga flag lang na nakasulat sa command ang ipinapasa sa pawncc. Hindi idinadagdag ang flag, optimisasyon, at include path mula sa Settings ng PawnMC. Ikaw mismo ang maglagay ng kailangang option, halimbawa `-i=includes`. Dapat `.pwn`, `.pawn`, `.p` o `.inc` ang source file at nasa loob ito ng workspace.
@@ -147,6 +152,7 @@ pawncc "gamemodes/test mode.pwn" -i=includes -o=mode.amx
 switch 3.10.11
 clear
 disnotify
+nostar status
 ```
 
 Solo se pasan a pawncc los flags escritos en el comando. No se agregan los flags, la optimizacion ni las rutas de include de la configuracion de PawnMC. Especifica vos mismo las opciones que necesites, por ejemplo `-i=includes`. Los archivos fuente deben usar `.pwn`, `.pawn`, `.p` o `.inc` y deben quedar dentro del workspace.
@@ -167,6 +173,7 @@ Eta konsol zapuskaet vstroennyj **native pawncc** i nabor vstroennykh komand. Vv
 - `switch [3.10.7|3.10.11]` vybiraet versiyu kompilyatora; bez argumenta pereklyuchaet versiyu konsoli.
 - `clear` ochishchaet istoriyu konsoli; takzhe prinimaetsya napisanie `celar`.
 - `disnotify` vklyuchaet ili otklyuchaet toast-informatsiyu knopok. Marker `Documents/PawnMC/._DISABLE_BUTTON_INFO` uspokaivaet ih, poka komanda ne udalit etot marker.
+- `nostar <enable|disable|status>` upravlyaet markerom `Documents/PawnMC/._nostar` dlya minigry Star, kotoraya poyavlyaetsya pri starte kompilyacii. `enable` sozdaet marker, chtoby minigra ne poyavlyalas pri sleduyushchey kompilyacii, `disable` udalyaet marker, chtoby minigra mogla poyavitsya snova, `status` proveryaet sostoyanie bez izmeneniya hranilishcha.
 - `ls` perechislyaet fajly i papki aktivnoj rabochej oblasti.
 - `whoami`, `time`, `date`, `version`, `deviceinfo`, `github` pokazyvayut imya polzovatelya, vremya, datu, versiyu PawnMC, svedeniya ob ustrojstve i ssylku na repozitorij.
 - `which <command>` pokazyvaet put k programme ili imya vstroennoj komandy.
@@ -180,6 +187,7 @@ pawncc "gamemodes/test mode.pwn" -i=includes -o=mode.amx
 switch 3.10.11
 clear
 disnotify
+nostar status
 ```
 
 V pawncc peredayutsya tolko flagi, napisannye v komande. Flagi, optimizatsiya i include-puti iz nastroek PawnMC ne dobavlyayutsya. Ukazhite nuzhnye parametry sami, naprimer `-i=includes`. Iskhodnye fajly dolzhny imet rasshirenie `.pwn`, `.pawn`, `.p` ili `.inc` i nakhoditsya vnutri rabochej oblasti.
