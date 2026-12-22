@@ -1620,25 +1620,25 @@ ru = "Knopki Star"
 es = "Botones de Star"
 
 [star.info.dismiss]
-id = "1: Sembunyikan minigame Star selama sesi aplikasi ini. Tidak disimpan ke file, jadi muncul lagi setelah aplikasi dimulai ulang."
-en = "1: Hide the Star minigame for the rest of this app session. Nothing is written to a file, so it returns after the app is restarted."
-tl = "1: Itago ang Star minigame sa natitirang bahagi ng app session na ito. Walang isinusulat sa file, kaya babalik ito pagkatapos i-restart ang app."
-ru = "1: Skryt minigru Star do konca etogo sessii prilozheniya. V fajly nichego ne zapisyvaetsya, poetomu posle perezapuska prilozheniya ona poyavitsya snova."
-es = "1: Oculta el minijuego Star durante el resto de esta sesion de la app. No se escribe ningun archivo, por lo que vuelve a aparecer tras reiniciar la app."
+id = "  o Sembunyikan minigame Star selama sesi aplikasi ini.\n     Tidak disimpan ke file, jadi muncul lagi setelah aplikasi dimulai ulang."
+en = "  o Hide the Star minigame for the rest of this app session.\n     Nothing is written to a file, so it returns after the app is restarted."
+tl = "  o Itago ang Star minigame sa natitirang bahagi ng app session na ito.\n     Walang isinusulat sa file, kaya babalik ito pagkatapos i-restart ang app."
+ru = "  o Skryt minigru Star do konca etogo sessii prilozheniya.\n     V fajly nichego ne zapisyvaetsya, poetomu posle perezapuska prilozheniya ona poyavitsya snova."
+es = "  o Oculta el minijuego Star durante el resto de esta sesion de la app.\n     No se escribe ningun archivo, por lo que vuelve a aparecer tras reiniciar la app."
 
 [star.info.expand]
-id = "2: Perbesar minigame Star ke layar penuh, atau kembalikan ke ukuran panel semula."
-en = "2: Expand the Star minigame to full screen, or restore it to the normal panel size."
-tl = "2: Palawakin ang Star minigame sa full screen, o ibalik ito sa normal na laki ng panel."
-ru = "2: Razvernut minigru Star na ves ekran ili vernut obychnyj razmer paneli."
-es = "2: Expande el minijuego Star a pantalla completa o lo devuelve al tamano normal del panel."
+id = "  o Perbesar minigame Star ke layar penuh, atau kembalikan ke ukuran panel semula."
+en = "  o Expand the Star minigame to full screen, or restore it to the normal panel size."
+tl = "  o Palawakin ang Star minigame sa full screen, o ibalik ito sa normal na laki ng panel."
+ru = "  o Razvernut minigru Star na ves ekran ili vernut obychnyj razmer paneli."
+es = "  o Expande el minijuego Star a pantalla completa o lo devuelve al tamano normal del panel."
 
 [star.info.close]
-id = "3: Tutup panel minigame Star. Skor sesi yang sudah terkumpul disimpan saat panel ditutup."
-en = "3: Close the Star minigame panel. The session score collected so far is saved when the panel closes."
-tl = "3: Isara ang panel ng Star minigame. Nai-save ang skor ng session na naipon kapag sarado na ang panel."
-ru = "3: Zakryt panel minigame Star. Nakoplennyj za sessiyu schet sohranyaetsya pri zakrytii paneli."
-es = "3: Cierra el panel del minijuego Star. El puntaje de la sesion recolectado se guarda al cerrar el panel."
+id = "  o Tutup panel minigame Star. Skor sesi yang sudah terkumpul disimpan saat panel ditutup."
+en = "  o Close the Star minigame panel. The session score collected so far is saved when the panel closes."
+tl = "  o Isara ang panel ng Star minigame. Nai-save ang skor ng session na naipon kapag sarado na ang panel."
+ru = "  o Zakryt panel minigame Star. Nakoplennyj za sessiyu schet sohranyaetsya pri zakrytii paneli."
+es = "  o Cierra el panel del minijuego Star. El puntaje de la sesion recolectado se guarda al cerrar el panel."
 
 [star.info.button]
 id = "Penjelasan tombol Star"
