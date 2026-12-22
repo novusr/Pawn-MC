@@ -950,6 +950,41 @@ object _Icons {
             }
         }.build()
     }
+
+    /**
+     * Strip/dismiss icon: a chevron pushing toward a left edge bar, the "tuck this
+     * panel away for now" affordance used by the Star minigame header.
+     */
+    val Strip: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "_Icons.Strip",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        ).apply {
+            // Left edge bar the chevron tucks against.
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.8f,
+                strokeLineCap = StrokeCap.Round
+            ) {
+                moveTo(5.2f, 5.2f)
+                lineTo(5.2f, 18.8f)
+            }
+            // Chevron pointing left toward the bar.
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.7f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
+                moveTo(18.4f, 6.6f)
+                lineTo(12.4f, 12f)
+                lineTo(18.4f, 17.4f)
+            }
+        }.build()
+    }
 }
 
 /** Adds one circular petal to the current even-odd path. */
