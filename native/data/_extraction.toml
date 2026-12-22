@@ -1445,25 +1445,25 @@ ru = "Vstavlyaet skobki, kavychki, znaki prepinaniya ili tsifry v pozitsiyu kurs
 es = "Inserta llaves, parentesis, corchetes, signos de puntuacion o numeros en la posicion del cursor."
 
 [main.promo.title]
-id = "Pengaturan"
-en = "Settings"
-tl = "Mga Setting"
-ru = "Nastrojki"
-es = "Ajustes"
+id = "Pengaturan | Gunsmithy"
+en = "Settings | Gunsmithy"
+tl = "Mga Setting | Gunsmithy"
+ru = "Nastrojki | Gunsmithy"
+es = "Ajustes | Gunsmithy"
 
 [main.promo.subtitle]
-id = "Ketuk salah satu entri untuk membuka Pengaturan langsung ke bagiannya."
-en = "Tap any entry to open Settings at that section."
-tl = "I-tap ang anumang entry para buksan ang Settings sa seksyong iyon."
-ru = "Nazhmite na lyuboj punkt, chtoby otkryt nastrojki v etom razdele."
-es = "Toca cualquier entrada para abrir Ajustes en esa seccion."
+id = "The best bangs for your bucks! | Ketuk salah satu entri untuk membuka Pengaturan langsung ke bagiannya."
+en = "The best bangs for your bucks! | Tap any entry to open Settings at that section."
+tl = "The best bangs for your bucks! | I-tap ang anumang entry para buksan ang Settings sa seksyong iyon."
+ru = "The best bangs for your bucks! | Nazhmite na lyuboj punkt, chtoby otkryt nastrojki v etom razdele."
+es = "The best bangs for your bucks! | Toca cualquier entrada para abrir Ajustes en esa seccion."
 
 [main.promo.language.title]
-id = "Bahasa"
-en = "Language"
-tl = "Wika"
-ru = "Yazyk"
-es = "Idioma"
+id = "o Bahasa"
+en = "o Language"
+tl = "o Wika"
+ru = "o Yazyk"
+es = "o Idioma"
 
 [main.promo.language.desc]
 id = "Indonesia, Inggris, Tagalog (Filipina), Spanyol (Argentina), atau Rusia untuk seluruh antarmuka."
@@ -1473,11 +1473,11 @@ ru = "Indoneziyskiy, angliyskiy, tagalskiy (Filippiny), ispanskiy (Argentina) il
 es = "Indonesio, inglés, tagalo (Filipinas), español (Argentina) o ruso para toda la interfaz."
 
 [main.promo.compiler.title]
-id = "Versi compiler"
-en = "Compiler version"
-tl = "Bersyon ng compiler"
-ru = "Versiya kompilyatora"
-es = "Version del compiler"
+id = "o Versi compiler"
+en = "o Compiler version"
+tl = "o Bersyon ng compiler"
+ru = "o Versiya kompilyatora"
+es = "o Version del compiler"
 
 [main.promo.compiler.desc]
 id = "Bangun dengan Pawn 3.10.7 atau 3.10.11, dan atur apakah pawncc di samping skripmu lebih diutamakan daripada yang bawaan."
@@ -1487,11 +1487,11 @@ ru = "Sobirajte na Pawn 3.10.7 ili 3.10.11 i reshajte, imeet li pawncc ryadom so
 es = "Compila con Pawn 3.10.7 o 3.10.11 y elige si un pawncc junto a tu script tiene prioridad sobre el incluido."
 
 [main.promo.options.title]
-id = "Opsi compiler"
-en = "Compiler options"
-tl = "Mga opsyon ng compiler"
-ru = "Parametry kompilyatora"
-es = "Opciones del compiler"
+id = "o Opsi compiler"
+en = "o Compiler options"
+tl = "o Mga opsyon ng compiler"
+ru = "o Parametry kompilyatora"
+es = "o Opciones del compiler"
 
 [main.promo.options.desc]
 id = "Tingkat debug, optimasi, titik koma dan tanda kurung wajib, plus flag pawncc tambahan lain yang kamu butuhkan."
@@ -1501,11 +1501,11 @@ ru = "Uroven otladki, optimizatsiya, obyazatelnye tochki s zapyatoj i skobki, pl
 es = "Nivel de depuracion, optimizacion, punto y coma y parentesis obligatorios, mas cualquier flag extra de pawncc que necesites."
 
 [main.promo.includes.title]
-id = "Path include"
-en = "Include paths"
-tl = "Mga path ng include"
-ru = "Puti include"
-es = "Rutas de includes"
+id = "o Path include"
+en = "o Include paths"
+tl = "o Mga path ng include"
+ru = "o Puti include"
+es = "o Rutas de includes"
 
 [main.promo.includes.desc]
 id = "Arahkan compiler ke folder include proyekmu; pawno/include dan gamemodes ditemukan otomatis."
@@ -1515,11 +1515,11 @@ ru = "Ukazhite kompilyatoru papku include vashego proekta; pawno/include i gamem
 es = "Apunta el compiler a la carpeta de includes de tu proyecto; pawno/include y gamemodes se detectan automaticamente."
 
 [main.promo.ignorecase.title]
-id = "Sistem berkas"
-en = "Filesystem"
-tl = "Sistema ng File"
-ru = "Fajlovaya sistema"
-es = "Sistema de archivos"
+id = "o Sistem berkas"
+en = "o Filesystem"
+tl = "o Sistema ng File"
+ru = "o Fajlovaya sistema"
+es = "o Sistema de archivos"
 
 [main.promo.ignorecase.desc]
 id = "Opsional dan manual saja: cadangkan sebuah folder lalu ubah namanya dan referensi #include-nya menjadi huruf kecil sekali jalan, untuk proyek yang ditulis di Windows. Tidak pernah aktif dengan sendirinya."
@@ -1529,11 +1529,11 @@ ru = "Po zhelaniyu i tolko vruchnuyu: sdelajte rezervnuyu kopiyu papki i odin ra
 es = "Opcional y solo manual: haz una copia de seguridad de una carpeta y pasa sus nombres y referencias #include a minusculas una sola vez, para proyectos escritos en Windows. Nunca se activa por si sola."
 
 [main.promo.explain.title]
-id = "Memperjelas"
-en = "Explain output"
-tl = "Ipaliwanag ang output"
-ru = "Obyasnenie vyvoda"
-es = "Explicar la salida"
+id = "o Memperjelas"
+en = "o Explain output"
+tl = "o Ipaliwanag ang output"
+ru = "o Obyasnenie vyvoda"
+es = "o Explicar la salida"
 
 [main.promo.explain.desc]
 id = "Beri anotasi berupa penjelasan bahasa sederhana pada setiap peringatan, error, dan pesan fatal."
@@ -1543,11 +1543,11 @@ ru = "Snabzhaet kazhdoe preduprezhdenie, oshibku i fatalnoe soobshchenie poyasne
 es = "Anota cada advertencia, error y mensaje fatal con una explicacion en lenguaje sencillo."
 
 [main.promo.editor.title]
-id = "Tampilan editor"
-en = "Editor appearance"
-tl = "Itsura ng editor"
-ru = "Vid redaktora"
-es = "Apariencia del editor"
+id = "o Tampilan editor"
+en = "o Editor appearance"
+tl = "o Itsura ng editor"
+ru = "o Vid redaktora"
+es = "o Apariencia del editor"
 
 [main.promo.editor.desc]
 id = "Pilih warna kanvas kode, atau biarkan mengikuti tema aplikasi."
@@ -1557,11 +1557,11 @@ ru = "Vyberite tsvet polotna koda ili pust on sleduet teme prilozheniya."
 es = "Elige el color del lienzo del codigo, o deja que siga el tema de la app."
 
 [main.promo.updates.title]
-id = "Pembaruan"
-en = "Updates"
-tl = "Mga Update"
-ru = "Obnovleniya"
-es = "Actualizaciones"
+id = "o Pembaruan"
+en = "o Updates"
+tl = "o Mga Update"
+ru = "o Obnovleniya"
+es = "o Actualizaciones"
 
 [main.promo.updates.desc]
 id = "Periksa GitHub untuk rilis yang lebih baru dan pasang tanpa keluar dari aplikasi."
@@ -1571,11 +1571,11 @@ ru = "Proverte GitHub na novyj reliz i ustanovite ego, ne vykhodya iz prilozheni
 es = "Consulta GitHub para ver si hay un lanzamiento nuevo e instálalo sin salir de la app."
 
 [main.promo.theme.title]
-id = "Theme"
-en = "Theme"
-tl = "Theme"
-ru = "Theme"
-es = "Theme"
+id = "o Theme"
+en = "o Theme"
+tl = "o Theme"
+ru = "o Theme"
+es = "o Theme"
 
 [main.promo.theme.desc]
 id = "Ikuti tema sistem Android, atau kunci PawnMC ke mode terang atau gelap."
@@ -1585,11 +1585,11 @@ ru = "Sledujte sistemnoj teme Android ili zakrepite PawnMC v svetlom ili tyomnom
 es = "Sigue el tema del sistema Android, o fija PawnMC en claro u oscuro."
 
 [main.promo.about.title]
-id = "Tentang dan diagnostik"
-en = "About and diagnostics"
-tl = "Tungkol at diagnostics"
-ru = "O programme i diagnostika"
-es = "Acerca de y diagnostico"
+id = "o Tentang dan diagnostik"
+en = "o About and diagnostics"
+tl = "o Tungkol at diagnostics"
+ru = "o O programme i diagnostika"
+es = "o Acerca de y diagnostico"
 
 [main.promo.about.desc]
 id = "Versi terpasang, repositori sumber, dan rangkaian self-test bawaan."
@@ -1599,11 +1599,11 @@ ru = "Ustanovlennaya versiya, iskhodnyj repozitorij i vstroennyj nabor samoprove
 es = "Version instalada, repositorio fuente y la suite de autopruebas integrada."
 
 [main.promo.forcestop.title]
-id = "Mulai ulang aplikasi"
-en = "Restart the app"
-tl = "I-restart ang app"
-ru = "Perezapustit prilozhenie"
-es = "Reiniciar la aplicacion"
+id = "o Mulai ulang aplikasi"
+en = "o Restart the app"
+tl = "o I-restart ang app"
+ru = "o Perezapustit prilozhenie"
+es = "o Reiniciar la aplicacion"
 
 [main.promo.forcestop.desc]
 id = "Buka kembali PawnMC agar perubahan versi compiler diterapkan dari awal."
