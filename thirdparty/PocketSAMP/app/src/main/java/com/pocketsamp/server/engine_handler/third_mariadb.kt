@@ -2,7 +2,6 @@ package com.pocketsamp.server.engine_handler
 
 import android.content.Context
 import android.util.Log
-import com.pocketsamp.server.Locales
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -11,8 +10,6 @@ import java.io.File
 import java.io.IOException
 
 class ThirdMariaDb(private val context: Context) {
-
-    private fun t(key: String): String = Locales.text(Locales.current, key)
 
     companion object {
         private const val TAG = "MariaDb"
@@ -118,9 +115,7 @@ class ThirdMariaDb(private val context: Context) {
 
         if (!tmpDir.isDirectory && !tmpDir.mkdirs()) {
             _dbLogs.emit(
-                t("log.mdb.init.failed")
-                    .replace("{code}", "-1")
-                    .replace("{output}", "Could not create MariaDB temporary directory: ${tmpDir.absolutePath}")
+                "\$System [SQL] Database initialization failed (exit -1): Could not create MariaDB temporary directory: ${tmpDir.absolutePath}"
             )
             return@withContext false
         }
@@ -134,18 +129,18 @@ class ThirdMariaDb(private val context: Context) {
 
         val bundleVersionFile = File(installed, "share/mariadb/pawnmc-version.txt")
         if (!bundleVersionFile.isFile) {
-            _dbLogs.emit(t("log.mdb.version.missing"))
+            _dbLogs.emit("\$System [SQL] Bundle version metadata missing; runtime did not start.")
             return@withContext false
         }
         val bundleVersionText = try {
             bundleVersionFile.readText().trim()
         } catch (e: IOException) {
-            _dbLogs.emit(t("log.mdb.version.read.failed").replace("{reason}", e.message.orEmpty()))
+            _dbLogs.emit("\$System [SQL] Could not read runtime version: ${e.message.orEmpty()}")
             return@withContext false
         }
         val bundleVersion = versionParts(bundleVersionText)
         if (bundleVersion == null) {
-            _dbLogs.emit(t("log.mdb.version.unknown").replace("{version}", bundleVersionText))
+            _dbLogs.emit("\$System [SQL] Unrecognized bundle version: $bundleVersionText.")
             return@withContext false
         }
 
@@ -163,7 +158,7 @@ class ThirdMariaDb(private val context: Context) {
                 val value = try {
                     file.readText().trim()
                 } catch (e: IOException) {
-                    _dbLogs.emit(t("log.mdb.version.read.failed").replace("{reason}", e.message.orEmpty()))
+                    _dbLogs.emit("\$System [SQL] Could not read runtime version: ${e.message.orEmpty()}")
                     return@withContext false
                 }
                 if (versionParts(value) != null) {
@@ -175,16 +170,14 @@ class ThirdMariaDb(private val context: Context) {
             val recordedVersion = existingVersionText?.let(::versionParts)
             if (recordedVersion == null) {
                 if (!recoverableBootstrapAttempt) {
-                    _dbLogs.emit(t("log.mdb.version.unknown.existing"))
+                    _dbLogs.emit("\$System [SQL] Existing database version unknown; its files were left alone.")
                     return@withContext false
                 }
             } else {
                 existingVersionKnown = true
                 if (compareVersions(recordedVersion, bundleVersion) > 0) {
                     _dbLogs.emit(
-                        t("log.mdb.version.downgrade")
-                            .replace("{existing}", existingVersionText.orEmpty())
-                            .replace("{bundle}", bundleVersionText)
+                        "\$System [SQL] Data ${existingVersionText.orEmpty()} is newer than server $bundleVersionText; files untouched. Export, then import into a compatible runtime."
                     )
                     return@withContext false
                 }
@@ -205,7 +198,7 @@ class ThirdMariaDb(private val context: Context) {
             !markerFile.isFile &&
             !existingVersionKnown
         if (dataState == MariaDbDataState.INCOMPLETE && !retryIncompleteBootstrap) {
-            _dbLogs.emit(t("log.mdb.data.incomplete"))
+            _dbLogs.emit("\$System [SQL] Existing MariaDB data is incomplete or from another version; bootstrap was skipped to avoid overwriting it.")
             return@withContext false
         }
         if (dataState == MariaDbDataState.EXISTING && !markerFile.isFile) {
@@ -223,12 +216,12 @@ class ThirdMariaDb(private val context: Context) {
             if (mariadbd == null) {
                 val binDir = File(mariadbDir, "bin")
                 if (!binDir.isDirectory) {
-                    _dbLogs.emit(t("log.mdb.nobin"))
-                    _dbLogs.emit(t("log.mdb.nobin.note"))
+                    _dbLogs.emit("\$System [SQL] The MariaDB bundle has no bin/ directory.")
+                    _dbLogs.emit("\$System [SQL] It must hold the ARM64 bin/mariadbd, lib/ and share/mariadb/.")
                 } else {
-                    _dbLogs.emit(t("log.mdb.daemon.notfound").replace("{dir}", binDir.absolutePath))
+                    _dbLogs.emit("\$System [SQL] MariaDB daemon not found in ${binDir.absolutePath}.")
                 }
-                _dbLogs.emit(t("log.mdb.optional"))
+                _dbLogs.emit("\$System [SQL] The database is optional for SQLite/file gamemodes.")
                 return@withContext false
             }
 
@@ -240,12 +233,9 @@ class ThirdMariaDb(private val context: Context) {
                  */
                 "BROKEN" -> {
                     _dbLogs.emit(
-                        t("log.mdb.daemon.invalid")
-                            .replace("{name}", mariadbd.name)
-                            .replace("{size}", (mariadbd.length() / 1024).toString())
-                            .replace("{kind}", ThirdLauncher.kindOf(mariadbd).name)
+                        "\$System [SQL] ${mariadbd.name} is not runnable (${ThirdLauncher.kindOf(mariadbd).name}, ${mariadbd.length() / 1024} KB) — the MariaDB extraction is probably broken. Delete the runtime folder and rerun so it downloads again."
                     )
-                    _dbLogs.emit(t("log.mdb.optional"))
+                    _dbLogs.emit("\$System [SQL] The database is optional for SQLite/file gamemodes.")
                     return@withContext false
                 }
                 /*
@@ -256,11 +246,9 @@ class ThirdMariaDb(private val context: Context) {
                  */
                 "WRONG_ARCH" -> {
                     _dbLogs.emit(
-                        t("log.mdb.daemon.wrongarch")
-                            .replace("{kind}", ThirdLauncher.kindOf(mariadbd).name)
-                            .replace("{abis}", android.os.Build.SUPPORTED_ABIS.take(2).joinToString(" / "))
+                        "\$System [SQL] MariaDB skipped: the daemon is ${ThirdLauncher.kindOf(mariadbd).name} while this device runs ${android.os.Build.SUPPORTED_ABIS.take(2).joinToString(" / ")} — it cannot execute it natively. The SA-MP server still runs without SQL."
                     )
-                    _dbLogs.emit(t("log.mdb.optional"))
+                    _dbLogs.emit("\$System [SQL] The database is optional for SQLite/file gamemodes.")
                     return@withContext false
                 }
             }
@@ -268,9 +256,7 @@ class ThirdMariaDb(private val context: Context) {
             val runtimeHome = File(mariadbDir, "runtime-home")
             if (!runtimeHome.isDirectory && !runtimeHome.mkdirs()) {
                 _dbLogs.emit(
-                    t("log.mdb.init.failed")
-                        .replace("{code}", "-1")
-                        .replace("{output}", "Could not create MariaDB runtime home: ${runtimeHome.absolutePath}")
+                    "\$System [SQL] Database initialization failed (exit -1): Could not create MariaDB runtime home: ${runtimeHome.absolutePath}"
                 )
                 return@withContext false
             }
@@ -278,25 +264,20 @@ class ThirdMariaDb(private val context: Context) {
             val missingSqlFile = bootstrapSqlFiles.firstOrNull { !it.isFile }
             if (missingSqlFile != null) {
                 _dbLogs.emit(
-                    t("log.mdb.bootstrap.sql.missing")
-                        .replace("{path}", missingSqlFile.absolutePath)
+                    "\$System [SQL] Bootstrap SQL file not found: ${missingSqlFile.absolutePath}"
                 )
                 return@withContext false
             }
             val bootstrapDataDir = File(mariadbDir, "data.bootstrap")
             if (!clearBootstrapStagingDirectory(bootstrapDataDir)) {
                 _dbLogs.emit(
-                    t("log.mdb.init.failed")
-                        .replace("{code}", "-1")
-                        .replace("{output}", "Could not clear previous bootstrap staging data: ${bootstrapDataDir.absolutePath}")
+                    "\$System [SQL] Database initialization failed (exit -1): Could not clear previous bootstrap staging data: ${bootstrapDataDir.absolutePath}"
                 )
                 return@withContext false
             }
             if (!bootstrapDataDir.mkdirs() && !bootstrapDataDir.isDirectory) {
                 _dbLogs.emit(
-                    t("log.mdb.init.failed")
-                        .replace("{code}", "-1")
-                        .replace("{output}", "Could not create bootstrap staging directory: ${bootstrapDataDir.absolutePath}")
+                    "\$System [SQL] Database initialization failed (exit -1): Could not create bootstrap staging directory: ${bootstrapDataDir.absolutePath}"
                 )
                 return@withContext false
             }
@@ -305,9 +286,7 @@ class ThirdMariaDb(private val context: Context) {
             val pluginDir = File(installed, "lib/plugin")
             if (!pluginDir.isDirectory && !pluginDir.mkdirs()) {
                 _dbLogs.emit(
-                    t("log.mdb.init.failed")
-                        .replace("{code}", "-1")
-                        .replace("{output}", "Could not create MariaDB plugin directory: ${pluginDir.absolutePath}")
+                    "\$System [SQL] Database initialization failed (exit -1): Could not create MariaDB plugin directory: ${pluginDir.absolutePath}"
                 )
                 return@withContext false
             }
@@ -338,7 +317,7 @@ class ThirdMariaDb(private val context: Context) {
                 guestLibraryPath = File(installed, "lib").absolutePath
             )
             if (installerCommand == null) {
-                _dbLogs.emit(t("log.mdb.runtime.invalid").replace("{name}", mariadbd.name))
+                _dbLogs.emit("\$System [SQL] ${mariadbd.name} is not a supported Android ARM64 executable.")
                 return@withContext false
             }
             val installBuilder = ProcessBuilder(installerCommand)
@@ -373,9 +352,7 @@ class ThirdMariaDb(private val context: Context) {
                 val ioError = bootstrapResult.ioError
                 if (ioError?.message.orEmpty().contains("pipe", ignoreCase = true)) {
                     _dbLogs.emit(
-                        t("log.mdb.init.brokenpipe")
-                            .replace("{code}", exitCode.toString())
-                            .replace("{reason}", ioError?.message.orEmpty())
+                        "\$System [SQL] The MariaDB bootstrap exited early ($exitCode); the SQL input could not be written (${ioError?.message.orEmpty()})."
                     )
                 }
                 /*
@@ -392,7 +369,7 @@ class ThirdMariaDb(private val context: Context) {
                     "Could not remove incomplete bootstrap data: ${bootstrapDataDir.absolutePath}"
                 }
                 val friendly = if (rawOutput.contains("helper program for dynamic executables")) {
-                    listOf(t("log.mdb.init.linkerbanner"), cleanupOutput)
+                    listOf("\$System [SQL] Android's linker refused mariadbd — the daemon never came alive. Reinstall the MariaDB runtime.", cleanupOutput)
                         .filter { it.isNotBlank() }
                         .joinToString("\n")
                 } else {
@@ -401,13 +378,11 @@ class ThirdMariaDb(private val context: Context) {
                         .joinToString("\n")
                 }
                 _dbLogs.emit(
-                    t("log.mdb.init.failed")
-                        .replace("{code}", exitCode.toString())
-                        .replace("{output}", friendly)
+                    "\$System [SQL] Database initialization failed (exit $exitCode): $friendly"
                 )
                 // Same graceful path: an aborted bootstrap leaves the daemon
                 // unusable for now, not the server. The SA-MP run continues.
-                _dbLogs.emit(t("log.mdb.optional"))
+                _dbLogs.emit("\$System [SQL] The database is optional for SQLite/file gamemodes.")
                 return@withContext false
             }
 
@@ -419,15 +394,13 @@ class ThirdMariaDb(private val context: Context) {
             )
             if (!promotion.promoted) {
                 _dbLogs.emit(
-                    t("log.mdb.init.failed")
-                        .replace("{code}", "-1")
-                        .replace("{output}", promotion.failureReason.orEmpty())
+                    "\$System [SQL] Database initialization failed (exit -1): ${promotion.failureReason.orEmpty()}"
                 )
-                _dbLogs.emit(t("log.mdb.optional"))
+                _dbLogs.emit("\$System [SQL] The database is optional for SQLite/file gamemodes.")
                 return@withContext false
             }
             promotion.preservedDataBackup?.let { backup ->
-                _dbLogs.emit(t("log.mdb.data.backup").replace("{path}", backup.absolutePath))
+                _dbLogs.emit("\$System [SQL] Previous database files were preserved at ${backup.absolutePath}.")
             }
             if (bootstrapAttemptMarker.exists() && !bootstrapAttemptMarker.delete()) {
                 Log.w(TAG, "Could not remove bootstrap attempt marker")
@@ -438,7 +411,7 @@ class ThirdMariaDb(private val context: Context) {
             if (output.isNotBlank()) _dbLogs.emit(output.takeLast(2000))
         }
 
-        _dbLogs.emit(t("log.mdb.initialized"))
+        _dbLogs.emit("\$System [SQL] Local database initialized.")
         true
     }
 
@@ -456,10 +429,10 @@ class ThirdMariaDb(private val context: Context) {
 
         if (mariadbdBinary == null) {
             scope.launch {
-                _dbLogs.emit(t("log.mdb.daemon.missing").replace("{dir}", installed.absolutePath))
+                _dbLogs.emit("\$System [SQL] MariaDB daemon not found in ${installed.absolutePath}/bin.")
                 val blocked = File(installed, "bin/mariadbd").takeIf { it.isFile && it.length() > 0 }
                 if (blocked != null) {
-                    _dbLogs.emit(t("log.mdb.notexecutable").replace("{path}", blocked.absolutePath))
+                    _dbLogs.emit("\$System [SQL] Found ${blocked.absolutePath} but it will not execute.")
                 }
             }
             return false
@@ -469,10 +442,7 @@ class ThirdMariaDb(private val context: Context) {
             "BROKEN" -> {
                 scope.launch {
                     _dbLogs.emit(
-                        t("log.mdb.daemon.invalid")
-                            .replace("{name}", mariadbdBinary.name)
-                            .replace("{size}", (mariadbdBinary.length() / 1024).toString())
-                            .replace("{kind}", ThirdLauncher.kindOf(mariadbdBinary).name)
+                        "\$System [SQL] ${mariadbdBinary.name} is not runnable (${ThirdLauncher.kindOf(mariadbdBinary).name}, ${mariadbdBinary.length() / 1024} KB) — the MariaDB extraction is probably broken. Delete the runtime folder and rerun so it downloads again."
                     )
                 }
                 return false
@@ -480,9 +450,7 @@ class ThirdMariaDb(private val context: Context) {
             "WRONG_ARCH" -> {
                 scope.launch {
                     _dbLogs.emit(
-                        t("log.mdb.daemon.wrongarch")
-                            .replace("{kind}", ThirdLauncher.kindOf(mariadbdBinary).name)
-                            .replace("{abis}", android.os.Build.SUPPORTED_ABIS.take(2).joinToString(" / "))
+                        "\$System [SQL] MariaDB skipped: the daemon is ${ThirdLauncher.kindOf(mariadbdBinary).name} while this device runs ${android.os.Build.SUPPORTED_ABIS.take(2).joinToString(" / ")} — it cannot execute it natively. The SA-MP server still runs without SQL."
                     )
                 }
                 return false
@@ -519,17 +487,14 @@ class ThirdMariaDb(private val context: Context) {
         )
         if (command == null) {
             scope.launch {
-                _dbLogs.emit(t("log.mdb.runtime.invalid").replace("{name}", mariadbdBinary.name))
+                _dbLogs.emit("\$System [SQL] ${mariadbdBinary.name} is not a supported Android ARM64 executable.")
             }
             return false
         }
 
         scope.launch {
             _dbLogs.emit(
-                t("log.mdb.launching")
-                    .replace("{name}", mariadbdBinary.name)
-                    .replace("{kind}", ThirdLauncher.kindOf(mariadbdBinary).name)
-                    .replace("{mode}", "Android linker")
+                "\$System [SQL] Firing up ${mariadbdBinary.name} (${ThirdLauncher.kindOf(mariadbdBinary).name}) via Android linker."
             )
         }
 
