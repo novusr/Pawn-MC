@@ -472,7 +472,9 @@ class MainActivity : ComponentActivity() {
                     // Star minigame floats above whichever screen started the compile;
                     // it never blocks, cancels, or resets the compilation itself.
                     com.rvdjv.pawnmc.user_interface.minigame.StarGameHost(
-                        host = starHostViewModel
+                        host = starHostViewModel,
+                        appLanguage = config.n_app_language,
+                        localizer = AppLocalization.shared(this@MainActivity)
                     )
                 }
                 }

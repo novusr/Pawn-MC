@@ -25,13 +25,16 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -56,6 +59,8 @@ import androidx.compose.ui.zIndex
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.rvdjv.pawnmc.apps_data.data_config.AppLocalization
+import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
 import com.rvdjv.pawnmc.apps_data.data_config.StarStorage
 import com.rvdjv.pawnmc.user_interface._Icons
 import kotlinx.coroutines.Dispatchers
@@ -193,12 +198,16 @@ internal class StarHostViewModel : ViewModel() {
 @Composable
 internal fun StarGameHost(
     host: StarHostViewModel,
+    appLanguage: ContentConfig.AppLanguage,
+    localizer: AppLocalization?,
     onExpandedChange: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     if (!host.visible) return
     StarGamePanel(
         host = host,
+        appLanguage = appLanguage,
+        localizer = localizer,
         onExpandedChange = onExpandedChange,
         modifier = modifier
     )
@@ -213,6 +222,8 @@ internal fun StarGameHost(
 @Composable
 internal fun StarGamePanel(
     host: StarHostViewModel,
+    appLanguage: ContentConfig.AppLanguage,
+    localizer: AppLocalization?,
     onExpandedChange: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
@@ -220,8 +231,12 @@ internal fun StarGamePanel(
     val scope = rememberCoroutineScope()
     var isExpanded by rememberSaveable { mutableStateOf(false) }
     var dragOffset by remember { mutableStateOf(IntOffset.Zero) }
+    var showInfoDialog by remember { mutableStateOf(false) }
     val currentDragOffset = rememberUpdatedState(dragOffset)
     val currentOnExpandedChange = rememberUpdatedState(onExpandedChange)
+
+    fun infoText(key: String, fallback: String): String =
+        localizer?.get(key, appLanguage, fallback) ?: fallback
 
     // The star body draws from the session total only; the persisted total is the
     // baseline that decides whether Close needs to touch storage at all.
@@ -294,6 +309,19 @@ internal fun StarGamePanel(
                         ),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    // Info button: the leftmost element of the header. Opens a localized
+                    // list explaining each of the other header buttons in order
+                    // (1: ..., 2: ..., 3: ...) as plain text, without repeating their icons.
+                    IconButton(
+                        onClick = { showInfoDialog = true },
+                        modifier = Modifier.size(40.dp).testTag("star_game_info")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Info,
+                            contentDescription = infoText("star.info.button", "Star button help"),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                     Text(
                         text = "Star",
                         style = MaterialTheme.typography.titleSmall,
@@ -394,5 +422,51 @@ internal fun StarGamePanel(
                 }
             }
         }
+    }
+
+    // Localized explanation of the header buttons, in header order (1: dismiss,
+    // 2: expand, 3: close). Plain text only: the button's icons are deliberately not
+    // repeated here.
+    if (showInfoDialog) {
+        AlertDialog(
+            onDismissRequest = { showInfoDialog = false },
+            title = {
+                Text(
+                    text = infoText("star.info.title", "Star buttons"),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold
+                )
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = infoText(
+                            "star.info.dismiss",
+                            "1: Hide the Star minigame for the rest of this app session. Nothing is written to a file, so it returns after the app is restarted."
+                        ),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Text(
+                        text = infoText(
+                            "star.info.expand",
+                            "2: Expand the Star minigame to full screen, or restore it to the normal panel size."
+                        ),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Text(
+                        text = infoText(
+                            "star.info.close",
+                            "3: Close the Star minigame panel. The session score collected so far is saved when the panel closes."
+                        ),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showInfoDialog = false }) {
+                    Text(infoText("star.info.ok", "Close"))
+                }
+            }
+        )
     }
 }
