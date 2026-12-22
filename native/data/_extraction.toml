@@ -437,7 +437,7 @@ ru = "Vklyuchite vruchnuyu. Sistema nikogda ne aktiviruet etu opciya avtomatiche
 es = "Active manualmente para habilitar. El sistema nunca activa esta opción automáticamente. Intenta solucionar la causa raíz de los errores 'cannot read from file: ...' provocados por las diferencias entre los formatos de los sistemas de archivos de Android y Windows."
 
 [settings.option.explain]
-id = "Lihat Penjelasan"
+id = "Memperjelas"
 en = "Explain Output"
 tl = "Ipaliwanag ang Output"
 ru = "Obyasnyat vyvod"
@@ -1529,7 +1529,7 @@ ru = "Po zhelaniyu i tolko vruchnuyu: sdelajte rezervnuyu kopiyu papki i odin ra
 es = "Opcional y solo manual: haz una copia de seguridad de una carpeta y pasa sus nombres y referencias #include a minusculas una sola vez, para proyectos escritos en Windows. Nunca se activa por si sola."
 
 [main.promo.explain.title]
-id = "Lihat Penjelasan"
+id = "Memperjelas"
 en = "Explain output"
 tl = "Ipaliwanag ang output"
 ru = "Obyasnenie vyvoda"
@@ -1612,31 +1612,12 @@ tl = "Buksan muli ang PawnMC para mailapat mula sa umpisa ang pagbabago ng bersy
 ru = "Zanovo otkrojte PawnMC, chtoby izmenenie versii kompilyatora primenilos s nulya."
 es = "Reabre PawnMC para que el cambio de version del compiler se aplique desde cero."
 
-[main.promo.storage.title]
-id = "Lokasi workspace"
-en = "Workspace location"
-tl = "Lokasyon ng workspace"
-ru = "Raspolozhenie workspace"
-es = "Ubicacion del workspace"
-
-[main.promo.storage.desc]
-id = "Setelan dan workspace awalmu tersimpan di folder PawnMC pada penyimpanan bersama, jadi bisa diedit di luar aplikasi."
-en = "Your settings and starter workspace live in the PawnMC folder on shared storage, so you can edit them outside the app."
-tl = "Nasa folder ng PawnMC sa shared storage ang settings at starter workspace mo, kaya mae-edit mo ito kahit labas ng app."
-ru = "Vashi nastrojki i startovyj workspace lezhat v papke PawnMC na obshchem khranilishche, poetomu ikh mozhno pravit vne prilozheniya."
-es = "Tus ajustes y workspace inicial viven en la carpeta PawnMC del almacen compartido, asi que puedes editarlos fuera de la app."
-
-
-
-
 [star.info.title]
 id = "Tombol Star"
 en = "Star buttons"
 tl = "Mga button ng Star"
 ru = "Knopki Star"
 es = "Botones de Star"
-
-
 
 [star.info.dismiss]
 id = "1: Sembunyikan minigame Star selama sesi aplikasi ini. Tidak disimpan ke file, jadi muncul lagi setelah aplikasi dimulai ulang."
@@ -1645,16 +1626,12 @@ tl = "1: Itago ang Star minigame sa natitirang bahagi ng app session na ito. Wal
 ru = "1: Skryt minigru Star do konca etogo sessii prilozheniya. V fajly nichego ne zapisyvaetsya, poetomu posle perezapuska prilozheniya ona poyavitsya snova."
 es = "1: Oculta el minijuego Star durante el resto de esta sesion de la app. No se escribe ningun archivo, por lo que vuelve a aparecer tras reiniciar la app."
 
-
-
 [star.info.expand]
 id = "2: Perbesar minigame Star ke layar penuh, atau kembalikan ke ukuran panel semula."
 en = "2: Expand the Star minigame to full screen, or restore it to the normal panel size."
 tl = "2: Palawakin ang Star minigame sa full screen, o ibalik ito sa normal na laki ng panel."
 ru = "2: Razvernut minigru Star na ves ekran ili vernut obychnyj razmer paneli."
 es = "2: Expande el minijuego Star a pantalla completa o lo devuelve al tamano normal del panel."
-
-
 
 [star.info.close]
 id = "3: Tutup panel minigame Star. Skor sesi yang sudah terkumpul disimpan saat panel ditutup."
@@ -1663,16 +1640,12 @@ tl = "3: Isara ang panel ng Star minigame. Nai-save ang skor ng session na naipo
 ru = "3: Zakryt panel minigame Star. Nakoplennyj za sessiyu schet sohranyaetsya pri zakrytii paneli."
 es = "3: Cierra el panel del minijuego Star. El puntaje de la sesion recolectado se guarda al cerrar el panel."
 
-
-
 [star.info.button]
 id = "Penjelasan tombol Star"
 en = "Star button help"
 tl = "Tulong sa mga button ng Star"
 ru = "Spravka po knopkam Star"
 es = "Ayuda de botones de Star"
-
-
 
 [star.info.ok]
 id = "Tutup"

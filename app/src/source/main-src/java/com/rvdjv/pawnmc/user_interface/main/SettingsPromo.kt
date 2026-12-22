@@ -167,14 +167,6 @@ internal fun SettingsPromoCard(
                 "Reopen PawnMC so a compiler-version change is applied from scratch."
             ),
             target = SettingsTarget.About
-        ),
-        SettingsPromoEntry(
-            title = text("main.promo.storage.title", "Workspace location"),
-            description = text(
-                "main.promo.storage.desc",
-                "Your settings and starter workspace live in the PawnMC folder on shared storage, so you can edit them outside the app."
-            ),
-            target = SettingsTarget.About
         )
     )
 
