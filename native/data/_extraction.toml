@@ -941,11 +941,11 @@ ru = "Nuzhno razreshenie!"
 es = "¡Hace falta permiso!"
 
 [main.perm.grand.desc]
-id = "Izinin dulu dong! biar lu sendiri bisa akses yang namanya Editor dan juga bisa kompilasi. jangan kocak!"
-en = "Just grant the damn permission! So you can access the Editor and compile your files yourself. Don't be ridiculous!"
-tl = "Ibigay mo na kasi ang permission! Para ma-access mo ang Editor at makapag-compile ka rin. Huwag kang magpatawa!"
-ru = "Dai uzhe eto chertovo razreshenie! Togda ty smozhesh otkryt Editor i kompilirovat svoi fajly. Ne prikalyvajsya!"
-es = "¡Dale el maldito permiso de una vez! Así podrás acceder al Editor y compilar tus archivos. ¡No hagas el ridículo!"
+id = "Izinin dulu dong! biar lu sendiri bisa akses yang namanya Editor dan juga bisa kompilasi."
+en = "Just grant the damn permission! So you can access the Editor and compile your files yourself."
+tl = "Ibigay mo na kasi ang permission! Para ma-access mo ang Editor at makapag-compile ka rin."
+ru = "Dai uzhe eto chertovo razreshenie! Togda ty smozhesh otkryt Editor i kompilirovat svoi fajly."
+es = "¡Dale el maldito permiso de una vez! Así podrás acceder al Editor y compilar tus archivos."
 
 [main.perm.grand.grant]
 id = "Beri Izin"
