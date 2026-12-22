@@ -112,7 +112,7 @@ internal object PortalCommandParser {
         }
         if (trimmed.startsWith("which ", ignoreCase = true)) {
             val arg = trimmed.substringAfter(' ').trim()
-            return listOf("pawncc", "mariadbd", "qemu-i386", "sh")
+            return listOf("pawncc", "mariadbd", "qemu-i386", "sh", "nostar")
                 .filter { it.startsWith(arg, ignoreCase = true) }
                 .map { "which $it" }
         }

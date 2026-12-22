@@ -730,6 +730,7 @@ private fun whichCommand(
         "mariadbd", "mariadb" -> "${context.filesDir.absolutePath}/mariadb/bin/mariadbd"
         "qemu-i386" -> "${context.applicationInfo.nativeLibraryDir}/libqemu-i386.so"
         "sh", "bash" -> "/system/bin/sh"
+        "nostar" -> "built-in command: nostar (enable | disable | status) — controls the Star compile minigame marker Documents/PawnMC/._nostar. Run 'help' or 'docs' for details."
         else -> if (PortalCommandParser.isBuiltinCommand(target.orEmpty())) {
             "built-in command: $target"
         } else {
