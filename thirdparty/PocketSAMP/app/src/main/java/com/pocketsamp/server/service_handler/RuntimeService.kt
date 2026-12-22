@@ -346,14 +346,14 @@ class RuntimeService : Service() {
             // on emulated QEMU-i386 runs is nearly always the same OS-side kill
             // surfacing as a faulted exit — both carry the recovery advice.
             if (exitCode == 137 || exitCode == 139) {
-                appendLog(t("notify.exit137.log"))
-                appendLog(t("log.exit137.fix1"))
-                appendLog(t("log.exit137.fix2"))
-                appendLog(t("log.exit137.fix3"))
-                if (exitCode == 139) appendLog(t("log.exit139.note"))
+                appendLog("\$System [Warning] Android's Phantom Process Killer / OOM has terminated the server process (exit 137).")
+                appendLog("[Fix 1] Lock PocketSAMP in Recents so it does not get frozen.")
+                appendLog("[Fix 2] Turn on \"Disable child process restrictions\" in Developer options.")
+                appendLog("[Fix 3] In the SA-MP launcher, connect to 127.0.0.1:7777 (localhost).")
+                if (exitCode == 139) appendLog("\$System [Note] Code 139 (segfault) under QEMU usually traces to the same: the system killed it, not your gamemode.")
                 updateNotification(t("notify.exit137"))
             } else {
-                appendLog(t("log.exited").replace("{code}", exitCode.toString()))
+                appendLog("\$System [Exit] SA-MP server left, code $exitCode")
                 // Surface the tail of server_log.txt right after the exit line:
                 // an SA-MP exit code 1 always has a reason in the log (a missing
                 // gamemode, a plugin that failed to load) and showing only the
@@ -367,7 +367,7 @@ class RuntimeService : Service() {
                     }
                 }.getOrDefault("")
                 if (logTail.isNotBlank()) {
-                    appendLog(t("log.exit.tail"))
+                    appendLog("\$System [Exit] Tail of server_log.txt (most likely culprit):")
                     logTail.lines().forEach { appendLog(it) }
                 }
                 updateNotification(t("notify.stopped").replace("{code}", exitCode.toString()))
@@ -389,12 +389,12 @@ class RuntimeService : Service() {
                 maybeResetCrashCounter()
                 val attempts = crashRestartAttempts.incrementAndGet()
                 if (attempts > MAX_CRASH_RESTARTS) {
-                    appendLog(t("log.restore.gaveup"))
+                    appendLog("\$System [Restore] The system keeps killing it. Auto-recovery stopped — start manually from Home.")
                     prefs.edit().putBoolean("server_running_state", false).apply()
                     _serverStatus.value = Status.STOPPED
                     serviceScope.launch { stopDatabase() }
                 } else {
-                    appendLog(t("log.restoring"))
+                    appendLog("\$System [Restore] Bringing it back in 2 seconds...")
                     serviceScope.launch {
                         delay(RESTART_BACKOFF_MS * attempts)
                         if (prefs.getBoolean("server_running_state", false) && !serverEngine.isRunning) {
@@ -405,14 +405,14 @@ class RuntimeService : Service() {
                                     // maybeResetCrashCounter, checked on the NEXT exit).
                                     markRunStarted()
                                     updateNotification(t("notify.active").replace("{ip}", _lanIp.value))
-                                    appendLog(t("log.restored"))
+                                    appendLog("\$System [Restore] Back up again. Smooth sailing.")
                                 } else {
                                     prefs.edit().putBoolean("server_running_state", false).apply()
                                     _serverStatus.value = Status.STOPPED
                                     stopDatabase()
                                 }
                             } catch (e: Exception) {
-                                appendLog(t("log.restore.failed").replace("{error}", e.message.orEmpty()))
+                                appendLog("\$System [Restore] Nope, could not: ${e.message.orEmpty()}")
                                 _serverStatus.value = Status.STOPPED
                                 stopDatabase()
                             }
@@ -479,7 +479,7 @@ class RuntimeService : Service() {
         val previousJob = databaseInitializationJob
         previousJob?.cancel()
         _isDbRunning.value = false
-        appendLog(Locales.text(Locales.current, "log.db.starting"))
+        appendLog("\$System [SQL] Warming MariaDB (MySQL)...")
         databaseInitializationJob = launchOptionalDatabaseInitialization(
             scope = serviceScope,
             initialize = {
@@ -496,9 +496,9 @@ class RuntimeService : Service() {
                     val reason = result.failureReason
                     appendLog(
                         if (reason.isNullOrBlank()) {
-                            Locales.text(Locales.current, "log.db.unavailable")
+                            "\$System [SQL] Local database is down; SQL access closed."
                         } else {
-                            "${Locales.text(Locales.current, "log.db.unavailable")}: $reason"
+                            "\$System [SQL] Local database is down; SQL access closed: $reason"
                         }
                     )
                 }
@@ -519,8 +519,7 @@ class RuntimeService : Service() {
         }
         if (ready != true && !lastFailureReason.isNullOrBlank()) {
             appendLog(
-                Locales.text(Locales.current, "log.db.connection.failed")
-                    .replace("{reason}", lastFailureReason.orEmpty())
+                "\$System [SQL] Could not connect to MariaDB: ${lastFailureReason.orEmpty()}"
             )
         }
         return ready == true
@@ -548,7 +547,7 @@ class RuntimeService : Service() {
         }
         _isDbRunning.value = false
         if (!cleanupFailure.isNullOrBlank()) {
-            appendLog("${Locales.text(Locales.current, "log.db.unavailable")}: $cleanupFailure")
+            appendLog("\$System [SQL] Local database is down; SQL access closed: $cleanupFailure")
         }
     }
 
@@ -569,10 +568,10 @@ class RuntimeService : Service() {
         // start of a fresh folder is not refused.
         if (!File(serverDirectory, "server.cfg").isFile) {
             runCatching { Reader.ensureDefaultConfig(serverDirectory) }
-                .onSuccess { appendLog(t("log.cfg.defaults.created")) }
+                .onSuccess { appendLog("\$System [Config] server cfg was missing, wrote it with the PocketSAMP/PawnMC Runner defaults.") }
                 .onFailure {
-                    appendLog(t("log.cfg.missing").replace("{dir}", serverDirectory.absolutePath))
-                    appendLog(t("log.cfg.hint"))
+                    appendLog("\$System [Runtime] server cfg is not here: ${serverDirectory.absolutePath}")
+                    appendLog("\$System [Runtime] Make sure the folder has a valid SA-MP gamemode, or set it in the Config tab.")
                     getSharedPreferences("pocketsamp_prefs", Context.MODE_PRIVATE)
                         .edit().putBoolean("server_running_state", false).apply()
                     _serverStatus.value = Status.STOPPED
@@ -605,12 +604,12 @@ class RuntimeService : Service() {
                 // Download the runtime archives, then unpack each one.
                 if (!assetExtractor.isExtracted()) {
                     _serverStatus.value = Status.INITIALIZING
-                    appendLog(t("log.archive.prepare"))
+                    appendLog("\$System [Prepare] Prepping the runtime archives...")
 
                     val runtime = ThirdRuntime(applicationContext)
                     if (!ThirdRuntime.isComplete(applicationContext)) {
                         if (!_DirectoryManager.hasStoragePermission(applicationContext)) {
-                            appendLog(t("log.archive.permission"))
+                            appendLog("\$System [Prepare] Storage permission needed to grab the runtime files.")
                             _serverStatus.value = Status.STOPPED
                             return@launch
                         }
@@ -618,7 +617,7 @@ class RuntimeService : Service() {
                     }
 
                     if (!ThirdRuntime.isComplete(applicationContext)) {
-                        appendLog(t("log.archive.failed"))
+                        appendLog("\$System [Prepare] Runtime archives did not download — check the connection and retry.")
                         _serverStatus.value = Status.STOPPED
                         return@launch
                     }
@@ -635,7 +634,7 @@ class RuntimeService : Service() {
                  * from. One extra prepare line at most, from this side only.
                  */
                 if (!assetExtractor.isExtracted()) {
-                    appendLog(t("log.x.incomplete"))
+                    appendLog("\$System [Prepare] Runtime is incomplete; missing archives retry on next start.")
                     getSharedPreferences("pocketsamp_prefs", Context.MODE_PRIVATE)
                         .edit().putBoolean("server_running_state", false).apply()
                     _serverStatus.value = Status.STOPPED
@@ -651,7 +650,7 @@ class RuntimeService : Service() {
                 if (!serverEngine.start(serviceScope)) {
                     val reason = serverEngine.lastStartFailure
                     val detail = if (reason.isNullOrBlank()) "" else " ($reason)"
-                    appendLog(t("log.server.start.refused") + detail)
+                    appendLog("\$System [Runtime] The server refused to start. Check its files and runtime in the folder." + detail)
                     /*
                      * The refusal above only says "it did not start"; the engine
                      * streams the precise cause (translator missing vs. not
@@ -689,11 +688,11 @@ class RuntimeService : Service() {
                 markRunStarted()
                 updateLanIp()
                 updateNotification(t("notify.active").replace("{ip}", _lanIp.value))
-                appendLog(t("log.active").replace("{ip}", _lanIp.value))
+                appendLog("\$System [Server] Everything is up. Hop in at ${_lanIp.value}:7777")
 
             } catch (e: Exception) {
                 val errorDetails = e.message ?: e.javaClass.simpleName
-                appendLog(t("log.start.failed").replace("{error}", errorDetails))
+                appendLog("\$System [Server] Did not fire up: $errorDetails")
                 Log.e("Service", "Startup error", e)
                 stopDatabase()
 
@@ -729,17 +728,16 @@ class RuntimeService : Service() {
         prefs.edit().putBoolean("server_running_state", false).apply()
         _serverStatus.value = Status.STOPPING
         serviceScope.launch {
-            fun t(key: String): String = Locales.text(Locales.current, key)
-            appendLog(t("log.stopping.server"))
+            appendLog("\$System [Server] Powering down the SA-MP server...")
             serverEngine.stop()
             Monitor.stopMonitoring()
-            appendLog(t("log.stopping.db"))
+            appendLog("\$System [SQL] Powering down MariaDB...")
             stopDatabase()
             _serverStatus.value = Status.STOPPED
             releaseLocks()
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
-            appendLog(t("log.stopped"))
+            appendLog("\$System [Server] Done, the server shut down clean.")
         }
     }
 
