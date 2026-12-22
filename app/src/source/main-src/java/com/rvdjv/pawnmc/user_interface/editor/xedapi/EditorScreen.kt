@@ -2793,8 +2793,6 @@ fun EditorScreen(
                     }
                 )
 
-
-
                 /**
                  * Quick-compile hotspot at the bottom of the floating stack.
                  *

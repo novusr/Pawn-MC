@@ -632,10 +632,6 @@ fun MainScreen(
         }
     }
 
-
-
-
-
     fun showCompilingBlockedToast() {
         Toast.makeText(
             context,
@@ -643,7 +639,6 @@ fun MainScreen(
             Toast.LENGTH_SHORT
         ).show()
     }
-
 
     val listState = rememberLazyListState()
     Scaffold(
@@ -865,7 +860,6 @@ fun MainScreen(
                     )
                 }
             }
-
 
             item { Spacer(modifier = Modifier.height(SpaceL)) }
 
@@ -1625,7 +1619,6 @@ internal fun OutputPanel(
         }
     }
 }
-
 
 /**
  * Colour of the `<<error>>` / `<<warning>>` / `<<fatal error>>` marker in compiler output.

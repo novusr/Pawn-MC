@@ -508,7 +508,6 @@ internal fun DeveloperPortal(
     }
 }
 
-
 private suspend fun runCommandAndUpdateTranscript(
     commandLine: String,
     isAutomatic: Boolean,

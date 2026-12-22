@@ -24,7 +24,6 @@ private const val GITHUB_API_PATH = "/releases/latest"
 private const val GITHUB_LATEST_RELEASE_URL = "https://github.com/$GITHUB_OWNER/$GITHUB_REPO/releases/latest"
 private const val GITHUB_API_RELEASES_URL = "https://api.github.com/repos/$GITHUB_OWNER/$GITHUB_REPO$GITHUB_API_PATH"
 
-
 private const val APK_FILE_EXTENSION = ".apk"
 private const val ZIP_FILE_EXTENSION = ".zip"
 private const val MAX_UPDATE_ENTRY_BYTES = 512L * 1024L * 1024L

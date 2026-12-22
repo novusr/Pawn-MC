@@ -293,8 +293,6 @@ object Explainer {
         return rendered
     }
 
-
-
     /** `<<kind>>` prefix plus the rendered explanation, as printed and stored. */
     internal fun explainerText(
         kind: String,

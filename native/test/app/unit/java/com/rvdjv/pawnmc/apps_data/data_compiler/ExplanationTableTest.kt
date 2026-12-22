@@ -240,7 +240,6 @@ class ExplanationTableTest {
         assertEquals("<<fatal error>>", Explainer.kindMarker("fatal error"))
     }
 
-
     @Test
     fun `the per-file hint budget allows eleven explainer entries`() {
         // The injection budget was raised from 6 to 11: shorter scripts can flag

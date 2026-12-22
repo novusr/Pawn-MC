@@ -158,7 +158,6 @@ internal object HelpContent {
             "- Pomestite .so file ryadom s samp03svr cherez faylovyy menedzher PocketSAMP"
     }
 
-
     fun sections(lang: Locales.Lang): List<HelpSection> = when (lang) {
         Locales.Lang.ID -> listOf(
             HelpSection(
