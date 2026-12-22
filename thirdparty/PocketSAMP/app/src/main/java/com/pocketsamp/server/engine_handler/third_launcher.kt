@@ -70,21 +70,23 @@ internal object ThirdLauncher {
      *
      * Shared with [Server] so both engines look in the same places: the copies
      * Android extracts from `jniLibs` first (the only ones guaranteed executable),
-     * then the loose binaries a rootfs may carry.
+     * then the exec-permitted staged copies under `code_cache`/`cache`, and finally
+     * the loose binaries a rootfs may carry.
      */
     fun findQemu(context: Context): File? {
         val nativeLibDir = context.applicationInfo.nativeLibraryDir
         val filesDir = context.filesDir
         val candidates = mutableListOf(
+            // Prefer an already-staged copy over filesDir, which is mounted
+            // noexec: checking the code_cache/cache copies first skips a whole
+            // tree of doomed probes when the translator has been staged once.
+            File(context.codeCacheDir, "libqemu-i386.so"),
+            File(context.codeCacheDir, "native/libqemu-i386.so"),
+            File(context.cacheDir, "native/libqemu-i386.so"),
             File(nativeLibDir, "libqemu-i386.so"),
             File(nativeLibDir, "qemu-i386"),
             File(filesDir, "bin/qemu-i386"),
             File(filesDir, "bin/libqemu-i386.so"),
-            // r_ecosystem.tar.gz unpacks the translator into `filesDir/arm64-v8a/`,
-            // and that tree is deliberately NOT listed here. filesDir lives on a
-            // `noexec` data partition, so a file there can never be exec()'d;
-            // [stageTranslator] copies it out and [isRunnableFile] rejects every
-            // noexec copy, so a start never picks one again.
             File(filesDir, "rootfs_i386/bin/qemu-i386"),
             File(filesDir, "rootfs_i386/usr/bin/qemu-i386"),
             File("/system/bin/qemu-i386"),
@@ -126,8 +128,9 @@ internal object ThirdLauncher {
      *
      * Some installers (work-profile splits, direct APK drops, hardened OEMs) mount
      * even `nativeLibraryDir` read-only for the app, so every write there fails;
-     * `code_cache` is then tried, because on a large share of devices that
-     * sub-mount is exec-permitted even though `files/` is not. Each staged target
+     * `code_cache` and `cache` are then tried, because on a large share of devices
+     * those mounts are exec-permitted even though `files/` is not. The staged copy
+     * stays in `findQemu`'s candidate list via the same paths. Each staged target
      * is verified with a real fork-and-exec probe ([probeExecution]) instead of
      * trusting the exec bit — a noexec mount reports the bit but rejects exec().
      */
@@ -142,13 +145,16 @@ internal object ThirdLauncher {
             File(context.cacheDir, "native/libqemu-i386.so")
         )
         for (target in targets) {
-            runCatching {
+            val copied = runCatching {
                 target.parentFile?.mkdirs()
                 source.copyTo(target, overwrite = true)
                 target.setReadable(true, false)
                 target.setExecutable(true, false)
-            }
-            if (isRunnable(target)) return true
+                target.isFile
+            }.getOrDefault(false)
+            // A read-only nativeLibraryDir fails copyTo() and leaves any earlier
+            // file in place; judge the target as it actually is on disk.
+            if (copied && isRunnable(target)) return true
         }
         return findQemu(context) != null
     }
