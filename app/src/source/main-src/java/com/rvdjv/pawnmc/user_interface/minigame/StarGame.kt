@@ -104,16 +104,21 @@ internal class StarHostViewModel : ViewModel() {
      */
     fun onCompileRequested() {
         val context = hostContext ?: return
-        checkJob?.cancel()
+        val previousJob = checkJob
         checkJob = viewModelScope.launch {
+            previousJob?.join()
             val hidden = withContext(Dispatchers.IO) { StarStorage.isNoStar(context) }
             if (hidden) return@launch
             // Only a fresh open reads the stored score; an already open session is never reset.
-            if (!visible) {
-                committed = false
-                val stored = withContext(Dispatchers.IO) { StarStorage.readTotal(context) }
-                persistedTotal = stored
-                sessionTotal = stored
+            // The read goes through the same mutex as close() so a recompile right after
+            // Close waits for the pending sync instead of reading the previous total.
+            commitMutex.withLock {
+                if (!visible) {
+                    committed = false
+                    val stored = withContext(Dispatchers.IO) { StarStorage.readTotal(context) }
+                    persistedTotal = stored
+                    sessionTotal = stored
+                }
             }
             visible = true
         }
