@@ -339,7 +339,7 @@ internal fun StarGamePanel(
                         modifier = Modifier.size(40.dp).testTag("star_game_dismiss")
                     ) {
                         Icon(
-                            imageVector = _Icons.Strip,
+                            Icons.Filled.Close,
                             contentDescription = "Hide Star minigame for this session",
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -362,7 +362,7 @@ internal fun StarGamePanel(
                         onClick = { host.close() },
                         modifier = Modifier.size(40.dp).testTag("star_game_close")
                     ) {
-                        Icon(Icons.Filled.Close, contentDescription = "Close Star panel")
+                        Icon(imageVector = _Icons.Strip, contentDescription = "Close Star panel")
                     }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
