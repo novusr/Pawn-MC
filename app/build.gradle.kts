@@ -154,6 +154,24 @@ android {
         // the correct merge: the licence still ships once inside the APK.
         resources.excludes += setOf("META-INF/AL2.0", "META-INF/LGPL2.1")
 
+        // sevenzipjbinding-allplatforms ships desktop 7-Zip native libraries (Windows,
+        // macOS, Linux glibc) that cannot load on Android and only bloat the APK
+        // (~17 MB). Strip every per-platform folder from the merged Java resources;
+        // the small sevenzipjbinding-platforms.properties index is kept.
+        resources.excludes += setOf(
+            "Windows-x86/**",
+            "Windows-amd64/**",
+            "Mac-x86_64/**",
+            "Mac-x86/**",
+            "Linux-i386/**",
+            "Linux-amd64/**",
+            "Linux-arm/**",
+            "Linux-aarch64/**",
+            "FreeBSD-amd64/**",
+            "OpenBSD-amd64/**",
+            "Solaris-amd64/**",
+        )
+
         // No `jniLibs` filter here on purpose.
         //
         // `JniLibsPackaging` only offers `excludes`, `pickFirsts`, `keepDebugSymbols`,

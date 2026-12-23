@@ -52,6 +52,21 @@ android {
         }
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            // Drop sevenzipjbinding's desktop native library folders from the
+            // packaged resources: they never load on Android and only add ~17 MB.
+            excludes += setOf(
+                "Windows-x86/**",
+                "Windows-amd64/**",
+                "Mac-x86_64/**",
+                "Mac-x86/**",
+                "Linux-i386/**",
+                "Linux-amd64/**",
+                "Linux-arm/**",
+                "Linux-aarch64/**",
+                "FreeBSD-amd64/**",
+                "OpenBSD-amd64/**",
+                "Solaris-amd64/**",
+            )
         }
     }
 }
