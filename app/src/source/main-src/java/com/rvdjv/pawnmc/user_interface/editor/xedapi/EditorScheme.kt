@@ -207,22 +207,25 @@ internal fun placeholderGold(darkCanvas: Boolean): Int =
     if (darkCanvas) Explainer.Gold.ON_DARK else Explainer.Gold.ON_LIGHT
 
 /**
- * Warm dark palette.
+ * Two-colour dark palette: green for language words, orange for code symbols.
  *
- * The blues and violets this scheme used to carry are gone: keywords are bright amber,
- * functions a warm gold, types a soft peach and strings a deep tangerine, while brackets -
- * `(`, `)`, `{`, `}` - get their own saturated orange so structural characters stand out
- * from both keywords and operators. Numbers lean to a warm rose and comments to a warm
- * grey-green, which keeps the text readable without introducing a cold hue again.
+ * The editor keeps a strict two-hue syntax rule:
+ *
+ * - **green** for keywords, types, functions, constants and access words such as
+ *   `stock`, `forward`, `public`, `new`, `bool`;
+ * - **orange** for symbols, numbers, strings, operators and brackets (`()`, `=`, `;`, `:`).
+ *
+ * Comments keep their neutral comment grey and the explainer keeps its gold, so neither
+ * competes with the two code hues.
  */
 private val DarkPalette = SyntaxPalette(
-    keyword = 0xFFFFC94A.toInt(),
-    type = 0xFFFFB07C.toInt(),
-    literal = 0xFFFF8A5B.toInt(),
-    function = 0xFFFFD27A.toInt(),
-    operator = 0xFFFF7A00.toInt(),
+    keyword = 0xFF8CE99A.toInt(),
+    type = 0xFF8CE99A.toInt(),
+    literal = 0xFFFFA94D.toInt(),
+    function = 0xFF8CE99A.toInt(),
+    operator = 0xFFFFA94D.toInt(),
     // Brackets are painted through this slot, so it carries the dense orange.
-    annotation = 0xFFFF7A00.toInt(),
+    annotation = 0xFFFFA94D.toInt(),
     comment = 0xFF8E9B87.toInt(),
     // Bright yellow for `////` highlight comments - clearly a comment, unmistakably
     // not the muted grey of a normal one.
@@ -230,7 +233,7 @@ private val DarkPalette = SyntaxPalette(
     // The explainer's filled values: the palette's gold, bright enough to lead the eye.
     placeholder = Explainer.Gold.ON_DARK,
     lineNumber = 0xFF9C8B72.toInt(),
-    tag = 0xFFFFA94D.toInt(),
+    tag = 0xFF8CE99A.toInt(),
     symbol = 0xFFFFA94D.toInt()
 )
 
@@ -247,10 +250,10 @@ private val DarkPalette = SyntaxPalette(
  * at a glance, yet still >= 3:1 contrast against a white canvas.
  */
 private val LightPalette = SyntaxPalette(
-    keyword = 0xFFB45309.toInt(),
-    type = 0xFF9A3412.toInt(),
-    literal = 0xFFB91C1C.toInt(),
-    function = 0xFFA16207.toInt(),
+    keyword = 0xFF15803D.toInt(),
+    type = 0xFF15803D.toInt(),
+    literal = 0xFFC2410C.toInt(),
+    function = 0xFF15803D.toInt(),
     operator = 0xFFC2410C.toInt(),
     // Brackets (and `=` / `;` in a server.cfg) use this slot: the heaviest orange of the
     // palette, so structure reads differently from every word around it.
@@ -261,8 +264,8 @@ private val LightPalette = SyntaxPalette(
     // Same gold family, deepened so a value still clears 3:1 on a white canvas.
     placeholder = Explainer.Gold.ON_LIGHT,
     lineNumber = 0xFF8A7A66.toInt(),
-    tag = 0xFFB45309.toInt(),
-    symbol = 0xFFB45309.toInt()
+    tag = 0xFF15803D.toInt(),
+    symbol = 0xFFC2410C.toInt()
 )
 
 /**

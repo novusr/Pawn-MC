@@ -21,9 +21,12 @@ Berkas
     lokal), indentasi, dan symbol pairs.
 
 ``CodeAnalyzer.kt``
-    Lexer Pawn. Memetakan token ke ``SpanKind``: keyword, tipe, konstanta,
-    fungsi, identifier, direktif, string, angka, komentar, operator, dan
-    ``Bracket`` untuk ``( ) [ ] { }`` dengan warna oranye pekat + tebal.
+    Lexer Pawn. Memetakan token ke ``SpanKind`` dengan aturan dua warna:
+    **hijau** untuk kata bahasa (keyword, tipe, fungsi seperti ``stock``,
+    ``forward``, ``public``, ``new``, ``bool``), dan **oranye** untuk simbol kode
+    (angka, string, operator, tanda baca ``( ) [ ] { }`` ``=`` ``;`` ``:``, serta
+    identifier di dalam ``()``/``[]`` atau setelah ``=``/``:``). Komentar tetap
+    abu netral.
 
 ``CodeSymbols.kt``
     Mendeteksi deklarasi ``stock`` / ``public`` / ``forward`` / ``native`` di

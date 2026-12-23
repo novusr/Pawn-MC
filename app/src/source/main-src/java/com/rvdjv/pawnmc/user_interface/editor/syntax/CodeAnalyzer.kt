@@ -90,28 +90,31 @@ internal class CodeAnalyzer(
      * by hand - paints through it with its own bright hue instead of the muted grey.
      */
     private enum class SpanKind(val style: Long) {
+        // GREEN family: language words (keywords, types, functions, access modifiers).
         Keyword(TextStyle.makeStyle(EditorColorScheme.KEYWORD)),
         Type(TextStyle.makeStyle(EditorColorScheme.IDENTIFIER_NAME)),
-        Constant(TextStyle.makeStyle(EditorColorScheme.LITERAL)),
         Function(TextStyle.makeStyle(EditorColorScheme.FUNCTION_NAME)),
         LocalFunction(TextStyle.makeStyle(EditorColorScheme.FUNCTION_NAME)),
-        Identifier(TextStyle.makeStyle(EditorColorScheme.TEXT_NORMAL)),
         Directive(TextStyle.makeStyle(EditorColorScheme.KEYWORD)),
+        CommentKeyword(TextStyle.makeStyle(EditorColorScheme.KEYWORD)),
+        // ORANGE family: symbols, numbers, strings, operators and brackets.
+        Constant(TextStyle.makeStyle(SYMBOL_ID)),
         String(TextStyle.makeStyle(EditorColorScheme.LITERAL)),
         Number(TextStyle.makeStyle(EditorColorScheme.LITERAL)),
-        Comment(TextStyle.makeStyle(EditorColorScheme.COMMENT)),
-        // `////` four-slash highlight comment: its own custom slot, painted bright.
-        HighlightComment(TextStyle.makeStyle(HIGHLIGHT_COMMENT_ID)),
-        // A filled `%d` / `%ld` / `%s` value of an injected explainer: gold.
-        Placeholder(TextStyle.makeStyle(PLACEHOLDER_ID)),
-        CommentKeyword(TextStyle.makeStyle(EditorColorScheme.KEYWORD)),
         Operator(TextStyle.makeStyle(EditorColorScheme.OPERATOR)),
         // `()` `{}` `[]`: the dense-orange slot, separate from the operators.
         Symbol(TextStyle.makeStyle(SYMBOL_ID)),
         HexColor(TextStyle.makeStyle(SYMBOL_ID)),
         BraceOpen(TextStyle.makeStyle(EditorColorScheme.ANNOTATION)),
         BraceClose(TextStyle.makeStyle(EditorColorScheme.ANNOTATION)),
-        Bracket(TextStyle.makeStyle(EditorColorScheme.ANNOTATION));
+        Bracket(TextStyle.makeStyle(EditorColorScheme.ANNOTATION)),
+        // NEUTRAL: plain identifiers keep the canvas text colour.
+        Identifier(TextStyle.makeStyle(EditorColorScheme.TEXT_NORMAL)),
+        Comment(TextStyle.makeStyle(EditorColorScheme.COMMENT)),
+        // `////` four-slash highlight comment: its own custom slot, painted bright.
+        HighlightComment(TextStyle.makeStyle(HIGHLIGHT_COMMENT_ID)),
+        // A filled `%d` / `%ld` / `%s` value of an injected explainer: gold.
+        Placeholder(TextStyle.makeStyle(PLACEHOLDER_ID));
     }
 
     private data class Span(val line: Int, val column: Int, val kind: SpanKind, val style: Long = kind.style)
@@ -160,6 +163,11 @@ internal class CodeAnalyzer(
                     // Parentheses and square brackets: the same dense orange as the
                     // braces, so every kind of bracket reads as one family.
                     c == '=' -> { afterEquals = true; emitSingle(SpanKind.Operator) }
+                    // `;` and `:` belong to the orange symbol family (see the two-colour
+                    // highlight rule): punctuation is a code symbol, not a word.
+                    c == ';' -> { afterEquals = false; emitSingle(SpanKind.Symbol) }
+                    // The name right after `tag:` / `type:` is a symbol (orange).
+                    c == ':' -> { nextIdentifierIsSymbol = true; emitSingle(SpanKind.Symbol) }
                     c == '(' || c == '[' -> { bracketDepth++; emitSingle(SpanKind.Bracket) }
                     c == ')' || c == ']' -> { bracketDepth = maxOf(0, bracketDepth - 1); emitSingle(SpanKind.Bracket) }
                     c in PawnRegistry.OPERATOR_HEADS -> emitOperator()
@@ -354,30 +362,21 @@ internal class CodeAnalyzer(
             val startIndex = index
             while (hasMore()) {
                 val c = text[index]
-                if (!(c.isLetterOrDigit() || c == '_' || c == ':')) break
+                if (!(c.isLetterOrDigit() || c == '_')) break
                 index++
                 column++
-                // Keep the tag separator with the identifier.
-                if (c == ':') break
             }
             val word = text.substring(startIndex, index)
-            // Identifiers inside [] / (), right after '=', or the name after `tag:` in
-            // an enum are painted as symbols (orange). Everything else keeps its normal
-            // classification (keyword, function, constant, plain identifier, ...).
-            val inContext = bracketDepth > 0 || afterEquals
-            if (inContext) afterEquals = false
-            val kind = when {
-                inContext || nextIdentifierIsSymbol -> {
-                    nextIdentifierIsSymbol = false
-                    SpanKind.Symbol
-                }
-                // Tag types like `tag:` are painted as types (their own hue, e.g. green).
-                word.endsWith(":") -> SpanKind.Type
-                else -> classifyIdentifier(word, index)
+            // Identifiers inside [] / () or right after '=' are orange symbols; the name
+            // after a `:` (e.g. `tag:name` or `new bool:flag`) is a symbol too. Everything
+            // else keeps the green language-word classification (keyword, type, function).
+            val inContext = bracketDepth > 0 || afterEquals || nextIdentifierIsSymbol
+            if (afterEquals || nextIdentifierIsSymbol) {
+                afterEquals = false
+                nextIdentifierIsSymbol = false
             }
+            val kind = if (inContext) SpanKind.Symbol else classifyIdentifier(word, index)
             emit(Span(line, startColumn, kind))
-            // `tag:name` in an `enum`: the name after `tag:` is a symbol/variable name.
-            if (word.endsWith(":")) nextIdentifierIsSymbol = true
         }
 
         private fun classifyIdentifier(word: String, lookFrom: Int): SpanKind = when {
