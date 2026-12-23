@@ -1808,6 +1808,7 @@ fun MarkdownPreviewText(markdown: String, modifier: Modifier = Modifier) {
                     line.trimStart().startsWith("# ") -> line.trimStart().removePrefix("# ")
                     line.trimStart().startsWith("- ") -> "• ${line.trimStart().removePrefix("- ")}"
                     line.trimStart().startsWith("* ") -> "• ${line.trimStart().removePrefix("* ")}"
+                    line.trimStart().startsWith("o ") -> "• ${line.trimStart().removePrefix("o ")}"
                     else -> line
                 }
             }
@@ -1864,7 +1865,7 @@ fun CompilerVersionRow(
             )
             if (description != null) {
                 Spacer(modifier = Modifier.height(2.dp))
-                Text(
+                com.rvdjv.pawnmc.user_interface.common.ListFormattedText(
                     text = description,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -1883,7 +1884,7 @@ fun CompilerVersionRow(
     }
 
     if (forcedDescription != null) {
-        Text(
+        com.rvdjv.pawnmc.user_interface.common.ListFormattedText(
             text = forcedDescription,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1932,7 +1933,7 @@ private fun Modifier.sectionOffset(
  */
 @Composable
 fun SectionIntro(text: String, modifier: Modifier = Modifier) {
-    Text(
+    com.rvdjv.pawnmc.user_interface.common.ListFormattedText(
         text = text,
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -2009,7 +2010,7 @@ fun SwitchRow(
                 color = MaterialTheme.colorScheme.onSurface
             )
             if (description != null) {
-                Text(
+                com.rvdjv.pawnmc.user_interface.common.ListFormattedText(
                     text = description,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -2127,7 +2128,7 @@ fun NavigationRow(
             )
             if (description != null) {
                 Spacer(modifier = Modifier.height(2.dp))
-                Text(
+                com.rvdjv.pawnmc.user_interface.common.ListFormattedText(
                     text = description,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant

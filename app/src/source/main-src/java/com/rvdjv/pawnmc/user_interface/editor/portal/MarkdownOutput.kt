@@ -165,7 +165,7 @@ internal fun parseMarkdownBlocks(markdown: String): List<MarkdownBlock> {
                 val level = trimmed.takeWhile { it == '#' }.length.coerceIn(1, 3)
                 blocks += MarkdownBlock.Heading(level, trimmed.drop(level).trim())
             }
-            trimmed.startsWith("- ") || trimmed.startsWith("* ") -> {
+            trimmed.startsWith("- ") || trimmed.startsWith("* ") || trimmed.startsWith("o ") -> {
                 blocks += MarkdownBlock.Bullet(trimmed.drop(2).trim())
             }
             else -> blocks += MarkdownBlock.Text(line.trim())
