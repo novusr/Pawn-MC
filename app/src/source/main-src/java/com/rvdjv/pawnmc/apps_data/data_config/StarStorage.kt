@@ -9,17 +9,35 @@ import java.io.IOException
  *
  * Directory layout::
  *
- *     Documents/PawnMC/compiler/totalstar/<total>   how the running total is stored: the digits are the file name
- *     Documents/PawnMC/._nostar                     marker that suppresses the Star panel
+ *     Documents/PawnMC/compiler/totalstar/<encoded>   how the running total is stored: the digits are the file name
+ *     Documents/PawnMC/compiler/totalstar/_DO_NOT_EDIT_  empty guard marker
+ *     Documents/PawnMC/._nostar                       marker that suppresses the Star panel
  *
- * The score is the *name* of the single file in `totalstar/`; its content is irrelevant. At most one entry is
+ * The score is the *name* of the single valid file in `totalstar/`; its content is `_`. At most one entry is
  * kept there, written through a temporary file that is renamed into place so the previous total survives a
  * crash or a failed write. Every entry point is called from a background dispatcher, never the main thread.
+ *
+ * ## Encoded totals (anti-rename guard)
+ *
+ * The file name is not the number of stars. Every star contributes **two** to the number written in the file
+ * name, so a total of 241 stars is stored as `482`. A plain `241` file is therefore never valid: it means
+ * someone renamed a file by hand (or an older build wrote the raw total), and the reader rejects the entry
+ * and resets the stored total to `0`. The `_DO_NOT_EDIT_` marker in the folder warns against renaming; it is
+ * ignored by the reader when picking the active file.
  */
 internal object StarStorage {
 
     /** Public, user-visible path of the marker, used in the Developer Portal output. */
     const val NOSTAR_MARKER_DISPLAY_PATH: String = "Documents/PawnMC/._nostar"
+
+    /** Public, user-visible path of the total folder, shown in Star button help. */
+    const val TOTALSTAR_DIR_DISPLAY_PATH: String = "Documents/PawnMC/compiler/totalstar"
+
+    /** File name of the empty guard marker inside `totalstar/`. */
+    const val DO_NOT_EDIT_FILE_NAME: String = "_DO_NOT_EDIT_"
+
+    /** Content written into the active total file (`_`). */
+    const val TOTAL_FILE_CONTENT: String = "_"
 
     private const val NOSTAR_MARKER_NAME = "._nostar"
     private const val TOTALSTAR_DIR_NAME = "totalstar"
@@ -28,6 +46,9 @@ internal object StarStorage {
     private val TOTAL_PATTERN = Regex("[0-9]{1,18}")
     private val STAGE_PREFIX = ".star-"
     private val STAGE_SUFFIX = ".tmp"
+
+    /** Multiplier between the star tap count and the encoded file name (two per star). */
+    const val TOTAL_MULTIPLIER: Long = 2L
 
     /** Folder under `Documents/PawnMC` that holds the Star score; `null` when shared storage is unavailable. */
     private fun totalStarDir(context: Context): File? =
@@ -43,13 +64,35 @@ internal object StarStorage {
     private fun isStagingFile(file: File): Boolean =
         file.isFile && file.name.startsWith(STAGE_PREFIX) && file.name.endsWith(STAGE_SUFFIX)
 
-    /** Parses a public total from [name]; `null` when it is not a valid decimal total. */
-    private fun parseTotal(name: String): Long? =
+    /** True for the `_DO_NOT_EDIT_` guard marker; never a total entry. */
+    private fun isGuardMarker(file: File): Boolean = file.name == DO_NOT_EDIT_FILE_NAME
+
+    /** Parses a raw number written in a file name; `null` when it is not a valid decimal. */
+    private fun parseRawNumber(name: String): Long? =
         if (!TOTAL_PATTERN.matches(name)) null else name.toLongOrNull()
 
     /**
-     * Reads the last persisted total. Missing directory, unreadable directory, staging leftovers and malformed
-     * entries all collapse to `0`, which is the starting value the panel shows.
+     * Decodes an encoded file name back into the number of stars.
+     *
+     * The stored value must be a positive multiple of [TOTAL_MULTIPLIER] (two per star). Anything else -
+     * a plain `241`, a `999`, an odd number, zero - is not a valid encoded total and yields `null`.
+     */
+    internal fun decodeTotal(rawNumber: Long?): Long? {
+        if (rawNumber == null || rawNumber <= 0L) return null
+        if (rawNumber % TOTAL_MULTIPLIER != 0L) return null
+        return rawNumber / TOTAL_MULTIPLIER
+    }
+
+    /** Encodes a star count into the number written in the file name (two per star). */
+    internal fun encodeTotal(total: Long): Long = total * TOTAL_MULTIPLIER
+
+    /**
+     * Reads the last persisted star total. Missing directory, unreadable directory, staging leftovers,
+     * guard marker and malformed/renamed entries all collapse to `0`, which is the starting value the panel
+     * shows.
+     *
+     * When several numeric files exist, the one with the highest valid encoded value wins; a valid file
+     * always beats invalid ones. When two files share the same valid encoded value, either is acceptable.
      */
     fun readTotal(context: Context): Long {
         val dir = totalStarDir(context) ?: return 0L
@@ -60,17 +103,20 @@ internal object StarStorage {
         val entries = runCatching { dir.listFiles() }.getOrNull() ?: return 0L
         var best: Long? = null
         for (entry in entries) {
-            if (isStagingFile(entry)) continue
-            val parsed = parseTotal(entry.name) ?: continue
-            if (best == null || parsed > best) best = parsed
+            if (isStagingFile(entry) || isGuardMarker(entry)) continue
+            if (!entry.isFile) continue
+            val decoded = decodeTotal(parseRawNumber(entry.name)) ?: continue
+            if (best == null || decoded > best) best = decoded
         }
         return best ?: 0L
     }
 
     /**
-     * Writes [total] as the one active file in `totalstar/`, staging the new name first and only deleting the
-     * previous entry after the new one is ready. Returns `true` when [total] is the active entry afterwards.
+     * Writes [total] stars as the one active file in `totalstar/`, staging the new name first and only
+     * deleting the previous entry after the new one is ready. Returns `true` when [total] is the active
+     * entry afterwards.
      *
+     * The `_DO_NOT_EDIT_` guard marker is ensured in the folder, and the active file receives `_` as content.
      * The staging file and the live entry can only share a folder when the shared-storage write is healthy;
      * if the rename is refused the staged file is dropped and the old entry is left untouched.
      */
@@ -81,10 +127,15 @@ internal object StarStorage {
 
     internal fun syncTotalIn(dir: File, total: Long): Boolean {
         if (total < 0L) return false
-        val target = File(dir, total.toString())
+        val encoded = encodeTotal(total).toString()
+        val target = File(dir, encoded)
         return try {
             if (!dir.isDirectory && !dir.mkdirs() && !dir.isDirectory) return false
-            if (target.isFile && target.name == total.toString()) {
+            ensureGuardMarker(dir)
+            if (target.isFile && target.name == encoded) {
+                if (!target.readText().startsWith(TOTAL_FILE_CONTENT)) {
+                    runCatching { target.writeText(TOTAL_FILE_CONTENT) }
+                }
                 // Same value already active: drop any other representation and stop without rewriting.
                 pruneStaleEntriesExcept(dir, target)
                 return true
@@ -94,7 +145,8 @@ internal object StarStorage {
             pruneStagingFiles(dir)
             val staged = stagingFile(dir, System.nanoTime())
             try {
-                if (!staged.createNewFile() && !staged.isFile) return false
+                staged.writeText(TOTAL_FILE_CONTENT)
+                if (!staged.isFile) return false
                 if (!staged.renameTo(target)) {
                     // Atomic rename unsupported or refused: fall back to creating the target directly, but
                     // only after the staged file has proven the directory is writable.
@@ -115,9 +167,18 @@ internal object StarStorage {
         }
     }
 
-    /** Removes every entry in [dir] except [keep], respecting the single-representation rule. */
+    /** Creates the empty `_DO_NOT_EDIT_` guard marker when it is missing. */
+    private fun ensureGuardMarker(dir: File) {
+        val guard = File(dir, DO_NOT_EDIT_FILE_NAME)
+        if (!guard.exists()) {
+            runCatching { guard.createNewFile() }
+        }
+    }
+
+    /** Removes every entry in [dir] except [keep] and the guard marker, respecting the single-representation rule. */
     private fun pruneStaleEntriesExcept(dir: File, keep: File) {
         dir.listFiles()?.forEach { entry ->
+            if (isGuardMarker(entry)) return@forEach
             if (entry.absolutePath != keep.absolutePath) runCatching { entry.delete() }
         }
     }
