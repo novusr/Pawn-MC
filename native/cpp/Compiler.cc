@@ -42,7 +42,7 @@ extern "C" {
 namespace {
 
     /** Session state of the library loader; one bridge per process. */
-    MC_BridgeState n_state = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
+    MC_BridgeState n_state = { nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr };
     std::string n_load_error;
 
     /**
@@ -57,6 +57,10 @@ namespace {
         n_state.pc_compile = reinterpret_cast<int (*)(int, char**)>(dlsym(n_handle, MC_SYM_COMPILE));
         n_state.get_output = reinterpret_cast<char* (*)(void)>(dlsym(n_handle, MC_SYM_OUTPUT));
         n_state.get_errors = reinterpret_cast<char* (*)(void)>(dlsym(n_handle, MC_SYM_ERRORS));
+        // Optional: an older version library may not export the cache-dir hook; when
+        // missing, the scratch file falls back to its default location.
+        n_state.set_cache_dir = reinterpret_cast<void (*)(const char*)>(
+            dlsym(n_handle, MC_SYM_SET_CACHE_DIR));
         if (n_state.pc_compile == nullptr || n_state.get_output == nullptr || n_state.get_errors == nullptr) {
             const char* n_symbol_error = dlerror();
             n_load_error = n_symbol_error != nullptr
@@ -66,6 +70,7 @@ namespace {
             n_state.pc_compile = nullptr;
             n_state.get_output = nullptr;
             n_state.get_errors = nullptr;
+            n_state.set_cache_dir = nullptr;
             return false;
         }
         LOGI("Engine symbols bound from the selected version library");
@@ -261,6 +266,11 @@ namespace {
         const char* n_path_chars = env->GetStringUTFChars(n_path_string, nullptr);
         if (n_path_chars != nullptr) {
             MC_files_set_cache_dir(n_path_chars);
+            // The selected version library carries its own Files.cc copy, so the
+            // cache directory has to be pushed into it as well.
+            if (n_state.set_cache_dir != nullptr) {
+                n_state.set_cache_dir(n_path_chars);
+            }
             env->ReleaseStringUTFChars(n_path_string, n_path_chars);
         }
 
@@ -354,20 +364,43 @@ jstring MC_runner_compile(JNIEnv* env, jobject thiz, jobjectArray args) {
 
     LOGI("Calling pc_compile with %zu arguments (engine: %s)", n_argv.size(),
          n_state.version != nullptr ? n_state.version : "?");
-    int n_result = MC_compile_on_worker_thread(static_cast<int>(n_argv.size()), n_argv.data());
+    // Dispatch through the selected version library's `mc_compile_entry`
+    // (`n_state.pc_compile`, bound by `selectVersion` from dlsym). That entry
+    // runs its own `pc_compile` on the worker thread with the enlarged stack,
+    // and keeps the compiler's globals and output buffers inside that version.
+    //
+    // Calling the bridge's own `MC_compile_on_worker_thread` here would run
+    // the 3.10.7 copy linked into `libm.so` no matter which version was
+    // selected - which is why Every compile used to print 3.10.7.
+    int n_result = n_state.pc_compile(static_cast<int>(n_argv.size()), n_argv.data());
     LOGI("pc_compile returned: %d", n_result);
 
-    return env->NewStringUTF(MC_buffer_result(n_result).c_str());
+    // The engine library owns the output buffers the compiler wrote into, so
+    // read them back through the dlsym'd entry points instead of the bridge's
+    // own (unused) buffer.
+    std::string n_errors = n_state.get_errors != nullptr ? n_state.get_errors() : "";
+    std::string n_output = n_state.get_output != nullptr ? n_state.get_output() : "";
+    std::string n_body = n_errors;
+    if (!n_output.empty()) {
+        if (!n_body.empty()) {
+            n_body += "\n";
+        }
+        n_body += n_output;
+    }
+    std::string n_result_text = "Exit code: " + std::to_string(n_result) + "\n" + n_body;
+    return env->NewStringUTF(n_result_text.c_str());
 }
 
 jstring MC_runner_get_output(JNIEnv* env, jobject thiz) {
     (void)thiz;
-    return env->NewStringUTF(MC_buffer_output().c_str());
+    std::string n_output = n_state.get_output != nullptr ? n_state.get_output() : "";
+    return env->NewStringUTF(n_output.c_str());
 }
 
 jstring MC_runner_get_errors(JNIEnv* env, jobject thiz) {
     (void)thiz;
-    return env->NewStringUTF(MC_buffer_errors().c_str());
+    std::string n_errors = n_state.get_errors != nullptr ? n_state.get_errors() : "";
+    return env->NewStringUTF(n_errors.c_str());
 }
 
 extern "C" {

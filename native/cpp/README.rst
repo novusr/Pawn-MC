@@ -86,12 +86,17 @@ Call flow of one compile
    writable location.
 3. ``MC_is_pawn_source_argument`` scans the arguments from the end to find the script
    being compiled, and ``dirname`` of that path is appended as ``-D``.
-4. ``MC_compile_on_worker_thread`` starts ``pc_compile`` on a ``pthread`` with
-   ``MC_STACK`` bytes of stack and joins it.
-5. During the build the compiler calls back into ``Source.cc`` (reads),
-   ``Buffer.cc`` (diagnostics) and ``Files.cc`` (``.asm`` / ``.amx`` / scratch output).
-6. ``MC_buffer_result`` formats the exit code and the captured log, and the JNI layer
-   turns it into a ``jstring`` for ``Runner.parseCompilerOutput``.
+4. The bridge calls the selected version library's ``pc_compile`` pointer
+   (``mc_compile_entry``, bound by ``selectVersion``): it runs ``pc_compile`` on a
+   ``pthread`` with ``MC_STACK`` bytes of stack and joins it. Using the version
+   library's own entry point is what makes the compile run inside the chosen
+   compiler version (the bridge's own copy is 3.10.7 and must not be called).
+5. During the build the compiler calls back into the version library's ``Source.cc``
+   (reads), ``Buffer.cc`` (diagnostics) and ``Files.cc`` (``.asm`` / ``.amx`` / scratch
+   output). ``mc_set_cache_dir_entry`` hands the app cache location to that copy.
+6. The JNI layer reads the selected library's ``mc_output_entry`` / ``mc_errors_entry``,
+   formats the exit code and the captured log, and turns it into a ``jstring`` for
+   ``Runner.parseCompilerOutput``.
 
 
 Adding a back end

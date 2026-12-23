@@ -45,6 +45,10 @@ extern "C" {
 
 /** Runs `pc_compile` for the active version; returns its exit code. */
 MC_ENGINE_EXPORT int mc_compile_entry(int argc, char** argv) {
+    // Reset this library's own buffers/cache: the bridge's `MC_buffer_clear`
+    // cannot reach the per-version Buffer.cc/Source.cc copies.
+    MC_buffer_clear();
+    MC_source_clear_cache();
     return MC_compile_on_worker_thread(argc, argv);
 }
 
@@ -62,6 +66,18 @@ MC_ENGINE_EXPORT char* mc_errors_entry(void) {
     static std::string n_errors;
     n_errors = MC_buffer_errors();
     return const_cast<char*>(n_errors.c_str());
+}
+
+/**
+ * Sets the compiler scratch-file cache directory inside this version library.
+ *
+ * `Files.cc` is compiled into every version library with its own static
+ * `n_pawn_cache_dir`; the bridge's `MC_files_set_cache_dir` cannot reach that
+ * copy. The bridge calls this entry after selecting the version so the
+ * preprocessor scratch file is created in the app cache instead of `/tmp`.
+ */
+MC_ENGINE_EXPORT void mc_set_cache_dir_entry(const char* directory) {
+    MC_files_set_cache_dir(directory);
 }
 
 } // extern "C"

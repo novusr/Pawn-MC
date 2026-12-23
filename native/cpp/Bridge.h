@@ -37,12 +37,14 @@ struct MC_BridgeState {
     int (*pc_compile)(int argc, char** argv);
     char* (*get_output)(void);
     char* (*get_errors)(void);
+    void (*set_cache_dir)(const char* directory);
 };
 
 /** Symbol names the version libraries export for the bridge to dispatch to. */
 # define MC_SYM_COMPILE "mc_compile_entry"
 # define MC_SYM_OUTPUT "mc_output_entry"
 # define MC_SYM_ERRORS "mc_errors_entry"
+# define MC_SYM_SET_CACHE_DIR "mc_set_cache_dir_entry"
 
 /**
  * Shared entry points of the native compiler bridge.
@@ -130,6 +132,7 @@ extern "C" {
     int   mc_compile_entry(int argc, char** argv);
     char* mc_output_entry(void);
     char* mc_errors_entry(void);
+    void  mc_set_cache_dir_entry(const char* directory);
 }
 
 /**
