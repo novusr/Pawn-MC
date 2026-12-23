@@ -41,10 +41,25 @@ fun initialOutputDeviceInfo(context: Context?, config: ContentConfig): String = 
             .getOrNull()
     }
     appendLine("App Version: ${appVersion ?: "unknown"}")
+    appendLine("Compiler Mode: ${if (config.n_forced_compiler_mode) "Forced" else "Auto"}")
     appendLine("Device Info:")
     appendLine("    Device: ${Build.MANUFACTURER} ${Build.MODEL}")
-    appendLine("    Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
+    appendLine("    Brand: ${Build.BRAND} | Product: ${Build.PRODUCT} | Device: ${Build.DEVICE}")
+    appendLine("    Board: ${Build.BOARD} | Hardware: ${Build.HARDWARE}")
+    appendLine("    Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}) | Build: ${Build.ID}")
     appendLine("    ABIs: ${Build.SUPPORTED_ABIS.joinToString(", ")}")
+    appendLine("    CPU Cores: ${Runtime.getRuntime().availableProcessors()} | Max Heap: ${Runtime.getRuntime().maxMemory() / (1024 * 1024)} MB")
+    runCatching {
+        val display = context?.resources?.displayMetrics
+        if (display != null) {
+            val widthDp = (display.widthPixels / display.density).toInt()
+            val heightDp = (display.heightPixels / display.density).toInt()
+            appendLine("    Screen: ${display.widthPixels}x${display.heightPixels} px (~${widthDp}x${heightDp} dp) | Density: ${display.density}")
+        }
+    }
+    runCatching {
+        appendLine("    Locale: ${java.util.Locale.getDefault().toLanguageTag()}")
+    }
 }
 
 class MainViewModel(
