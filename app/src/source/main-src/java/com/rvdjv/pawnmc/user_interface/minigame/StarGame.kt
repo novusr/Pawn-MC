@@ -390,6 +390,10 @@ internal fun StarGamePanel(
                                 .pointerInput(Unit) {
                                     detectTapGestures(onTap = {
                                         host.onStarTapped()
+                                        // Random tap sound: a short motif drawn from at
+                                        // least eight combinations, played off the main
+                                        // thread so the bounce never waits for audio.
+                                        scope.launch(Dispatchers.IO) { StarTapSound.play() }
                                         scope.launch {
                                             bounce.snapTo(0.86f)
                                             bounce.animateTo(
@@ -439,26 +443,37 @@ internal fun StarGamePanel(
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(
+                    com.rvdjv.pawnmc.user_interface.common.ListFormattedText(
                         text = infoText(
                             "star.info.dismiss",
                             "1: Hide the Star minigame for the rest of this app session. Nothing is written to a file, so it returns after the app is restarted."
                         ),
-                        style = MaterialTheme.typography.bodySmall
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
-                    Text(
+                    com.rvdjv.pawnmc.user_interface.common.ListFormattedText(
                         text = infoText(
                             "star.info.expand",
                             "2: Expand the Star minigame to full screen, or restore it to the normal panel size."
                         ),
-                        style = MaterialTheme.typography.bodySmall
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
-                    Text(
+                    com.rvdjv.pawnmc.user_interface.common.ListFormattedText(
                         text = infoText(
                             "star.info.close",
                             "3: Close the Star minigame panel. The session score collected so far is saved when the panel closes."
                         ),
-                        style = MaterialTheme.typography.bodySmall
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    com.rvdjv.pawnmc.user_interface.common.ListFormattedText(
+                        text = infoText(
+                            "star.info.totalstar",
+                            "4: The running total is stored as a single file in Documents/PawnMC/compiler/totalstar. Each star adds two to the number in the file name, so a total of 241 stars is stored as 482. Renaming the file does not count as fair; an invalid name resets the total to 0."
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                 }
             },

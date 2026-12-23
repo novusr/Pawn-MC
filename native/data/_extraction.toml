@@ -1640,6 +1640,13 @@ tl = "  o Isara ang panel ng Star minigame. Nai-save ang skor ng session na naip
 ru = "  o Zakryt panel minigame Star. Nakoplennyj za sessiyu schet sohranyaetsya pri zakrytii paneli."
 es = "  o Cierra el panel del minijuego Star. El puntaje de la sesion recolectado se guarda al cerrar el panel."
 
+[star.info.totalstar]
+id = "4: Total berjalan disimpan sebagai satu file di Documents/PawnMC/compiler/totalstar. Setiap bintang menambah dua ke angka di nama file, jadi total 241 bintang disimpan sebagai 482. Mengganti nama file tidak dianggap adil; nama yang tidak valid mengatur ulang total menjadi 0."
+en = "4: The running total is stored as a single file in Documents/PawnMC/compiler/totalstar. Each star adds two to the number in the file name, so a total of 241 stars is stored as 482. Renaming the file does not count as fair; an invalid name resets the total to 0."
+tl = "4: Ang running total ay nakaimbak bilang isang file sa Documents/PawnMC/compiler/totalstar. Bawat bituin ay nagdadagdag ng dalawa sa numero sa pangalan ng file, kaya ang kabuuang 241 bituin ay nakaimbak bilang 482. Hindi patas ang pagpalit ng pangalan ng file; ang hindi valid na pangalan ay nire-reset ang total sa 0."
+ru = "4: Tekushchiy itog hranitsya odnim fajlom v Documents/PawnMC/compiler/totalstar. Kazhdaya zvezda dobavlyaet dve k chislu v imeni fajla, tak chto itog 241 zvezd hranitsya kak 482. Pereimenovanie fajla ne schitaetsya chestnym; nevalidnoe imya sbrosit itog v 0."
+es = "4: El total actual se guarda como un solo archivo en Documents/PawnMC/compiler/totalstar. Cada estrella suma dos al numero del nombre de archivo, asi que un total de 241 estrellas se guarda como 482. Renombrar el archivo no cuenta como justo; un nombre invalido reinicia el total a 0."
+
 [star.info.button]
 id = "Penjelasan tombol Star"
 en = "Star button help"
