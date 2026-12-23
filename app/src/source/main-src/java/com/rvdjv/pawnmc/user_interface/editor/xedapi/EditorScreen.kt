@@ -695,9 +695,20 @@ fun EditorScreen(
         }
     }
 
+    // "Nothing to save" is an informational no-op: show it as a compact toast
+    // widget instead of the large notice dialog used for save errors and real
+    // warnings. Everything else keeps the dialog.
+    val showEditorStatusMessage: (String) -> Unit = { message ->
+        if (message.trim().equals("Nothing to save", ignoreCase = true)) {
+            android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).show()
+        } else {
+            noticeMessage = message
+        }
+    }
+
     LaunchedEffect(workspace.statusMessage) {
         workspace.statusMessage?.let { message ->
-            noticeMessage = message
+            showEditorStatusMessage(message)
             workspace.clearStatusMessage()
         }
     }
@@ -1003,7 +1014,7 @@ fun EditorScreen(
 
     LaunchedEffect(viewModel.statusMessage) {
         viewModel.statusMessage?.let { msg ->
-            noticeMessage = msg
+            showEditorStatusMessage(msg)
             viewModel.clearStatusMessage()
         }
     }
