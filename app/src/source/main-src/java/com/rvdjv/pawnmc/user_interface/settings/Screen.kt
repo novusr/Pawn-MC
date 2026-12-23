@@ -239,6 +239,10 @@ fun SettingsScreen(
     var showBuiltInIncludeBrowser by remember { mutableStateOf(false) }
     var showIncludeSourceDialog by remember { mutableStateOf(false) }
     var pendingVersion by remember { mutableStateOf<ContentConfig.CompilerVersion?>(null) }
+    // Set when the Forced/Auto toggle changed instead of the version; the same
+    // restart dialog is shown so the user can pick Restart Now or Later rather than
+    // the app restarting on its own.
+    var pendingForcedMode by remember { mutableStateOf<Boolean?>(null) }
     var updateStatus by remember { mutableStateOf("Checking for updates...") }
     var updateReady by remember { mutableStateOf(false) }
     var isCheckingUpdates by remember { mutableStateOf(false) }
@@ -656,9 +660,12 @@ fun SettingsScreen(
                         onToggleForced = {
                             viewModel.updateForcedCompilerMode(it)
                             // Forced/Auto changes how the next compile picks its
-                            // version; the whole process restarts so every screen
-                            // and the native layer see the new mode consistently.
-                            onRestartRequested()
+                            // version. Ask first with the same Restart/Later dialog
+                            // used for a version switch instead of restarting the
+                            // app behind the user's back.
+                            pendingVersion = null
+                            pendingForcedMode = it
+                            showRestartDialog = true
                         },
                         onClick = { showVersionDialog = true }
                     )
@@ -1572,18 +1579,31 @@ fun SettingsScreen(
     }
 
     // dialog restart
-    if (showRestartDialog && pendingVersion != null) {
+    if (showRestartDialog && (pendingVersion != null || pendingForcedMode != null)) {
         val currentVersion = viewModel.getLoadedVersion()
         AlertDialog(
-            onDismissRequest = { showRestartDialog = false },
+            onDismissRequest = {
+                showRestartDialog = false
+                pendingVersion = null
+                pendingForcedMode = null
+            },
             title = { Text("Restart Required") },
             text = {
-                Text(
-                    "Compiler version has been changed from ${currentVersion?.label ?: "unknown"} " +
-                    "to ${pendingVersion?.label}.\n\n" +
-                    "Due to Android limitations, the change will take effect after restarting the app.\n\n" +
-                    "Would you like to restart now?"
-                )
+                if (pendingVersion != null) {
+                    Text(
+                        "Compiler version has been changed from ${currentVersion?.label ?: "unknown"} " +
+                        "to ${pendingVersion?.label}.\n\n" +
+                        "Due to Android limitations, the change will take effect after restarting the app.\n\n" +
+                        "Would you like to restart now?"
+                    )
+                } else {
+                    val modeLabel = if (pendingForcedMode == true) "Forced" else "Auto"
+                    Text(
+                        "Compiler mode has been changed to $modeLabel.\n\n" +
+                        "Due to Android limitations, the change will take effect after restarting the app.\n\n" +
+                        "Would you like to restart now?"
+                    )
+                }
             },
             confirmButton = {
                 TextButton(
@@ -1601,7 +1621,11 @@ fun SettingsScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = buttonInfoAction("settings.restart.later", "Later") { showRestartDialog = false }) {
+                TextButton(onClick = buttonInfoAction("settings.restart.later", "Later") {
+                    showRestartDialog = false
+                    pendingVersion = null
+                    pendingForcedMode = null
+                }) {
                     Text("Later")
                 }
             }
@@ -1676,6 +1700,7 @@ fun SettingsScreen(
                                 // JSON mirror and the UI consistent, instead of only
                                 // restarting when the process refuses a swap.
                                 pendingVersion = version
+                                pendingForcedMode = null
                                 showRestartDialog = true
                             }
                         )
