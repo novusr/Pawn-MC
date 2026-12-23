@@ -20,6 +20,7 @@ import androidx.core.content.ContextCompat
  *    `__addressof` auto-recovery, for example) and the loaded engine still
  *    matches the old version until the app restarts.
  */
+@android.annotation.SuppressLint("StaticFieldLeak") // hostContext is applicationContext
 object SystemNotification {
 
     const val CHANNEL_ID = "pawnmc_compiler_events"
@@ -46,6 +47,7 @@ object SystemNotification {
             true
         }
 
+    @Suppress("ObsoleteSdkInt") // nougat flavor still runs on API 24/25
     private fun ensureChannel(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = context.getSystemService(NotificationManager::class.java) ?: return

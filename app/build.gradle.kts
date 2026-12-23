@@ -132,6 +132,16 @@ android {
             )
         }
     }
+    lint {
+        // Version-availability notices (AGP/Gradle/dependency/targetSdk) are informational
+        // and cannot be upgraded blindly in this repo, so keep the report focused on real
+        // code warnings instead of listing the same availability notices on every build.
+        disable += setOf(
+            "GradleDependency",
+            "AndroidGradlePluginVersion",
+            "OldTargetApi"
+        )
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11

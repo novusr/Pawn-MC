@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<lint>
+    <!--
+      The `nougat` product flavor has minSdk 24 and shares `src/source/main-src/res` with the
+      `newer` flavor (minSdk 26). The `mipmap-anydpi-v26` adaptive-icon folder is required for
+      the API 24/25 flavor, even though lint analysing the `newer` variant reports it as
+      redundant. Ignore the ObsoleteSdkInt check for that resource folder.
+    -->
+    <issue id="ObsoleteSdkInt">
+        <ignore path="src/source/main-src/res/mipmap-anydpi-v26" />
+    </issue>
+</lint>

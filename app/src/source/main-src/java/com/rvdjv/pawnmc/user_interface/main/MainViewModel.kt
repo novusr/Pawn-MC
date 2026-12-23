@@ -62,6 +62,7 @@ fun initialOutputDeviceInfo(context: Context?, config: ContentConfig): String = 
     }
 }
 
+@android.annotation.SuppressLint("StaticFieldLeak") // always the application context
 class MainViewModel(
     private val config: ContentConfig,
     private val appDirectory: File = File("."),
@@ -1145,7 +1146,7 @@ class MainViewModel(
             // JSON right away instead of waiting for its periodic cycle.
             if (Compiler.hasLocatedDiagnostics(n_result.second)) diagnosticsRevision++
             val n_elapsedLabel = if (n_duration >= 1000) {
-                String.format("%.2f seconds", n_duration / 1000.0)
+                String.format(java.util.Locale.US, "%.2f seconds", n_duration / 1000.0)
             } else {
                 "$n_duration ms"
             }

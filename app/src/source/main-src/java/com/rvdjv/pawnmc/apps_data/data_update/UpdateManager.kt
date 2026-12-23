@@ -550,6 +550,7 @@ class UpdateManager(private val context: Context) {
         }
     }
 
+    @Suppress("ObsoleteSdkInt") // nougat flavor still runs on API 24/25
     fun canRequestUnknownSources(): Boolean {
         return Build.VERSION.SDK_INT < Build.VERSION_CODES.O || context.packageManager.canRequestPackageInstalls()
     }

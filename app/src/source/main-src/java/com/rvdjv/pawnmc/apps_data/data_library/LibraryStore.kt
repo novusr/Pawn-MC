@@ -324,8 +324,10 @@ object LibraryStore {
                         staged.delete()
                         throw IllegalStateException("Could not install ${destination.absolutePath}")
                     }
-                    destination.setReadable(true, false)
-                    destination.setExecutable(true, false)
+                    // Owner-only: only PawnMC reads this copy (the loaded library is
+                    // staged into app-private cache), so world-readable is unnecessary.
+                    destination.setReadable(true, true)
+                    destination.setExecutable(true, true)
                 }
                 zip.closeEntry()
                 entry = zip.nextEntry

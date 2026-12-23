@@ -23,6 +23,9 @@
         tools:targetApi="33" />
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO"
         tools:targetApi="33" />
+    <!-- Android 14+ Selected Photos Access: required alongside READ_MEDIA_IMAGES/VIDEO. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED"
+        tools:targetApi="34" />
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO"
         tools:targetApi="33" />
     <!-- Android 7/8 legacy flavor preserves broad file writes; cap at Q for scoped storage. -->

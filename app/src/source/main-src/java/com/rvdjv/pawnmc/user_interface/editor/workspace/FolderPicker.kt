@@ -43,6 +43,7 @@ fun buildFolderPickerIntent(): Intent = buildFolderPickerIntentAt(null)
  * should open the picker right on that folder - and falls back to Downloads when the
  * folder cannot be expressed as a document uri.
  */
+@Suppress("ObsoleteSdkInt")
 fun buildFolderPickerIntentAt(startDirectory: File?): Intent {
     val initialUri = initialUriFor(startDirectory) ?: downloadsInitialUri()
     val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
@@ -59,6 +60,7 @@ fun buildFolderPickerIntentAt(startDirectory: File?): Intent {
 }
 
 /** Intent that opens the system file picker, starting in the Downloads folder. */
+@Suppress("ObsoleteSdkInt")
 fun buildFilePickerIntent(): Intent {
     val initialUri = downloadsInitialUri()
     val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {

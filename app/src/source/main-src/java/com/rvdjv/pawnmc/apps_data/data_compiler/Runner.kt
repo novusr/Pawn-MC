@@ -19,6 +19,7 @@ import java.io.File
  * ABI folder the compile has to read from and routes the request through
  * [NativeBridge], which keeps one JNI surface and swaps the version underneath.
  */
+@android.annotation.SuppressLint("StaticFieldLeak") // HOST holds applicationContext
 object Runner {
 
     private var INITIALIZED_VER: ContentConfig.CompilerVersion? = null

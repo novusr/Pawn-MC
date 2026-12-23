@@ -1356,9 +1356,9 @@ internal fun CompileActionCard(
     isCompiling: Boolean,
     onChangeFileClick: () -> Unit,
     onCompileClick: () -> Unit,
+    modifier: Modifier = Modifier,
     localizer: AppLocalization? = null,
-    appLanguage: ContentConfig.AppLanguage = ContentConfig.AppLanguage.EN,
-    modifier: Modifier = Modifier
+    appLanguage: ContentConfig.AppLanguage = ContentConfig.AppLanguage.EN
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),

@@ -90,6 +90,7 @@ object MainNotification {
             true
         }
 
+    @Suppress("ObsoleteSdkInt") // nougat flavor still runs on API 24/25
     private fun ensureChannel(context: Context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = context.getSystemService(NotificationManager::class.java) ?: return

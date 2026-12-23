@@ -286,6 +286,7 @@ data class WorkspaceSearchHit(
 /**
  * Holds the workspaces opened in the PawnMC editor and the search across them.
  */
+@android.annotation.SuppressLint("StaticFieldLeak") // context is applicationContext
 class WorkspaceSession(
     /** Roots used for the restore probes and for recognising the app's own folders. */
     context: Context? = null,
