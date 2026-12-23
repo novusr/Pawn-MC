@@ -43,8 +43,10 @@ class SuccessTest {
                 detectedVersion = ContentConfig.CompilerVersion.V3107
             )
         )
+        // Auto mode keeps the stored selection when nothing was detected; it must
+        // never drag a stored 3.10.11 back to the default 3.10.7.
         assertEquals(
-            ContentConfig.CompilerVersion.V3107,
+            ContentConfig.CompilerVersion.V31011,
             Compiler.compilerVersionForMode(
                 forcedMode = false,
                 selectedVersion = ContentConfig.CompilerVersion.V31011,

@@ -366,6 +366,9 @@ class ContentConfig private constructor(context: Context) {
         if (n_forced_compiler_mode) return n_compiler_version
         if (sourcePath.isNullOrBlank()) return n_compiler_version
 
+        // Auto mode only adopts a version when a nearby compiler really matched.
+        // A `null` detection keeps the stored selection; treating it as a reason to
+        // move back to the default version is what pinned Auto runs to 3.10.7.
         val n_resolved = detectedVersion ?: return n_compiler_version
         if (n_resolved != n_compiler_version) {
             n_compiler_version = n_resolved
@@ -388,7 +391,7 @@ class ContentConfig private constructor(context: Context) {
         }
 
     /** Sets the app language from the device locale once, on a fresh install. */
-    fun applyDeviceLocaleOnFirstLaunch(context: Context) {
+    fun assignDeviceLocaleOnFirstLaunch(context: Context) {
         if (prefs.getBoolean(KEY_APP_LANGUAGE_SET, false)) return
         val deviceLocale = try {
             context.resources.configuration.locales[0]
@@ -708,7 +711,7 @@ class ContentConfig private constructor(context: Context) {
         internal const val KEY_APP_THEME = "app_theme"
         internal const val KEY_APP_LANGUAGE = "app_language"
         // internal: the JSON mirror has to carry this marker across a reinstall, or
-        // `applyDeviceLocaleOnFirstLaunch` would overwrite the restored language with
+        // `assignDeviceLocaleOnFirstLaunch` would overwrite the restored language with
         // the device locale as if the install were brand new.
         internal const val KEY_APP_LANGUAGE_SET = "app_language_set"
         internal const val KEY_WORKSPACE_FOLDERS = "workspace_folders"

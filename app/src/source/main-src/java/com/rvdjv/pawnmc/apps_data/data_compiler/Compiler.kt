@@ -26,10 +26,33 @@ object Compiler {
 
     /**
      * Auto-switch driven purely by the compiler output: `__addressof` under
-     * 3.10.11 is ignored, under 3.10.7 the stored version becomes 3.10.11.
+     * 3.10.11 is ignored, under 3.10.7 in Auto mode the stored version becomes 3.10.11.
+     * Forced mode never rewrites the stored version.
      */
-    fun applyAddressOfPolicy(output: String, runningVersion: ContentConfig.CompilerVersion) =
-        Runner.applyAddressOfPolicy(output, runningVersion)
+    fun bindAddressOfPolicy(output: String, runningVersion: ContentConfig.CompilerVersion) =
+        Runner.bindAddressOfPolicy(output, runningVersion)
+
+    /**
+     * Pins [version] as the one and only compiler: stores the version and turns
+     * Forced mode on, so Auto detection and automatic fallback cannot pull the
+     * next compile back to another version.
+     */
+    fun bindForcedContentVersion(version: ContentConfig.CompilerVersion) =
+        Runner.bindForcedContentVersion(version)
+
+    /**
+     * Resolves the version a compile for [sourcePath] must run with.
+     *
+     * Forced mode pins the stored selection; Auto mode only prefers a nearby
+     * compiler when one was detected and otherwise keeps the stored selection.
+     */
+    fun resolveCompileVersion(
+        sourcePath: String,
+        selectedVersion: ContentConfig.CompilerVersion,
+        detectedVersion: ContentConfig.CompilerVersion? = null,
+        forcedMode: Boolean = isForcedModeEnabled()
+    ): ContentConfig.CompilerVersion =
+        compilerVersionForMode(forcedMode, selectedVersion, detectedVersion)
 
     /** Loaded native compiler version, or null before the first compile. */
     fun getLoadedVersion(): ContentConfig.CompilerVersion? = Runner.getLoadedVersion()
@@ -96,7 +119,8 @@ object Compiler {
     fun compile(
         sourceFile: String,
         options: List<String> = emptyList(),
-        version: ContentConfig.CompilerVersion = ContentConfig.CompilerVersion.V3107
+        version: ContentConfig.CompilerVersion =
+            ContentConfig.getInstanceOrNull()?.n_compiler_version ?: ContentConfig.CompilerVersion.V3107
     ): Pair<Int, String> = Runner.compile(sourceFile, options, version)
 
     /** Runs a console-specified pawncc invocation without GUI options or automatic fallback. */

@@ -97,7 +97,7 @@ class CompilerVersionSelectionTest {
     }
 
     @Test
-    fun `auto mode prefers the detected version and falls back to the default`() {
+    fun `auto mode prefers the detected version and keeps the stored version without one`() {
         assertEquals(
             ContentConfig.CompilerVersion.V3107,
             Runner.compilerVersionForMode(
@@ -106,8 +106,10 @@ class CompilerVersionSelectionTest {
                 detectedVersion = ContentConfig.CompilerVersion.V3107
             )
         )
+        // Without a nearby match Auto keeps the stored selection; it used to fall
+        // back to 3.10.7 and quietly override a stored 3.10.11.
         assertEquals(
-            ContentConfig.CompilerVersion.V3107,
+            ContentConfig.CompilerVersion.V31011,
             Runner.compilerVersionForMode(
                 forcedMode = false,
                 selectedVersion = ContentConfig.CompilerVersion.V31011,
@@ -160,9 +162,31 @@ class CompilerVersionSelectionTest {
         Compiler.resetSessionState()
         val output = "error 017: undefined symbol __addressof"
         // 3.10.11 already ships the symbol: nothing to do.
-        Compiler.applyAddressOfPolicy(output, ContentConfig.CompilerVersion.V31011)
+        Compiler.bindAddressOfPolicy(output, ContentConfig.CompilerVersion.V31011)
         // 3.10.7 output mentioning the symbol: the stored version moves to 3.10.11.
-        Compiler.applyAddressOfPolicy(output, ContentConfig.CompilerVersion.V3107)
-        // No forced-mode condition; the switch is a pure config write.
+        Compiler.bindAddressOfPolicy(output, ContentConfig.CompilerVersion.V3107)
+        // Forced mode is never rewritten by the auto-switch.
+    }
+
+    @Test
+    fun `forced mode never lets a missing detection override the stored selection`() {
+        assertEquals(
+            ContentConfig.CompilerVersion.V31011,
+            Compiler.resolveCompileVersion(
+                sourcePath = "/tmp/mode.pwn",
+                selectedVersion = ContentConfig.CompilerVersion.V31011,
+                detectedVersion = null,
+                forcedMode = true
+            )
+        )
+        assertEquals(
+            ContentConfig.CompilerVersion.V31011,
+            Compiler.resolveCompileVersion(
+                sourcePath = "/tmp/mode.pwn",
+                selectedVersion = ContentConfig.CompilerVersion.V31011,
+                detectedVersion = ContentConfig.CompilerVersion.V3107,
+                forcedMode = true
+            )
+        )
     }
 }

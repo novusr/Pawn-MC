@@ -73,12 +73,20 @@ object Runner {
         return ContentConfig.getInstanceOrNull()?.n_forced_compiler_mode == true
     }
 
+    /**
+     * Settles the compiler version for a run.
+     *
+     * Forced mode always keeps the stored selection. Auto mode prefers a detected
+     * nearby compiler, but a missing detection never drags the selection back to the
+     * default: the stored version is kept. That silent `?: V3107` used to pin every
+     * Auto run to 3.10.7 even when Settings showed 3.10.11.
+     */
     internal fun compilerVersionForMode(
         forcedMode: Boolean,
         selectedVersion: ContentConfig.CompilerVersion,
         detectedVersion: ContentConfig.CompilerVersion?
     ): ContentConfig.CompilerVersion =
-        if (forcedMode) selectedVersion else detectedVersion ?: ContentConfig.CompilerVersion.V3107
+        if (forcedMode) selectedVersion else detectedVersion ?: selectedVersion
 
     /** Resets one-shot compiler recovery state for a new app process/session. */
     /** Resets session fallback state for a new app process/session. */
@@ -103,12 +111,13 @@ object Runner {
      * leaves the stored version untouched.
      */
     @Synchronized
-    fun applyAddressOfPolicy(output: String, runningVersion: ContentConfig.CompilerVersion) {
+    fun bindAddressOfPolicy(output: String, runningVersion: ContentConfig.CompilerVersion) {
         if (output.isBlank()) return
 
         val n_config = ContentConfig.getInstanceOrNull() ?: return
 
-        // Condition 3 - Auto mode only.
+        // Condition 3 - Auto mode only. Forced mode never rewrites the stored
+        // version, so a pinned 3.10.7 stays pinned even on `__addressof` output.
         if (n_config.n_forced_compiler_mode) return
 
         // Condition 2 - the run that produced this output was 3.10.7.
@@ -138,8 +147,22 @@ object Runner {
         )
     }
 
+    /**
+     * Stores [version] and turns Forced mode on.
+     *
+     * Used by the Developer Portal `switch` command and by anything else that
+     * wants a version pinned: the forced flag makes Auto detection, automatic
+     * fallback and the `__addressof` policy leave the stored selection alone.
+     */
+    @Synchronized
+    fun bindForcedContentVersion(version: ContentConfig.CompilerVersion) {
+        val n_config = ContentConfig.getInstanceOrNull() ?: return
+        n_config.n_compiler_version = version
+        n_config.n_forced_compiler_mode = true
+    }
+
     /** Enables the one-shot assist toggles after a failed compile. */
-    private fun applyAutomaticFailureToggles(exitCode: Int, output: String) {
+    private fun bindAutomaticFailureToggles(exitCode: Int, output: String) {
         val n_config = ContentConfig.getInstanceOrNull() ?: return
 
         if (exitCode == 0) {
@@ -224,26 +247,31 @@ object Runner {
     fun compile(
         sourceFile: String,
         options: List<String> = emptyList(),
-        version: ContentConfig.CompilerVersion = ContentConfig.CompilerVersion.V3107
+        version: ContentConfig.CompilerVersion =
+            ContentConfig.getInstanceOrNull()?.n_compiler_version ?: ContentConfig.CompilerVersion.V3107
     ): Pair<Int, String> {
         val n_config = ContentConfig.getInstanceOrNull()
         val n_isForced = n_config?.n_forced_compiler_mode == true
+        // Forced mode pins the stored selection even if a caller still passes an
+        // older snapshot: the compile must run with what Settings and `switch` say.
+        val n_version = if (n_isForced && n_config != null) n_config.n_compiler_version else version
 
-        val n_result = compileWithVersion(sourceFile, options, version)
-        // Pure auto-switch: no forced-mode condition, no automatic recompile.
-        // Run on the parsed text; the parse no longer drops the first line, so
-        // an `undefined "__addressof"` on line one reaches the recovery here.
-        applyAddressOfPolicy(n_result.second, version)
+        val n_result = compileWithVersion(sourceFile, options, n_version)
+        // Pure auto-switch: forced mode never rewrites the stored version and no
+        // automatic recompile happens on its own. Run on the parsed text; the
+        // parse no longer drops the first line, so an `undefined "__addressof"`
+        // on line one reaches the recovery here.
+        bindAddressOfPolicy(n_result.second, n_version)
 
         if (!n_isForced && !FALL_MUTATION && shouldRetryWithFallback(n_result.second)) {
-            val n_fallbackVersion = version.other()
+            val n_fallbackVersion = n_version.other()
             FALL_MUTATION = true
 
             if (n_config != null) {
                 Log.w(
                     "Compiler",
                     "fail! found: ${extractErrorCount(n_result.second)}" +
-                    " errors in ${version.label}. " +
+                    " errors in ${n_version.label}. " +
                     "trying ${n_fallbackVersion.label} for the next retry."
                 )
                 n_config.n_compiler_version = n_fallbackVersion
@@ -266,8 +294,14 @@ object Runner {
         options: List<String>,
         version: ContentConfig.CompilerVersion
     ): Pair<Int, String> {
-        val first = compileWithVersion(sourceFile, options, version, manualArguments = true)
-        applyAddressOfPolicy(first.second, version)
+        val n_config = ContentConfig.getInstanceOrNull()
+        val n_version = if (n_config?.n_forced_compiler_mode == true) {
+            n_config.n_compiler_version
+        } else {
+            version
+        }
+        val first = compileWithVersion(sourceFile, options, n_version, manualArguments = true)
+        bindAddressOfPolicy(first.second, n_version)
         return first
     }
 
@@ -356,7 +390,7 @@ object Runner {
         }
 
         // ('Ignore case' has no automatic assist anymore — see
-        // applyAutomaticFailureToggles — so nothing to drop here.)
+        // bindAutomaticFailureToggles — so nothing to drop here.)
 
         val n_args = if (manualArguments) {
             compilerArgumentsForManual(sourceFile, options)
@@ -384,7 +418,7 @@ object Runner {
             )
         }.onFailure { Log.e("Compiler", "Failed to record compile log", it) }
 
-        applyAutomaticFailureToggles(n_parsedResult.first, n_parsedResult.second)
+        bindAutomaticFailureToggles(n_parsedResult.first, n_parsedResult.second)
 
         return n_parsedResult
     }

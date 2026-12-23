@@ -33,6 +33,12 @@ object Detection {
     fun detectCompilerVersionForFile(sourceFile: String): ContentConfig.CompilerVersion? {
         val n_config = ContentConfig.getInstanceOrNull()
         if (n_config?.n_forced_compiler_mode == true) {
+            // Forced mode pins the stored version: never read the disk to pick
+            // another one, and never let the metadata cache feed a different version
+            // into a forced compile.
+            n_config.n_detected_compiler_product_version = null
+            n_config.n_detected_compiler_size_bytes = 0L
+            n_config.n_detected_compiler_md5 = null
             return null
         }
 
