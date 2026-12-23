@@ -112,6 +112,46 @@ internal object StarStorage {
     }
 
     /**
+     * Makes sure `totalstar/` exists and holds a valid active entry before the user can tap.
+     *
+     * - A missing folder or an empty folder gets the `0` file written.
+     * - A folder whose numeric files are all invalid (renamed by hand, e.g. `241` or `999`)
+     *   is reset to a fresh `0` file so the stored state and the tap counter stay in sync;
+     *   otherwise the invalid name would stay on disk and every tap would appear stuck at 0.
+     *
+     * Returns the star total currently stored (0 when it had to be initialised/reset).
+     */
+    fun ensureInitialized(context: Context): Long {
+        val dir = totalStarDir(context) ?: return 0L
+        return ensureInitializedIn(dir)
+    }
+
+    internal fun ensureInitializedIn(dir: File): Long {
+        val entries = runCatching { dir.listFiles() }.getOrNull()
+        var best: Long? = null
+        var hasInvalidNumberFile = false
+        entries?.forEach { entry ->
+            if (isStagingFile(entry) || isGuardMarker(entry) || !entry.isFile) return@forEach
+            val raw = parseRawNumber(entry.name)
+            if (raw == null) return@forEach
+            val decoded = decodeTotal(raw)
+            if (decoded == null) {
+                hasInvalidNumberFile = true
+            } else if (best == null || decoded > best) {
+                best = decoded
+            }
+        }
+        val n_valid = best
+        if (n_valid != null && !hasInvalidNumberFile) return n_valid
+        // Either nothing valid exists yet, or an invalid entry is sitting in the folder:
+        // write a clean `0` (or rewrite the best valid value) so the folder matches the
+        // reported total and the next tap can move on from it.
+        val target = n_valid ?: 0L
+        syncTotalIn(dir, target)
+        return target
+    }
+
+    /**
      * Writes [total] stars as the one active file in `totalstar/`, staging the new name first and only
      * deleting the previous entry after the new one is ready. Returns `true` when [total] is the active
      * entry afterwards.

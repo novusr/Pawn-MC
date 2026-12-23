@@ -62,4 +62,34 @@ class StarStorageTest {
         java.io.File(dir, "40").writeText("_")
         assertEquals(20L, StarStorage.readTotalFrom(dir))
     }
+
+    @Test
+    fun `ensureInitialized creates the zero file and guard marker in an empty folder`() {
+        val dir = temp.newFolder("fresh")
+        assertEquals(0L, StarStorage.ensureInitializedIn(dir))
+        assertTrue(java.io.File(dir, "0").isFile)
+        assertEquals("_", java.io.File(dir, "0").readText())
+        assertTrue(java.io.File(dir, StarStorage.DO_NOT_EDIT_FILE_NAME).isFile)
+    }
+
+    @Test
+    fun `ensureInitialized resets an unfairly renamed folder to zero`() {
+        val dir = temp.newFolder("renamed")
+        java.io.File(dir, "241").writeText("_")
+        java.io.File(dir, "999").writeText("_")
+        assertEquals(0L, StarStorage.ensureInitializedIn(dir))
+        assertTrue(java.io.File(dir, "0").isFile)
+        assertFalse(java.io.File(dir, "241").exists())
+        assertFalse(java.io.File(dir, "999").exists())
+        assertEquals(0L, StarStorage.readTotalFrom(dir))
+    }
+
+    @Test
+    fun `ensureInitialized keeps an existing valid total`() {
+        val dir = temp.newFolder("valid")
+        java.io.File(dir, "40").writeText("_")
+        assertEquals(20L, StarStorage.ensureInitializedIn(dir))
+        assertTrue(java.io.File(dir, "40").isFile)
+        assertFalse(java.io.File(dir, "0").exists())
+    }
 }

@@ -131,7 +131,11 @@ internal class StarHostViewModel : ViewModel() {
             commitMutex.withLock {
                 if (!visible) {
                     committed = false
-                    val stored = withContext(Dispatchers.IO) { StarStorage.readTotal(context) }
+                    // Create the folder/file before the user can tap: a fresh install
+                    // would otherwise have no totalstar/ yet, and closing the panel
+                    // later could lose the score (or leave an invalid renamed file in
+                    // place, which looked like the total was stuck at 0).
+                    val stored = withContext(Dispatchers.IO) { StarStorage.ensureInitialized(context) }
                     persistedTotal = stored
                     sessionTotal = stored
                 }
