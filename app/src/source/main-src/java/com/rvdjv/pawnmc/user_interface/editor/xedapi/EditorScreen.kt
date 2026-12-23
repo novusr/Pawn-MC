@@ -197,7 +197,8 @@ fun EditorScreen(
     diagnosticsRevision: Int = 0,
     onCompileRequest: (String) -> Unit = {},
     onCancelCompile: () -> Unit = {},
-    onAmxCompilationStarted: () -> Unit = {},
+    /** Called when a compile starts; [fromPortal] is true for a Developer Portal `pawncc` run. */
+    onAmxCompilationStarted: (fromPortal: Boolean) -> Unit = {},
     onAmxCompilationFinished: (String, List<String>, Int) -> Unit = { _, _, _ -> },
     /** Lets Discard tell the host the JSON changed, so other screens re-read it. */
     onDiagnosticsChanged: () -> Unit = {},
@@ -2910,7 +2911,9 @@ fun EditorScreen(
                             if (!allSaved) {
                                 "Compilation cancelled because a file could not be saved."
                             } else {
-                                onAmxCompilationStarted()
+                                // A Developer Portal `pawncc` compile never shows the Star
+                                // minigame, regardless of the `._nostar` marker.
+                                onAmxCompilationStarted(true)
                                 val (explained, exitCode) = withContext(Dispatchers.IO) {
                                     val result = Compiler.compileManual(
                                         sourceFile = source.absolutePath,

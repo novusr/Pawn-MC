@@ -455,12 +455,12 @@ class MainActivity : ComponentActivity() {
                             onCancelCompile = {
                                 viewModel.cancelCompile()
                             },
-                            onAmxCompilationStarted = {
+                            onAmxCompilationStarted = { fromPortal ->
                                 viewModel.clearCompiledAmxOutput()
-                                // The Portal's manual `pawncc` runs outside `viewModel.isCompiling`;
-                                // the editor still reports its start here, so the Star panel
-                                // sees every compile path (main button, editor, portal).
-                                starHostViewModel.onCompileRequested()
+                                // A Developer Portal `pawncc` run must never show the Star
+                                // minigame (not even when the `._nostar` marker is absent).
+                                // Other compile paths (main button, editor) still trigger it.
+                                if (!fromPortal) starHostViewModel.onCompileRequested()
                             },
                             onAmxCompilationFinished = { source, options, exitCode ->
                                 viewModel.recordAmxCompilation(source, options, exitCode)
