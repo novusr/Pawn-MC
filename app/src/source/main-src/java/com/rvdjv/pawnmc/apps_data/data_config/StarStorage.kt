@@ -78,7 +78,7 @@ internal object StarStorage {
      * a plain `241`, a `999`, an odd number, zero - is not a valid encoded total and yields `null`.
      */
     internal fun decodeTotal(rawNumber: Long?): Long? {
-        if (rawNumber == null || rawNumber <= 0L) return null
+        if (rawNumber == null || rawNumber < 0L) return null
         if (rawNumber % TOTAL_MULTIPLIER != 0L) return null
         return rawNumber / TOTAL_MULTIPLIER
     }
