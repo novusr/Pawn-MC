@@ -1,6 +1,32 @@
 WHAT'S NEW
 ==========
 
+Star compile minigame
+----------------------
+
+A small click-the-star minigame now appears when a compile starts. The panel
+can be dragged, expanded, hidden for the session, or closed; the session score
+is saved when the panel closes.
+
+* The running total lives in a single file under
+  ``Documents/PawnMC/compiler/totalstar/``. The total is the *file name*, and the
+  content is ``_``.
+* Each star adds **two** to the number in the file name, so 241 stars are stored
+  as a file named ``482``. A plain ``241`` (or ``999``) is not a valid encoded
+  total: renaming the file does not count as fair, and an invalid name resets the
+  total to ``0``.
+* An empty ``_DO_NOT_EDIT_`` file sits in the same folder as a warning.
+* Every tap plays a random short sound picked from at least eight combinations.
+* The Star button help lists the full ``Documents/PawnMC/compiler/totalstar``
+  path and explains the encoding.
+* Slow-compile banter (the console mockery when a build takes long) is reduced by
+  the star total: below 100 stars it always shows, from 100 stars it is hidden
+  80% of the time, from 500 stars 50% of the time, and from 900 stars it never
+  shows (a code-only toggle ``CompileBanter.HARD_DISABLE_TOP_TIER`` disables that
+  top tier outright).
+* The ``._nostar`` marker (Developer Portal ``nostar enable``) still hides the
+  panel for the next compiles.
+
 Demo templates get their own tabs, and their explainer back
 -----------------------------------------------------------
 The starter templates from the last update got some follow-up care:
