@@ -8,7 +8,7 @@ import java.io.File
  */
 object Compiler {
 
-    /** True when auto-detection and fallback switching are disabled by the user. */
+    /** True when auto-detection and alternative switching are disabled by the user. */
     fun isForcedModeEnabled(): Boolean = Runner.isForcedModeEnabled()
 
     internal fun compilerVersionForMode(
@@ -18,7 +18,7 @@ object Compiler {
     ): ContentConfig.CompilerVersion =
         Runner.compilerVersionForMode(forcedMode, selectedVersion, detectedVersion)
 
-    /** Resets the compile fallback state for this session. */
+    /** Resets the compile alternative state for this session. */
     fun resetSessionState() = Runner.resetSessionState()
 
     internal fun shouldRecoverAddressOf(output: String): Boolean =
@@ -34,7 +34,7 @@ object Compiler {
 
     /**
      * Pins [version] as the one and only compiler: stores the version and turns
-     * Forced mode on, so Auto detection and automatic fallback cannot pull the
+     * Forced mode on, so Auto detection and the automatic alternative cannot pull the
      * next compile back to another version.
      */
     fun bindForcedContentVersion(version: ContentConfig.CompilerVersion) =
@@ -70,9 +70,9 @@ object Compiler {
     fun isRestartRequired(requestedVersion: ContentConfig.CompilerVersion): Boolean =
         Runner.isRestartRequired(requestedVersion)
 
-    /** True when the error count in [output] reaches the fallback [threshold]. */
-    internal fun shouldRetryWithFallback(output: String, threshold: Int = Names.AUTO_FALLBACK_ERROR_THRESHOLD): Boolean =
-        Runner.shouldRetryWithFallback(output, threshold)
+    /** True when the error count in [output] reaches the alternative [threshold]. */
+    internal fun shouldRetryWithAlternative(output: String, threshold: Int = Names.AUTO_ALTERNATIVE_ERROR_THRESHOLD): Boolean =
+        Runner.shouldRetryWithAlternative(output, threshold)
 
     /** Highest error total found in compiler output. */
     internal fun extractErrorCount(output: String): Int = Runner.extractErrorCount(output)
@@ -123,7 +123,7 @@ object Compiler {
             ContentConfig.getInstanceOrNull()?.n_compiler_version ?: ContentConfig.CompilerVersion.V3107
     ): Pair<Int, String> = Runner.compile(sourceFile, options, version)
 
-    /** Runs a console-specified pawncc invocation without GUI options or automatic fallback. */
+    /** Runs a console-specified pawncc invocation without GUI options or automatic alternative. */
     fun compileManual(
         sourceFile: String,
         options: List<String>,

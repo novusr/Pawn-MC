@@ -68,7 +68,7 @@ internal fun parseGitHubRelease(releaseJson: JSONObject): GitHubRelease {
 
     var nougatArchiveUrl: String? = null
     var newerArchiveUrl: String? = null
-    var fallbackApkUrl: String? = null
+    var backupApkUrl: String? = null
     val assets = releaseJson.optJSONArray("assets")
     if (assets != null) {
         for (index in 0 until assets.length()) {
@@ -77,7 +77,7 @@ internal fun parseGitHubRelease(releaseJson: JSONObject): GitHubRelease {
             val downloadUrl = asset.optString("browser_download_url", "").takeIf { it.isNotBlank() }
             when {
                 // Matching is exclusive per flavor. Previously any `pawnmc-*.zip` (and the
-                // shared APK fallback) landed in *both* slots, so a legacy-only publish was
+                // shared APK backup) landed in *both* slots, so a legacy-only publish was
                 // offered to the newer build as well - and failed its package check on install.
                 filename == NEWER_ASSET_NAME || filename == "app-android-8-15-debug.zip" ||
                     (filename.startsWith(NEWER_CI_PREFIX) && filename.endsWith(ZIP_FILE_EXTENSION)) -> {
@@ -89,15 +89,15 @@ internal fun parseGitHubRelease(releaseJson: JSONObject): GitHubRelease {
                 }
                 filename.endsWith(APK_FILE_EXTENSION) &&
                     !filename.endsWith("-7-8.apk") &&
-                    !filename.endsWith("-8-15.apk") && fallbackApkUrl == null -> fallbackApkUrl = downloadUrl
+                    !filename.endsWith("-8-15.apk") && backupApkUrl == null -> backupApkUrl = downloadUrl
             }
         }
     }
 
     return GitHubRelease(
         version = version,
-        nougatArchiveUrl = nougatArchiveUrl ?: fallbackApkUrl,
-        newerArchiveUrl = newerArchiveUrl ?: fallbackApkUrl,
+        nougatArchiveUrl = nougatArchiveUrl ?: backupApkUrl,
+        newerArchiveUrl = newerArchiveUrl ?: backupApkUrl,
         releaseUrl = releaseUrl,
         bodyMarkdown = releaseJson.optString("body", "").trim()
     )
@@ -296,7 +296,7 @@ class UpdateManager(private val context: Context) {
     /** The archive published for this exact flavor; never silently install the other flavor. */
     fun selectedArchiveUrl(release: GitHubRelease): String? = release.archiveUrl(isNougatBuild())
 
-    /** Download the selected ZIP (or legacy APK fallback) into Documents/Pawn-MC. */
+    /** Download the selected ZIP (or legacy APK backup) into Documents/Pawn-MC. */
     fun downloadLatestApk(release: GitHubRelease): File {
         val archiveUrl = selectedArchiveUrl(release)
             ?: throw IllegalStateException("No update package is available for this PawnMC version.")

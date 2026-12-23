@@ -20,7 +20,7 @@ class FailTest {
         """.trimIndent()
 
         assertEquals(6, Compiler.extractErrorCount(output))
-        assertTrue(Compiler.shouldRetryWithFallback(output, 5))
+        assertTrue(Compiler.shouldRetryWithAlternative(output, 5))
     }
 
     @Test

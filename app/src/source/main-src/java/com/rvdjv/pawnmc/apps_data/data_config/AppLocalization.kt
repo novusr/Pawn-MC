@@ -126,7 +126,7 @@ class AppLocalization private constructor(private val entries: Map<String, Strin
         map
     }
 
-    fun get(key: String, language: ContentConfig.AppLanguage, fallback: String = key): String {
+    fun get(key: String, language: ContentConfig.AppLanguage, defaultValue: String = key): String {
         val normalizedKey = normalizeKey(key)
         val languageKey = "$normalizedKey.${language.value}"
         val direct = entries[languageKey]
@@ -134,43 +134,43 @@ class AppLocalization private constructor(private val entries: Map<String, Strin
             ?: entries[normalizedKey]
         if (direct != null) return direct
 
-        // Value or phrase-based fallback
+        // Value or phrase-based default
         when (language) {
             ContentConfig.AppLanguage.ID -> {
                 enToIdMap[normalizedKey.lowercase()]?.let { return it }
-                enToIdMap[fallback.trim().lowercase()]?.let { return it }
+                enToIdMap[defaultValue.trim().lowercase()]?.let { return it }
             }
             ContentConfig.AppLanguage.ES -> {
                 enToEsMap[normalizedKey.lowercase()]?.let { return it }
-                enToEsMap[fallback.trim().lowercase()]?.let { return it }
+                enToEsMap[defaultValue.trim().lowercase()]?.let { return it }
             }
             ContentConfig.AppLanguage.RU -> {
                 enToRuMap[normalizedKey.lowercase()]?.let { return it }
-                enToRuMap[fallback.trim().lowercase()]?.let { return it }
+                enToRuMap[defaultValue.trim().lowercase()]?.let { return it }
             }
             // Tagalog has no phrase table yet; the .tl entries in the TOML data cover it
-            // and the English fallback below remains the last resort.
+            // and the English default below remains the last resort.
             ContentConfig.AppLanguage.TL -> {
                 enToTlMap[normalizedKey.lowercase()]?.let { return it }
-                enToTlMap[fallback.trim().lowercase()]?.let { return it }
+                enToTlMap[defaultValue.trim().lowercase()]?.let { return it }
             }
             ContentConfig.AppLanguage.EN -> {
                 idToEnMap[normalizedKey.lowercase()]?.let { return it }
                 esToEnMap[normalizedKey.lowercase()]?.let { return it }
                 ruToEnMap[normalizedKey.lowercase()]?.let { return it }
                 tlToEnMap[normalizedKey.lowercase()]?.let { return it }
-                idToEnMap[fallback.trim().lowercase()]?.let { return it }
-                esToEnMap[fallback.trim().lowercase()]?.let { return it }
-                ruToEnMap[fallback.trim().lowercase()]?.let { return it }
-                tlToEnMap[fallback.trim().lowercase()]?.let { return it }
+                idToEnMap[defaultValue.trim().lowercase()]?.let { return it }
+                esToEnMap[defaultValue.trim().lowercase()]?.let { return it }
+                ruToEnMap[defaultValue.trim().lowercase()]?.let { return it }
+                tlToEnMap[defaultValue.trim().lowercase()]?.let { return it }
             }
         }
 
-        return fallback
+        return defaultValue
     }
 
-    fun translate(baseKey: String, language: ContentConfig.AppLanguage, fallback: String): String {
-        return get(baseKey, language, fallback)
+    fun translate(baseKey: String, language: ContentConfig.AppLanguage, defaultValue: String): String {
+        return get(baseKey, language, defaultValue)
     }
 
     companion object {
@@ -195,7 +195,7 @@ class AppLocalization private constructor(private val entries: Map<String, Strin
         /** Language codes the localisation tables may use as leaf fields. */
         private val LANGUAGES = setOf("id", "en", "es", "ru", "tl")
 
-        private val FALLBACK_PATHS = listOf(
+        private val DEFAULT_PATHS = listOf(
             "data/_extraction.toml",
             ASSET_PATH
         )
@@ -237,7 +237,7 @@ class AppLocalization private constructor(private val entries: Map<String, Strin
             }.getOrNull()?.takeIf { it.isNotBlank() }
 
             val fileData = if (assetData == null) {
-                FALLBACK_PATHS.asSequence()
+                DEFAULT_PATHS.asSequence()
                     // `java.io::File` cannot be used as a callable reference: Kotlin reads
                     // `java.io` as a package and stops there, so the constructor has to be
                     // invoked through a lambda.
@@ -279,7 +279,7 @@ class AppLocalization private constructor(private val entries: Map<String, Strin
          *
          * `[settings.general]` with `en = "General"` becomes `settings.general.en =
          * General`, which is exactly the shape the language lookup and the
-         * phrase-based fallbacks expect, so nothing downstream had to change when
+         * phrase-based defaults expect, so nothing downstream had to change when
          * the storage format moved from `.dat` to TOML.
          */
         fun parseLocalizationData(raw: String): Map<String, String> {

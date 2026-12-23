@@ -16,7 +16,7 @@ object Explanations {
 
     private const val ASSET_PATH = "_explainer.toml"
 
-    private const val FALLBACK_PATH = "native/data/_explainer.toml"
+    private const val DEFAULT_PATH = "native/data/_explainer.toml"
 
     private const val PUBLIC_OVERRIDE_PATH = "config/_explainer.toml"
 
@@ -98,7 +98,7 @@ object Explanations {
     }
 
     private fun readFromFileSystem(): String? =
-        sequenceOf(File(PUBLIC_OVERRIDE_PATH), File(FALLBACK_PATH), File(ASSET_PATH))
+        sequenceOf(File(PUBLIC_OVERRIDE_PATH), File(DEFAULT_PATH), File(ASSET_PATH))
             .mapNotNull { file -> runCatching { file.takeIf { it.isFile }?.readText() }.getOrNull() }
             .firstOrNull { it.isNotBlank() }
 

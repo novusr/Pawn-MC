@@ -38,7 +38,7 @@ object LibraryStore {
     const val LIBRARY_DIR_NAME = "library"
 
     /** ABI used when the device reports none that the APK ships. */
-    private const val FALLBACK_ABI = "arm64-v8a"
+    private const val DEFAULT_ABI = "arm64-v8a"
 
     /** ABIs for which PawnMC builds compiler libraries. */
     private val ABI_MACHINES = mapOf(
@@ -55,7 +55,7 @@ object LibraryStore {
     /** The ABI folder this install unpacks into, e.g. `arm64-v8a`. */
     fun deviceAbi(): String {
         val reported = abiOverride?.invoke() ?: android.os.Build.SUPPORTED_ABIS
-        return reported.firstOrNull { it in ABI_MACHINES } ?: FALLBACK_ABI
+        return reported.firstOrNull { it in ABI_MACHINES } ?: DEFAULT_ABI
     }
 
     /** `Documents/PawnMC/library`. */

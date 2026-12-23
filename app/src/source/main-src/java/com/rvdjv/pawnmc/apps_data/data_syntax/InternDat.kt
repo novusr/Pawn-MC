@@ -23,7 +23,7 @@ internal data class InternDatset(
 internal object InternDat {
 
     private const val ASSET_PATH = "_internal.toml"
-    private const val FALLBACK_PATH = "native/data/_internal.toml"
+    private const val DEFAULT_PATH = "native/data/_internal.toml"
 
     /**
      * Reads a language field accepting both spellings: the shipped bare code
@@ -131,7 +131,7 @@ internal object InternDat {
     }
 
     private fun readFromFileSystem(): String? =
-        sequenceOf(File(FALLBACK_PATH), File("../$FALLBACK_PATH"), File(ASSET_PATH))
+        sequenceOf(File(DEFAULT_PATH), File("../$DEFAULT_PATH"), File(ASSET_PATH))
             .mapNotNull { file -> runCatching { file.takeIf(File::isFile)?.readText() }.getOrNull() }
             .firstOrNull { it.isNotBlank() }
 

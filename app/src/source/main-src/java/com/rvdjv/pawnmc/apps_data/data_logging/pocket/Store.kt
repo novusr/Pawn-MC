@@ -97,7 +97,7 @@ object _pocket_store {
             helper?.let { return it }
             // The PocketSAMP console mirror historically wrote next to the old
             // app-scoped root; the folder is resolved here (external first,
-            // private fallback) so the store keeps working even when shared
+            // private backup) so the store keeps working even when shared
             // storage is revoked mid-session - opening is wrapped and degrades
             // to a cached null, meaning callers just see an empty history.
             return runCatching {

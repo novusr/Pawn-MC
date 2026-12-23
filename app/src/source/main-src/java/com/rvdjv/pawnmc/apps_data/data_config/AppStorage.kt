@@ -39,7 +39,7 @@ internal object AppStorage {
 
     /**
      * The app directory the user can browse: `Documents/PawnMC` when public storage
-     * is available, otherwise an app-private fallback under `files/`.
+     * is available, otherwise an app-private default under `files/`.
      *
      * Never throws: every storage probe is wrapped so a rapidly changing storage
      * state (SD card pulled, user profile switched, all-files access revoked mid

@@ -60,7 +60,7 @@ object DiagnosticsStore {
 
     private val lock = Any()
 
-    /** Resolves `Documents/PawnMC/compiler/injector_data.json` or the private fallback. */
+    /** Resolves `Documents/PawnMC/compiler/injector_data.json` or the private default. */
     fun fileFor(context: Context?): File {
         val root = context?.let { candidate ->
             runCatching {

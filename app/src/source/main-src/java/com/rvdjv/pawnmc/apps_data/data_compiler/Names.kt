@@ -26,7 +26,8 @@ internal object Names {
 
     const val SSCANF_NO_NICE_FEATURES_FLAG = "SSCANF_NO_NICE_FEATURES=1"
 
-    const val AUTO_FALLBACK_ERROR_THRESHOLD = 5
+    /** Error count from which an Auto run tries the alternative compiler version. */
+    const val AUTO_ALTERNATIVE_ERROR_THRESHOLD = 5
 
     /** Extensions whose static include references are rewritten. */
     val CONVERTIBLE_EXTENSIONS = setOf(
@@ -41,7 +42,7 @@ internal object Names {
         "$STR_QAWNO_DIR_NAME/$STR_INCLUDE_DIR_NAME",
         "includes",
         // A plain `include/` next to the source is a conventional layout too, and it is
-        // the one the old phantom fallback used to create. Listing it last keeps
+        // the one the old phantom default used to create. Listing it last keeps
         // `pawno/include` and `qawno/include` in front when a project has both.
         STR_INCLUDE_DIR_NAME
     )

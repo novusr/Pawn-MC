@@ -1,7 +1,7 @@
 ﻿package com.rvdjv.pawnmc.apps_data.data_compiler
 
 import android.util.Log
-import com.rvdjv.pawnmc.apps_data.data_compiler.Names.AUTO_FALLBACK_ERROR_THRESHOLD
+import com.rvdjv.pawnmc.apps_data.data_compiler.Names.AUTO_ALTERNATIVE_ERROR_THRESHOLD
 import com.rvdjv.pawnmc.apps_data.data_compiler.Names.SSCANF_NO_NICE_FEATURES_FLAG
 import com.rvdjv.pawnmc.apps_data.data_compiler.Names.STR_PAWNCC_BINARY_NAME
 import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
@@ -12,7 +12,7 @@ import java.io.File
 
 /**
  * Execution layer: loads the native library, builds the argument list, runs the
- * compiler and keeps the one-shot fallback to the other compiler version.
+ * compiler and keeps the one-shot alternative to the other compiler version.
  *
  * The libraries themselves live in `Documents/PawnMC/library/<abi>/` (see
  * [com.rvdjv.pawnmc.apps_data.data_library.LibraryStore]); this object only resolves which
@@ -23,7 +23,7 @@ object Runner {
 
     private var INITIALIZED_VER: ContentConfig.CompilerVersion? = null
     private var IS_INITIALIZED = false
-    private var FALL_MUTATION = false
+    private var ALT_MUTATION = false
 
     /** Host context used to find `Documents/PawnMC/library/<abi>`; null disables it. */
     @Volatile
@@ -68,7 +68,7 @@ object Runner {
     private val EXIT_CODE_REGEX = """^Exit code: (-?\d+)""".toRegex()
     private val ERROR_COUNT_REGEX = """(?i)(\d+)\s+errors?\.?""".toRegex()
 
-    /** True when auto-detection and fallback switching are disabled by the user. */
+    /** True when auto-detection and alternative switching are disabled by the user. */
     fun isForcedModeEnabled(): Boolean {
         return ContentConfig.getInstanceOrNull()?.n_forced_compiler_mode == true
     }
@@ -88,11 +88,10 @@ object Runner {
     ): ContentConfig.CompilerVersion =
         if (forcedMode) selectedVersion else detectedVersion ?: selectedVersion
 
-    /** Resets one-shot compiler recovery state for a new app process/session. */
-    /** Resets session fallback state for a new app process/session. */
+    /** Resets session alternative state for a new app process/session. */
     @Synchronized
     fun resetSessionState() {
-        FALL_MUTATION = false
+        ALT_MUTATION = false
         CONSECUTIVE_FAILURES = 0
     }
 
@@ -151,8 +150,8 @@ object Runner {
      * Stores [version] and turns Forced mode on.
      *
      * Used by the Developer Portal `switch` command and by anything else that
-     * wants a version pinned: the forced flag makes Auto detection, automatic
-     * fallback and the `__addressof` policy leave the stored selection alone.
+     * wants a version pinned: the forced flag makes Auto detection, the
+     * alternative compiler and the `__addressof` policy leave the stored selection alone.
      */
     @Synchronized
     fun bindForcedContentVersion(version: ContentConfig.CompilerVersion) {
@@ -231,8 +230,8 @@ object Runner {
     fun isRestartRequired(requestedVersion: ContentConfig.CompilerVersion): Boolean =
         HOST == null && IS_INITIALIZED && INITIALIZED_VER != requestedVersion
 
-    /** True when the error count in [output] reaches the fallback [threshold]. */
-    internal fun shouldRetryWithFallback(output: String, threshold: Int = AUTO_FALLBACK_ERROR_THRESHOLD): Boolean {
+    /** True when the error count in [output] reaches the alternative [threshold]. */
+    internal fun shouldRetryWithAlternative(output: String, threshold: Int = AUTO_ALTERNATIVE_ERROR_THRESHOLD): Boolean {
         return extractErrorCount(output) >= threshold
     }
 
@@ -263,21 +262,21 @@ object Runner {
         // on line one reaches the recovery here.
         bindAddressOfPolicy(n_result.second, n_version)
 
-        if (!n_isForced && !FALL_MUTATION && shouldRetryWithFallback(n_result.second)) {
-            val n_fallbackVersion = n_version.other()
-            FALL_MUTATION = true
+        if (!n_isForced && !ALT_MUTATION && shouldRetryWithAlternative(n_result.second)) {
+            val n_alternativeVersion = n_version.other()
+            ALT_MUTATION = true
 
             if (n_config != null) {
                 Log.w(
                     "Compiler",
                     "fail! found: ${extractErrorCount(n_result.second)}" +
                     " errors in ${n_version.label}. " +
-                    "trying ${n_fallbackVersion.label} for the next retry."
+                    "trying ${n_alternativeVersion.label} for the next retry."
                 )
-                n_config.n_compiler_version = n_fallbackVersion
+                n_config.n_compiler_version = n_alternativeVersion
             }
 
-            val n_retryResult = compileWithVersion(sourceFile, options, n_fallbackVersion)
+            val n_retryResult = compileWithVersion(sourceFile, options, n_alternativeVersion)
             if (n_retryResult.first >= 0 ||
             n_retryResult.second.isNotBlank())
             {

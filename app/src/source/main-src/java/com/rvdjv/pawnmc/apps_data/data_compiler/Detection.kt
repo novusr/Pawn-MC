@@ -101,7 +101,7 @@ object Detection {
      *
      * Only real folders are reported: a path is returned when it already exists on disk,
      * and an empty list when none of the conventional layouts is there. The old stable
-     * `projectRoot/include` fallback was returned even when the folder did not exist, and
+     * `projectRoot/include` default was returned even when the folder did not exist, and
      * the caller created it - in the app cache, for a staged document. That empty folder
      * then sat in the include list of a project that actually keeps its headers in
      * `pawno/include`, so the compiler was handed the wrong search root.
@@ -147,9 +147,9 @@ object Detection {
     private fun readCompilerMetadata(file: File): CompilerMetadata {
         val n_bytes = runCatching { file.readBytes() }.getOrElse { byteArrayOf() }
         val n_utf16Text = runCatching { String(n_bytes, Charsets.UTF_16LE) }.getOrElse { "" }
-        val n_fallbackText = runCatching { String(n_bytes, Charsets.ISO_8859_1) }.getOrElse { "" }
+        val n_backupText = runCatching { String(n_bytes, Charsets.ISO_8859_1) }.getOrElse { "" }
         val n_productVersion = PRODUCT_VERSION_REGEX.find(n_utf16Text)?.value
-            ?: PRODUCT_VERSION_REGEX.find(n_fallbackText)?.value
+            ?: PRODUCT_VERSION_REGEX.find(n_backupText)?.value
         val n_sizeBytes = file.length()
         val n_md5 = try {
             val n_digest = java.security.MessageDigest.getInstance("MD5")

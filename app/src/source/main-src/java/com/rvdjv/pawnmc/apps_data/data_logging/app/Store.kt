@@ -105,7 +105,7 @@ object _app_crash_store {
         helper?.let { return it }
         synchronized(this) {
             helper?.let { return it }
-            // Documents/PawnMC/logs when public storage is granted, private fallback
+            // Documents/PawnMC/logs when public storage is granted, private backup
             // otherwise; the store degrades to "no data" instead of crashing either way.
             return runCatching {
                 Helper(context.applicationContext, AppStorage.logsRoot(context))

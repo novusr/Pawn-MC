@@ -105,11 +105,11 @@ object CaseConversion {
     ): ConversionResult {
         val n_source = File(selectedFilePath)
         if (!n_source.isFile) {
-            val n_fallbackDir = n_source.parentFile
+            val n_backupDir = n_source.parentFile
             return ConversionResult(
                 status = ConversionStatus.FAILED,
-                workingDir = n_fallbackDir ?: File("."),
-                backupDir = n_fallbackDir?.let { backupDirFor(it) } ?: File("."),
+                workingDir = n_backupDir ?: File("."),
+                backupDir = n_backupDir?.let { backupDirFor(it) } ?: File("."),
                 sourceFile = selectedFilePath
             )
         }

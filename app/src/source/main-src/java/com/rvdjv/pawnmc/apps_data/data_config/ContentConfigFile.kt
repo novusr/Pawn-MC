@@ -12,7 +12,7 @@ import java.io.File
  */
 internal object ContentConfigFile {
 
-    /** File name inside [AppStorage.configRoot] (or the private fallback). */
+    /** File name inside [AppStorage.configRoot] (or the private backup location). */
     const val FILE_NAME: String = "content_config.json"
 
     /** `schema` key, a property of the file format rather than of the prefs. */
@@ -409,8 +409,8 @@ internal object ContentConfigFile {
 }
 
 /** `optBoolean` that returns null for a missing key. */
-private fun JSONObject.optBoolean(name: String, fallback: Boolean?): Boolean? {
-    if (!has(name) || isNull(name)) return fallback
+private fun JSONObject.optBoolean(name: String, defaultValue: Boolean?): Boolean? {
+    if (!has(name) || isNull(name)) return defaultValue
     return optBoolean(name)
 }
 

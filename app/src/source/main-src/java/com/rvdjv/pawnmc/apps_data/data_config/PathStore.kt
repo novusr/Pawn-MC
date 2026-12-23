@@ -51,7 +51,7 @@ object PathStore {
      * The JSON file for [surface], or null when no folder that could hold it is there.
      *
      * Nothing is read *or written* unless the surface folder already exists: creating the
-     * file at a fallback location is exactly what made a reinstall open the wrong folder
+     * file at a backup location is exactly what made a reinstall open the wrong folder
      * (the real `workspace.json` stayed untouched while a second, empty store appeared
      * somewhere else).
      */
