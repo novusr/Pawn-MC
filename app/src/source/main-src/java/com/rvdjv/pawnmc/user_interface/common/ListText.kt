@@ -40,13 +40,15 @@ internal fun formatListText(
             val line = rawLine.trimEnd()
             val marker = listMarkerOf(line)
             if (marker != null) {
+                // Content offset is the line's leading indent plus the marker width;
+                // continuation lines align to that offset (under the first character
+                // after the marker), while the marker itself keeps its own colour.
                 val leading = line.length - line.trimStart().length
-                val prefix = line.substring(0, leading) + marker
-                indentSpaces = prefix.length
+                indentSpaces = leading + marker.length
                 withStyle(SpanStyle(color = bulletColor, fontWeight = FontWeight.SemiBold)) {
-                    append(line.substring(0, prefix.length))
+                    append(line.substring(0, indentSpaces))
                 }
-                val body = line.substring(prefix.length)
+                val body = line.substring(indentSpaces)
                 withStyle(SpanStyle(color = textColor)) {
                     append(body)
                 }
