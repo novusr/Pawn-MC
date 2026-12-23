@@ -322,7 +322,7 @@ class ExplanationTableTest {
     }
 
     @Test
-    fun `fatal error 106 keeps the first sentence with the byte count via %ld`() {
+    fun `fatal error 106 keeps the first sentence with the byte count via ld placeholder`() {
         // %ld must be filled from the byte count on the compiler line, and the
         // whole first sentence (Fatal error 106: compiled script exceeds the
         // maximum memory size (65536 bytes).) must survive.
