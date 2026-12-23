@@ -75,10 +75,11 @@ import kotlin.math.roundToInt
  * Session state of the Star compile minigame, kept apart from the compilation itself.
  *
  * [persistedTotal] is the value read from `Documents/PawnMC/compiler/totalstar/` when the panel opened;
- * [sessionTotal] is the live UI value that grows with every tap. Taps only touch the state holder — the
- * filesystem is written exactly once, when the panel commits its close. A force stop before that point
- * loses the session total, which is the intended trade-off for keeping the tap path allocation-only.
+ * [sessionTotal] is the live UI value that grows with every tap. Each tap schedules a short debounced
+ * write so the `totalstar/` file follows the taps (no longer waiting for the panel to close, which left
+ * the file stuck at its old value while taps kept adding to the UI total). Closing flushes immediately.
  */
+@android.annotation.SuppressLint("StaticFieldLeak") // hostContext is applicationContext
 internal class StarHostViewModel : ViewModel() {
 
     var visible by mutableStateOf(false)
@@ -105,6 +106,9 @@ internal class StarHostViewModel : ViewModel() {
 
     private var hostContext: Context? = null
     private var checkJob: Job? = null
+
+    /** Debounced background write of the live total; cancelled and re-armed on each tap. */
+    private var persistJob: Job? = null
 
     fun attach(context: Context) {
         hostContext = context.applicationContext
@@ -144,17 +148,41 @@ internal class StarHostViewModel : ViewModel() {
         }
     }
 
-    /** Adds one tap to the live total; never touches the filesystem. */
+    /** Adds one tap to the live total and schedules a debounced write of the new value. */
     fun onStarTapped() {
         if (!visible) return
         // Saturating increment: a theoretical Long overflow must not wrap the score negative.
         if (sessionTotal < Long.MAX_VALUE) sessionTotal = sessionTotal + 1L
+        schedulePersist()
     }
 
-    /** Closes the panel and syncs the session total once, on a background dispatcher. */
+    /**
+     * Writes [sessionTotal] to `totalstar/` shortly after the last tap.
+     *
+     * Debounced so a rapid burst of taps writes once, yet the file still tracks the live
+     * counter instead of only updating when the panel closes.
+     */
+    private fun schedulePersist() {
+        val context = hostContext ?: return
+        persistJob?.cancel()
+        persistJob = viewModelScope.launch {
+            kotlinx.coroutines.delay(STAR_PERSIST_DEBOUNCE_MS)
+            commitMutex.withLock {
+                if (!visible) return@withLock
+                val target = sessionTotal
+                if (target == persistedTotal) return@withLock
+                val written = withContext(Dispatchers.IO) { StarStorage.syncTotal(context, target) }
+                if (written) persistedTotal = target
+            }
+        }
+    }
+
+    /** Closes the panel and flushes the session total, on a background dispatcher. */
     fun close() {
         if (!visible) return
         visible = false
+        persistJob?.cancel()
+        persistJob = null
         val context = hostContext ?: return
         val target = sessionTotal
         val previous = persistedTotal
@@ -190,6 +218,11 @@ internal class StarHostViewModel : ViewModel() {
             return modelClass.cast(StarHostViewModel().also { it.attach(context) })
                 ?: throw IllegalArgumentException("Unknown ViewModel class")
         }
+    }
+
+    private companion object {
+        /** Delay after the last tap before the live total is written to `totalstar/`. */
+        const val STAR_PERSIST_DEBOUNCE_MS = 350L
     }
 }
 
