@@ -253,7 +253,10 @@ object Runner {
         val n_isForced = n_config?.n_forced_compiler_mode == true
         // Forced mode pins the stored selection even if a caller still passes an
         // older snapshot: the compile must run with what Settings and `switch` say.
-        val n_version = if (n_isForced && n_config != null) n_config.n_compiler_version else version
+        val n_version = n_config
+            ?.takeIf { it.n_forced_compiler_mode }
+            ?.n_compiler_version
+            ?: version
 
         val n_result = compileWithVersion(sourceFile, options, n_version)
         // Pure auto-switch: forced mode never rewrites the stored version and no
