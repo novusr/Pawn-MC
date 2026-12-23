@@ -53,7 +53,7 @@ SA-MP runtime (thirdparty/PocketSAMP)
   * The 32-bit SA-MP server runs through the QEMU i386 translator, with MariaDB
     i386 on the same path.
   * Runtime archives are not bundled in the APK; they are downloaded once into
-    ``Documents/PawnMC/storage`` and unpacked per archive.
+    ``Documents/PawnMC/library`` and unpacked per archive.
   * Built-in screens: dashboard, console, database, crash logs and the
     ``server.cfg`` editor. Notification, log and database text follow the app
     language too.

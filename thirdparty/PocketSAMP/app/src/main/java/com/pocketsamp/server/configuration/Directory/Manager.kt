@@ -98,7 +98,7 @@ object _DirectoryManager {
      * `Download/.Pawn-MC/template/`, where the extracted r_template.tar.gz base
      * project lives.
      *
-     * Moved out of `Documents/PawnMC/storage/template/`: several system folder
+     * Moved out of `Documents/PawnMC/library/template/`: several system folder
      * pickers refuse to open (or return an empty listing for) app-created folders
      * under Documents, which left the File Manager staring at an empty view even
      * though the files were there. Downloads is browsable by every picker, and the

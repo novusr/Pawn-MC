@@ -50,7 +50,7 @@ The archives are not packaged in the APK. They stay in the repository under
 ``thirdparty/PocketSAMP/runtime/`` so that raw GitHub URLs exist for them, and the app
 downloads each one on demand into shared storage::
 
-    /storage/emulated/0/Documents/PawnMC/storage/
+    /storage/emulated/0/Documents/PawnMC/library/
         r_rootfs_i386.tar.gz
         r_samp.tar.gz
         r_mariadb.tar.gz
@@ -182,7 +182,7 @@ Source layout
             DatabaseManager.kt   JDBC client for the local MariaDB
         engine/
             Extractor.kt         unpacks the runtime archives
-            Downloader.kt        fetches the archives into Documents/PawnMC/storage
+            Downloader.kt        fetches the archives into Documents/PawnMC/library
             Launcher.kt          ELF detection, Android linker versus QEMU
             MariaDb.kt           MariaDB lifecycle
             Samp.kt              SA-MP server lifecycle

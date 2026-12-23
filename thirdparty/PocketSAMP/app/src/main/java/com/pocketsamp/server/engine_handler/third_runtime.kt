@@ -21,7 +21,7 @@ private data class RuntimeArchive(
 )
 
 /**
- * Fetches the runtime archives from GitHub into `Documents/PawnMC/storage/`.
+ * Fetches the runtime archives from GitHub into `Documents/PawnMC/library/`.
  */
 class ThirdRuntime(private val context: Context) {
 
@@ -67,10 +67,36 @@ class ThirdRuntime(private val context: Context) {
 
         /** Sub-directory of Documents/PawnMC that holds the runtime archives. */
         fun storageDir(context: Context): File =
-            File(_DirectoryManager.getDocumentsPawnMcDir(), "storage")
+            File(_DirectoryManager.getDocumentsPawnMcDir(), "library")
 
         fun archiveFile(context: Context, fileName: String): File =
             File(storageDir(context), fileName)
+
+        /** True when at least one thirdparty archive is present in the library folder. */
+        fun hasAnyArchive(context: Context): Boolean =
+            ARCHIVES.any { archive -> archiveFile(context, archive.fileName).isFile }
+
+        /**
+         * Guard: removes every thirdparty archive (and partial download) from the
+         * library folder so the next sync starts from a clean slate.
+         *
+         * Only archive files are removed; ABI subfolders that hold the compiler
+         * libraries are left untouched.
+         */
+        fun guardResetArchives(context: Context) {
+            val dir = storageDir(context)
+            val entries = runCatching { dir.listFiles() }.getOrNull() ?: return
+            for (entry in entries) {
+                if (!entry.isFile) continue
+                val name = entry.name
+                val isArchive = ARCHIVES.any { it.fileName == name } ||
+                    name.endsWith(".tar.gz") ||
+                    name.endsWith(".tar.gz.part")
+                if (isArchive) {
+                    runCatching { entry.delete() }
+                }
+            }
+        }
 
         /** Verifies that every downloaded archive matches its expected digest. */
         suspend fun isComplete(context: Context): Boolean = withContext(Dispatchers.IO) {
@@ -114,6 +140,21 @@ class ThirdRuntime(private val context: Context) {
             return false
         }
 
+        // Detect a missing (or incomplete) thirdparty archive set. When something is
+        // missing, guard the library folder first: delete every archive that is still
+        // there so the download starts from a clean slate, then fetch the whole set.
+        val allValid = ARCHIVES.all { archive ->
+            val target = archiveFile(context, archive.fileName)
+            target.isFile && target.length() > 0L && matchesChecksum(target, archive)
+        }
+        if (!allValid) {
+            if (!hasAnyArchive(context)) {
+                onProgress("\$System [Download] No thirdparty archives in Documents/PawnMC/library — guarding the folder first...")
+            } else {
+                onProgress("\$System [Download] Thirdparty archives are incomplete — cleaning the folder before re-downloading...")
+            }
+            guardResetArchives(context)
+        }
         for (archive in ARCHIVES) {
             val target = archiveFile(context, archive.fileName)
             if (target.isFile && target.length() > 0L && matchesChecksum(target, archive)) {
