@@ -353,6 +353,20 @@ fun EditorScreen(
     val workspace = viewModel.workspace
     val scope = rememberCoroutineScope()
 
+    // Debounced caret readout: the status bar and the quick-bar row only refresh
+    // once the user stops moving (carrying a tap or drag over several lines must
+    // not make the number flicker on every step). The pending job is cancelled and
+    // re-armed on each movement, so only the resting caret position is published.
+    var cursorReadoutJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    val publishCursorReadout: (Int, Int) -> Unit = { line, column ->
+        cursorReadoutJob?.cancel()
+        cursorReadoutJob = scope.launch {
+            delay(CURSOR_READOUT_IDLE_MS)
+            cursorLine = line
+            cursorCol = column
+        }
+    }
+
     /** How often the explainer JSON is re-read for hint injection. */
     val explainCycleMs = remember { ExplainInjector.CYCLE_INTERVAL_MS }
 
@@ -2361,6 +2375,7 @@ fun EditorScreen(
                                     // that the document is loaded; later edits are
                                     // cheap enough to re-measure on the fly.
                                     refreshColumnSuffixWidth()
+                                    scheduleCursorLabelSettle()
                                     invalidate()
 
                                     subscribeEvent(ContentChangeEvent::class.java) { _, _ ->
@@ -2384,8 +2399,12 @@ fun EditorScreen(
                                     subscribeEvent(SelectionChangeEvent::class.java) { _, _ ->
                                         // No +1 here: the status bar applies the
                                         // single one-based conversion itself.
-                                        cursorLine = cursor.leftLine
-                                        cursorCol = cursor.leftColumn
+                                        // Publish only after the movement settles;
+                                        // the gutter width still reserves room for
+                                        // the live caret immediately, so the label
+                                        // never clips while the readout waits.
+                                        publishCursorReadout(cursor.leftLine, cursor.leftColumn)
+                                        scheduleCursorLabelSettle()
                                         refreshColumnSuffixWidth()
                                     }
 
@@ -2466,6 +2485,9 @@ fun EditorScreen(
                                     } else {
                                         editor.setText(targetContent)
                                         loadedBuffer.store(document, targetPath, targetContent, editorReloadToken)
+                                        // A pending debounce from the previous buffer must not
+                                        // paint the old caret onto the freshly loaded document.
+                                        cursorReadoutJob?.cancel()
                                         cursorLine = 0
                                         cursorCol = 0
                                     }
@@ -3759,6 +3781,9 @@ private fun insertIndentAtCursor(editor: CodeEditor?) {
     val baseIndent = lineText.take(leading)
     target.text.insert(line, column, baseIndent + "    ")
 }
+
+/** Idle delay before the debounced caret readout (line-column) is published. */
+internal const val CURSOR_READOUT_IDLE_MS = 350L
 
 /**
  * Formats the caret readout of the status bar as `line-column`, both one-based.

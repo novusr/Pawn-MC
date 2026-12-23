@@ -231,6 +231,47 @@ class XedCodeEditor(context: Context) : CodeEditor(context) {
     /** Extra width for the column label. */
     private var columnSuffixWidth: Float = 0f
 
+    /**
+     * Resting caret position shown by the gutter `line-column` chip.
+     *
+     * Updated only after the caret has been still for
+     * [CURSOR_READOUT_IDLE_MS]; while the user drags or taps across lines the
+     * chip keeps the last settled value instead of flickering through every
+     * intermediate step. The status bar uses the same idle delay.
+     */
+    private var settledLine: Int = 0
+    private var settledColumn: Int = 0
+    private var settledSingleLine: Boolean = true
+    private var cursorSettleRunnable: Runnable? = null
+
+    /** Line currently shown by the gutter chip (0-based). */
+    internal fun settledCursorLine(): Int = settledLine
+
+    /** Column currently shown by the gutter chip (0-based). */
+    internal fun settledCursorColumn(): Int = settledColumn
+
+    /** True when the settled caret is a single-line selection/caret. */
+    internal fun isSettledSingleLine(): Boolean = settledSingleLine
+
+    /**
+     * Schedules the gutter chip to adopt the live caret once movement stops.
+     *
+     * Called from the selection-change listener; repeated calls replace the
+     * pending update so only the resting position is painted.
+     */
+    fun scheduleCursorLabelSettle() {
+        cursorSettleRunnable?.let { removeCallbacks(it) }
+        val task = Runnable {
+            val current = cursor
+            settledLine = current.leftLine
+            settledColumn = current.rightColumn
+            settledSingleLine = current.leftLine == current.rightLine
+            invalidate()
+        }
+        cursorSettleRunnable = task
+        postDelayed(task, CURSOR_READOUT_IDLE_MS)
+    }
+
     override fun onCreateRenderer(): EditorRenderer = ColumnLineNumberRenderer(this)
 
     override fun measureLineNumber(): Float {
@@ -382,18 +423,15 @@ private class ColumnLineNumberRenderer(host: CodeEditor) : EditorRenderer(host) 
         val rowInfo = layout.getRowAt(row)
         if (!rowInfo.isLeadingRow || rowInfo.lineIndex != line) return null
 
-        val cursor = host.cursor
-        val leftLine = cursor.leftLine
-        val rightLine = cursor.rightLine
-        val leftColumn = cursor.leftColumn
-        val rightColumn = cursor.rightColumn
-
+        val owner = host as? XedCodeEditor ?: return null
         // A selection spanning several lines (Select All included) suppresses the
         // column chip entirely: painting a "line-1" chip on every row of a large
         // selection forces a full gutter repaint per row for no information.
-        if (leftLine != rightLine) return null
+        if (!owner.isSettledSingleLine()) return null
+        val leftLine = owner.settledCursorLine()
+        val column = owner.settledCursorColumn()
 
-        return if (line == leftLine) rightColumn + 1 else null
+        return if (line == leftLine) column + 1 else null
     }
 
     private companion object {
