@@ -1199,6 +1199,15 @@ class MainViewModel(
         slowBanterJob = viewModelScope.launch {
             kotlinx.coroutines.delay(slowCompileThresholdMs)
             if (isCompiling) {
+                // The Star minigame total tunes how often the banter appears: higher
+                // counts hide it more (and the top tier disables it entirely). The
+                // total is read off the IO dispatcher so the watchdog never blocks.
+                val n_starTotal = withContext(Dispatchers.IO) {
+                    context?.let { appContext ->
+                        com.rvdjv.pawnmc.apps_data.data_config.StarStorage.readTotal(appContext)
+                    } ?: 0L
+                }
+                if (!CompileBanter.shouldShowBanter(n_starTotal)) return@launch
                 outputText += "\n" + CompileBanter.nextBlock()
                 // The console may be scrolled away or the user may be in the editor,
                 // so the banter also raises a toast announcing fresh output.

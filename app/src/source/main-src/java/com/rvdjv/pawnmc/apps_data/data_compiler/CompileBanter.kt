@@ -106,6 +106,52 @@ internal object CompileBanter {
     /** How many chatter lines follow the trigger. */
     private const val CHATTER_COUNT = 3
 
+    /**
+     * Star-total thresholds that reduce how often the banter appears.
+     *
+     * The higher the user's Star minigame count, the less the compiler gets to mock
+     * the device. Each tier is the *probability the banter is suppressed*:
+     *
+     * - below [STAR_TIER_1]: 0% suppressed (banter always shows)
+     * - from [STAR_TIER_1]: 80% suppressed
+     * - from [STAR_TIER_2]: 50% suppressed
+     * - from [STAR_TIER_3]: 100% suppressed (never shows)
+     */
+    const val STAR_TIER_1 = 100L
+    const val STAR_TIER_2 = 500L
+    const val STAR_TIER_3 = 900L
+
+    /**
+     * Code-only kill switch for the top tier.
+     *
+     * When [true], reaching [STAR_TIER_3] disables the banter outright for every run;
+     * when [false], the top tier is treated as random like the others. Kept as a
+     * plain constant toggle so it can be flipped in source without touching settings.
+     */
+    const val HARD_DISABLE_TOP_TIER = true
+
+    /** Probability the banter is hidden for [total] stars: 0.0..1.0. */
+    fun suppressionProbability(total: Long): Float = when {
+        total >= STAR_TIER_3 -> 1.0f
+        total >= STAR_TIER_2 -> 0.5f
+        total >= STAR_TIER_1 -> 0.8f
+        else -> 0.0f
+    }
+
+    /**
+     * Decides whether the banter may appear for a run with [total] stars.
+     *
+     * Advances [random] once; a random draw below [suppressionProbability] suppresses
+     * the banter. The top tier is hard-disabled when [HARD_DISABLE_TOP_TIER] is on.
+     */
+    fun shouldShowBanter(total: Long, random: Random = Random.Default): Boolean {
+        if (total >= STAR_TIER_3 && HARD_DISABLE_TOP_TIER) return false
+        val suppress = suppressionProbability(total)
+        if (suppress <= 0f) return true
+        if (suppress >= 1f) return false
+        return random.nextFloat() >= suppress
+    }
+
     /** All chatter pools combined; the block draws from this union. */
     private val CHATTER = MOCKERY + INTROSPECTION + UPGRADE_ADVICE
 
