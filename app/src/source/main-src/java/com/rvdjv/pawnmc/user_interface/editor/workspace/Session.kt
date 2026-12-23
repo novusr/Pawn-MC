@@ -1095,6 +1095,8 @@ class WorkspaceSession(
                 activeWorkspace = existing
             }
             openFile(target, existing, displayName)
+            // Keep the remembered tab list in step so the file survives an app restart.
+            persistOpenTabs()
             notifyObservationChanged()
             return true
         }
@@ -1113,9 +1115,12 @@ class WorkspaceSession(
             activeWorkspace = targetWorkspace
         }
         openFile(target, targetWorkspace, displayName)
-        // Only a folder the user already owned is remembered; the ad-hoc folder created
-        // for a one-off external file stays for this session and is not persisted.
-        if (owner != null) persistWorkspaceFolders()
+        // Remember the folder and the open tab so a file opened through "Open a file"
+        // (which may create an ad-hoc workspace for its own folder) is still there after
+        // an app restart. Cache/staging folders and PawnMC's own data folder are filtered
+        // out inside persistWorkspaceFolders, so nothing throw-away is remembered.
+        persistWorkspaceFolders()
+        persistOpenTabs()
         notifyObservationChanged()
         return true
     }
