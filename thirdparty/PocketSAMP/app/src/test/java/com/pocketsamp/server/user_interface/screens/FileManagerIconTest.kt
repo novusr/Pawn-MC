@@ -95,7 +95,7 @@ class FileManagerIconTest {
             Locales.Lang.EN to "Replace with",
             Locales.Lang.TL to "Palitan ng",
             Locales.Lang.ES to "Reemplazar con",
-            Locales.Lang.RU to "Заменить на"
+            Locales.Lang.RU to "Zamenit na"
         )
 
         expectedLabels.forEach { (language, expected) ->

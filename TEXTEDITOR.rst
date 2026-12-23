@@ -27,9 +27,9 @@ Bubuksan ang editor na may aktibong file mula sa main screen o sa workspace pane
 
 El editor abre el archivo activo elegido en la pantalla principal o en el panel de workspace. La barra superior muestra el nombre del archivo y el botón de menú; debajo está el lienzo de código; la barra de estado inferior indica la posición del cursor y el estado de guardado.
 
-**Русский**
+**Russkiy**
 
-Редактор открывается с активным файлом, выбранным на главном экране или в панели workspace. Вверху — имя файла и кнопка меню; ниже — область кода; в самом низу строка состояния с позицией курсора и состоянием сохранения.
+Redaktor otkryvaetsya s aktivnym faylom, vybrannym na glavnom ekrane ili v paneli workspace. Vverhu — imya fayla i knopka menyu; nizhe — oblast koda; v samom nizu stroka sostoyaniya s pozitsiey kursora i sostoyaniem sohraneniya.
 
 Workspace
 ---------
@@ -62,12 +62,12 @@ Workspace
 * Las pestañas abiertas y el documento activo se recuerdan entre sesiones.
 * Las carpetas también se guardan en ``Documents/PawnMC/workspace/workspace.json``, así sobreviven a una reinstalación.
 
-**Русский**
+**Russkiy**
 
-* Откройте папку как workspace через пункт "Show Workspace Panel".
-* Одновременно может быть открыто до трёх workspace; у каждого своё дерево файлов и вкладки.
-* Открытые вкладки и активный документ сохраняются между запусками.
-* Папки также хранятся в ``Documents/PawnMC/workspace/workspace.json`` и восстанавливаются даже после переустановки.
+* Otkroyte papku kak workspace cherez punkt "Show Workspace Panel".
+* Odnovremenno mozhet byt otkryto do tryoh workspace; u kazhdogo svoyo derevo faylov i vkladki.
+* Otkrytye vkladki i aktivnyy dokument sohranyayutsya mezhdu zapuskami.
+* Papki takzhe hranyatsya v ``Documents/PawnMC/workspace/workspace.json`` i vosstanavlivayutsya dazhe posle pereustanovki.
 
 Fitur yang Jarang Diketahui
 ---------------------------
@@ -118,14 +118,14 @@ Fitur yang Jarang Diketahui
 * **Hash Generator**: calcula hashes de texto o archivo.
 * **Developer Portal**: terminal mínimo para compilar rápido.
 
-**Русский**
+**Russkiy**
 
-* **Переход к строке / колонке**: "Jump to Line..." принимает номер строки и, через "Show Column", номер колонки (нумерация с 1).
-* **Автозакрытие скобок**: опция "Enable/Disable auto-close brackets" сразу под "Jump to Line...". Выключена (по умолчанию) — закрывающая скобка никогда не вставляется сама; включена — пара вставляется, а ввод закрывающей перескакивает через уже стоящую.
-* **Quick Keys**: панель быстрых символов под областью кода.
-* **Поиск и замена**: по всем файлам открытой папки.
-* **Hash Generator**: вычисляет хэш текста или файла.
-* **Developer Portal**: мини-терминал для быстрой компиляции.
+* **Perehod k stroke / kolonke**: "Jump to Line..." prinimaet nomer stroki i, cherez "Show Column", nomer kolonki (numeratsiya s 1).
+* **Avtozakrytie skobok**: optsiya "Enable/Disable auto-close brackets" srazu pod "Jump to Line...". Vyklyuchena (po umolchaniyu) — zakryvayuschaya skobka nikogda ne vstavlyaetsya sama; vklyuchena — para vstavlyaetsya, a vvod zakryvayuschey pereskakivaet cherez uzhe stoyaschuyu.
+* **Quick Keys**: panel bystryh simvolov pod oblastyu koda.
+* **Poisk i zamena**: po vsem faylam otkrytoy papki.
+* **Hash Generator**: vychislyaet hesh teksta ili fayla.
+* **Developer Portal**: mini-terminal dlya bystroy kompilyatsii.
 
 Menyimpan dan Kompilasi
 -----------------------
@@ -146,6 +146,6 @@ Ang "Save" ay nagsusulat sa aktibong file; ang "Save All" sa lahat ng nabago. Ba
 
 "Save" escribe el archivo activo; "Save All" escribe todos los modificados. Antes de compilar se guarda todo — la compilación se cancela si algún archivo no se guarda. El temporal ``normal.pwn`` no se puede guardar: usa "Save As".
 
-**Русский**
+**Russkiy**
 
-"Save" записывает активный файл; "Save All" — все изменённые во всех открытых workspace. Перед компиляцией всё сохраняется — при ошибке сохранения компиляция отменяется. Временный ``normal.pwn`` сохранить нельзя: используйте "Save As".
+"Save" zapisyvaet aktivnyy fayl; "Save All" — vse izmenyonnye vo vseh otkrytyh workspace. Pered kompilyatsiey vsyo sohranyaetsya — pri oshibke sohraneniya kompilyatsiya otmenyaetsya. Vremennyy ``normal.pwn`` sohranit nelzya: ispolzuyte "Save As".

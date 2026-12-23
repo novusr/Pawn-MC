@@ -87,18 +87,18 @@ Si todavía no existe ``server.cfg``, PocketSAMP lo creará con los valores pred
 * Max Players: ``20``
 * RCON Password: ``rcon234``
 
-**Русский**
+**Russkiy**
 
-Здесь можно запустить или остановить сервер. На главном экране доступны два адреса для подключения:
+Zdes mozhno zapustit ili ostanovit server. Na glavnom ekrane dostupny dva adresa dlya podklyucheniya:
 
-* **Local:** Используйте этот адрес для игры на том же устройстве.
-* **LAN:** Используйте этот адрес, чтобы другие игроки из той же сети Wi-Fi или hotspot могли подключиться к серверу.
+* **Local:** Ispolzuyte etot adres dlya igry na tom zhe ustroystve.
+* **LAN:** Ispolzuyte etot adres, chtoby drugie igroki iz toy zhe seti Wi-Fi ili hotspot mogli podklyuchitsya k serveru.
 
-Нажмите на любой адрес, чтобы скопировать его.
+Nazhmite na lyuboy adres, chtoby skopirovat ego.
 
-Кнопка **Start/Stop** находится в нижней части экрана и отвечает за запуск и остановку сервера. После SIGKILL (137) или segmentation fault (139) PocketSAMP выполняет только одну попытку автоматического восстановления; при повторном сбое запустите сервер вручную. Для exit 139 Console также записывает сведения о бинарном файле, плагинах и последних строках ``server_log.txt``.
+Knopka **Start/Stop** nahoditsya v nizhney chasti ekrana i otvechaet za zapusk i ostanovku servera. Posle SIGKILL (137) ili segmentation fault (139) PocketSAMP vypolnyaet tolko odnu popytku avtomaticheskogo vosstanovleniya; pri povtornom sboye zapustite server vruchnuyu. Dlya exit 139 Console takzhe zapisyvaet svedeniya o binarnom fayle, plaginah i poslednih strokah ``server_log.txt``.
 
-Если файл ``server.cfg`` отсутствует, PocketSAMP создаст его с настройками runner по умолчанию при первом запуске:
+Esli fayl ``server.cfg`` otsutstvuet, PocketSAMP sozdast ego s nastroykami runner po umolchaniyu pri pervom zapuske:
 
 * Hostname: ``PocketSAMP/PawnMC Runner``
 * Port: ``7777``
@@ -156,17 +156,17 @@ Si ocurre algún problema, revisa primero esta sección. Los mensajes en rojo su
 
 Puedes limpiar la vista de Console sin eliminar los registros guardados en el dispositivo.
 
-**Русский**
+**Russkiy**
 
-В разделе Console отображаются сообщения сервера во время работы, включая:
+V razdele Console otobrazhayutsya soobscheniya servera vo vremya raboty, vklyuchaya:
 
-* Сообщения при запуске сервера.
-* Информацию об успешно загруженных плагинах.
-* Ошибки, возникающие при загрузке плагинов или gamemode.
+* Soobscheniya pri zapuske servera.
+* Informatsiyu ob uspeshno zagruzhennyh plaginah.
+* Oshibki, voznikayuschie pri zagruzke plaginov ili gamemode.
 
-Если возникла проблема, сначала проверьте Console. Красные сообщения обычно указывают на причину ошибки.
+Esli voznikla problema, snachala proverte Console. Krasnye soobscheniya obychno ukazyvayut na prichinu oshibki.
 
-Очистка отображения Console не удаляет журналы, сохранённые на устройстве.
+Ochistka otobrazheniya Console ne udalyaet zhurnaly, sohranyonnye na ustroystve.
 
 File Manager
 ------------
@@ -239,22 +239,22 @@ Hay dos formas de abrir archivos y carpetas en el editor:
 * **Edit:** Abre directamente el archivo seleccionado en Xed Editor.
 * **Open workspace:** Abre la carpeta seleccionada como un workspace en Xed Editor.
 
-**Русский**
+**Russkiy**
 
-File Manager предназначен для управления файлами и папками сервера.
+File Manager prednaznachen dlya upravleniya faylami i papkami servera.
 
-Папки можно раскрывать и сворачивать прямо в списке, просматривая вложенное содержимое без перехода на другой экран.
+Papki mozhno raskryvat i svorachivat pryamo v spiske, prosmatrivaya vlozhennoe soderzhimoe bez perehoda na drugoy ekran.
 
-Чтобы создать файл или папку:
+Chtoby sozdat fayl ili papku:
 
-1. Сначала выберите папку назначения.
-2. Создайте новый файл или папку внутри неё.
-3. Если папка не выбрана, новый элемент будет создан в текущей открытой папке.
+1. Snachala vyberite papku naznacheniya.
+2. Sozdayte novyy fayl ili papku vnutri neyo.
+3. Esli papka ne vybrana, novyy element budet sozdan v tekuschey otkrytoy papke.
 
-Открыть файлы и папки в редакторе можно двумя способами:
+Otkryt fayly i papki v redaktore mozhno dvumya sposobami:
 
-* **Edit:** Открывает выбранный файл непосредственно в Xed Editor.
-* **Open workspace:** Открывает выбранную папку как workspace в Xed Editor.
+* **Edit:** Otkryvaet vybrannyy fayl neposredstvenno v Xed Editor.
+* **Open workspace:** Otkryvaet vybrannuyu papku kak workspace v Xed Editor.
 
 Database
 --------
@@ -303,16 +303,16 @@ PocketSAMP ejecuta MariaDB junto con el servidor. Desde la sección Database pue
 
 La cuenta predeterminada habitual es ``root`` sin contraseña. Ajusta la cuenta y las credenciales si tu gamemode necesita una configuración diferente.
 
-**Русский**
+**Russkiy**
 
-PocketSAMP запускает MariaDB вместе с сервером. В разделе Database можно:
+PocketSAMP zapuskaet MariaDB vmeste s serverom. V razdele Database mozhno:
 
-* Создавать базы данных.
-* Просматривать таблицы.
-* Выполнять SQL-запросы.
-* Импортировать файлы ``.sql``.
+* Sozdavat bazy dannyh.
+* Prosmatrivat tablitsy.
+* Vypolnyat SQL-zaprosy.
+* Importirovat fayly ``.sql``.
 
-Обычно по умолчанию используется учётная запись ``root`` без пароля. Измените учётную запись и параметры доступа, если ваш gamemode требует другую конфигурацию.
+Obychno po umolchaniyu ispolzuetsya uchyotnaya zapis ``root`` bez parolya. Izmenite uchyotnuyu zapis i parametry dostupa, esli vash gamemode trebuet druguyu konfiguratsiyu.
 
 Crash Logs
 ----------
@@ -349,13 +349,13 @@ Puedes abrir un informe para consultar sus detalles, copiar la información impo
 
 También puedes eliminar los informes antiguos para mantener la lista organizada.
 
-**Русский**
+**Russkiy**
 
-В Crash Logs сохраняются отчёты, созданные при неожиданном завершении приложения.
+V Crash Logs sohranyayutsya otchyoty, sozdannye pri neozhidannom zavershenii prilozheniya.
 
-Вы можете открыть отчёт, изучить подробности, скопировать важную информацию и отправить её разработчику для анализа проблемы.
+Vy mozhete otkryt otchyot, izuchit podrobnosti, skopirovat vazhnuyu informatsiyu i otpravit eyo razrabotchiku dlya analiza problemy.
 
-Старые отчёты также можно удалить, чтобы список оставался упорядоченным.
+Starye otchyoty takzhe mozhno udalit, chtoby spisok ostavalsya uporyadochennym.
 
 Configuration
 -------------
@@ -384,11 +384,11 @@ La sección Configuration es de solo lectura. Muestra los parámetros de ``serve
 
 Para cambiar un ajuste, abre ``server.cfg`` en **Xed Editor**. La página Configuration actualiza los valores al volver a ella.
 
-**Русский**
+**Russkiy**
 
-Раздел Configuration доступен только для чтения. Здесь показаны параметры ``server.cfg``, поддерживаемые runner, допустимые форматы значений и текущие настройки. Если файла нет, отображаются стандартные значения runner для справки.
+Razdel Configuration dostupen tolko dlya chteniya. Zdes pokazany parametry ``server.cfg``, podderzhivaemye runner, dopustimye formaty znacheniy i tekuschie nastroyki. Esli fayla net, otobrazhayutsya standartnye znacheniya runner dlya spravki.
 
-Чтобы изменить настройку, откройте ``server.cfg`` в **Xed Editor**. При возвращении в Configuration значения обновятся.
+Chtoby izmenit nastroyku, otkroyte ``server.cfg`` v **Xed Editor**. Pri vozvraschenii v Configuration znacheniya obnovyatsya.
 
 Troubleshooting
 ---------------
@@ -465,17 +465,17 @@ Por ejemplo, si la terminal de PocketSAMP muestra un error porque falta una bibl
 
 Solo tienes que buscar la biblioteca que falta en Google. Cuando encuentres el archivo ``.so`` correcto (en este caso, ``libcurl.so``), guárdalo junto al ejecutable `samp03svr` desde el administrador de archivos de PocketSAMP.
 
-**Русский**
+**Russkiy**
 
-Вы можете разместить внешние библиотеки (``.so``) в файловом менеджере PocketSAMP, рядом с папкой Game Mode.
+Vy mozhete razmestit vneshnie biblioteki (``.so``) v faylovom menedzhere PocketSAMP, ryadom s papkoy Game Mode.
 
-Например, если терминал PocketSAMP сообщает об отсутствии библиотеки, например ``libcurl.so``, вы можете увидеть следующую ошибку:
+Naprimer, esli terminal PocketSAMP soobschaet ob otsutstvii biblioteki, naprimer ``libcurl.so``, vy mozhete uvidet sleduyuschuyu oshibku:
 
 .. code-block:: text
 
    ./samp03svr: error while loading shared libraries: libcurl.so.1: cannot open shared object file: No such file or directory
 
-Чтобы устранить эту проблему, найдите подходящую версию библиотеки, совместимую с вашей системой. Убедитесь, что она соответствует архитектуре и требованиям программы, а затем поместите её рядом с исполняемым файлом `samp03svr` через файловый менеджер PocketSAMP.
+Chtoby ustranit etu problemu, naydite podhodyaschuyu versiyu biblioteki, sovmestimuyu s vashey sistemoy. Ubedites, chto ona sootvetstvuet arhitekture i trebovaniyam programmy, a zatem pomestite eyo ryadom s ispolnyaemym faylom `samp03svr` cherez faylovyy menedzher PocketSAMP.
 
 Final Notes
 -----------
@@ -504,8 +504,8 @@ PocketSAMP reúne la administración del servidor, la gestión de archivos, las 
 
 Si encuentras algún problema, revisa primero los mensajes de Console. Si la aplicación se cierra inesperadamente, consulta los informes de Crash Logs.
 
-**Русский**
+**Russkiy**
 
-PocketSAMP объединяет управление сервером, файлами, базами данных и конфигурацией в одном приложении. Если вы только начинаете пользоваться приложением, изучайте каждый раздел постепенно.
+PocketSAMP obedinyaet upravlenie serverom, faylami, bazami dannyh i konfiguratsiey v odnom prilozhenii. Esli vy tolko nachinaete polzovatsya prilozheniem, izuchayte kazhdyy razdel postepenno.
 
-При возникновении проблем сначала проверьте сообщения в Console. Если приложение неожиданно завершилось, воспользуйтесь отчётами в Crash Logs.
+Pri vozniknovenii problem snachala proverte soobscheniya v Console. Esli prilozhenie neozhidanno zavershilos, vospolzuytes otchyotami v Crash Logs.
