@@ -1023,13 +1023,18 @@ fun EditorScreen(
     noticeMessage?.let { message ->
         AlertDialog(
             onDismissRequest = { noticeMessage = null },
-            title = { Text(when (appLanguage) {
-                ContentConfig.AppLanguage.ID -> "Informasi"
-                ContentConfig.AppLanguage.ES -> "Informacion"
-                ContentConfig.AppLanguage.RU -> "informatsiya"
-                ContentConfig.AppLanguage.TL -> "Abiso"
-                ContentConfig.AppLanguage.EN -> "Notice"
-            }) },
+            title = {
+                Column {
+                    Text(when (appLanguage) {
+                        ContentConfig.AppLanguage.ID -> "Informasi"
+                        ContentConfig.AppLanguage.ES -> "Informacion"
+                        ContentConfig.AppLanguage.RU -> "informatsiya"
+                        ContentConfig.AppLanguage.TL -> "Abiso"
+                        ContentConfig.AppLanguage.EN -> "Notice"
+                    })
+                    com.rvdjv.pawnmc.user_interface.common.SectionRule()
+                }
+            },
             text = { Text(message) },
             confirmButton = {
                 TextButton(onClick = buttonInfoAction("xed.notice.dismiss", "Dismiss notice") { noticeMessage = null }) {
@@ -1048,7 +1053,12 @@ fun EditorScreen(
     if (showExitDialog) {
         AlertDialog(
             onDismissRequest = { showExitDialog = false },
-            title = { Text("Unsaved Changes") },
+            title = {
+                Column {
+                    Text("Unsaved Changes")
+                    com.rvdjv.pawnmc.user_interface.common.SectionRule()
+                }
+            },
             text = {
                 Text(
                     if (workspace.isWorkspaceOpen) {
@@ -1260,7 +1270,12 @@ fun EditorScreen(
                 showSaveBeforeWorkspaceDialog = false
                 pendingWorkspaceFolder = null
             },
-            title = { Text("Unsaved Changes") },
+            title = {
+                Column {
+                    Text("Unsaved Changes")
+                    com.rvdjv.pawnmc.user_interface.common.SectionRule()
+                }
+            },
             text = {
                 Text(
                     "You have $dirtyCount unsaved file(s). Save them before opening '${target?.name}'?"

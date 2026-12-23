@@ -1420,7 +1420,12 @@ fun SettingsScreen(
     if (showReleaseNotesDialog) {
         AlertDialog(
             onDismissRequest = { showReleaseNotesDialog = false },
-            title = { Text("Update ${pendingReleaseVersion ?: "available"}") },
+            title = {
+                Column {
+                    Text("Update ${pendingReleaseVersion ?: "available"}")
+                    com.rvdjv.pawnmc.user_interface.common.SectionRule()
+                }
+            },
             text = {
                 Column(
                     modifier = Modifier
@@ -1587,7 +1592,12 @@ fun SettingsScreen(
                 pendingVersion = null
                 pendingForcedMode = null
             },
-            title = { Text("Restart Required") },
+            title = {
+                Column {
+                    Text("Restart Required")
+                    com.rvdjv.pawnmc.user_interface.common.SectionRule()
+                }
+            },
             text = {
                 if (pendingVersion != null) {
                     Text(
@@ -1636,7 +1646,12 @@ fun SettingsScreen(
     if (showManualRestartDialog) {
         AlertDialog(
             onDismissRequest = { showManualRestartDialog = false },
-            title = { Text(localizer.get("settings.restart.confirm.title", appLanguage, "Restart Application")) },
+            title = {
+                Column {
+                    Text(localizer.get("settings.restart.confirm.title", appLanguage, "Restart Application"))
+                    com.rvdjv.pawnmc.user_interface.common.SectionRule()
+                }
+            },
             text = {
                 Text(
                     localizer.get(
@@ -1671,10 +1686,13 @@ fun SettingsScreen(
         AlertDialog(
             onDismissRequest = { showVersionDialog = false },
             title = {
-                Text(
-                    text = "Select Compiler Version",
-                    style = MaterialTheme.typography.titleLarge
-                )
+                Column {
+                    Text(
+                        text = "Select Compiler Version",
+                        style = MaterialTheme.typography.titleLarge
+                    )
+                    com.rvdjv.pawnmc.user_interface.common.SectionRule()
+                }
             },
             text = {
                 Column(modifier = Modifier.fillMaxWidth()) {
@@ -2272,7 +2290,7 @@ private fun EditorBackgroundDialog(
                                         shape = RoundedCornerShape(8.dp)
                                     )
                                     .clickable {
-                                        input = String.format("%06X", preset and 0xFFFFFF)
+                                        input = String.format(java.util.Locale.US, "%06X", preset and 0xFFFFFF)
                                     }
                             )
                         }

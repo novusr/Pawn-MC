@@ -44,7 +44,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
+
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -394,7 +394,11 @@ internal fun DeveloperPortal(
                         Icon(Icons.Filled.Close, contentDescription = text("terminal.close"))
                     }
                 }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                // Full-width rule under the "Developer Portal" title, the same style as
+                // the rule under a level-1 heading in the docs output.
+                com.rvdjv.pawnmc.user_interface.common.SectionRule(
+                    modifier = Modifier.padding(horizontal = 12.dp)
+                )
                 Column(
                     modifier = Modifier
                         .weight(1f)

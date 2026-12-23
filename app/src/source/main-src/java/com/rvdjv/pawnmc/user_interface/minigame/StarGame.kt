@@ -28,7 +28,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -402,7 +401,9 @@ internal fun StarGamePanel(
                         Icon(imageVector = _Icons.Strip, contentDescription = "Close Star panel")
                     }
                 }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                // Full-width rule under the "Star" title and above the star button, the
+                // same style as the rule under a heading in the Developer Portal docs.
+                com.rvdjv.pawnmc.user_interface.common.SectionRule()
 
                 // The star is the only interactive element in the body: one tap adds one point and starts
                 // the bounce on the panel's scope so the tap never waits for the animation to finish.
@@ -472,11 +473,14 @@ internal fun StarGamePanel(
         AlertDialog(
             onDismissRequest = { showInfoDialog = false },
             title = {
-                Text(
-                    text = infoText("star.info.title", "Star buttons"),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold
-                )
+                Column {
+                    Text(
+                        text = infoText("star.info.title", "Star buttons"),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    com.rvdjv.pawnmc.user_interface.common.SectionRule()
+                }
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
