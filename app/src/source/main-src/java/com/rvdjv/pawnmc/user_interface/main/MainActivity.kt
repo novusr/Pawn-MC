@@ -121,7 +121,7 @@ class MainActivity : ComponentActivity() {
         // even the very first frame is already localised. A set marker (or any
         // later launch) leaves the Settings language untouched.
         val config = ContentConfig.getInstance(newBase)
-        config.applyDeviceLocaleOnFirstLaunch(newBase)
+        config.assignDeviceLocaleOnFirstLaunch(newBase)
         val language = config.n_app_language
         super.attachBaseContext(AppLocalization.localizedContext(newBase, language))
     }

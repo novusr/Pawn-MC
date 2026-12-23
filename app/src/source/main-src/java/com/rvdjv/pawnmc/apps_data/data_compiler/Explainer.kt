@@ -335,7 +335,7 @@ object Explainer {
      * explanation is the same gold wherever it is read. The last report wins: it comes
      * from the interface that is actually on screen.
      */
-    fun applyPalette(dark: Boolean) {
+    fun bindPalette(dark: Boolean) {
         if (darkPalette == dark) return
         darkPalette = dark
         for (observer in paletteListeners) {

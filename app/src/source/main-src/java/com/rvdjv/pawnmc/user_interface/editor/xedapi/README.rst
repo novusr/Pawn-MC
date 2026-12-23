@@ -58,7 +58,7 @@ Alur penting
 
 1. Kompilasi berjalan di ``MainViewModel``; hasilnya menulis ``injector_data.json``.
 2. ``diagnosticsRevision`` naik, ``LaunchedEffect`` di ``EditorScreen`` memanggil
-   ``ExplainInjector.apply`` sehingga komentar muncul saat itu juga.
+   ``ExplainInjector.inject`` sehingga komentar muncul saat itu juga.
 3. Pengguna memilih *Discard*: komentar dihapus dari buffer dan dari file
    simpanan, seluruh record file itu dihapus dari JSON.
 4. Kompilasi bersih tidak menghapus komentar yang sudah tampil - hanya record

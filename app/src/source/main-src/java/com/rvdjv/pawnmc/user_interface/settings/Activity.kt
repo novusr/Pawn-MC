@@ -52,9 +52,9 @@ class SettingsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         ContentConfig.getInstance(applicationContext)
-        // A compiler switch queued by the previous process is applied (and verified)
-        // here, before anything reads the config - see [applyPendingCompilerSwitch].
-        applyPendingCompilerSwitch()
+        // A compiler switch queued by the previous process is bound (and verified)
+        // here, before anything reads the config - see [bindPendingCompilerSwitch].
+        bindPendingCompilerSwitch()
         // Settings can be the launcher entry point, so make sure the explanation
         // table is loaded here too and not only from MainActivity.
         Explanations.load(applicationContext)
@@ -82,7 +82,7 @@ class SettingsActivity : ComponentActivity() {
 
     /**
      * Writes the user's requested compiler state to the temporary file, then
-     * restarts. The next launch replays it in [applyPendingCompilerSwitch].
+     * restarts. The next launch replays it in [bindPendingCompilerSwitch].
      */
     private fun queueCompilerSwitchAndRestart() {
         runCatching {
@@ -103,10 +103,10 @@ class SettingsActivity : ComponentActivity() {
      * When the stored config already matches the request the change went through
      * cleanly - the temporary file is deleted and nothing else happens. When it
      * does not (a write lost to the process kill, or a system-side switch like the
-     * `__addressof` recovery overwriting it), the request is applied again so the
+     * `__addressof` recovery overwriting it), the request is bound again so the
      * user's choice always wins the race.
      */
-    private fun applyPendingCompilerSwitch() {
+    private fun bindPendingCompilerSwitch() {
         val file = pendingSwitchFile()
         if (!file.isFile) return
         val request = runCatching {
@@ -119,9 +119,9 @@ class SettingsActivity : ComponentActivity() {
         val (requestedVersion, requestedForced, _) = request ?: return
 
         val config = ContentConfig.getInstance(applicationContext)
-        val alreadyApplied = config.n_compiler_version == requestedVersion &&
+        val alreadyBound = config.n_compiler_version == requestedVersion &&
             config.n_forced_compiler_mode == requestedForced
-        if (alreadyApplied) return
+        if (alreadyBound) return
 
         config.n_compiler_version = requestedVersion
         config.n_forced_compiler_mode = requestedForced

@@ -124,7 +124,7 @@ class Workspace(
         collapsedPaths = if (isExpanded(node)) collapsedPaths + node.key else collapsedPaths - node.key
     }
 
-    fun applyTree(scanned: List<WorkspaceNode>, truncated: Boolean = false) {
+    fun assignTree(scanned: List<WorkspaceNode>, truncated: Boolean = false) {
         tree = scanned
         isScanTruncated = truncated
     }
@@ -182,14 +182,14 @@ class Workspace(
     var isSearching by mutableStateOf(false)
         private set
 
-    /** Marks a new query as running; the results arrive through [applySearch]. */
+    /** Marks a new query as running; the results arrive through [assignSearch]. */
     fun beginSearch(query: String) {
         searchQuery = query
         isSearching = true
     }
 
     /** Stores the hits of a finished search, unless a newer query replaced it. */
-    fun applySearch(query: String, hits: List<WorkspaceSearchHit>) {
+    fun assignSearch(query: String, hits: List<WorkspaceSearchHit>) {
         if (searchQuery == query) {
             searchResults = hits
             isSearching = false
@@ -920,7 +920,7 @@ class WorkspaceSession(
                     scanDirectory(workspace.root, 0, budget)
                 }
                 if (workspace in workspaces) {
-                    workspace.applyTree(scanned, budget.truncated)
+                    workspace.assignTree(scanned, budget.truncated)
                     updateFileObservers(workspace, scanned)
                 }
             } finally {
@@ -1418,7 +1418,7 @@ class WorkspaceSession(
                 }
                 found
             }
-            target.applySearch(query, hits)
+            target.assignSearch(query, hits)
             if (hits.isEmpty() && target.searchQuery == query) {
                 statusMessage = "No matches in ${target.name}"
             }

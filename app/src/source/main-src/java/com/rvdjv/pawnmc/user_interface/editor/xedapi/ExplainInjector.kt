@@ -70,7 +70,7 @@ internal object ExplainInjector {
      * skipped rather than overwritten, so running the pass twice - or after the
      * user saved the file with the comments in - never duplicates anything.
      */
-    suspend fun apply(editor: CodeEditor, filePath: String, context: Context) {
+    suspend fun inject(editor: CodeEditor, filePath: String, context: Context) {
         val entries = withContext(Dispatchers.IO) {
             DiagnosticsStore.entriesFor(context, filePath)
         }

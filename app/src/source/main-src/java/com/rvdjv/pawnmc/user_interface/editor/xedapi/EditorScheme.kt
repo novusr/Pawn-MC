@@ -92,7 +92,7 @@ internal fun buildEditorScheme(
     val darkCanvas = isDarkCanvas(background)
     val base: EditorColorScheme = if (darkCanvas) SchemeDarcula() else SchemeEclipse()
 
-    applyVividSyntaxPalette(base, darkCanvas, customArgb == null)
+    bindVividSyntaxPalette(base, darkCanvas, customArgb == null)
 
     base.setColor(EditorColorScheme.WHOLE_BACKGROUND, background)
     base.setColor(EditorColorScheme.LINE_NUMBER_BACKGROUND, lineNumberBackground)
@@ -121,7 +121,7 @@ internal fun buildEditorScheme(
  * The assignment is stable per token kind, so a given line never changes colour
  * between re-analyses (the analyzer runs asynchronously on every keystroke).
  */
-private fun applyVividSyntaxPalette(scheme: EditorColorScheme, darkCanvas: Boolean, appCanvas: Boolean) {
+private fun bindVividSyntaxPalette(scheme: EditorColorScheme, darkCanvas: Boolean, appCanvas: Boolean) {
     val p = if (darkCanvas) DarkPalette else LightPalette
 
     scheme.setColor(EditorColorScheme.KEYWORD, p.keyword)
@@ -139,7 +139,7 @@ private fun applyVividSyntaxPalette(scheme: EditorColorScheme, darkCanvas: Boole
     // The same values are read in the compiler output panel, so both sides take their
     // gold from here. A user-pinned canvas colour is not a theme reading, so it must
     // not decide the gold of the compiler output.
-    if (appCanvas) Explainer.applyPalette(darkCanvas)
+    if (appCanvas) Explainer.bindPalette(darkCanvas)
     scheme.setColor(EditorColorScheme.LINE_NUMBER, p.lineNumber)
     scheme.setColor(SYMBOL_ID, p.symbol)
 
