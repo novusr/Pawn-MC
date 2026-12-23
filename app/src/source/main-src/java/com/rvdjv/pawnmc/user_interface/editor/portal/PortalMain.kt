@@ -422,8 +422,13 @@ internal fun DeveloperPortal(
                         if (entry.markdown) {
                             MarkdownOutput(entry.output)
                         } else {
+                            // Colour the Explainer's `<<error>>` / `<<warning>>` /
+                            // `<<fatal error>>` markers yellow (the same ExplainMarkerColor
+                            // the main output panel uses) instead of the plain output text.
+                            val highlighted = com.rvdjv.pawnmc.user_interface.main
+                                .explainHighlightedText(entry.output)
                             Text(
-                                text = entry.output,
+                                text = highlighted,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace)
                             )
