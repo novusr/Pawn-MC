@@ -143,11 +143,11 @@ es = "La compilacion fallo:"
 ru = "Kompilyatsiya ne udalas:"
 
 [terminal.switch.success]
-id = "Versi compiler dipilih: {version}.{restart}"
-en = "Compiler version selected: {version}.{restart}"
-tl = "Napiling bersyon ng compiler: {version}.{restart}"
-es = "Version del compiler seleccionada: {version}.{restart}"
-ru = "Vybrana versiya kompilyatora: {version}.{restart}"
+id = "Versi compiler dipilih: {version}. Mode Forced aktif.{restart}"
+en = "Compiler version selected: {version}. Forced mode is on.{restart}"
+tl = "Napiling bersyon ng compiler: {version}. Nakabukas ang Forced mode.{restart}"
+es = "Version del compiler seleccionada: {version}. Modo Forced activado.{restart}"
+ru = "Vybrana versiya kompilyatora: {version}. Rezhim Forced vklyuchen.{restart}"
 
 [terminal.switch.restart]
 id = " Mulai ulang aplikasi agar berlaku."

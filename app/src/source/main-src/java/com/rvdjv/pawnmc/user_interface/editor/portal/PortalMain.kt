@@ -682,6 +682,11 @@ private fun switchCommand(
     }
     if (tokens.size > 2 || requested == null) return PortalCommandResult(text("terminal.error.switch"))
     onVersionChange(requested)
+    // A portal `switch` pins the compiler too: the host binds the stored version
+    // and turns Forced mode on, so the next compile from Settings, the main
+    // screen, or this portal cannot be pulled back to another version by Auto
+    // detection.
+    Compiler.bindForcedContentVersion(requested)
     return PortalCommandResult(
         text("terminal.switch.success")
             .replace("{version}", requested.value)
@@ -701,12 +706,20 @@ private suspend fun pawnccCommand(
     val root = workspaceRoot ?: activeSource?.parentFile
     val invocation = root?.let { PortalCommandParser.pawnccInvocation(tokens.drop(1), it) }
         ?: return PortalCommandResult(text("terminal.error.source"))
-    if (Compiler.isRestartRequired(selectedVersion)) return PortalCommandResult(text("terminal.error.restart"))
-    val result = runCatching { onCompile(invocation.source, invocation.options, selectedVersion) }
+    // In Forced mode the stored selection is the single source of truth, so the
+    // portal compile follows it even if the caller handed an older snapshot.
+    val version = Compiler.resolveCompileVersion(
+        sourcePath = invocation.source.absolutePath,
+        selectedVersion = selectedVersion,
+        detectedVersion = null
+    )
+    if (Compiler.isRestartRequired(version)) return PortalCommandResult(text("terminal.error.restart"))
+    val result = runCatching { onCompile(invocation.source, invocation.options, version) }
         .getOrElse { "${text("terminal.error.execution")} ${it.message.orEmpty()}" }
     // Pure auto-switch: 3.10.7 output mentioning __addressof moves the stored
-    // selection to 3.10.11; output from 3.10.11 itself is left alone.
-    Compiler.applyAddressOfPolicy(result, selectedVersion)
+    // selection to 3.10.11; output from 3.10.11 itself is left alone. Forced
+    // mode (set by `switch` or Settings) is never rewritten.
+    Compiler.bindAddressOfPolicy(result, version)
     return PortalCommandResult(result).withSource(invocation.source)
 }
 

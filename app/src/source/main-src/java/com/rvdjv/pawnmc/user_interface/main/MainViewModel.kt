@@ -616,7 +616,7 @@ class MainViewModel(
         temporaryFileNotice =
             if (AppStorage.isBlankPawnTemplateFile(path)) TEMPORARY_FILE_NOTICE else null
         lastExitCode = null
-        applyCompilerAutoDetection(path)
+        bindCompilerAutoDetection(path)
         // Ask the editor to open this path even when it is already the announced one: a
         // document the user closed must come back when they open it again from outside.
         externalAnnouncementId++
@@ -751,7 +751,7 @@ class MainViewModel(
             selectedFilePath = path
             config.n_last_selected_file_path = path
             outputText = "Opened file: ${path}\n"
-            applyCompilerAutoDetection(path)
+            bindCompilerAutoDetection(path)
             return
         }
 
@@ -805,7 +805,7 @@ class MainViewModel(
             selectedFilePath = n_result.sourceFile
             config.n_last_selected_file_path = n_result.sourceFile
             isPreparingFilesystem = false
-            applyCompilerAutoDetection(n_result.sourceFile)
+            bindCompilerAutoDetection(n_result.sourceFile)
         }
     }
 
@@ -848,7 +848,7 @@ class MainViewModel(
         temporaryFileNotice =
             if (AppStorage.isBlankPawnTemplateFile(path)) TEMPORARY_FILE_NOTICE else null
         lastExitCode = null
-        applyCompilerAutoDetection(path)
+        bindCompilerAutoDetection(path)
     }
 
     /**
@@ -865,7 +865,7 @@ class MainViewModel(
      * `pawno/include`, and the previous project's include tree then stayed in front of
      * the compiler's search order even though the new file has no such folder.
      */
-    private fun applyCompilerAutoDetection(sourcePath: String?) {
+    private fun bindCompilerAutoDetection(sourcePath: String?) {
         viewModelScope.launch {
             val n_detection = withContext(Dispatchers.IO) {
                 val n_currentPaths = includePathsAfterLocationChange(sourcePath)
@@ -924,7 +924,7 @@ class MainViewModel(
         }
     }
 
-    /** Outcome of the IO-side half of [applyCompilerAutoDetection]. */
+    /** Outcome of the IO-side half of [bindCompilerAutoDetection]. */
     private data class DetectionResult(
         val currentPaths: List<String>,
         val autoIncludePaths: List<String>,
@@ -999,10 +999,10 @@ class MainViewModel(
     /**
      * Settles the compiler mode for a launch that has no source file yet.
      *
-     * Kept separate from [applyCompilerAutoDetection] so the include-path discovery,
+     * Kept separate from [bindCompilerAutoDetection] so the include-path discovery,
      * which needs a real source path, is skipped instead of being called with a blank one.
      */
-    private fun warmUpCompilerDetection(sourcePath: String?) = applyCompilerAutoDetection(sourcePath)
+    private fun warmUpCompilerDetection(sourcePath: String?) = bindCompilerAutoDetection(sourcePath)
 
     fun compileFile(path: String, isStoragePermissionGranted: Boolean, onPermissionRequired: () -> Unit) {
         // A path typed with a script extension (`.pawn`, `.pwn`, `.p`, `.inc`) is cleaned
@@ -1047,7 +1047,9 @@ class MainViewModel(
         activeCompileVersion = config.n_compiler_version
         startSlowCompileWatchdog()
         compileJob = viewModelScope.launch {
-            val n_selectedVersion = config.n_compiler_version
+            // Forced mode pins the stored selection; Auto mode only adopts a nearby
+            // compiler when one was detected, and otherwise keeps the stored version.
+            val n_selectedVersion = config.repinCompilerModeFor(sourcePath, n_detectedVersion)
             val n_options = config.buildOptions(n_selectedVersion)
 
             val n_backupRefreshed = withContext(Dispatchers.IO) {
@@ -1212,7 +1214,7 @@ class MainViewModel(
             config.n_last_selected_file_uri = null
         }
         config.n_last_selected_file_path = path
-        applyCompilerAutoDetection(path)
+        bindCompilerAutoDetection(path)
         pendingCompilePath = path
         compileRequestId++
     }

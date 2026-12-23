@@ -374,7 +374,7 @@ fun EditorScreen(
             viewModel.filePath.takeIf { it.isNotBlank() }
         } ?: return
         scope.launch {
-            ExplainInjector.apply(editor, path, context)
+            ExplainInjector.inject(editor, path, context)
         }
     }
 
@@ -430,7 +430,7 @@ fun EditorScreen(
                     viewModel.filePath.takeIf { it.isNotBlank() }
                 }
                 if (path != null) {
-                    ExplainInjector.apply(editor, path, context)
+                    ExplainInjector.inject(editor, path, context)
                 }
             }
         }
@@ -497,8 +497,14 @@ fun EditorScreen(
     // Landscape toggle: `true` forces landscape, `false` releases the lock back to
     // whatever orientation the activity reports by default (portrait).
     var isLandscapeForced by remember { mutableStateOf(false) }
-    var pawnConsoleVersion by remember {
-        mutableStateOf(ContentConfig.CompilerVersion.V3107)
+    // The portal mirrors the stored compiler selection; it never holds a private
+    // 3.10.7 default that would disagree with Settings. `switch` stores the version
+    // plus Forced mode through `Compiler.bindForcedContentVersion`, so the next
+    // portal `pawncc` run and the Settings screen both read the switched version.
+    val portalConfig = remember(context) { ContentConfig.getInstanceOrNull() ?: ContentConfig.getInstance(context) }
+    var pawnConsoleVersion by remember { mutableStateOf(portalConfig.n_compiler_version) }
+    LaunchedEffect(isPawnTerminalVisible) {
+        if (isPawnTerminalVisible) pawnConsoleVersion = portalConfig.n_compiler_version
     }
     var explorerWidth by remember { mutableFloatStateOf(320f) }
     var toolPanelMode by remember { mutableStateOf<ToolPanelMode?>(null) }
@@ -2848,7 +2854,10 @@ fun EditorScreen(
                         activeSource = terminalSource,
                         workspaceRoot = workspace.activeWorkspace?.root ?: terminalSource?.parentFile,
                         selectedVersion = pawnConsoleVersion,
-                        onVersionChange = { pawnConsoleVersion = it },
+                        // `switchCommand` already stores the version and turns Forced
+                        // mode on via `Compiler.bindForcedContentVersion`; here the
+                        // portal only mirrors the new value for this composition.
+                        onVersionChange = { version -> pawnConsoleVersion = version },
                         onClose = { isPawnTerminalVisible = false },
                         onExpandedChange = { isPortalExpanded = it },
                         onCompile = { source, manualOptions, version ->
@@ -2923,7 +2932,7 @@ fun EditorScreen(
                             }
                         }
                     },
-                    onTabClick = { applyTabAction(editorRef) }
+                    onTabClick = { bindTabAction(editorRef) }
                 )
             }
 
@@ -3836,7 +3845,7 @@ internal fun findMatchingBracketPosition(editor: CodeEditor): Pair<Int, Int>? {
 }
 
 /** Accepts the visible completion, or indents when no suggestion is open. */
-private fun applyTabAction(editor: CodeEditor?) {
+private fun bindTabAction(editor: CodeEditor?) {
     val target = editor ?: return
     val completion = target.getComponent(EditorAutoCompletion::class.java)
     if (completion.isShowing()) {
