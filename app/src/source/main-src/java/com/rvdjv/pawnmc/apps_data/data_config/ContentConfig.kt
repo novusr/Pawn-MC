@@ -602,7 +602,7 @@ class ContentConfig private constructor(context: Context) {
         val description: String,
         val expectedMd5: String? = null,
         val sizeToleranceBytes: Long = 4_096L,
-        val fallbackEquivalent: CompilerVersion? = null
+        val alternativeEquivalent: CompilerVersion? = null
     ) {
         V3107(STR_V3107, STR_PAWN_3107, STR_VERSION_3107, "Stable", "a48e04d28e8cb77e0361ecb4dced2501", 4_096L, null),
         V31011(STR_V31011, STR_PAWN_31011, STR_VERSION_31011, "Newer", "9044b9ef65658c79851b4e2e249e5c75", 4_096L, null);
@@ -662,7 +662,21 @@ class ContentConfig private constructor(context: Context) {
         }
 
         companion object {
-            fun fromValue(value: String) = entries.find { it.value == value } ?: V3107
+            /**
+             * Maps a stored `compiler_version` string to an entry.
+             *
+             * Trims accidental whitespace and accepts the "3.10.x" prefix so a value
+             * written by another tool never collapses to the default V3107 silently.
+             */
+            fun fromValue(value: String?): CompilerVersion {
+                val trimmed = value?.trim().orEmpty()
+                if (trimmed.isEmpty()) return V3107
+                entries.find { it.value.equals(trimmed, ignoreCase = true) }?.let { return it }
+                return when {
+                    trimmed.startsWith("3.10.11") || trimmed.startsWith("3.10.10") || trimmed.startsWith("3.10.9") -> V31011
+                    else -> V3107
+                }
+            }
         }
     }
 
@@ -953,10 +967,10 @@ class ContentConfig private constructor(context: Context) {
 
                 val file = java.io.File(normalized)
                 val usable = runCatching { file.isDirectory }.getOrDefault(false)
-                val isFallbackInclude = file.name.equals("include", ignoreCase = true) &&
+                val isBackupInclude = file.name.equals("include", ignoreCase = true) &&
                     file.parentFile?.name?.equals("pawno", ignoreCase = true) != true &&
                     file.parentFile?.name?.equals("qawno", ignoreCase = true) != true
-                if (!usable && !isFallbackInclude) continue
+                if (!usable && !isBackupInclude) continue
 
                 if (containsIncludePath(survivors, normalized)) continue
 

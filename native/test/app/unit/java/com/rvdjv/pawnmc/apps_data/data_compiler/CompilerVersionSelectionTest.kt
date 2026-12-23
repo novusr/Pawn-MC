@@ -189,4 +189,20 @@ class CompilerVersionSelectionTest {
             )
         )
     }
+
+    @Test
+    fun `stored compiler version resolves even with surrounding whitespace`() {
+        assertEquals(
+            ContentConfig.CompilerVersion.V31011,
+            ContentConfig.CompilerVersion.fromValue(" 3.10.11 ")
+        )
+        assertEquals(
+            ContentConfig.CompilerVersion.V3107,
+            ContentConfig.CompilerVersion.fromValue("")
+        )
+        assertEquals(
+            ContentConfig.CompilerVersion.V3107,
+            ContentConfig.CompilerVersion.fromValue(null)
+        )
+    }
 }

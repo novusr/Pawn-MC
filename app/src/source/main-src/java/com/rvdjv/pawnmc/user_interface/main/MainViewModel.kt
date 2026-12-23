@@ -60,7 +60,7 @@ class MainViewModel(
         const val LEGACY_TEMPORARY_FILE_NAME = "blank.pwn"
         /** Prefix of the cache copy made for a `content://` document opened from outside. */
         const val EXTERNAL_STAGING_PREFIX = "pawnmc-open-"
-        /** English fallback text; the localized wording comes from `notice.temporary`. */
+        /** English default text; the localized wording comes from `notice.temporary`. */
         const val TEMPORARY_FILE_NOTICE_KEY = "notice.temporary"
         const val TEMPORARY_FILE_NOTICE =
             "normal.pwn is a built-in template in PawnMC storage. You can edit it and try compiling it."
@@ -144,19 +144,19 @@ class MainViewModel(
         """.trimIndent()
 
         /** Creates the starter script in the user-visible app workspace. */
-        fun createTemporaryPawnFile(baseDir: File, fallbackDir: File? = null): File {
+        fun createTemporaryPawnFile(baseDir: File, backupDir: File? = null): File {
             val directory = if (baseDir.name == WORKSPACE_DIR_NAME) baseDir else File(baseDir, WORKSPACE_DIR_NAME)
             return try {
                 createTemporaryPawnFileIn(directory)
             } catch (e: IOException) {
-                val fallback = fallbackDir ?: throw e
+                val backup = backupDir ?: throw e
                 createTemporaryPawnFileIn(
-                    if (fallback.name == WORKSPACE_DIR_NAME) fallback else File(fallback, WORKSPACE_DIR_NAME)
+                    if (backup.name == WORKSPACE_DIR_NAME) backup else File(backup, WORKSPACE_DIR_NAME)
                 )
             } catch (e: SecurityException) {
-                val fallback = fallbackDir ?: throw e
+                val backup = backupDir ?: throw e
                 createTemporaryPawnFileIn(
-                    if (fallback.name == WORKSPACE_DIR_NAME) fallback else File(fallback, WORKSPACE_DIR_NAME)
+                    if (backup.name == WORKSPACE_DIR_NAME) backup else File(backup, WORKSPACE_DIR_NAME)
                 )
             }
         }
@@ -380,12 +380,42 @@ class MainViewModel(
 
     private var detectedCompilerVersionCache: ContentConfig.CompilerVersion? = null
     private var detectedCompilerSourcePath: String? = null
+    /**
+     * The compiler version currently bound by the settings.
+     *
+     * Mirrored as Compose state so the header, the initial console banner and any
+     * log export stay on the same version as Settings even after a portal `switch`
+     * changes the stored selection while this view model is still alive.
+     */
+    var n_compiler_version by mutableStateOf(config.n_compiler_version)
+        private set
+
     private val configPreferenceListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-        if (key == ContentConfig.KEY_IGNORE_CASE) n_ignore_case = config.n_ignore_case
+        when (key) {
+            ContentConfig.KEY_IGNORE_CASE -> n_ignore_case = config.n_ignore_case
+            ContentConfig.KEY_COMPILER_VERSION, ContentConfig.KEY_FORCED_MODE -> refreshCompilerVersion()
+        }
     }
 
     init {
         config.registerExternalConfigListener(configPreferenceListener)
+    }
+
+    /**
+     * Re-reads the bound compiler version and refreshes the still-placeholder banner.
+     *
+     * The initial console text is a snapshot; without this refresh a Settings or
+     * portal switch would leave the old version printed in the banner forever.
+     */
+    fun refreshCompilerVersion() {
+        n_compiler_version = config.n_compiler_version
+        if (outputText.startsWith("Compiler Version:") ||
+            outputText == initialOutputDeviceInfo(context, config)
+        ) {
+            // Matching prefix catches both the untouched banner and an old banner
+            // whose snapshot no longer equals the freshly built placeholder text.
+            outputText = initialOutputDeviceInfo(context, config)
+        }
     }
 
     /**
@@ -696,7 +726,7 @@ class MainViewModel(
     }
 
     /**
-     * Name the SAF provider reports for [uri], or the last path segment as a fallback.
+     * Name the SAF provider reports for [uri], or the last path segment as a default.
      * Returns `null` instead of a made-up name when neither is available.
      */
     fun displayNameOf(uri: Uri): String? = runCatching {
@@ -971,7 +1001,7 @@ class MainViewModel(
      * True for an include path inside a project copy that was wiped or never created.
      *
      * A copy folder is named `<project>-<nano>` under `cache/open`. When the copy is gone
-     * (`cache/open/include` left behind by the old fallback, or a project copy removed on
+     * (`cache/open/include` left behind by the old default, or a project copy removed on
      * cache clear) the path is dead even though `File.exists()` may recreate nothing.
      */
     private fun isOrphanedStagingPath(path: String, context: Context?): Boolean {

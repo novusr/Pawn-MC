@@ -483,7 +483,7 @@ fun MainScreen(
     /** Builds the enriched log header and opens the system save-as picker for it. */
     fun startLogDownload() {
         val info = com.rvdjv.pawnmc.apps_data.data_logging._log_export.HeaderInfo(
-            compilerVersion = viewModel.getContentConfig().n_compiler_version.label,
+            compilerVersion = viewModel.n_compiler_version.label,
             appVersion = appVersionText(context),
             sourcePath = viewModel.selectedFilePath,
             exitCode = viewModel.lastExitCode,
@@ -997,7 +997,7 @@ fun MainScreen(
                         Toast.makeText(context, "Output is empty", Toast.LENGTH_SHORT).show()
                     } else {
                         val info = com.rvdjv.pawnmc.apps_data.data_logging._log_export.HeaderInfo(
-                            compilerVersion = viewModel.getContentConfig().n_compiler_version.label,
+                            compilerVersion = viewModel.n_compiler_version.label,
                             appVersion = appVersionText(context),
                             sourcePath = viewModel.selectedFilePath,
                             exitCode = viewModel.lastExitCode,

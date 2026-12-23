@@ -203,7 +203,7 @@ class MainActivity : ComponentActivity() {
         val config = ContentConfig.getInstance(applicationContext)
         // The editor's remembered workspaces are restored only when shared storage is
         // readable. The session constructor runs during onCreate, before the "All files
-        // access" check, and `AppStorage.dataRoot()` answers with a private fallback in
+        // access" check, and `AppStorage.dataRoot()` answers with a private backup in
         // that window - the JSON was then read from (and rewritten to) the wrong folder,
         // which is why a reinstall either showed no workspace or opened
         // Documents/PawnMC/workspace itself.
@@ -499,6 +499,7 @@ class MainActivity : ComponentActivity() {
         viewModel.refreshTheme()
         viewModel.refreshLanguage()
         viewModel.refreshEditorBackgroundColor()
+        viewModel.refreshCompilerVersion()
     }
 
     /**
