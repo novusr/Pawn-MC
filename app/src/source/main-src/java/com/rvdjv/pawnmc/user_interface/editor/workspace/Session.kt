@@ -371,7 +371,7 @@ class WorkspaceSession(
         // are queued by [restoreRememberedTabs] right after that restore. Doing both in
         // the constructor read (and rewrote) the books in whatever folder
         // `AppStorage.dataRoot()` happens to answer with before the storage permission
-        // is back - the fallback one on a fresh install.
+        // is back - the default one on a fresh install.
         //
         // Defensive: `config` is nullable (built without a context). Both restore
         // methods guard with `config ?: return` before touching it - never call
@@ -534,8 +534,8 @@ class WorkspaceSession(
      * The restore is deliberately *deferred* to [prepareRestore] instead of running here:
      * this constructor runs during `MainActivity.onCreate`, before `onResume` has reviewed
      * the "All files access" grant. `AppStorage.dataRoot()` answers with the
-     * `Android/data/<pkg>/files/PawnMC` fallback while that grant is missing, so the JSON
-     * was read from - and, worse, rewritten to - the fallback location. Every reinstall
+     * `Android/data/<pkg>/files/PawnMC` backup while that grant is missing, so the JSON
+     * was read from - and, worse, rewritten to - the backup location. Every reinstall
      * therefore opened `Documents/PawnMC/workspace` (the folder holding `workspace.json`,
      * an app bookkeeping folder) as the remembered project, or nothing at all.
      */
@@ -557,7 +557,7 @@ class WorkspaceSession(
      *
      * The host calls this on `ON_RESUME`, after the storage gate. When no folder that can
      * hold the store exists the restore stays pending ([isRestorePending]); nothing is
-     * opened and, crucially, nothing is written back to a fallback location. That is what
+     * opened and, crucially, nothing is written back to a backup location. That is what
      * keeps a pre-permission start from mis-targeting the workspace and from erasing the
      * remembered folders.
      *
@@ -573,7 +573,7 @@ class WorkspaceSession(
         }
         // Without any folder that could hold the store the restore stays pending and is
         // retried on the next resume, instead of restoring (or pruning) anything from a
-        // fallback path.
+        // default path.
         if (!PathStore.isAvailable(storeContext)) return false
         pendingRestore = false
         restoreFromStores(config?.n_workspace_folders.orEmpty(), storeContext)
@@ -819,7 +819,7 @@ class WorkspaceSession(
      * the stored path list was empty - made the panel open that folder and list
      * `workspace.json` and `normal.pwn` instead of the user's real project folders.
      *
-     * The comparison is by canonical path, with a plain-name fallback for the case where a
+     * The comparison is by canonical path, with a plain-name default for the case where a
      * path cannot be canonicalised yet (a just-mounted volume).
      */
     private fun isStorageFolder(path: String): Boolean {
@@ -829,7 +829,7 @@ class WorkspaceSession(
             val target = File(path)
             // Every root the app keeps bookkeeping in, not only the one `dataRoot()`
             // answers with right now: without the shared-storage grant that call returns
-            // the private fallback, and `Documents/PawnMC/workspace` - the folder holding
+            // the private backup, and `Documents/PawnMC/workspace` - the folder holding
             // `workspace.json` - then slipped through the guard and was opened as if it
             // were the user's project.
             val roots = buildList {

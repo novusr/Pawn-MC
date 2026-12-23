@@ -235,8 +235,8 @@ internal fun StarGamePanel(
     val currentDragOffset = rememberUpdatedState(dragOffset)
     val currentOnExpandedChange = rememberUpdatedState(onExpandedChange)
 
-    fun infoText(key: String, fallback: String): String =
-        localizer?.get(key, appLanguage, fallback) ?: fallback
+    fun infoText(key: String, defaultValue: String): String =
+        localizer?.get(key, appLanguage, defaultValue) ?: defaultValue
 
     // The star body draws from the session total only; the persisted total is the
     // baseline that decides whether Close needs to touch storage at all.

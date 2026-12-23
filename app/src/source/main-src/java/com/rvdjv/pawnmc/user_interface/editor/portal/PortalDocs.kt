@@ -9,7 +9,7 @@ import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
  * far the longest table in the asset and pushed every other key several hundred
  * lines down. Following the same pattern as the `normal.pwn` starter (content
  * authored directly in code), the markdown now lives here — same five
- * languages, English as the fallback, no asset read at all.
+ * languages, English as the default, no asset read at all.
  */
 internal object PortalDocs {
 

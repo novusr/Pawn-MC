@@ -64,7 +64,7 @@ private class ButtonInfoController(
         action()
         if (AppStorage.disnotifyMarker(context)?.isFile == true) return
         // The title comes from the localization table keyed by the button id, with
-        // the caller-supplied label as fallback, so the toast reads the same word
+        // the caller-supplied label as default, so the toast reads the same word
         // the interface shows on the button itself.
         val title = localizer.get("button.info.title.$id", language, label)
         Toast.makeText(context, title, Toast.LENGTH_SHORT).show()

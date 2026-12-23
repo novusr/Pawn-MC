@@ -17,7 +17,7 @@ class SuccessTest {
         """.trimIndent()
 
         assertEquals(0, Compiler.extractErrorCount(output))
-        assertFalse(Compiler.shouldRetryWithFallback(output, 5))
+        assertFalse(Compiler.shouldRetryWithAlternative(output, 5))
     }
 
     @Test
@@ -34,7 +34,7 @@ class SuccessTest {
     }
 
     @Test
-    fun `forced compiler keeps the configured version instead of detection or fallback`() {
+    fun `forced compiler keeps the configured version instead of detection or alternative`() {
         assertEquals(
             ContentConfig.CompilerVersion.V31011,
             Compiler.compilerVersionForMode(
@@ -151,7 +151,7 @@ class SuccessTest {
     }
 
     @Test
-    fun `fallback argument normalization removes o2 for pawn 3 10 7`() {
+    fun `alternative argument normalization removes o2 for pawn 3 10 7`() {
         val options = Compiler.compilerOptionsForVersion(
             listOf("-O=2", "-O2", "-d=3"),
             ContentConfig.CompilerVersion.V3107
@@ -363,16 +363,16 @@ class SuccessTest {
 
     @Test
     fun `temporary starter falls back to private workspace when the selected root cannot be written`() {
-        val tempDir = File(System.getProperty("java.io.tmpdir"), "pawnmc-fallback-${System.nanoTime()}")
+        val tempDir = File(System.getProperty("java.io.tmpdir"), "pawnmc-backup-${System.nanoTime()}")
         require(tempDir.mkdirs()) { "Unable to create temp dir for test" }
         val blockedRoot = File(tempDir, "not-a-directory").apply { writeText("block") }
-        val fallbackRoot = File(tempDir, "private")
+        val backupRoot = File(tempDir, "private")
 
-        val tempFile = MainViewModel.createTemporaryPawnFile(blockedRoot, fallbackRoot)
+        val tempFile = MainViewModel.createTemporaryPawnFile(blockedRoot, backupRoot)
 
         try {
             assertEquals(
-                File(fallbackRoot, MainViewModel.WORKSPACE_DIR_NAME).absolutePath,
+                File(backupRoot, MainViewModel.WORKSPACE_DIR_NAME).absolutePath,
                 tempFile.parentFile?.absolutePath
             )
             assertTrue(tempFile.readText().contains("main()"))

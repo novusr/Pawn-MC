@@ -76,8 +76,8 @@ internal fun SettingsPromoCard(
     appLanguage: ContentConfig.AppLanguage = ContentConfig.AppLanguage.EN,
     modifier: Modifier = Modifier
 ) {
-    fun text(key: String, fallback: String): String =
-        localizer?.get(key, appLanguage, fallback) ?: fallback
+    fun text(key: String, defaultValue: String): String =
+        localizer?.get(key, appLanguage, defaultValue) ?: defaultValue
 
     val entries = listOf(
         SettingsPromoEntry(

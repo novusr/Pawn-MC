@@ -78,8 +78,8 @@ fun IncludePathInfoDialog(
             .toList()
     }
 
-    fun text(key: String, fallback: String): String =
-        localizer?.get(key, appLanguage, fallback) ?: fallback
+    fun text(key: String, defaultValue: String): String =
+        localizer?.get(key, appLanguage, defaultValue) ?: defaultValue
 
     AlertDialog(
         onDismissRequest = onDismiss,

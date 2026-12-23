@@ -10,7 +10,7 @@ import java.io.File
 /**
  * Project-folder copies for documents that have no reachable local path.
  *
- * A single-file copy in the app cache used to be the only fallback for a document
+ * A single-file copy in the app cache used to be the only default for a document
  * behind a cloud / archive provider. That copy lived in `cache/open/main.pwn`, so the
  * compiler's own discovery (which only walks the parents of the opened file) found no
  * `pawno/include`, no `qawno/include` and none of the sibling `.pwn` files the
@@ -198,7 +198,7 @@ object SourceStaging {
      * folder along.
      *
      * Public so the pickers can use it directly: they already run on the IO dispatcher,
-     * and the copy has to be attempted before the single-document fallback.
+     * and the copy has to be attempted before the single-document default.
      */
     fun stageProjectForUri(context: Context, uri: Uri, displayName: String?): File? {
         val resolver = context.contentResolver

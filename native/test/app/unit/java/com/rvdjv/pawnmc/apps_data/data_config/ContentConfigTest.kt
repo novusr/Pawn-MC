@@ -91,20 +91,20 @@ class ContentConfigTest {
     }
 
     @Test
-    fun pruneMissingIncludePaths_keepsMissingFallbackIncludeDirectory() {
-        val root = temporaryFolder.newFolder("pawnmc_prune_fallback")
-        val fallback = File(root, "include")
+    fun pruneMissingIncludePaths_keepsMissingBackupIncludeDirectory() {
+        val root = temporaryFolder.newFolder("pawnmc_prune_backup")
+        val backup = File(root, "include")
         val missingOther = File(root, "gamemodes")
 
         val survivors = ContentConfig.pruneMissingIncludePaths(
             listOf(
-                ContentConfig.normalPath(fallback.absolutePath),
+                ContentConfig.normalPath(backup.absolutePath),
                 ContentConfig.normalPath(missingOther.absolutePath)
             )
         )
 
-        assertFalse(fallback.exists())
-        assertEquals(listOf(ContentConfig.normalPath(fallback.absolutePath)), survivors)
+        assertFalse(backup.exists())
+        assertEquals(listOf(ContentConfig.normalPath(backup.absolutePath)), survivors)
     }
 
     @Test
