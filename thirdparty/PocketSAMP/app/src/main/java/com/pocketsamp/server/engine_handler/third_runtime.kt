@@ -21,7 +21,7 @@ private data class RuntimeArchive(
 )
 
 /**
- * Fetches the runtime archives from GitHub into `Documents/PawnMC/library/`.
+ * Fetches the runtime archives from GitHub into `Documents/PawnMC/storage/`.
  */
 class ThirdRuntime(private val context: Context) {
 
@@ -67,18 +67,18 @@ class ThirdRuntime(private val context: Context) {
 
         /** Sub-directory of Documents/PawnMC that holds the runtime archives. */
         fun storageDir(context: Context): File =
-            File(_DirectoryManager.getDocumentsPawnMcDir(), "library")
+            File(_DirectoryManager.getDocumentsPawnMcDir(), "storage")
 
         fun archiveFile(context: Context, fileName: String): File =
             File(storageDir(context), fileName)
 
-        /** True when at least one thirdparty archive is present in the library folder. */
+        /** True when at least one thirdparty archive is present in the storage folder. */
         fun hasAnyArchive(context: Context): Boolean =
             ARCHIVES.any { archive -> archiveFile(context, archive.fileName).isFile }
 
         /**
          * Guard: removes every thirdparty archive (and partial download) from the
-         * library folder so the next sync starts from a clean slate.
+         * storage folder so the next sync starts from a clean slate.
          *
          * Only archive files are removed; ABI subfolders that hold the compiler
          * libraries are left untouched.
@@ -141,7 +141,7 @@ class ThirdRuntime(private val context: Context) {
         }
 
         // Detect a missing (or incomplete) thirdparty archive set. When something is
-        // missing, guard the library folder first: delete every archive that is still
+        // missing, guard the storage folder first: delete every archive that is still
         // there so the download starts from a clean slate, then fetch the whole set.
         val allValid = ARCHIVES.all { archive ->
             val target = archiveFile(context, archive.fileName)
@@ -149,7 +149,7 @@ class ThirdRuntime(private val context: Context) {
         }
         if (!allValid) {
             if (!hasAnyArchive(context)) {
-                onProgress("\$System [Download] No thirdparty archives in Documents/PawnMC/library — guarding the folder first...")
+                onProgress("\$System [Download] No thirdparty archives in Documents/PawnMC/storage — guarding the folder first...")
             } else {
                 onProgress("\$System [Download] Thirdparty archives are incomplete — cleaning the folder before re-downloading...")
             }
