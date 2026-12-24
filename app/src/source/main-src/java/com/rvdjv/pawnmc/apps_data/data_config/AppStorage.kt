@@ -166,6 +166,34 @@ internal object AppStorage {
     internal fun blankPawnTemplateFile(sharedStorageRoot: File): File =
         File(sharedStorageRoot, "$DOWNLOAD_DIRECTORY_NAME/.Pawn-MC/template/normal.pwn")
 
+    /**
+     * Pawn compiler's implicit prefix file, kept beside `normal.pwn` / `error.pwn` /
+     * `warning.pwn` in `Download/.Pawn-MC/template/`.
+     *
+     * `pawncc` parses `default.inc` before the script, so a starter template can call
+     * `print()` / `printf()` without an `#include <console>` of its own.
+     */
+    fun templateDefaultIncludeFile(): File =
+        File(blankPawnTemplateFile().parentFile, "default.inc")
+
+    /** Name of `default.inc`, the implicit prefix file `pawncc` parses before a source. */
+    const val DEFAULT_INCLUDE_FILE_NAME: String = "default.inc"
+
+    /** Content written to `default.inc`: the two console natives the templates use. */
+    const val DEFAULT_INCLUDE_CONTENT: String =
+        "native print(const string[]);\n" +
+            "native printf(const format[], {Float,_}:...);\n"
+
+    /** Writes `default.inc` beside the starter templates when it is missing. */
+    fun ensureDefaultInclude(): File? = runCatching {
+        val file = templateDefaultIncludeFile()
+        file.parentFile?.mkdirs()
+        if (!file.isFile) {
+            file.writeText(DEFAULT_INCLUDE_CONTENT)
+        }
+        file
+    }.getOrNull()
+
     /** True only when [path] resolves to PawnMC's default blank Pawn template. */
     fun isBlankPawnTemplateFile(path: String): Boolean =
         canonicalPath(File(path)) == canonicalPath(blankPawnTemplateFile())

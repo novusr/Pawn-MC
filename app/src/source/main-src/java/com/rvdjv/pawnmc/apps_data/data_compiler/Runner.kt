@@ -4,6 +4,7 @@ import android.util.Log
 import com.rvdjv.pawnmc.apps_data.data_compiler.Names.AUTO_ALTERNATIVE_ERROR_THRESHOLD
 import com.rvdjv.pawnmc.apps_data.data_compiler.Names.SSCANF_NO_NICE_FEATURES_FLAG
 import com.rvdjv.pawnmc.apps_data.data_compiler.Names.STR_PAWNCC_BINARY_NAME
+import com.rvdjv.pawnmc.apps_data.data_config.AppStorage
 import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
 import com.rvdjv.pawnmc.apps_data.data_config.SystemNotification
 import com.rvdjv.pawnmc.apps_data.data_library.LibraryStore
@@ -328,7 +329,30 @@ object Runner {
             add(STR_PAWNCC_BINARY_NAME)
             add(sourceFile)
             addAll(options)
+            addAll(templateDefaultIncludeArguments(sourceFile))
         }
+
+    /**
+     * Adds the template directory's `default.inc` to the include search list for the
+     * starter templates only.
+     *
+     * `pawncc` parses `default.inc` before the script, but it looks it up in the include
+     * folders (`-i`). The starters live in `Download/.Pawn-MC/template/` and their
+     * `default.inc` declares `print()` / `printf()` there, so every compile of
+     * `normal.pwn`, `error.pwn` or `warning.pwn` gets that folder as an include root and
+     * the templates work without an `#include <console>` of their own.
+     */
+    internal fun templateDefaultIncludeArguments(sourceFile: String): List<String> {
+        val n_source = runCatching { File(sourceFile).canonicalFile }.getOrNull() ?: return emptyList()
+        val n_template = runCatching { AppStorage.blankPawnTemplateFile().canonicalFile }.getOrNull()
+            ?: return emptyList()
+        val n_templateDir = n_template.parentFile ?: return emptyList()
+        if (n_source.parentFile != n_templateDir) return emptyList()
+        val n_defaultInc = File(n_templateDir, AppStorage.DEFAULT_INCLUDE_FILE_NAME)
+        if (!n_defaultInc.isFile) return emptyList()
+        val n_flag = "-i=${ContentConfig.normalPath(n_templateDir.absolutePath)}"
+        return listOf(n_flag)
+    }
 
     internal fun compilerOptionsForVersion(
         options: List<String>,
@@ -372,7 +396,7 @@ object Runner {
     ): List<String> = buildList {
         add(STR_PAWNCC_BINARY_NAME)
         add(sourceFile)
-        addAll(compilerOptionsForVersion(options, version))
+        addAll(compilerOptionsForVersion(options + templateDefaultIncludeArguments(sourceFile), version))
     }
 
     /** Runs the selected compiler version with the provided arguments. */

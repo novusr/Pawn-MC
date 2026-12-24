@@ -203,6 +203,9 @@ class MainActivity : ComponentActivity() {
             // that already holds every library is left untouched, so this only costs a
             // directory listing after the first launch.
             LibraryStore.ensureExtracted(applicationContext)
+            // `default.inc` sits beside the starter templates (`normal.pwn`, `error.pwn`,
+            // `warning.pwn`) so they can call `print()` / `printf()` without an include.
+            AppStorage.ensureDefaultInclude()
             UpdateManager(applicationContext).ensureVersionFileWritten()
         }
 

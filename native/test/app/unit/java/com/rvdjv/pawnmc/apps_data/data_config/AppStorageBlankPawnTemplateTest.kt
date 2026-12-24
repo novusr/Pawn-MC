@@ -41,6 +41,26 @@ class AppStorageBlankPawnTemplateTest {
     }
 
     @Test
+    fun `default include is written beside the starter templates`() {
+        val sharedStorage = temporaryFolder.newFolder("shared-default-inc")
+        val templateDir = File(sharedStorage, "Download/.Pawn-MC/template").apply { mkdirs() }
+        AppStorage.sharedStorageRootOverride = { sharedStorage }
+
+        val written = AppStorage.ensureDefaultInclude()
+
+        assertTrue(written?.isFile == true)
+        val file = File(templateDir, "default.inc")
+        assertEquals(File(templateDir, "default.inc").canonicalFile, written?.canonicalFile)
+        assertTrue(file.readText().contains("native print(const string[]);"))
+        assertTrue(file.readText().contains("native printf(const format[], {Float,_}:...);"))
+
+        // An existing default.inc is never overwritten by the starter writer.
+        file.writeText("// keep me\n")
+        AppStorage.ensureDefaultInclude()
+        assertEquals("// keep me\n", file.readText())
+    }
+
+    @Test
     fun `disnotify marker toggles button help on and off in Documents PawnMC`() {
         val pawnMcRoot = temporaryFolder.newFolder("documents").resolve("PawnMC")
 
