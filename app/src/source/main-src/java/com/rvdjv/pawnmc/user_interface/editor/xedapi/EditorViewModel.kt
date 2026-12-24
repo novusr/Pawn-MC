@@ -385,24 +385,26 @@ class EditorViewModel(
             onSaved(false)
             return
         }
-        if (File(displayName).extension.lowercase() !in setOf("pawn", "pwn", "p", "inc")) {
-            statusMessage = "Save As failed: choose a .pawn, .pwn, .p, or .inc filename"
-            onSaved(false)
-            return
-        }
+        // No extension gate: the user is free to pick any filename/format in the picker.
+        // Rejecting a name the picker accepted (and reported as a failure) left the
+        // destination empty while the provider still created the file, which is the
+        // reported "failed choose file format" shown after a successful pick.
 
         isSaving = true
         statusMessage = "Saving..."
         viewModelScope.launch {
             try {
-                val safeName = displayName
+                // Unikkan nama bila file dengan nama yang sama sudah ada: "nama - copy1",
+                // "nama - copy2", dst. Berlaku pada nama tampilan sekaligus nama mirror.
+                val n_original = displayName
                     .substringAfterLast('/')
                     .replace(Regex("[^A-Za-z0-9._-]"), "_")
                     .ifBlank { "untitled.pwn" }
+                val saveAsRoot = File(File(context.filesDir, "PawnMC"), "SaveAs")
+                val uniqueName = uniqueSaveAsName(n_original, saveAsRoot)
                 val mirrorFile = File(
-                    File(File(context.filesDir, "PawnMC"), "SaveAs")
-                        .resolve(Integer.toHexString(uri.toString().hashCode())),
-                    safeName
+                    saveAsRoot.resolve(Integer.toHexString(uri.toString().hashCode())),
+                    uniqueName
                 )
                 withContext(Dispatchers.IO) {
                     writeDocumentText(context, uri, content)
@@ -413,12 +415,14 @@ class EditorViewModel(
                 activeDocumentUri = uri
                 filePath = mirrorFile.absolutePath
                 loadedFilePath = filePath
+                displayName = uniqueName
                 isTemporaryFile = false
                 fileContent = content
                 latestEditorContent = content
                 lastSavedContent = content
                 hasUnsavedChanges = false
                 config?.n_last_selected_file_path = filePath
+                config?.n_last_selected_file_display_name = uniqueName
                 config?.n_last_selected_file_uri = uri.toString()
                 statusMessage = "Saved successfully"
                 isSaving = false
@@ -428,6 +432,34 @@ class EditorViewModel(
                 statusMessage = "Save As failed: ${e.localizedMessage ?: "Unknown error"}"
                 onSaved(false)
             }
+        }
+    }
+
+    /**
+     * Returns [name] unchanged when no existing file uses it; otherwise returns
+     * `base - copy1`, `base - copy2`, ... stopping at the first free index.
+     *
+     * The base keeps its extension: `main.pwn` -> `main - copy1.pwn`. A name without a
+     * dot has no extension to preserve and becomes `name - copy1`. Detection is done on the
+     * already-sanitised names, so it behaves the same for every provider.
+     */
+    internal fun uniqueSaveAsName(name: String, directory: File): String {
+        val clean = name.substringAfterLast('/').ifBlank { "untitled.pwn" }
+        // Every Save As gets its own hash folder under `PawnMC/SaveAs`; the existing names
+        // are collected across the whole tree so a second save of the same name sees the
+        // first one and becomes `name - copy1`.
+        val existing = if (directory.isDirectory) {
+            directory.walkTopDown().filter { it.isFile }.map { it.name.lowercase() }.toSet()
+        } else emptySet()
+        if (clean.lowercase() !in existing) return clean
+        val dot = clean.lastIndexOf('.')
+        val base = if (dot > 0) clean.substring(0, dot) else clean
+        val ext = if (dot > 0) clean.substring(dot) else ""
+        var index = 1
+        while (true) {
+            val candidate = "$base - copy$index$ext"
+            if (candidate.lowercase() !in existing) return candidate
+            index++
         }
     }
 

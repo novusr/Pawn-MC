@@ -813,7 +813,7 @@ fun EditorScreen(
     }
 
     val saveAsLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument("text/plain")
+        contract = ActivityResultContracts.CreateDocument("application/octet-stream")
     ) { uri: Uri? ->
         val targetUri = uri ?: return@rememberLauncherForActivityResult
         val document = workspace.activeDocument
