@@ -1536,11 +1536,11 @@ object Locales {
         Lang.RU to "Aktivno",
         ),
         "db.stopped" to mapOf(
-        Lang.ID to "Upravlenie: Membuka phpMyAdmin.",
-        Lang.EN to "Upravlenie: Open phpMyAdmin.",
-        Lang.TL to "Upravlenie: Buksan ang phpMyAdmin.",
-        Lang.ES to "Upravlenie: Abrir phpMyAdmin.",
-        Lang.RU to "Upravlenie: Otkryt phpMyAdmin.",
+        Lang.ID to "Upravlenie: Membuka phpMyAdmin.\nHost: 127.0.0.1\nUser: root\nPassword: (none)",
+        Lang.EN to "Upravlenie: Open phpMyAdmin.\nHost: 127.0.0.1\nUser: root\nPassword: (none)",
+        Lang.TL to "Upravlenie: Buksan ang phpMyAdmin.\nHost: 127.0.0.1\nUser: root\nPassword: (none)",
+        Lang.ES to "Upravlenie: Abrir phpMyAdmin.\nHost: 127.0.0.1\nUser: root\nPassword: (none)",
+        Lang.RU to "Upravlenie: Otkryt phpMyAdmin.\nHost: 127.0.0.1\nUser: root\nPassword: (none)",
         ),
         "dash.copy.local" to mapOf(
         Lang.ID to "Salin IP localhost",
