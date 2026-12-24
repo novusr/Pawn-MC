@@ -724,8 +724,24 @@ fun EditorScreen(
         }
     }
 
+    /**
+     * Pushes the widget's live text into the active document before a save.
+     *
+     * The document's `content` only tracks changes through `ContentChangeEvent`; a save
+     * that lands before that event ran (a fast edit-and-save) wrote the old buffer and
+     * left the file empty or stale - the reported "buffer editing sama sekali tidak
+     * tersimpan". Copying the live text here makes the save always write what is on
+     * screen.
+     */
+    fun syncActiveBufferFromEditor() {
+        val document = workspace.activeDocument ?: return
+        val live = runCatching { editorRef?.text?.toString() }.getOrNull() ?: return
+        if (document.content != live) workspace.updateContent(document.file, live)
+    }
+
     /** Saves the file shown in the editor, in whichever mode is active. */
     val saveActiveFile: () -> Unit = {
+        syncActiveBufferFromEditor()
         val document = workspace.activeDocument
         if (document != null) {
             scope.launch {
@@ -816,6 +832,7 @@ fun EditorScreen(
         contract = ActivityResultContracts.CreateDocument("application/octet-stream")
     ) { uri: Uri? ->
         val targetUri = uri ?: return@rememberLauncherForActivityResult
+        syncActiveBufferFromEditor()
         val document = workspace.activeDocument
         val content = if (document != null && document.isLoaded) {
             // The workspace document is the source of truth for the open buffer; reading
@@ -909,6 +926,7 @@ fun EditorScreen(
             confirmButton = {
                 TextButton(onClick = buttonInfoAction("xed.save_all", "Save All") {
                     showSaveChoiceDialog = false
+                    syncActiveBufferFromEditor()
                     scope.launch {
                         var allSaved = true
                         workspace.openWorkspaces.forEach { openWorkspace ->
@@ -1095,6 +1113,7 @@ fun EditorScreen(
                 Button(
                     onClick = buttonInfoAction("xed.save_before_exit", if (workspace.isWorkspaceOpen) "Save All" else "Save") {
                         if (workspace.isWorkspaceOpen) {
+                            syncActiveBufferFromEditor()
                             scope.launch {
                                 // Every open workspace, not just the one in front.
                                 var allSaved = true
@@ -1220,6 +1239,7 @@ fun EditorScreen(
             confirmButton = {
                 Button(
                     onClick = buttonInfoAction("workspace.save_and_close", "Save and close workspace") {
+                        syncActiveBufferFromEditor()
                         scope.launch {
                             var allSaved = true
                             targets.forEach { target ->
@@ -1312,6 +1332,7 @@ fun EditorScreen(
             confirmButton = {
                 Button(
                     onClick = buttonInfoAction("workspace.save_before_open", "Save before opening workspace") {
+                        syncActiveBufferFromEditor()
                         scope.launch {
                             var allSaved = true
                             workspace.openWorkspaces.forEach { ws ->
@@ -2850,6 +2871,9 @@ fun EditorScreen(
                         // guessing from whether anything happens to be dirty. Without an
                         // open workspace there is nothing to save-all, so Save As opens
                         // right away.
+                        // Push the live editor text into its document first: a fast
+                        // edit-then-save must never write the previous buffer.
+                        syncActiveBufferFromEditor()
                         val hasDirty = workspace.openWorkspaces.any { openWorkspace ->
                             openWorkspace.documents.any { it.isDirty }
                         }
@@ -2904,6 +2928,7 @@ fun EditorScreen(
                              * Unsaved buffers are written first so the compiler
                              * sees exactly what is on screen.
                              */
+                            syncActiveBufferFromEditor()
                             scope.launch {
                                 var allSaved = true
                                 if (activeDocument == null && viewModel.hasUnsavedChanges) {
@@ -2946,6 +2971,7 @@ fun EditorScreen(
                         onClose = { isPawnTerminalVisible = false },
                         onExpandedChange = { isPortalExpanded = it },
                         onCompile = { source, manualOptions, version ->
+                            syncActiveBufferFromEditor()
                             var allSaved = true
                             if (workspace.isWorkspaceOpen) {
                                 workspace.openWorkspaces.forEach { openWorkspace ->
