@@ -1,6 +1,64 @@
 WHAT'S NEW
 ==========
 
+__addressof handler, starter templates with default.inc
+--------------------------------------------------------
+The starter experience and the compiler recovery got clearer:
+
+* The ``__addressof`` handler now applies only in **Auto** mode. When a compile
+  reports ``error 17: undefined symbol "__addressof"`` the compiler is switched
+  to 3.10.11 automatically (3.10.7 only; a compiler that already is 3.10.11 is
+  left alone), and the usual "restart to apply the compiler switch"
+  notification explains that the app needs a restart.
+* ``default.inc`` is written beside ``normal.pwn``, ``error.pwn`` and
+  ``warning.pwn`` in ``Download/.Pawn-MC/template/``. It declares
+  ``native print(const string[]);`` and
+  ``native printf(const format[], {Float,_}:...);``, so the starter templates
+  call ``print()`` / ``printf()`` directly without an ``#include <console>``.
+* ``normal.pwn`` now prints a greeting, and ``error.pwn`` / ``warning.pwn`` no
+  longer carry their own ``native print`` declaration.
+
+Editor clipboard and save fixes
+-------------------------------
+* Pasting on a Windows-hosted emulator no longer picks the wrong clipboard
+  item: when the Windows clipboard holds several items, the last non-blank
+  item (the one the user actually picked at the bottom) is pasted instead of
+  the first one.
+* Save / Save As writes the editor text to the chosen destination and verifies
+  it landed. A SAF write that silently dropped the bytes used to leave an empty
+  file; the write now confirms the content and reports an error instead of
+  claiming success. Workspace saves go through a staged file that is renamed
+  over the target, so a half-written file never replaces a good one.
+
+Section rules in more dialogs
+-----------------------------
+The thin ``SectionRule`` divider that already separated title and body in the
+Developer Portal docs and the Star minigame now also appears under the title in
+the save/save-as, new file, new folder, unsaved-changes, jump-to-line, hash
+generator, about, theme, language, auto-close, background, permissions and
+download-result dialogs.
+
+Task-finished sound and notification
+------------------------------------
+Finishing a compile (main screen or editor) and the PocketSAMP server stopping
+now play a short chime and post a notification in the shade:
+
+* a successful compile chimes with a rising tone, a failed compile with a
+  falling one; the notification names the file, the result and the compile
+  time;
+* when the PocketSAMP server stops (clean stop or crash) a notification reports
+  that the server is no longer running.
+
+Startup console report
+----------------------
+The console now starts with useful detail from the first open:
+
+* the compiler archive ``<abi>.zip`` in the APK with its size, SHA-256 and MD5,
+  plus its entries;
+* the unpacked ``library/<abi>/`` files with size, ELF ABI check and SHA-256;
+* a breakdown of ``Documents/PawnMC``: every top-level entry, file counts, the
+  template folder with its files, and the library folder.
+
 Star compile minigame
 ----------------------
 

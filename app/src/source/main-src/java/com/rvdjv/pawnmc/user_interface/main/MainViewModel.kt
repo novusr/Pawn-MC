@@ -83,8 +83,6 @@ class MainViewModel(
         /** Demo source that deliberately fails to compile, for trying the error flow. */
         const val ERROR_DEMO_FILE_NAME = "error.pwn"
         val ERROR_DEMO_FILE_CONTENT = """
-            native print(const string[]);
-
             new DuplicateVar = 10;
             new DuplicateVar = 20;
 
@@ -110,8 +108,6 @@ class MainViewModel(
         /** Demo source that compiles with warnings, for trying the warning flow. */
         const val WARNING_DEMO_FILE_NAME = "warning.pwn"
         val WARNING_DEMO_FILE_CONTENT = """
-            native print(const string[]);
-
             new UnusedGlobalVar = 10;
 
             stock UnusedFunction()
@@ -155,9 +151,13 @@ class MainViewModel(
             "Ignore case could not finish for this folder. The original files were left untouched."
         val TEMPORARY_FILE_CONTENT = """
             main() {
+                print("Hello, PawnMC!");
+                printf("Compiled with PawnMC: %d", 1);
                 return;
             }
         """.trimIndent()
+        /** Name of the implicit prefix file `pawncc` parses before the source. */
+        const val DEFAULT_INCLUDE_FILE_NAME = AppStorage.DEFAULT_INCLUDE_FILE_NAME
 
         /** Creates the starter script in the user-visible app workspace. */
         fun createTemporaryPawnFile(baseDir: File, backupDir: File? = null): File {
@@ -388,6 +388,9 @@ class MainViewModel(
     var outputText by mutableStateOf(initialOutputDeviceInfo(context, config))
         private set
 
+    /** Startup report (archive hashes, library completeness, Documents/PawnMC breakdown). */
+    private var startupReportLines: List<String> = emptyList()
+
     var hasCompilerOutput by mutableStateOf(false)
         private set
 
@@ -415,6 +418,26 @@ class MainViewModel(
 
     init {
         config.registerExternalConfigListener(configPreferenceListener)
+        // Console log from the very first open: the device block is followed by the
+        // startup report (compiler archive size/hash, unpacked libraries, what lives in
+        // Documents/PawnMC right now). The work runs off the main thread; the console is
+        // refreshed once the report is ready.
+        viewModelScope.launch {
+            val n_report = withContext(Dispatchers.IO) {
+                com.rvdjv.pawnmc.apps_data.data_library.StartupReport.log(context)
+            }
+            startupReportLines = n_report
+            if (outputText.startsWith("Compiler Version:")) {
+                outputText = initialConsoleText()
+            }
+        }
+    }
+
+    /** Full console text for the first open: device block + startup report. */
+    private fun initialConsoleText(): String {
+        val base = initialOutputDeviceInfo(context, config)
+        if (startupReportLines.isEmpty()) return base
+        return base + "\n" + startupReportLines.joinToString("\n") + "\n"
     }
 
     /**
@@ -430,7 +453,7 @@ class MainViewModel(
         ) {
             // Matching prefix catches both the untouched banner and an old banner
             // whose snapshot no longer equals the freshly built placeholder text.
-            outputText = initialOutputDeviceInfo(context, config)
+            outputText = initialConsoleText()
         }
     }
 
@@ -553,6 +576,10 @@ class MainViewModel(
             }
             writeDemoTemplateOnce(File(templateDirectory, ERROR_DEMO_FILE_NAME), ERROR_DEMO_FILE_CONTENT)
             writeDemoTemplateOnce(File(templateDirectory, WARNING_DEMO_FILE_NAME), WARNING_DEMO_FILE_CONTENT)
+            writeDemoTemplateOnce(
+                File(templateDirectory, DEFAULT_INCLUDE_FILE_NAME),
+                AppStorage.DEFAULT_INCLUDE_CONTENT
+            )
             // The blank starter is staged then renamed; give the rename the same
             // settling beat the demo templates get, so the selectFile read below
             // never races a name that the directory entry has not published yet.
@@ -1158,6 +1185,18 @@ class MainViewModel(
             stopSlowCompileWatchdog()
             clearActiveCompileInfo()
             recordAmxCompilation(sourcePath, n_options, n_result.first)
+            // A finished compile is a finished task: chime + a notification in the shade
+            // so the user knows the build ended even when the app is in the background.
+            runCatching {
+                val n_success = n_result.first == 0
+                com.rvdjv.pawnmc.apps_data.data_config.TaskDoneSound.play(n_success)
+                com.rvdjv.pawnmc.apps_data.data_config.SystemNotification.compileDone(
+                    context ?: com.rvdjv.pawnmc.apps_data.data_config.SystemNotification.contextOrNull(),
+                    File(sourcePath).name,
+                    n_result.first,
+                    n_elapsedLabel
+                )
+            }
         }
     }
 

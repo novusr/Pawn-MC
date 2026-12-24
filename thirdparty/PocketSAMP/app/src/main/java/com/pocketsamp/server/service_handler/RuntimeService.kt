@@ -59,6 +59,17 @@ class RuntimeService : Service() {
             consoleLogSink = sink
         }
 
+        /** Called once whenever a running server actually stops (clean stop or crash). */
+        @Volatile private var serverStoppedSink: (() -> Unit)? = null
+        fun setServerStoppedSink(sink: (() -> Unit)?) {
+            serverStoppedSink = sink
+        }
+
+        /** Fires the stop callback for a server that was running; safe to call often. */
+        private fun announceServerStopped() {
+            runCatching { serverStoppedSink?.invoke() }
+        }
+
         /**
          * Captures the app context before the service starts.
          *
@@ -718,6 +729,7 @@ class RuntimeService : Service() {
                 }
 
                 _serverStatus.value = Status.STOPPED
+                announceServerStopped()
                 stopForeground(STOP_FOREGROUND_REMOVE)
             }
         }
@@ -738,6 +750,7 @@ class RuntimeService : Service() {
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
             appendLog("\$System [Server] Done, the server shut down clean.")
+            announceServerStopped()
         }
     }
 

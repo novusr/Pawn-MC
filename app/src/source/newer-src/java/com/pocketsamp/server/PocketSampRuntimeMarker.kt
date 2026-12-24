@@ -24,6 +24,16 @@ internal object NewerPocketSampHook : PocketSampGateway.PocketSampHook {
         if (onConsoleLine != null) {
             com.pocketsamp.server.service_handler.RuntimeService.setConsoleLogSink(onConsoleLine)
         }
+        // A server that actually stopped is a finished task: chime + a notification in
+        // the shade so the user notices the runtime ended (clean stop or crash).
+        com.pocketsamp.server.service_handler.RuntimeService.setServerStoppedSink {
+            runCatching {
+                com.rvdjv.pawnmc.apps_data.data_config.TaskDoneSound.play(success = false)
+                com.rvdjv.pawnmc.apps_data.data_config.SystemNotification.serverStopped(
+                    com.rvdjv.pawnmc.apps_data.data_config.SystemNotification.contextOrNull() ?: context
+                )
+            }
+        }
         // Every crash PocketSAMP intercepts is mirrored into PawnMC's shared
         // app-crash database (`Documents/PawnMC/logs/app_crash_logging.db`), so
         // the Crash Info page reads one public store instead of private files.
