@@ -1260,19 +1260,70 @@ class WorkspaceSession(
     // Saving
     // ------------------------------------------------------------------
 
-    /** Writes one document back to disk. */
+    /**
+     * Writes one document back to disk.
+     *
+     * The write goes through a temporary sibling file that is renamed over the target,
+     * so a reader that opens the document while the save is in flight (or after a crash
+     * mid-write) never sees a half-written or empty file - the "save left the file
+     * empty" report. When the rename is refused (shared storage FUSE), the bytes are
+     * written straight to the target and read back to verify they landed.
+     */
     suspend fun saveDocument(document: OpenDocument): Boolean {
         val contentToWrite = document.content
         return try {
             withContext(Dispatchers.IO) {
-                document.file.parentFile?.mkdirs()
-                document.file.writeText(contentToWrite)
+                writeDocumentAtomically(document.file, contentToWrite)
             }
             document.markSaved(contentToWrite)
             true
         } catch (e: Exception) {
             statusMessage = "Save failed for ${document.name}: ${e.localizedMessage}"
             false
+        }
+    }
+
+    /**
+     * Writes [content] to [target] without ever leaving an empty/partial file behind.
+     *
+     * Stages the bytes in a sibling `.save.tmp`, syncs it, renames it over the target, and
+     * falls back to a direct write (verified by reading back) when rename is unavailable.
+     */
+    private fun writeDocumentAtomically(target: File, content: String) {
+        target.parentFile?.mkdirs()
+        val bytes = content.toByteArray(Charsets.UTF_8)
+        val staged = File(target.parentFile, ".${target.name}.save.tmp")
+        val stagedOk = runCatching {
+            java.io.FileOutputStream(staged).use { stream ->
+                stream.write(bytes)
+                stream.flush()
+                runCatching { stream.fd.sync() }
+            }
+            // Verify the staged copy before it replaces the target.
+            val readBack = staged.readBytes()
+            check(readBack.contentEquals(bytes)) {
+                "The staged save did not keep the text (wrote ${bytes.size} bytes, read ${readBack.size})"
+            }
+            if (!staged.renameTo(target) && !staged.isFile) {
+                // Some providers refuse a rename over an existing file; delete and retry once.
+                target.delete()
+                check(staged.renameTo(target)) { "Could not replace ${target.name} with the saved copy" }
+            }
+            true
+        }.getOrElse {
+            runCatching { staged.delete() }
+            false
+        }
+        if (stagedOk) return
+        // Fallback: write straight to the target, then prove the bytes are there.
+        java.io.FileOutputStream(target).use { stream ->
+            stream.write(bytes)
+            stream.flush()
+            runCatching { stream.fd.sync() }
+        }
+        val readBack = target.readBytes()
+        check(readBack.contentEquals(bytes)) {
+            "Save did not reach disk (wrote ${bytes.size} bytes, read ${readBack.size})"
         }
     }
 

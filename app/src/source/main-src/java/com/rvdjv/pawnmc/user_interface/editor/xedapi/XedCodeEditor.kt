@@ -181,10 +181,32 @@ class XedCodeEditor(context: Context) : CodeEditor(context) {
 
     private fun pasteClipboard(): Boolean {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager ?: return false
-        val pasted = clipboard.primaryClip?.getItemAt(0)?.coerceToText(context)?.toString() ?: return false
+        val pasted = readClipboardPasteText(clipboard) ?: return false
         val selection = cursor
         text.insert(selection.leftLine, selection.leftColumn, pasted)
         return true
+    }
+
+    /**
+     * Reads the text to paste from [clipboard]'s primary clip.
+     *
+     * A Windows clipboard can hold several items (and the emulator forwards all of
+     * them), so picking `getItemAt(0)` always gave the *topmost* item - the user's
+     * bottom-most pick ended up as the first item in the editor. When the clip has
+     * several items the pick is the last non-blank text item; a single-item clip keeps
+     * its only item. A blank pick falls back to the first non-blank item instead of
+     * pasting nothing.
+     */
+    internal fun readClipboardPasteText(clipboard: android.content.ClipboardManager): String? {
+        val clip = clipboard.primaryClip ?: return null
+        val count = clip.itemCount
+        if (count <= 0) return null
+        val texts = (0 until count).mapNotNull { index ->
+            clip.getItemAt(index).coerceToText(context)?.toString()
+        }
+        if (texts.isEmpty()) return null
+        if (count == 1) return texts[0]
+        return texts.lastOrNull { it.isNotBlank() } ?: texts.first()
     }
 
     private fun skipExistingClosingCharacter(typed: Char): Boolean {

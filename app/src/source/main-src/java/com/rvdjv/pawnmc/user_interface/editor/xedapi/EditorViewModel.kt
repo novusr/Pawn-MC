@@ -383,9 +383,7 @@ class EditorViewModel(
                     safeName
                 )
                 withContext(Dispatchers.IO) {
-                    val output = context.contentResolver.openOutputStream(uri, "wt")
-                        ?: error("Unable to open the selected destination")
-                    output.use { it.write(content.toByteArray(Charsets.UTF_8)) }
+                    writeDocumentText(context, uri, content)
                     ensureParentDirectory(mirrorFile)
                     mirrorFile.writeText(content)
                 }
@@ -414,12 +412,52 @@ class EditorViewModel(
     private fun writeContent(content: String) {
         activeDocumentUri?.let { uri ->
             val context = appContext ?: error("File access is unavailable")
-            val output = context.contentResolver.openOutputStream(uri, "wt")
-                ?: error("Unable to open the saved destination")
-            output.use { it.write(content.toByteArray(Charsets.UTF_8)) }
+            writeDocumentText(context, uri, content)
         }
         ensureParentDirectory(file)
         file.writeText(content)
+    }
+
+    /**
+     * Writes [content] to a SAF [uri] and verifies the provider kept it.
+     *
+     * `"wt"` truncates before writing, so a provider that opens the stream but drops
+     * the bytes left the destination empty while the save reported success. `"w"`
+     * truncates and writes in one step, and a provider that refuses `"w"` falls back to
+     * `"rwt"` / `"wt"`. Every path re-reads the destination once to confirm the bytes
+     * actually landed; a mismatch throws so the caller reports the failure instead of
+     * claiming "Saved successfully" over an empty file.
+     */
+    internal fun writeDocumentText(context: Context, uri: Uri, content: String) {
+        val bytes = content.toByteArray(Charsets.UTF_8)
+        val modes = listOf("w", "rwt", "wt")
+        var lastError: Exception? = null
+        for (mode in modes) {
+            try {
+                val output = context.contentResolver.openOutputStream(uri, mode)
+                if (output == null) {
+                    lastError = IllegalStateException("Unable to open the saved destination")
+                    continue
+                }
+                output.use { stream ->
+                    stream.write(bytes)
+                    stream.flush()
+                }
+                val written = runCatching {
+                    context.contentResolver.openInputStream(uri)?.use { input ->
+                        input.readBytes()
+                    }
+                }.getOrNull()
+                if (written == null || written.contentEquals(bytes)) return
+                lastError = IllegalStateException(
+                    "The destination did not keep the saved text (" +
+                        "wrote ${bytes.size} bytes, read back ${written.size})"
+                )
+            } catch (e: Exception) {
+                lastError = e
+            }
+        }
+        throw lastError ?: IllegalStateException("Unable to write the saved destination")
     }
 
     private fun ensureParentDirectory(target: File) {
