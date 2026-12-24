@@ -262,7 +262,12 @@ fun FolderPickerSourceDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
+        title = {
+            Column {
+                Text(title)
+                com.rvdjv.pawnmc.user_interface.common.SectionRule()
+            }
+        },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(

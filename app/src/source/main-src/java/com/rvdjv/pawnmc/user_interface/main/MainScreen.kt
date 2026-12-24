@@ -545,7 +545,12 @@ fun MainScreen(
     if (showPermissionDialog) {
         AlertDialog(
             onDismissRequest = { showPermissionDialog = false },
-            title = { Text(localizer.get("main.perm.grand.title", appLanguage, "Grand Permissions Required!")) },
+            title = {
+                Column {
+                    Text(localizer.get("main.perm.grand.title", appLanguage, "Grand Permissions Required!"))
+                    com.rvdjv.pawnmc.user_interface.common.SectionRule()
+                }
+            },
             text = {
                 Text(localizer.get("main.perm.grand.desc", appLanguage, "PawnMC needs Grand Permissions (All files access) so it can compile pawn files and write the amx output anywhere. This permission is also important because, if the application is uninstalled, your previous configurations can be restored when the application is reinstalled."))
             },
@@ -1077,7 +1082,12 @@ fun MainScreen(
     if (showDownloadChoiceDialog) {
         AlertDialog(
             onDismissRequest = { showDownloadChoiceDialog = false },
-            title = { Text("Download compile result") },
+            title = {
+                Column {
+                    Text("Download compile result")
+                    com.rvdjv.pawnmc.user_interface.common.SectionRule()
+                }
+            },
             text = { Text("The compile produced a .amx. Choose what you want to save.") },
             confirmButton = {
                 TextButton(onClick = {

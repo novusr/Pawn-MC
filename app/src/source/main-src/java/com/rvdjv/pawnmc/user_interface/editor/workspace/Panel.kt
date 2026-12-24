@@ -533,7 +533,12 @@ private fun OutputHeaderRow(
     if (showDownloadChoiceDialog) {
         AlertDialog(
             onDismissRequest = { showDownloadChoiceDialog = false },
-            title = { Text("Download compile result") },
+            title = {
+                Column {
+                    Text("Download compile result")
+                    com.rvdjv.pawnmc.user_interface.common.SectionRule()
+                }
+            },
             text = { Text("The compile produced a .amx. Choose what you want to save.") },
             confirmButton = {
                 TextButton(onClick = {

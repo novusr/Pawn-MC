@@ -1460,7 +1460,12 @@ fun SettingsScreen(
     if (showThemeDialog) {
         AlertDialog(
             onDismissRequest = { showThemeDialog = false },
-            title = { Text(localizer.get("settings.theme.selector", appLanguage, "Select Theme")) },
+            title = {
+                Column {
+                    Text(localizer.get("settings.theme.selector", appLanguage, "Select Theme"))
+                    com.rvdjv.pawnmc.user_interface.common.SectionRule()
+                }
+            },
             text = {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     // Compact list, same slim rows as the language dialog.
@@ -1501,7 +1506,12 @@ fun SettingsScreen(
     if (showLanguageDialog) {
         AlertDialog(
             onDismissRequest = { showLanguageDialog = false },
-            title = { Text(localizer.get("settings.language.selector", appLanguage, "Select Language")) },
+            title = {
+                Column {
+                    Text(localizer.get("settings.language.selector", appLanguage, "Select Language"))
+                    com.rvdjv.pawnmc.user_interface.common.SectionRule()
+                }
+            },
             text = {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     // Compact list: each language is a single slim row (label + native
@@ -1549,7 +1559,12 @@ fun SettingsScreen(
     if (showAutoCloseDialog) {
         AlertDialog(
             onDismissRequest = { showAutoCloseDialog = false },
-            title = { Text(localizer.get("settings.editor.autoclose", appLanguage, "Bracket Auto-Close")) },
+            title = {
+                Column {
+                    Text(localizer.get("settings.editor.autoclose", appLanguage, "Bracket Auto-Close"))
+                    com.rvdjv.pawnmc.user_interface.common.SectionRule()
+                }
+            },
             text = {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     ContentConfig.EditorAutoClose.entries.forEach { mode ->
@@ -2192,7 +2207,12 @@ private fun EditorBackgroundDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(localizer.get("settings.editor.background", language, "Editor Background")) },
+        title = {
+            Column {
+                Text(localizer.get("settings.editor.background", language, "Editor Background"))
+                com.rvdjv.pawnmc.user_interface.common.SectionRule()
+            }
+        },
         text = {
             // Scrollable because the swatch grid plus the hex field can exceed
             // the dialog height on a compact screen or with a large font scale.
