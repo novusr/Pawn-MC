@@ -160,11 +160,11 @@ private fun ScrollbarBody(
     unitCount: Int,
     /** Rows visible in the list (lazy variant only); drives the thumb when known. */
     viewportRowCount: Int = 0,
-    modifier: Modifier = Modifier,
     activeColor: Color = MaterialTheme.colorScheme.primary,
     trackColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
     /** Draws both numbers; off for very short panels. */
-    showLabels: Boolean = true
+    showLabels: Boolean = true,
+    modifier: Modifier = Modifier
 ) {
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
@@ -321,10 +321,10 @@ internal fun ScrollStateVerticalScrollbar(
     state: ScrollState,
     /** Scrollable units (log lines) the labels count; a pixel scroll has no item list. */
     unitCount: Int = 0,
-    modifier: Modifier = Modifier,
     activeColor: Color = MaterialTheme.colorScheme.primary,
     trackColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
-    showLabels: Boolean = true
+    showLabels: Boolean = true,
+    modifier: Modifier = Modifier
 ) {
     val scope = rememberCoroutineScope()
     val metrics = remember(state, scope) { PixelScrollMetrics(state, scope) }

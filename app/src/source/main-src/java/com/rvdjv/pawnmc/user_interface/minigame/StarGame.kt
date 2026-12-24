@@ -38,6 +38,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -74,9 +75,10 @@ import kotlin.math.roundToInt
  * Session state of the Star compile minigame, kept apart from the compilation itself.
  *
  * [persistedTotal] is the value read from `Documents/PawnMC/compiler/totalstar/` when the panel opened;
- * [sessionTotal] is the live UI value that grows with every tap. Each tap schedules a short debounced
- * write so the `totalstar/` file follows the taps (no longer waiting for the panel to close, which left
- * the file stuck at its old value while taps kept adding to the UI total). Closing flushes immediately.
+ * [sessionTotal] is the live UI value that grows with every tap. Taps never touch the filesystem;
+ * `totalstar/` is rewritten when the panel closes (any route: close, session dismiss, UI removed),
+ * when the app goes idle in the background, or when it is left (`flush`), so a burst of taps costs
+ * one write and no force-stop loses the score silently.
  */
 @android.annotation.SuppressLint("StaticFieldLeak") // hostContext is applicationContext
 internal class StarHostViewModel : ViewModel() {
@@ -84,10 +86,10 @@ internal class StarHostViewModel : ViewModel() {
     var visible by mutableStateOf(false)
         private set
 
-    var persistedTotal by mutableStateOf(0L)
+    var persistedTotal by mutableLongStateOf(0L)
         private set
 
-    var sessionTotal by mutableStateOf(0L)
+    var sessionTotal by mutableLongStateOf(0L)
         private set
 
     /** One commit at a time; closing twice cannot write twice. */
@@ -106,8 +108,7 @@ internal class StarHostViewModel : ViewModel() {
     private var hostContext: Context? = null
     private var checkJob: Job? = null
 
-    /** Debounced background write of the live total; cancelled and re-armed on each tap. */
-    private var persistJob: Job? = null
+
 
     fun attach(context: Context) {
         hostContext = context.applicationContext
@@ -147,28 +148,28 @@ internal class StarHostViewModel : ViewModel() {
         }
     }
 
-    /** Adds one tap to the live total and schedules a debounced write of the new value. */
+    /** Adds one tap to the live total; never touches the filesystem. */
     fun onStarTapped() {
         if (!visible) return
         // Saturating increment: a theoretical Long overflow must not wrap the score negative.
         if (sessionTotal < Long.MAX_VALUE) sessionTotal = sessionTotal + 1L
-        schedulePersist()
     }
 
     /**
-     * Writes [sessionTotal] to `totalstar/` shortly after the last tap.
+     * Writes the current [sessionTotal] to `totalstar/` if it differs from the last persisted value.
      *
-     * Debounced so a rapid burst of taps writes once, yet the file still tracks the live
-     * counter instead of only updating when the panel closes.
+     * Called when the panel closes, when the panel UI is removed, and when the app becomes idle
+     * (background/onStop) so the score is saved without writing on every tap.
      */
-    private fun schedulePersist() {
+    fun flush() {
         val context = hostContext ?: return
-        persistJob?.cancel()
-        persistJob = viewModelScope.launch {
-            kotlinx.coroutines.delay(STAR_PERSIST_DEBOUNCE_MS)
+        val target = sessionTotal
+        // Also saves the idle case (onStop with the panel already closed) so a
+        // pending close() sync is not left half-done, but never touches the disk
+        // when nothing changed.
+        if (target == persistedTotal) return
+        viewModelScope.launch {
             commitMutex.withLock {
-                if (!visible) return@withLock
-                val target = sessionTotal
                 if (target == persistedTotal) return@withLock
                 val written = withContext(Dispatchers.IO) { StarStorage.syncTotal(context, target) }
                 if (written) persistedTotal = target
@@ -180,16 +181,15 @@ internal class StarHostViewModel : ViewModel() {
     fun close() {
         if (!visible) return
         visible = false
-        persistJob?.cancel()
-        persistJob = null
         val context = hostContext ?: return
         val target = sessionTotal
         val previous = persistedTotal
+        if (target == previous) return
         viewModelScope.launch {
             commitMutex.withLock {
                 if (committed) return@withLock
                 committed = true
-                if (target == previous) return@withLock
+                if (target == persistedTotal) return@withLock
                 val written = withContext(Dispatchers.IO) { StarStorage.syncTotal(context, target) }
                 if (written) {
                     persistedTotal = target
@@ -219,10 +219,6 @@ internal class StarHostViewModel : ViewModel() {
         }
     }
 
-    private companion object {
-        /** Delay after the last tap before the live total is written to `totalstar/`. */
-        const val STAR_PERSIST_DEBOUNCE_MS = 350L
-    }
 }
 
 /**
@@ -283,9 +279,15 @@ internal fun StarGamePanel(
 
     BackHandler(enabled = true) { host.close() }
 
-    // Leaving the panel must never leave the host stuck in focus mode.
+    // The tap sound motif is chosen once when the panel appears; taps replay it
+    // instead of re-running the randomizer on every click.
     DisposableEffect(Unit) {
-        onDispose { currentOnExpandedChange.value(false) }
+        StarTapSound.prepare()
+        onDispose {
+            currentOnExpandedChange.value(false)
+            host.flush()
+            StarTapSound.release()
+        }
     }
 
     BoxWithConstraints(
@@ -428,9 +430,9 @@ internal fun StarGamePanel(
                                 .pointerInput(Unit) {
                                     detectTapGestures(onTap = {
                                         host.onStarTapped()
-                                        // Random tap sound: a short motif drawn from at
-                                        // least eight combinations, played off the main
-                                        // thread so the bounce never waits for audio.
+                                        // Tap sound: replays the motif chosen once when
+                                        // the panel appeared, off the main thread so the
+                                        // bounce never waits for audio.
                                         scope.launch(Dispatchers.IO) { StarTapSound.play() }
                                         scope.launch {
                                             bounce.snapTo(0.86f)

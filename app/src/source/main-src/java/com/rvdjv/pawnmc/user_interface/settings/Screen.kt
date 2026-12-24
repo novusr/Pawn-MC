@@ -1845,16 +1845,16 @@ fun MarkdownPreviewText(markdown: String, modifier: Modifier = Modifier) {
 
 @Composable
 fun CompilerVersionRow(
-    title: String = "Compiler Version",
     version: String,
     forced: Boolean,
     onToggleForced: (Boolean) -> Unit,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
+    title: String = "Compiler Version",
     description: String? = null,
     forcedDescription: String? = null,
     /** Stable help id; the compiler row and the include-path row share this widget. */
-    helpId: String = "settings.compiler_version"
+    helpId: String = "settings.compiler_version",
+    modifier: Modifier = Modifier
 ) {
     Row(
         modifier = modifier

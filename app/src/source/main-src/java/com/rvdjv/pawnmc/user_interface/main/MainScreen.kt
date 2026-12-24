@@ -1604,7 +1604,7 @@ internal fun OutputPanel(
                     // Default log body text. The washed-grey variant colour barely
                     // registered on the light paper container; the console ink the
                     // PocketSAMP log uses keeps every line legible there.
-                    color = OutputLogColor(),
+                    color = outputLogColor(),
                     modifier = Modifier
                         .fillMaxSize()
                         .verticalScroll(scrollState)
@@ -1816,6 +1816,6 @@ internal fun isDarkSurface(): Boolean =
  * PocketSAMP's log uses, so the default log stops looking faint there.
  */
 @Composable
-internal fun OutputLogColor(): Color =
+internal fun outputLogColor(): Color =
     if (isDarkSurface()) MaterialTheme.colorScheme.onSurfaceVariant
     else MaterialTheme.colorScheme.onSurface

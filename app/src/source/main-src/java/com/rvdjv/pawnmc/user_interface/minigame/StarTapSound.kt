@@ -5,24 +5,20 @@ import android.media.ToneGenerator
 import kotlin.random.Random
 
 /**
- * Random tap sound for the Star minigame.
+ * Tap sound for the Star minigame.
  *
- * Every tap on the star plays a short tone motif drawn at random from a large space of
- * combinations, so repeated taps never sound identical. The motifs vary in note count
- * (1 to 3 notes), which tones are chosen (a pool of 14 DTMF + supervisory tones) and each
- * note's duration, giving thousands of distinct sounds rather than a small fixed list.
+ * The motif — a random 1..3 note sequence picked from a pool of 16 DTMF/supervisory tones
+ * and 5 durations — is drawn **once** when the minigame UI appears ([prepare]) and then
+ * reused for every tap while the panel is open. Picking on every tap would re-run the
+ * randomizer and build new lists on each click, which is extra work on weak phones; the
+ * motif now changes only when the panel is reopened.
  *
- * `ToneGenerator` needs no bundled audio asset and works on every device that can play
- * the standard DTMF / supervisory tones. A single [ToneGenerator] is created lazily and
- * reused; creation can fail on devices with a broken audio policy, in which case [play]
- * is silent and the minigame keeps working without sound.
+ * `ToneGenerator` needs no bundled audio asset; a single generator is created lazily and
+ * reused. Creation failure leaves the minigame silent instead of throwing.
  */
 internal object StarTapSound {
 
-    /** One playable note: a `ToneGenerator` tone constant and its duration in ms. */
-    private data class Note(val tone: Int, val durationMs: Int)
-
-    /** Tone pool the randomizer draws from (DTMF digits plus a few supervisory chirps). */
+    /** Tone pool the randomizer draws from (DTMF digits plus a couple of supervisory chirps). */
     private val TONES: List<Int> = listOf(
         ToneGenerator.TONE_DTMF_0,
         ToneGenerator.TONE_DTMF_1,
@@ -49,19 +45,19 @@ internal object StarTapSound {
     private const val MIN_NOTES = 1
     private const val MAX_NOTES = 3
 
-    /** Lower bound on the number of distinct combinations available. */
+    /** Conservative lower bound on the number of distinct combinations available. */
     internal val combinationCount: Int
-        get() {
-            // Sum over note counts of tones^notes * durations^notes is huge; report a
-            // conservative lower bound (one-note motifs alone: 16 * 5 = 80).
-            return TONES.size * DURATIONS.size
-        }
+        get() = TONES.size * DURATIONS.size
 
     @Volatile
     private var generator: ToneGenerator? = null
 
     @Volatile
     private var failed = false
+
+    /** The motif chosen when the panel was last prepared; empty until [prepare] runs. */
+    @Volatile
+    private var activeMotif: List<Pair<Int, Int>> = emptyList()
 
     private fun toneGenerator(): ToneGenerator? {
         if (failed) return null
@@ -89,21 +85,35 @@ internal object StarTapSound {
         }
     }
 
-    /** Plays one randomly chosen tap sound. Never throws. */
-    fun play(random: Random = Random.Default) {
+    /**
+     * Chooses the tap motif once when the minigame panel appears.
+     *
+     * Taps only replay [activeMotif]; the randomizer is not re-run per click.
+     */
+    fun prepare(random: Random = Random.Default) {
+        activeMotif = pickCombination(random)
+    }
+
+    /** Motif currently in use (for tests / diagnostics). */
+    internal fun activeMotif(): List<Pair<Int, Int>> = activeMotif
+
+    /** Plays the prepared tap motif. Never throws; silent when the tone generator is unavailable. */
+    fun play() {
+        val motif = activeMotif
+        if (motif.isEmpty()) return
         val tones = toneGenerator() ?: return
-        val combo = pickCombination(random)
         runCatching {
-            for ((tone, duration) in combo) {
+            for ((tone, duration) in motif) {
                 tones.startTone(tone, duration)
                 Thread.sleep(duration.toLong())
             }
         }
     }
 
-    /** Releases the shared [ToneGenerator]; a later [play] recreates it. */
+    /** Releases the shared [ToneGenerator] and forgets the motif. */
     fun release() {
         runCatching { generator?.release() }
         generator = null
+        activeMotif = emptyList()
     }
 }

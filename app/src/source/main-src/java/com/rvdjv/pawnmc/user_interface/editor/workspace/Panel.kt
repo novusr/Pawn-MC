@@ -118,10 +118,10 @@ fun WorkspacePanel(
     onCloseFile: (File) -> Unit,
     onSelectFile: (File) -> Unit,
     onOpenHit: (WorkspaceSearchHit) -> Unit,
+    modifier: Modifier = Modifier,
     onClosePanel: () -> Unit = {},
     onOpenFolder: () -> Unit = {},
     onHeaderDrag: (IntOffset) -> Unit = {},
-    modifier: Modifier = Modifier,
     onCreateFileAt: (File) -> Unit = {},
     onCreateFolderAt: (File) -> Unit = {},
     onBeforeAction: () -> Unit = {},
@@ -856,7 +856,7 @@ private fun SectionLabel(text: String) {
  * Pawn source and an `#include` are told apart without reading the file name.
  */
 @Composable
-private fun documentIcon(extension: String, modifier: Modifier = Modifier) {
+private fun DocumentIcon(extension: String, modifier: Modifier = Modifier) {
     val isInclude = extension.equals("inc", ignoreCase = true)
     Icon(
         imageVector = if (isInclude) _Icons.IncludeRect else _Icons.FileRect,
@@ -890,7 +890,7 @@ private fun OpenEditorRow(
             .clickable(onClick = buttonInfoAction("workspace.open_file", "Open file", onSelect))
             .padding(start = 12.dp, end = 4.dp)
     ) {
-        documentIcon(name.substringAfterLast('.', ""))
+        DocumentIcon(name.substringAfterLast('.', ""))
 
         Column(modifier = Modifier
             .weight(1f)
@@ -1057,7 +1057,7 @@ private fun FileRow(
             .clickable(onClick = buttonInfoAction("workspace.open_file", "Open file", onOpen))
             .padding(start = (26 + depth * 12).dp, end = 8.dp)
     ) {
-        documentIcon(node.file.extension)
+        DocumentIcon(node.file.extension)
 
         Text(
             text = node.file.name,

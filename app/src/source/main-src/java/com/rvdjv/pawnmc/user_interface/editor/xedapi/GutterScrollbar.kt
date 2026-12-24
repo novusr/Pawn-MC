@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -78,7 +79,7 @@ internal fun GutterScrollbar(
     // Repaint trigger: every scroll tick bumps this, which recreates the AndroidView's
     // draw state. Kept as state (not a view field) so the redraw also survives the view
     // instance being replaced by AndroidView when the editor changes.
-    var scrollTick by remember(editor) { mutableStateOf(0) }
+    var scrollTick by remember(editor) { mutableIntStateOf(0) }
 
     DisposableEffect(editor) {
         // `ScrollEvent` fires for finger scrolls, flings, `jumpToLine` and programmatic
@@ -101,7 +102,7 @@ internal fun GutterScrollbar(
     // text was already gone - the "the bar stays still" report. Polling sora's own
     // `offsetY` right before each draw keeps the thumb glued to the text at any speed,
     // and an idle editor costs one int comparison per frame.
-    var lastOffsetY by remember(editor) { mutableStateOf(Int.MIN_VALUE) }
+    var lastOffsetY by remember(editor) { mutableIntStateOf(Int.MIN_VALUE) }
     LaunchedEffect(editor) {
         while (isActive) {
             val offset = editor.offsetY
@@ -114,7 +115,7 @@ internal fun GutterScrollbar(
     }
 
     // Line the drag was started on; -1 means "no drag in progress".
-    var dragAnchorLine by remember(editor) { mutableStateOf(-1) }
+    var dragAnchorLine by remember(editor) { mutableIntStateOf(-1) }
     val currentAnchor by rememberUpdatedState(dragAnchorLine)
 
     Box(

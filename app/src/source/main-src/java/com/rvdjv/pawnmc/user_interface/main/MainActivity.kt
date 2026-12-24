@@ -15,6 +15,7 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -73,6 +74,11 @@ class MainActivity : ComponentActivity() {
                 viewModel.refreshWorkspaceAvailable(editorViewModel.workspace.isWorkspaceOpen)
                 editorViewModel.invalidateWorkspaceObservation()
             }
+        }
+        // The app going idle (background / leaving) flushes the Star minigame total
+        // to `totalstar/` instead of writing on every tap.
+        if (event == androidx.lifecycle.Lifecycle.Event.ON_STOP) {
+            starHostViewModel.flush()
         }
     }
 
@@ -240,7 +246,7 @@ class MainActivity : ComponentActivity() {
                 // announcement that was acted on. Declared before the shortcut effect
                 // because that effect consumes both (see below).
                 var announcedPath by remember { mutableStateOf<String?>(null) }
-                var announcedExternal by remember { mutableStateOf(0) }
+                var announcedExternal by remember { mutableIntStateOf(0) }
 
                 // The main screen's startup decision (restore the last single file or
                 // leave the workspace alone) reads this live mirror; the compose-time

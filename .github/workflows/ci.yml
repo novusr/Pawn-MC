@@ -181,6 +181,32 @@ jobs:
             unzip -l "$ASSET_DIR/$ABI.zip"
           done
 
+      # Every flavor builds the compiler for the same three ABIs, so each leg uploads
+      # its own set of cross-platform `libpawnc*.so` libraries. The directory keeps the
+      # ABI subfolder, which is what makes the downloaded artifact usable as-is.
+      - name: Stage compiler libraries for upload
+        shell: bash
+        run: |
+          set -euo pipefail
+          STAGE="app/build/pawnc-libs/${{ matrix.label }}"
+          rm -rf "$STAGE"
+          for DIR in $(find app/build/intermediates/cxx \
+            \( -path '*/obj/arm64-v8a' -o -path '*/obj/armeabi-v7a' -o -path '*/obj/x86_64' \) \
+            -type d | sort -u); do
+            ABI=$(basename "$DIR")
+            mkdir -p "$STAGE/$ABI"
+            cp "$DIR/libpawnc3107.so" "$DIR/libpawnc31011.so" "$STAGE/$ABI/"
+          done
+          find "$STAGE" -name 'libpawnc*.so' -printf '%p %s bytes\n'
+
+      - name: Upload cross-platform libpawnc.so
+        uses: actions/upload-artifact@v4
+        with:
+          name: libpawnc-${{ matrix.label }}
+          path: app/build/pawnc-libs/${{ matrix.label }}/**/libpawnc*.so
+          if-no-files-found: error
+          retention-days: 90
+
       # The release APK must be signed with the same key as the installed app, otherwise
       # the published update is rejected on install. Without the secret the build falls
       # back to the debug key, which is only useful for testing.

@@ -335,7 +335,7 @@ class MainViewModel(
     var pendingCompilePath by mutableStateOf<String?>(null)
         private set
 
-    var compileRequestId by mutableStateOf(0)
+    var compileRequestId by mutableIntStateOf(0)
         private set
 
     var temporaryFileNotice by mutableStateOf<String?>(null)
@@ -382,7 +382,7 @@ class MainViewModel(
      * JSON. Xed observes it and re-applies the hints on the open file immediately, so the
      * `[cause]` comment appears while the user is still looking at the broken line.
      */
-    var diagnosticsRevision by mutableStateOf(0)
+    var diagnosticsRevision by mutableIntStateOf(0)
         private set
         
     var outputText by mutableStateOf(initialOutputDeviceInfo(context, config))
@@ -595,7 +595,7 @@ class MainViewModel(
      * Bumped every time the starter templates were (re)written; the editor reads
      * it and opens `error.pwn` / `warning.pwn` beside the starter as extra tabs.
      */
-    var demoAnnouncementIds by mutableStateOf(0)
+    var demoAnnouncementIds by mutableIntStateOf(0)
         private set
 
     /** Paths of the demo templates that belong beside the starter. */
@@ -677,7 +677,7 @@ class MainViewModel(
      * the editor open a file the user had already closed (the "back always returns to
      * Xed" report).
      */
-    var externalAnnouncementId by mutableStateOf(0)
+    var externalAnnouncementId by mutableIntStateOf(0)
         private set
 
     /** Last `ACTION_VIEW`/`ACTION_SEND` URI already applied, so it is not re-applied. */
