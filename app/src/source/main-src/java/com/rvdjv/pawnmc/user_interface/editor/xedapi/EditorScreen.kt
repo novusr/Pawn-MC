@@ -816,7 +816,17 @@ fun EditorScreen(
         contract = ActivityResultContracts.CreateDocument("text/plain")
     ) { uri: Uri? ->
         val targetUri = uri ?: return@rememberLauncherForActivityResult
-        val content = editorRef?.text?.toString()
+        val document = workspace.activeDocument
+        val content = if (document != null && document.isLoaded) {
+            // The workspace document is the source of truth for the open buffer; reading
+            // the widget can race a recomposition right after the picker returns.
+            document.content
+        } else {
+            val widgetText = editorRef?.text?.toString()
+            if (widgetText != null) widgetText
+            else if (!viewModel.isLoading) viewModel.fileContent ?: ""
+            else null
+        }
         if (content == null) {
             Toast.makeText(context, "Save As failed: editor is not ready", Toast.LENGTH_SHORT).show()
             return@rememberLauncherForActivityResult
@@ -881,7 +891,12 @@ fun EditorScreen(
     if (showSaveChoiceDialog) {
         AlertDialog(
             onDismissRequest = { showSaveChoiceDialog = false },
-            title = { Text(if (appLanguage == ContentConfig.AppLanguage.ID) "Simpan" else "Save") },
+            title = {
+                Column {
+                    Text(if (appLanguage == ContentConfig.AppLanguage.ID) "Simpan" else "Save")
+                    com.rvdjv.pawnmc.user_interface.common.SectionRule()
+                }
+            },
             text = {
                 Text(
                     if (appLanguage == ContentConfig.AppLanguage.ID) {
@@ -925,7 +940,10 @@ fun EditorScreen(
         AlertDialog(
             onDismissRequest = { showNewFileDialog = false },
             title = {
-                Text(if (appLanguage == ContentConfig.AppLanguage.ID) "File Kode Baru" else "New Code File")
+                Column {
+                    Text(if (appLanguage == ContentConfig.AppLanguage.ID) "File Kode Baru" else "New Code File")
+                    com.rvdjv.pawnmc.user_interface.common.SectionRule()
+                }
             },
             text = {
                 OutlinedTextField(
@@ -964,7 +982,12 @@ fun EditorScreen(
     if (showNewFolderDialog) {
         AlertDialog(
             onDismissRequest = { showNewFolderDialog = false },
-            title = { Text(if (appLanguage == ContentConfig.AppLanguage.ID) "Folder Baru" else "New Folder") },
+            title = {
+                Column {
+                    Text(if (appLanguage == ContentConfig.AppLanguage.ID) "Folder Baru" else "New Folder")
+                    com.rvdjv.pawnmc.user_interface.common.SectionRule()
+                }
+            },
             text = {
                 OutlinedTextField(
                     value = newFolderName,
@@ -1179,7 +1202,12 @@ fun EditorScreen(
         val totalDirty = targets.flatMap { it.documents.filter { it.isDirty } }.size
         AlertDialog(
             onDismissRequest = { showCloseWorkspaceDialog = false },
-            title = { Text("Unsaved Changes in Workspace") },
+            title = {
+                Column {
+                    Text("Unsaved Changes in Workspace")
+                    com.rvdjv.pawnmc.user_interface.common.SectionRule()
+                }
+            },
             text = {
                 Text(
                     if (targets.size == 1) {
@@ -1422,7 +1450,10 @@ fun EditorScreen(
         AlertDialog(
             onDismissRequest = { showJumpDialog = false },
             title = {
-                Text(if (appLanguage == ContentConfig.AppLanguage.ID) "Lompat ke Posisi" else "Jump to Position")
+                Column {
+                    Text(if (appLanguage == ContentConfig.AppLanguage.ID) "Lompat ke Posisi" else "Jump to Position")
+                    com.rvdjv.pawnmc.user_interface.common.SectionRule()
+                }
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1530,7 +1561,12 @@ fun EditorScreen(
     if (showHashDialog) {
         AlertDialog(
             onDismissRequest = { showHashDialog = false },
-            title = { Text("Hash Generator") },
+            title = {
+                Column {
+                    Text("Hash Generator")
+                    com.rvdjv.pawnmc.user_interface.common.SectionRule()
+                }
+            },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -3100,7 +3136,12 @@ private fun EditorAboutDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(localizer.get("editor.about.title", language, "About PawnMC Editor")) },
+        title = {
+            Column {
+                Text(localizer.get("editor.about.title", language, "About PawnMC Editor"))
+                com.rvdjv.pawnmc.user_interface.common.SectionRule()
+            }
+        },
         text = {
             Column(
                 modifier = Modifier
