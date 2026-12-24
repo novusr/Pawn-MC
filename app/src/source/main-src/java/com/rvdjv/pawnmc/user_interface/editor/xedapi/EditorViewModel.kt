@@ -415,7 +415,7 @@ class EditorViewModel(
                 activeDocumentUri = uri
                 filePath = mirrorFile.absolutePath
                 loadedFilePath = filePath
-                displayName = uniqueName
+                this@EditorViewModel.displayName = uniqueName
                 isTemporaryFile = false
                 fileContent = content
                 latestEditorContent = content
