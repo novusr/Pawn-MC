@@ -179,11 +179,104 @@ internal object AppStorage {
     /** Name of `default.inc`, the implicit prefix file `pawncc` parses before a source. */
     const val DEFAULT_INCLUDE_FILE_NAME: String = "default.inc"
 
-    /** Content written to `default.inc`: the two console natives the templates use. */
+    /** Content written to `default.inc`: common SA-MP/open.mp definitions and console natives. */
     const val DEFAULT_INCLUDE_CONTENT: String =
-        "native print(const string[]);\n" +
-            "native printf(const format[], {Float,_}:...);\n"
-
+        "// Default Pawn definitions\n" +
+            "\n" +
+            "// Server limits\n" +
+            "#define MAX_PLAYER_NAME                    (24)\n" +
+            "#define MAX_PLAYERS                        (1000)\n" +
+            "#define MAX_VEHICLES                       (2000)\n" +
+            "#define MAX_ACTORS                         (1000)\n" +
+            "#define MAX_OBJECTS                        (1000)\n" +
+            "#define MAX_GANG_ZONES                     (1024)\n" +
+            "#define MAX_TEXT_DRAWS                     (2048)\n" +
+            "#define MAX_PLAYER_TEXT_DRAWS               (256)\n" +
+            "#define MAX_MENUS                           (128)\n" +
+            "#define MAX_3DTEXT_GLOBAL                   (1024)\n" +
+            "#define MAX_3DTEXT_PLAYER                   (1024)\n" +
+            "#define MAX_PICKUPS                         (4096)\n" +
+            "\n" +
+            "// Invalid identifiers\n" +
+            "#define INVALID_PLAYER_ID                   (0xFFFF)\n" +
+            "#define INVALID_VEHICLE_ID                  (0xFFFF)\n" +
+            "#define INVALID_ACTOR_ID                    (0xFFFF)\n" +
+            "#define INVALID_OBJECT_ID                   (0xFFFF)\n" +
+            "#define INVALID_MENU                        (0xFF)\n" +
+            "#define INVALID_TEXT_DRAW                   (0xFFFF)\n" +
+            "#define INVALID_GANG_ZONE                   (-1)\n" +
+            "#define INVALID_3DTEXT_ID                   (0xFFFF)\n" +
+            "\n" +
+            "// General constants\n" +
+            "#define NO_TEAM                             (255)\n" +
+            "#define MAX_PLAYER_VEHICLES                 (2)\n" +
+            "#define MAX_PLAYER_ATTACHED_OBJECTS         (10)\n" +
+            "#define MAX_PLAYER_ATTACHED_OBJECTS_SAMP    (10)\n" +
+            "#define MAX_PLAYER_NAME_LENGTH              (24)\n" +
+            "\n" +
+            "// Player states\n" +
+            "#define PLAYER_STATE_NONE                   (0)\n" +
+            "#define PLAYER_STATE_ONFOOT                 (1)\n" +
+            "#define PLAYER_STATE_DRIVER                 (2)\n" +
+            "#define PLAYER_STATE_PASSENGER              (3)\n" +
+            "#define PLAYER_STATE_EXIT_VEHICLE            (4)\n" +
+            "#define PLAYER_STATE_ENTER_VEHICLE           (5)\n" +
+            "#define PLAYER_STATE_WASTED                 (6)\n" +
+            "#define PLAYER_STATE_SPAWNED                (7)\n" +
+            "#define PLAYER_STATE_SPECTATING             (9)\n" +
+            "\n" +
+            "// Vehicle parameters\n" +
+            "#define VEHICLE_PARAMS_UNSET                (-1)\n" +
+            "#define VEHICLE_PARAMS_OFF                  (0)\n" +
+            "#define VEHICLE_PARAMS_ON                   (1)\n" +
+            "\n" +
+            "// Weapons\n" +
+            "#define MAX_WEAPONS                         (13)\n" +
+            "#define MAX_WEAPON_SLOTS                    (13)\n" +
+            "\n" +
+            "// Dialog styles\n" +
+            "#define DIALOG_STYLE_MSGBOX                 (0)\n" +
+            "#define DIALOG_STYLE_INPUT                  (1)\n" +
+            "#define DIALOG_STYLE_LIST                   (2)\n" +
+            "#define DIALOG_STYLE_PASSWORD               (3)\n" +
+            "#define DIALOG_STYLE_TABLIST                 (4)\n" +
+            "#define DIALOG_STYLE_TABLIST_HEADERS         (5)\n" +
+            "\n" +
+            "// Keyboard and text limits\n" +
+            "#define MAX_CHATBUBBLE_LENGTH               (144)\n" +
+            "#define MAX_CLIENT_MESSAGE                  (144)\n" +
+            "#define MAX_PLAYER_MARKERS                  (100)\n" +
+            "\n" +
+            "// Console natives\n" +
+            "native print(const string[]);\n" +
+            "native printf(const format[], {Float,_}:...);\n" +
+            "\n" +
+            "// String formatting\n" +
+            "native format(output[], len, const format[], {Float,_}:...);\n" +
+            "\n" +
+            "// Client messages\n" +
+            "native SendClientMessage(playerid, color, const message[]);\n" +
+            "native SendClientMessageToAll(color, const message[]);\n" +
+            "native SendPlayerMessageToPlayer(playerid, senderid, const message[]);\n" +
+            "native SendPlayerMessageToAll(senderid, const message[]);\n" +
+            "\n" +
+            "// Death messages\n" +
+            "native SendDeathMessage(killer, killee, weapon);\n" +
+            "native SendDeathMessageToPlayer(playerid, killer, killee, weapon);\n" +
+            "\n" +
+            "// Game text\n" +
+            "native GameTextForAll(const string[], time, style);\n" +
+            "native GameTextForPlayer(playerid, const string[], time, style);\n" +
+            "\n" +
+            "// Timers\n" +
+            "native SetTimer(funcname[], interval, repeating);\n" +
+            "native SetTimerEx(funcname[], interval, repeating, const format[], {Float,_}:...);\n" +
+            "native KillTimer(timerid);\n" +
+            "\n" +
+            "// Server information\n" +
+            "native GetTickCount();\n" +
+            "native GetMaxPlayers();\n"
+        
     /** Writes `default.inc` beside the starter templates when it is missing. */
     fun ensureDefaultInclude(): File? = runCatching {
         val file = templateDefaultIncludeFile()
