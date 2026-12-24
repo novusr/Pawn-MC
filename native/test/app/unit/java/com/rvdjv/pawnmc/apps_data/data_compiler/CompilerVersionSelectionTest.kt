@@ -158,6 +158,25 @@ class CompilerVersionSelectionTest {
     }
 
     @Test
+    fun `addressof policy fires only in auto mode with a real undefined symbol error`() {
+        val output = "/storage/emulated/0/Download/.Pawn-MC/template/normal.pwn(2) : " +
+            "error 17: undefined symbol \"__addressof\"\n" +
+            "    <<error>> undefined symbol \"\u276E__addressof\u276F\". " +
+            "Belum dideklarasikan: cek ejaan, #include, dan urutan deklarasinya.\n" +
+            "\n1 Error.\n\nCompilation time: 347 ms\n"
+        // Auto + 3.10.7 + stored 3.10.7 + the error 17 hit: switch.
+        assertTrue(Runner.decidesAddressOfSwitch(output, ContentConfig.CompilerVersion.V3107, ContentConfig.CompilerVersion.V3107, false))
+        // Forced mode is the user's pin: never rewritten.
+        assertFalse(Runner.decidesAddressOfSwitch(output, ContentConfig.CompilerVersion.V3107, ContentConfig.CompilerVersion.V3107, true))
+        // Already 3.10.11: nothing to change.
+        assertFalse(Runner.decidesAddressOfSwitch(output, ContentConfig.CompilerVersion.V31011, ContentConfig.CompilerVersion.V31011, false))
+        assertFalse(Runner.decidesAddressOfSwitch(output, ContentConfig.CompilerVersion.V3107, ContentConfig.CompilerVersion.V31011, false))
+        // A mention of the symbol that is not an `undefined symbol` error: ignored.
+        val unrelated = "warning 215: symbol \"__addressof\" is never used"
+        assertFalse(Runner.decidesAddressOfSwitch(unrelated, ContentConfig.CompilerVersion.V3107, ContentConfig.CompilerVersion.V3107, false))
+    }
+
+    @Test
     fun `addressof policy only acts on 3 10 7 output and ignores 3 10 11`() {
         Compiler.resetSessionState()
         val output = "error 017: undefined symbol __addressof"

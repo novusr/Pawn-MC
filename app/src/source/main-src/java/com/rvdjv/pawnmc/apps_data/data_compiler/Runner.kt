@@ -97,47 +97,62 @@ object Runner {
     }
 
     /**
-     * `__addressof` auto-switch, driven by the same reading the explainer uses.
+     * `__addressof` handler decision, without touching storage.
      *
-     * The switch fires only when every condition below holds:
+     * The handler treats a compile `error 17: undefined symbol "__addressof"`
+     * as the signal to move from 3.10.7 to 3.10.11. It applies only when every
+     * condition below holds:
      *
-     *  1. the output really contains an `undefined symbol` hit for
-     *     `__addressof`, read with [Explainer]'s quoted-symbol patterns or the
-     *     bare symbol mention;
-     *  2. the running compiler is 3.10.7;
-     *  3. the compiler mode is Auto, not Forced.
+     *  1. the compiler mode is **Auto** (`forced == false`). The handler is the
+     *     Auto-mode machine; a Forced selection is the user's own pin and is
+     *     never rewritten;
+     *  2. [runningVersion] is 3.10.7;
+     *  3. [storedVersion] is still 3.10.7 - once the stored compiler already is
+     *     3.10.11 there is nothing left to change;
+     *  4. the output really carries an `undefined symbol` diagnostic for
+     *     `__addressof` (`error 17`), read through [Explainer.canBindAddressOf]
+     *     (the explainer's quoted/bare `undefined symbol` patterns).
      *
-     * Anything else - forced mode, a non-3.10.7 run, output without the symbol -
-     * leaves the stored version untouched.
+     * @return true when the stored compiler must move to 3.10.11.
+     */
+    internal fun decidesAddressOfSwitch(
+        output: String,
+        runningVersion: ContentConfig.CompilerVersion,
+        storedVersion: ContentConfig.CompilerVersion,
+        forced: Boolean
+    ): Boolean {
+        if (forced) return false
+        if (runningVersion != ContentConfig.CompilerVersion.V3107) return false
+        if (storedVersion != ContentConfig.CompilerVersion.V3107) return false
+        return Explainer.canBindAddressOf(output)
+    }
+
+    /**
+     * `__addressof` auto-switch (see [decidesAddressOfSwitch]).
+     *
+     * When the switch happens the stored version is moved to 3.10.11 and the
+     * user gets the usual "restart needed" notice because the compiler changed.
+     * A compiler that already is 3.10.11 is left alone.
      */
     @Synchronized
     fun bindAddressOfPolicy(output: String, runningVersion: ContentConfig.CompilerVersion) {
         if (output.isBlank()) return
 
         val n_config = ContentConfig.getInstanceOrNull() ?: return
+        if (!decidesAddressOfSwitch(
+                output,
+                runningVersion,
+                n_config.n_compiler_version,
+                n_config.n_forced_compiler_mode
+            )
+        ) return
 
-        // Condition 3 - Auto mode only. Forced mode never rewrites the stored
-        // version, so a pinned 3.10.7 stays pinned even on `__addressof` output.
-        if (n_config.n_forced_compiler_mode) return
-
-        // Condition 2 - the run that produced this output was 3.10.7.
-        if (runningVersion != ContentConfig.CompilerVersion.V3107) return
-
-        // Condition 1 - read the symbol the way the explainer reads it: the
-        // quoted-symbol regexes from [Explainer.QUOTED_SYMBOL_PATTERNS] plus the
-        // unquoted spelling, so `undefined symbol "__addressof"`,
-        // `undefined symbol '__addressof'` and a bare `__addressof(` all hit.
-        val n_undefinedAddressOf = Explainer.explainsUndefinedSymbol(output, "__addressof") ||
-            output.contains("__addressof", ignoreCase = true)
-        if (!n_undefinedAddressOf) return
-
-        if (n_config.n_compiler_version != ContentConfig.CompilerVersion.V3107) return
         // The setter writes both SharedPreferences and the JSON mirror in
         // Documents/PawnMC/config/, so the switch survives a restart.
         n_config.n_compiler_version = ContentConfig.CompilerVersion.V31011
         Log.i(
             "Compiler",
-            "__addressof undefined under 3.10.7 in Auto mode; " +
+            "__addressof undefined symbol handled in Auto mode; " +
             "stored compiler version moved to 3.10.11"
         )
         SystemNotification.restartNeeded(

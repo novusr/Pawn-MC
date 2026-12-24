@@ -388,6 +388,18 @@ object Explainer {
     }
 
     /**
+     * True when [output] is the `error 17: undefined symbol "__addressof"`
+     * diagnostic that the `__addressof` handler reacts to.
+     *
+     * The explainer marks such a hit as `<<error>> undefined symbol "__addressof"`;
+     * the raw compiler line is `error 17: undefined symbol "__addressof"`. Both
+     * shapes are matched through [explainsUndefinedSymbol], so an explainer pass
+     * and the raw compiler output decide the same way.
+     */
+    internal fun canBindAddressOf(output: String): Boolean =
+        explainsUndefinedSymbol(output, "__addressof")
+
+    /**
      * Source file the current compile is working on, remembered by [explainCompilerOutput].
      *
      * A clean run has no located line to read the path from, yet the file still has to
