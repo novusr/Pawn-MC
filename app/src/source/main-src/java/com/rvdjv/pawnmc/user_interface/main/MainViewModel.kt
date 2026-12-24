@@ -903,8 +903,15 @@ class MainViewModel(
 
     fun syncEditorSelection(path: String) {
         val source = File(path)
-        if (source.extension.lowercase() !in setOf("pawn", "pwn", "p", "inc")) {
-            selectionError = "Invalid file type! (only: .pawn .pwn .p .inc)"
+        // Any text-like extension the editor can open is accepted, matching the "Open a
+        // file" picker: rejecting .txt/.log/.json here made the editor's back button fail
+        // to remember the open file, so the next launch fell back to the starter templates.
+        val validExtensions = setOf(
+            "pawn", "pwn", "p", "inc", "txt", "log", "cfg", "conf", "ini",
+            "html", "htm", "json", "md", "xml", "yml", "yaml", "sql"
+        )
+        if (source.extension.lowercase() !in validExtensions) {
+            selectionError = "Invalid file type! (only: .pawn .pwn .p .inc and other text files)"
             return
         }
         if (!source.isFile) {

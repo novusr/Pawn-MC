@@ -310,9 +310,14 @@ class MainActivity : ComponentActivity() {
                 // normal.pwn itself.
                 LaunchedEffect(viewModel.demoAnnouncementIds, hasStoragePermission(this@MainActivity)) {
                     if (viewModel.demoAnnouncementIds == 0) return@LaunchedEffect
-                    viewModel.demoTemplatePaths().forEach { path ->
-                        editorViewModel.workspace.openExternalFile(File(path))
-                    }
+                    // The starter flow owns the editor now: open error.pwn / warning.pwn
+                    // beside normal.pwn and close the leftover tabs first, so a previously
+                    // opened file cannot stay editable behind the starter tabs.
+                    val starter = viewModel.demoTemplatePaths().map(::File)
+                    val normal = File(
+                        com.rvdjv.pawnmc.apps_data.data_config.AppStorage.blankPawnTemplateFile().absolutePath
+                    )
+                    editorViewModel.workspace.openStarterTemplates(listOf(normal) + starter)
                 }
 
                 // The file is announced once per path, plus once per outside document that

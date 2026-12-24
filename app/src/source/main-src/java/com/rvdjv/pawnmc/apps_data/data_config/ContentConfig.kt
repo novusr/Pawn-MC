@@ -299,6 +299,34 @@ class ContentConfig private constructor(context: Context) {
         }
 
     /**
+     * Files opened in the editor, regardless of whether their workspace folder is
+     * remembered: a restart re-opens them so an "Open a file" document survives
+     * instead of being replaced by the starter templates.
+     */
+    var n_editor_open_files: List<String>
+        get() = (prefs.getString(KEY_EDITOR_OPEN_FILES, "") ?: "")
+            .split('|')
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+        set(value) {
+            prefs.edit {
+                putString(KEY_EDITOR_OPEN_FILES, value.joinToString("|"))
+            }
+            mirrorToFile()
+        }
+
+    /** Active editor file across workspaces, so a restart reopens the file the user was on. */
+    var n_editor_active_file: String?
+        get() = prefs.getString(KEY_EDITOR_ACTIVE_FILE, null)?.takeIf { it.isNotBlank() }
+        set(value) {
+            prefs.edit {
+                if (value.isNullOrBlank()) remove(KEY_EDITOR_ACTIVE_FILE)
+                else putString(KEY_EDITOR_ACTIVE_FILE, value)
+            }
+            mirrorToFile()
+        }
+
+    /**
      * Marks "Explain output" as having been switched on by the automatic
      * consecutive-failure detection instead of by the user.
      *
@@ -734,6 +762,10 @@ class ContentConfig private constructor(context: Context) {
         internal const val KEY_WORKSPACE_TABS = "workspace_open_tabs"
         /** Active document per remembered workspace, `folder|path` groups. */
         internal const val KEY_WORKSPACE_ACTIVE = "workspace_active_tab"
+        /** Files opened in the editor across workspaces, `|`-joined paths. */
+        internal const val KEY_EDITOR_OPEN_FILES = "editor_open_files"
+        /** Active editor file across workspaces. */
+        internal const val KEY_EDITOR_ACTIVE_FILE = "editor_active_file"
 
         fun buildOptionsFor(
             debugLevel: DebugLevel = DebugLevel.D0,

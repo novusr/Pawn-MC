@@ -503,7 +503,14 @@ class WorkspaceSession(
         }
     }
 
-    /** Persists the open tabs and the active document of every workspace. */
+    /**
+     * Persists the open tabs and the active document of every workspace.
+     *
+     * The files the user opened through "Open a file" also live here: when a file was
+     * opened in a workspace whose folder is not remembered (its folder was never chosen
+     * by the user, or sits under the app cache), its path is kept in a dedicated list so
+     * a restart reopens it instead of falling back to the starter templates.
+     */
     fun persistOpenTabs() {
         val store = config ?: return
         store.n_workspace_open_tabs = workspaces.map { workspace ->
@@ -515,6 +522,13 @@ class WorkspaceSession(
                 listOf(workspace.root.absolutePath, path)
             }
         }
+        // Every open tab path, even for a workspace whose folder is not remembered: the
+        // next launch re-opens these files so an "Open a file" document survives a
+        // restart (it used to vanish and the starter templates took its place).
+        store.n_editor_open_files = workspaces.flatMap { ws ->
+            ws.documents.map { it.file.absolutePath }
+        }.distinct()
+        store.n_editor_active_file = activeWorkspace?.activePath
         // Also mirror the folder list into the reusable JSON store so a reinstall
         // can pick the same workspaces back up.
         val contextForStore = store.applicationContextHolder()
@@ -588,8 +602,46 @@ class WorkspaceSession(
             }
         }
         restoreRememberedTabs()
+        restoreOpenEditorFiles()
         notifyObservationChanged()
         return true
+    }
+
+    /**
+     * Re-opens files the user had open in the editor, even when their folder is not a
+     * remembered workspace.
+     *
+     * A file opened through "Open a file" gets an ad-hoc workspace whose folder may not
+     * be remembered (it was never picked by the user, or sits under the app cache).
+     * Without this pass a restart opened no such workspace, so the remembered tabs had
+     * no owner and the editor fell back to `normal.pwn` / `error.pwn` / `warning.pwn` -
+     * the reported "file hilang saat restart". Each remembered file is queued in its own
+     * folder workspace, and only files that still exist are reopened.
+     */
+    private fun restoreOpenEditorFiles() {
+        val store = config ?: return
+        val context = store.applicationContextHolder() ?: storageContext ?: return
+        val paths = store.n_editor_open_files
+        if (paths.isEmpty()) return
+        val alive = paths.filter { path -> runCatching { File(path).isFile }.getOrDefault(false) }
+        // Drop entries whose files are gone so the list does not grow forever.
+        if (alive != paths) store.n_editor_open_files = alive
+        val active = store.n_editor_active_file?.takeIf { it in alive }
+        alive.forEach { path ->
+            val file = File(path)
+            // openExternalFile queues the tab in an existing workspace (or creates one for
+            // the file's folder, which is not persisted but still owns the tab this run).
+            openExternalFile(file)
+        }
+        active?.let { path ->
+            // Activate after the files were registered, so the remembered file is the tab
+            // in front when the editor opens.
+            val owner = workspaces.firstOrNull { ws -> ws.documents.any { it.file.absolutePath == path } }
+            if (owner != null) {
+                activeWorkspace = owner
+                owner.activate(path)
+            }
+        }
     }
 
     private fun restoreFromStores(rememberedFolders: List<String>, storeContext: Context) {
@@ -860,6 +912,35 @@ class WorkspaceSession(
         return true
     }
 
+    /**
+     * Replaces every open tab with [files] in one workspace, used when the editor falls
+     * back to the starter templates.
+     *
+     * The user's files stay on storage; only the open tabs are closed so the starter
+     * flow starts clean and no leftover document (a previously opened file, or a stale
+     * ad-hoc workspace) stays editable behind the tabs - the reported "file yang sudah
+     * ditutup masih bisa diedit" and "starter templates memaksa menutup sisa file".
+     */
+    fun openStarterTemplates(files: List<File>): Boolean {
+        val alive = files.filter { it.isFile }
+        if (alive.isEmpty()) return false
+        val dir = alive.first().parentFile ?: return false
+        // Drop every document of every workspace and the remembered tab lists; the
+        // folders stay remembered (they are the user's projects).
+        workspaces.forEach { ws ->
+            ws.documents.map { it.file.absolutePath }.toList().forEach { path -> ws.removeDocument(path) }
+        }
+        val workspace = workspaces.firstOrNull { it.root.absolutePath == dir.absolutePath }
+            ?: newWorkspaceFor(dir, persist = false, rememberDayFolder = false)
+            ?: return false
+        activeWorkspace = workspace
+        alive.forEach { file -> openFile(file, workspace) }
+        workspace.activate(alive.first().absolutePath)
+        persistOpenTabs()
+        notifyObservationChanged()
+        return true
+    }
+
     /** Leaves every workspace; the caller decides what to show instead. */
     fun closeAllWorkspaces() {
         workspaces.toList().forEach(::stopWatchingWorkspace)
@@ -1080,6 +1161,9 @@ class WorkspaceSession(
      */
     fun openExternalFile(file: File, displayName: String? = null): Boolean {
         if (!file.isFile) return false
+        // Any extension the user picked is mappable: a file with an unfamiliar extension
+        // still opens (never rejected with "failed choose file format"), and a staged copy
+        // keeps the display name of the document it came from.
         val originalRoot = SourceStaging.originalRootOf(file.parentFile)
         val visibleFile = originalRoot?.let { root ->
             val relative = runCatching {

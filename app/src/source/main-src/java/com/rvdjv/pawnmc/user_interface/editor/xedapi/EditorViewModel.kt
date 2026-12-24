@@ -201,11 +201,33 @@ class EditorViewModel(
      */
     private var closedStandalonePath by mutableStateOf<String?>(null)
 
-    /** The user closed this document's tab; stop rendering it as the standalone buffer. */
+    /**
+     * The user closed this document's tab; stop rendering it as the standalone buffer.
+     *
+     * The close must be complete: the tab leaves its workspace, a closed standalone
+     * buffer is never shown again, and the host's remembered path is cleared when it
+     * pointed at this file so the next launch (or the "Open a file" flow) cannot bring
+     * the closed document back. The old close only removed the tab while the canvas
+     * kept editing the same buffer, and the remembered file path kept re-opening it,
+     * which is why a closed file stayed editable and survived a restart.
+     */
     fun closeDocument(file: File) {
-        val wasStandalone = file.absolutePath == filePath
+        val closedPath = file.absolutePath
+        val wasStandalone = closedPath == filePath
         workspace.closeDocument(file)
-        if (wasStandalone) closedStandalonePath = file.absolutePath
+        if (wasStandalone || closedStandalonePath == closedPath) {
+            closedStandalonePath = closedPath
+        }
+        // Forget the host's selection when it was this file: a closed document must
+        // not be re-announced as "the current file" on the next launch or resume.
+        if (config?.n_last_selected_file_path == closedPath) {
+            config.n_last_selected_file_path = null
+            config.n_last_selected_file_uri = null
+        }
+        // Persist right here so every close path (tab strip, explorer row, menu) removes
+        // the file from the remembered tab list - otherwise a closed file came back on
+        // the next restart.
+        workspace.persistOpenTabs()
         invalidateWorkspaceObservation()
     }
 
