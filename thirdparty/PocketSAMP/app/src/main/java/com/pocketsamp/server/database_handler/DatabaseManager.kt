@@ -50,7 +50,7 @@ class DatabaseManager internal constructor(
             try {
                 Class.forName("org.mariadb.jdbc.Driver")
             } catch (e: Throwable) {
-                Log.w(TAG, "MariaDB driver unavailable: ${e.message}")
+                logWarning("MariaDB driver unavailable: ${e.message}")
             }
         }
     }
@@ -94,7 +94,7 @@ class DatabaseManager internal constructor(
         } catch (e: LinkageError) {
             // A broken or incompatible driver must only mark the database as unavailable.
             val reason = e.message ?: e.cause?.message ?: "MariaDB driver unavailable"
-            Log.w(TAG, "MariaDB driver could not be loaded: $reason")
+            logWarning("MariaDB driver could not be loaded: $reason")
             DatabaseConnectionStatus(
                 available = false,
                 failureReason = reason
