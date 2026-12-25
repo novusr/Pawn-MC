@@ -46,6 +46,11 @@ class DatabaseManager internal constructor(
         private const val DB_USER = "root"
         private const val DB_PASS = ""
 
+        /** Logs safely: [android.util.Log] is unmocked in JVM unit tests. */
+        private fun logWarning(message: String) {
+            runCatching { Log.w(TAG, message) }.onFailure { println("WARN/$TAG: $message") }
+        }
+
         init {
             try {
                 Class.forName("org.mariadb.jdbc.Driver")
