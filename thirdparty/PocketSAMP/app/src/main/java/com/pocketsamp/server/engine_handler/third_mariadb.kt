@@ -465,6 +465,7 @@ class ThirdMariaDb(private val context: Context) {
             File(installed, "lib/plugin").absolutePath
         ).joinToString(":")
 
+        val startupLog = File(mariadbDir, "startup.log")
         val daemonArgs = listOf(
             "--defaults-file=${cnfFile.absolutePath}",
             "--basedir=${installed.absolutePath}",
@@ -473,9 +474,10 @@ class ThirdMariaDb(private val context: Context) {
             "--pid-file=${pidFile.absolutePath}",
             "--tmpdir=${tmpDir.absolutePath}",
             "--lc-messages-dir=${shareDir.absolutePath}",
+            "--log-error=${startupLog.absolutePath}",
             "--bind-address=127.0.0.1",
             "--port=3306",
-            "--user=${android.os.Process.myUid()}"
+            "--skip-name-resolve"
         )
 
         val command = ThirdLauncher.command(
