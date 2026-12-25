@@ -58,18 +58,17 @@ class DatabaseManagerConnectionTest {
 
     @Test
     fun driverInitializationErrorIsReportedAsUnavailableInsteadOfCrashing() = runBlocking {
+        val cause = java.util.regex.PatternSyntaxException("syntax error", "(call", 0)
         val manager = DatabaseManager(
             DatabaseConnectionProvider { _, _, _ ->
-                throw ExceptionInInitializerError(
-                    java.util.regex.PatternSyntaxException("syntax error", "(call", 0)
-                )
+                throw ExceptionInInitializerError(cause)
             }
         )
 
         val status = manager.checkServerConnection()
 
         assertFalse(status.available)
-        assertEquals("syntax error", status.failureReason)
+        assertEquals(cause.message, status.failureReason)
     }
 
     private fun fakeConnection(valid: Boolean, onClose: () -> Unit): Connection =
