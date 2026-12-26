@@ -43,14 +43,14 @@ Berkas
     7z/XZ bila library tersedia - dan pemilihan arsip yang cocok dengan isi
     folder kerja.
 
-``third_phantom_guard.kt``
-    (dulu ``PhantomGuard.kt``) Penjaga proses "hantu": memastikan tidak ada
+``third_null_safety.kt``
+    (dulu ``third_phantom_guard.kt``) Penjaga proses "hantu": memastikan tidak ada
     server/MariaDB lama yang masih hidup sebelum sesi baru dimulai, dan merapikan
     proses yatim ketika aplikasi berhenti.
 
 Catatan
 -------
 
-Nama berkas ``third_multi_archive.kt`` dan ``third_phantom_guard.kt`` sengaja
+Nama berkas ``third_multi_archive.kt`` dan ``third_null_safety.kt`` sengaja
 dipilih supaya daftar folder langsung terbaca urutannya tanpa membuka isinya;
 nama kelas di dalamnya tidak berubah.
