@@ -38,6 +38,12 @@
 # verification, GSSAPI/Kerberos and AWS IAM authentication, XA transactions. Suppress
 # the absence instead of pulling those libraries in, which would be far larger than
 # the driver itself.
+#
+# The driver's own POM marks these as optional/provided (slf4j-api, bcpkix, waffle,
+# JNA, AWS SDK), so they are only referenced by authentication mechanisms this app
+# never selects: the local root connection uses the standard mysql_native_password
+# flow. They are also Windows-only (JNA SSPI / Waffle) or desktop-only (BouncyCastle
+# Ed25519 for Parsec, slf4j binding).
 -dontwarn java.lang.management.ManagementFactory
 -dontwarn java.sql.SQLType
 -dontwarn javax.management.**
@@ -46,6 +52,13 @@
 -dontwarn javax.sql.XAConnection
 -dontwarn org.ietf.jgss.**
 -dontwarn software.amazon.awssdk.**
+
+# Optional driver dependencies referenced by classes the driver loads lazily; none
+# are on the classpath for Android, and the features they back are never used.
+-dontwarn org.slf4j.**
+-dontwarn org.bouncycastle.**
+-dontwarn com.sun.jna.**
+-dontwarn waffle.**
 
 # Preserve line numbers for crash reports
 -keepattributes SourceFile,LineNumberTable
