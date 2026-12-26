@@ -547,10 +547,22 @@ class RuntimeService : Service() {
             }
             false
         }
-        if (ready != true && !lastFailureReason.isNullOrBlank()) {
-            appendLog(
-                "\$System [SQL] Could not connect to MariaDB: ${lastFailureReason.orEmpty()}"
-            )
+        if (ready != true) {
+            if (!lastFailureReason.isNullOrBlank()) {
+                appendLog(
+                    "\$System [SQL] Could not connect to MariaDB: ${lastFailureReason.orEmpty()}"
+                )
+            }
+            // The daemon writes its stderr to `startup.log` (--log-error), so a real
+            // startup failure never reached the console; show its tail when the
+            // probe timed out instead of leaving only the generic message.
+            val startupTail = runCatching {
+                val logFile = File(applicationContext.filesDir, "mariadb/startup.log")
+                if (logFile.isFile) logFile.readLines().takeLast(8).joinToString("\n").trim() else ""
+            }.getOrDefault("")
+            if (startupTail.isNotBlank()) {
+                appendLog("\$System [SQL] mariadbd startup log:\n$startupTail")
+            }
         }
         return ready == true
     }

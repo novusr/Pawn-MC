@@ -68,7 +68,28 @@ class DatabaseManagerConnectionTest {
         val status = manager.checkServerConnection()
 
         assertFalse(status.available)
-        assertEquals(cause.message, status.failureReason)
+        assertTrue(
+            "the driver message must name the linkage failure and keep the cause",
+            status.failureReason.orEmpty().contains(cause.message.orEmpty())
+        )
+        assertTrue(status.failureReason.orEmpty().contains("could not be loaded"))
+    }
+
+    @Test
+    fun missingDriverClassIsReportedWithContextInsteadOfABareClassName() = runBlocking {
+        // The reported symptom: Android reports NoClassDefFoundError whose message is
+        // just `org.mariadb.jdbc.Connection`, which explained nothing.
+        val manager = DatabaseManager(
+            DatabaseConnectionProvider { _, _, _ ->
+                throw NoClassDefFoundError("org/mariadb/jdbc/Connection")
+            }
+        )
+
+        val status = manager.checkServerConnection()
+
+        assertFalse(status.available)
+        assertTrue(status.failureReason.orEmpty().contains("could not be loaded"))
+        assertTrue(status.failureReason.orEmpty().contains("org/mariadb/jdbc/Connection"))
     }
 
     private fun fakeConnection(valid: Boolean, onClose: () -> Unit): Connection =

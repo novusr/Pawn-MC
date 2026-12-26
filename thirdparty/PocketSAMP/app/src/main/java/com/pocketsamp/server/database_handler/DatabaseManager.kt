@@ -98,8 +98,12 @@ class DatabaseManager internal constructor(
             )
         } catch (e: LinkageError) {
             // A broken or incompatible driver must only mark the database as unavailable.
-            val reason = e.message ?: e.cause?.message ?: "MariaDB driver unavailable"
-            logWarning("MariaDB driver could not be loaded: $reason")
+            // `e.message` for a NoClassDefFoundError is just the missing class name
+            // (e.g. `org.mariadb.jdbc.Connection`), which said nothing about what went
+            // wrong. Name the linkage failure and keep its cause message.
+            val cause = e.cause?.message ?: e.message ?: "MariaDB driver unavailable"
+            val reason = "MariaDB JDBC driver could not be loaded (${e.javaClass.simpleName}: $cause)"
+            logWarning(reason)
             DatabaseConnectionStatus(
                 available = false,
                 failureReason = reason
