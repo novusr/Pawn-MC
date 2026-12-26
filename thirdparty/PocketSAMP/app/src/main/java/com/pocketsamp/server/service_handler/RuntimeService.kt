@@ -522,7 +522,12 @@ class RuntimeService : Service() {
             onComplete = { result ->
                 if (databaseInitializationGeneration.get() != generation) return@launchOptionalDatabaseInitialization
                 _isDbRunning.value = result.available
-                if (!result.available) {
+                if (result.available) {
+                    // Say so explicitly: the console previously stopped at "Firing up
+                    // mariadbd", which made it impossible to tell a ready database
+                    // from one that failed. The port is the one the daemon listens on.
+                    appendLog("\$System [SQL] MariaDB is ready on 127.0.0.1:3306.")
+                } else {
                     val reason = result.failureReason
                     appendLog(
                         if (reason.isNullOrBlank()) {
@@ -538,6 +543,7 @@ class RuntimeService : Service() {
 
     private suspend fun awaitDatabaseReady(): Boolean {
         var lastFailureReason: String? = null
+        var daemonExited = false
         val ready = withTimeoutOrNull(15_000L) {
             while (mariaDbEngine.isRunning) {
                 val connection = databaseManager.checkServerConnection()
@@ -545,6 +551,10 @@ class RuntimeService : Service() {
                 lastFailureReason = connection.failureReason
                 delay(300)
             }
+            // The loop only ends without a timeout when the daemon process is gone:
+            // it died right after "Firing up mariadbd". Remember that so the message
+            // below is not a silent return.
+            daemonExited = true
             false
         }
         if (ready != true) {
@@ -553,9 +563,13 @@ class RuntimeService : Service() {
                     "\$System [SQL] Could not connect to MariaDB: ${lastFailureReason.orEmpty()}"
                 )
             }
+            if (daemonExited) {
+                appendLog("\$System [SQL] mariadbd exited before it became ready.")
+            }
             // The daemon writes its stderr to `startup.log` (--log-error), so a real
             // startup failure never reached the console; show its tail when the
-            // probe timed out instead of leaving only the generic message.
+            // probe timed out or the daemon died instead of leaving only the
+            // generic message.
             val startupTail = runCatching {
                 val logFile = File(applicationContext.filesDir, "mariadb/startup.log")
                 if (logFile.isFile) logFile.readLines().takeLast(8).joinToString("\n").trim() else ""
