@@ -136,17 +136,20 @@ class ContentConfigTest {
     }
 
     @Test
-    fun isMobileCompilerDefine_matchesOnlyTheBuiltInDefine() {
+    fun isMobileCompilerDefine_matchesOnlyVersionIdentifierDefines() {
+        assertTrue(ContentConfig.isMobileCompilerDefine("PAWN_MOBILE_COMPILER=154"))
+        assertTrue(ContentConfig.isMobileCompilerDefine("pawn_mobile_compiler=154"))
         assertTrue(ContentConfig.isMobileCompilerDefine("PAWN_MOBILE_COMPILER=1"))
-        assertFalse(ContentConfig.isMobileCompilerDefine("-PAWN_MOBILE_COMPILER=1"))
-        assertFalse(ContentConfig.isMobileCompilerDefine("PAWN_MOBILE_COMPILER=0"))
+        assertFalse(ContentConfig.isMobileCompilerDefine("-PAWN_MOBILE_COMPILER=154"))
         assertFalse(ContentConfig.isMobileCompilerDefine("PAWN_MOBILE_COMPILER"))
+        assertFalse(ContentConfig.isMobileCompilerDefine("PAWN_MOBILE_COMPILER="))
+        assertFalse(ContentConfig.isMobileCompilerDefine("PAWN_MOBILE_COMPILER=abc"))
         assertFalse(ContentConfig.isMobileCompilerDefine("-w217"))
     }
 
     @Test
     fun buildOptionsFor_injectsDefaultO1InsteadOfVerbosity() {
-        val options = ContentConfig.buildOptionsFor(customFlags = "-C+ -w217 -w200 PAWN_MOBILE_COMPILER=1")
+        val options = ContentConfig.buildOptionsFor(customFlags = "-C+ -w217 -w200 PAWN_MOBILE_COMPILER=154")
 
         assertEquals(1, options.count { it.equals("-O1", ignoreCase = true) })
         assertTrue(options.none { it.equals("-v0", ignoreCase = true) })
@@ -165,18 +168,27 @@ class ContentConfigTest {
         val options = ContentConfig.buildOptionsFor()
 
         val w217Index = options.indexOf("-w217")
-        val defineIndex = options.indexOf("PAWN_MOBILE_COMPILER=1")
+        val defineIndex = options.indexOf("PAWN_MOBILE_COMPILER=154")
 
         assertTrue("-w217 should be present by default", w217Index >= 0)
-        assertTrue("PAWN_MOBILE_COMPILER=1 should be injected by default", defineIndex >= 0)
+        assertTrue("PAWN_MOBILE_COMPILER=154 should be injected by default", defineIndex >= 0)
         assertEquals("the define comes right after -w217", w217Index + 1, defineIndex)
     }
 
     @Test
     fun buildOptionsFor_userSuppliedDefineSuppressesTheBuiltInOne() {
-        val options = ContentConfig.buildOptionsFor(customFlags = "PAWN_MOBILE_COMPILER=1")
+        val options = ContentConfig.buildOptionsFor(customFlags = "PAWN_MOBILE_COMPILER=154")
 
-        assertEquals(1, options.count { it.equals("PAWN_MOBILE_COMPILER=1", ignoreCase = true) })
+        assertEquals(1, options.count { ContentConfig.isMobileCompilerDefine(it) })
+    }
+
+    @Test
+    fun buildOptionsFor_userSuppliedDifferentDefineValueSuppressesTheBuiltInOne() {
+        val options = ContentConfig.buildOptionsFor(customFlags = "PAWN_MOBILE_COMPILER=155")
+
+        assertEquals(1, options.count { ContentConfig.isMobileCompilerDefine(it) })
+        assertTrue(options.contains("PAWN_MOBILE_COMPILER=155"))
+        assertTrue(options.none { it == "PAWN_MOBILE_COMPILER=154" })
     }
 
     @Test

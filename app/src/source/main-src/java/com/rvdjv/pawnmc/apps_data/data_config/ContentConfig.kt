@@ -721,6 +721,12 @@ class ContentConfig private constructor(context: Context) {
         const val STR_PAWN_3107 = "pawnc3107"
         const val STR_PAWN_31011 = "pawnc31011"
 
+        /**
+         * Compiler version environment identifier injected behind the scenes:
+         * `PAWN_MOBILE_COMPILER=154` identifies PawnMC 1.5.4 (1.5.4 → 154).
+         */
+        internal const val MOBILE_COMPILER_DEFINE = "PAWN_MOBILE_COMPILER=154"
+
         //
         // Preference keys
         //
@@ -791,9 +797,9 @@ class ContentConfig private constructor(context: Context) {
 
             // Behind the scenes the compiled options are written to the native layer
             // with `-C+` (compact bytecode encoding) and `-O1` (balanced optimization) and
-            // warning 217 (loose indentation) silenced. The `PAWN_MOBILE_COMPILER=1`
-            // define (no leading dash) is also injected so includes can detect the
-            // mobile compiler. A user-supplied custom flag
+            // warning 217 (loose indentation) silenced. The `PAWN_MOBILE_COMPILER=154`
+            // define (no leading dash, version identifier of PawnMC 1.5.4) is also
+            // injected so includes can detect the mobile compiler. A user-supplied custom flag
             // that explicitly names the same option wins: the behind-the-scenes
             // default is dropped and the user's spelling is kept verbatim.
             val custom = customFlags.trim()
@@ -805,7 +811,7 @@ class ContentConfig private constructor(context: Context) {
             if (customOptions.none { isCompactEncodingFlag(it) }) { options.add("-C+") }
             if (customOptions.none { isOptimizationFlag(it) }) { options.add("-O1") }
             if (customOptions.none { isWarning217Flag(it) }) { options.add("-w217") }
-            if (customOptions.none { isMobileCompilerDefine(it) }) { options.add("PAWN_MOBILE_COMPILER=1") }
+            if (customOptions.none { isMobileCompilerDefine(it) }) { options.add(MOBILE_COMPILER_DEFINE) }
             if (customOptions.none { isWarning200Flag(it) }) { options.add("-w200") }
             if (customOptions.isNotEmpty()) {
                 options.addAll(
@@ -819,9 +825,13 @@ class ContentConfig private constructor(context: Context) {
             return options
         }
 
-        /** Matches the `PAWN_MOBILE_COMPILER=1` define (no leading dash) in any spelling. */
+        /**
+         * Matches the `PAWN_MOBILE_COMPILER=<version>` define (no leading dash) in any
+         * spelling, e.g. `PAWN_MOBILE_COMPILER=154` for PawnMC 1.5.4. Any value counts as
+         * the user naming the define themselves, so the built-in value is never duplicated.
+         */
         internal fun isMobileCompilerDefine(option: String): Boolean =
-            option.equals("PAWN_MOBILE_COMPILER=1", ignoreCase = true)
+            option.matches(Regex("(?i)^PAWN_MOBILE_COMPILER=\\d+$"))
 
         /** Matches `-C+` / `-C-` (compact encoding toggle) in any spelling. */
         internal fun isCompactEncodingFlag(option: String): Boolean =
