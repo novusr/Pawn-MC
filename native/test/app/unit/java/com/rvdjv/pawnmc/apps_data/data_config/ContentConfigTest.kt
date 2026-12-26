@@ -145,6 +145,22 @@ class ContentConfigTest {
     }
 
     @Test
+    fun buildOptionsFor_injectsDefaultO1InsteadOfVerbosity() {
+        val options = ContentConfig.buildOptionsFor(customFlags = "-C+ -w217 -w200 PAWN_MOBILE_COMPILER=1")
+
+        assertEquals(1, options.count { it.equals("-O1", ignoreCase = true) })
+        assertTrue(options.none { it.equals("-v0", ignoreCase = true) })
+    }
+
+    @Test
+    fun buildOptionsFor_userSuppliedOptimizationFlagSuppressesTheBuiltInO1() {
+        val options = ContentConfig.buildOptionsFor(customFlags = "-O2")
+
+        assertTrue(options.any { it.equals("-O2", ignoreCase = true) })
+        assertTrue(options.none { it.equals("-O1", ignoreCase = true) })
+    }
+
+    @Test
     fun buildOptionsFor_injectsMobileCompilerDefineAfterW217ByDefault() {
         val options = ContentConfig.buildOptionsFor()
 

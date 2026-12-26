@@ -790,7 +790,7 @@ class ContentConfig private constructor(context: Context) {
             }
 
             // Behind the scenes the compiled options are written to the native layer
-            // with `-C+` (compact bytecode encoding) and `-v0` (quiet verbosity) and
+            // with `-C+` (compact bytecode encoding) and `-O1` (balanced optimization) and
             // warning 217 (loose indentation) silenced. The `PAWN_MOBILE_COMPILER=1`
             // define (no leading dash) is also injected so includes can detect the
             // mobile compiler. A user-supplied custom flag
@@ -803,7 +803,7 @@ class ContentConfig private constructor(context: Context) {
                 emptyList()
             }
             if (customOptions.none { isCompactEncodingFlag(it) }) { options.add("-C+") }
-            if (customOptions.none { isVerbosityFlag(it) }) { options.add("-v0") }
+            if (customOptions.none { isOptimizationFlag(it) }) { options.add("-O1") }
             if (customOptions.none { isWarning217Flag(it) }) { options.add("-w217") }
             if (customOptions.none { isMobileCompilerDefine(it) }) { options.add("PAWN_MOBILE_COMPILER=1") }
             if (customOptions.none { isWarning200Flag(it) }) { options.add("-w200") }
