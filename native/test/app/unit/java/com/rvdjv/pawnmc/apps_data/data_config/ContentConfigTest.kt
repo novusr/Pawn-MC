@@ -157,7 +157,10 @@ class ContentConfigTest {
 
     @Test
     fun buildOptionsFor_userSuppliedOptimizationFlagSuppressesTheBuiltInO1() {
-        val options = ContentConfig.buildOptionsFor(customFlags = "-O2")
+        val options = ContentConfig.buildOptionsFor(
+            customFlags = "-O2",
+            compilerVersion = ContentConfig.CompilerVersion.V31011
+        )
 
         assertTrue(options.any { it.equals("-O2", ignoreCase = true) })
         assertTrue(options.none { it.equals("-O1", ignoreCase = true) })
