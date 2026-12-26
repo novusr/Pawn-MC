@@ -593,6 +593,30 @@ class EditorTest {
     }
 
     @Test
+    fun `portal suggestions cover every registered command by prefix`() {
+        // Every registered command is reachable from the command registry, so the
+        // suggestion list can never drift from the commands the portal dispatches.
+        PortalCommandParser.commandNames.forEach { name ->
+            val suggestions = PortalCommandParser.suggestions(name, null)
+            assertTrue(
+                "typing '$name' should suggest '$name', got $suggestions",
+                suggestions.contains(name)
+            )
+        }
+        // Typing a partial command matches every command sharing the prefix.
+        assertEquals(listOf("help"), PortalCommandParser.suggestions("hel", null))
+        assertEquals(listOf("pawncc"), PortalCommandParser.suggestions("pawncc", null))
+        assertEquals(listOf("version"), PortalCommandParser.suggestions("ver", null))
+        assertEquals(listOf("disnotify"), PortalCommandParser.suggestions("dis", null))
+        // Suggestions follow the typed prefix as the input grows, and a full command
+        // stays suggested so selecting it completes the input.
+        assertTrue(PortalCommandParser.suggestions("da", null).contains("date"))
+        assertTrue(PortalCommandParser.suggestions("d", null).isNotEmpty())
+        assertTrue(PortalCommandParser.suggestions("no", null).contains("nostar"))
+        assertEquals(emptyList<String>(), PortalCommandParser.suggestions("zzzz", null))
+    }
+
+    @Test
     fun `portal treats the extended commands as available and names near misses`() {
         listOf("ls", "whoami", "time", "date", "which pawncc", "deviceinfo", "version", "github", "disnotify")
             .forEach { assertTrue("$it should be recognized", PortalCommandParser.isKnownCommand(it)) }

@@ -22,9 +22,6 @@ internal object PortalCommandParser {
     fun isBuiltinCommand(name: String): Boolean =
         name.lowercase() in commandNames || name.lowercase() in commandAliases
 
-    /** Commands with no arguments of their own; `which`/`switch`/`pawncc` are separate. */
-    private val argumentlessCommands =
-        commandNames.filterNot { it == "which" || it == "switch" || it == "pawncc" || it == "nostar" }
     private val commandAliases = mapOf("celar" to "clear")
 
     /** Splits [command] on whitespace, honouring quotes; null on an unterminated quote. */
@@ -87,11 +84,15 @@ internal object PortalCommandParser {
         val trimmed = input.trimStart()
         if (!trimmed.contains(' ')) {
             /*
-             * Prefix only, and never the input itself: typing `dev` offers
-             * `deviceinfo`, typing nothing offers everything.
+             * Prefix matches over the whole command registry: typing `hel`
+             * offers `help`, typing `pawncc` offers `pawncc` (and any other
+             * command sharing the prefix), typing nothing offers every command.
+             * Deriving the list from `commandNames` keeps every existing and
+             * newly registered command suggestable without a separate hardcoded
+             * table. Typo aliases stay dispatch-only and are never suggested.
              */
-            val commandSuggestions = argumentlessCommands
-                .filter { it.startsWith(trimmed, ignoreCase = true) && it != trimmed }
+            val commandSuggestions = commandNames
+                .filter { it.startsWith(trimmed, ignoreCase = true) }
                 .take(SUGGESTION_LIMIT)
             if (commandSuggestions.isNotEmpty()) return commandSuggestions
             return commandAliases

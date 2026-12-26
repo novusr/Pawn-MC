@@ -471,13 +471,15 @@ internal fun DeveloperPortal(
                         if (gridCells.isNotEmpty()) {
                             CommandSuggestionGrid(
                                 cells = gridCells,
-                                // A plain command runs on tap, since the grid is the
-                                // discoverability surface for them. A cell that is a
-                                // template (`pawncc "file.pwn"`) only fills the field,
-                                // because compiling whatever is loaded should stay an
-                                // explicit choice.
+                                // A cell that completes a typed command is for the
+                                // field (`hel` -> `help`) so the user can review it or
+                                // add arguments before running it. The discoverability
+                                // grid (nothing typed) keeps running a plain command
+                                // straight on tap, and a full command template
+                                // (`pawncc "file.pwn"`) only fills the field because
+                                // compiling whatever is loaded stays an explicit choice.
                                 onCellClick = { cell ->
-                                    if (cell.contains(' ')) {
+                                    if (cell.contains(' ') || input.isNotBlank()) {
                                         input = cell
                                     } else {
                                         submit(cell)
