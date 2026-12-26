@@ -44,9 +44,10 @@ Berkas
     folder kerja.
 
 ``third_null_safety.kt``
-    (dulu ``third_phantom_guard.kt``) Penjaga proses "hantu": memastikan tidak ada
-    server/MariaDB lama yang masih hidup sebelum sesi baru dimulai, dan merapikan
-    proses yatim ketika aplikasi berhenti.
+    (dulu ``third_phantom_guard.kt``) Penjaga proses "hantu" dan pengaman RCON:
+    memastikan tidak ada server/MariaDB lama yang masih hidup sebelum sesi baru
+    dimulai, dan mengganti ``rcon_password changeme`` dengan hash CRC32 ketika
+    log memperingatkan password bawaan sebelum restart otomatis.
 
 Catatan
 -------

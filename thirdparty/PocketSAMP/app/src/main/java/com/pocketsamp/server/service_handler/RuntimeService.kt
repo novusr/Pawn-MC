@@ -391,6 +391,25 @@ class RuntimeService : Service() {
             // crash into an endless restart loop.
             val osKilled = exitCode == 137 || exitCode == 139
             if (shouldBeRunning && osKilled) {
+                // Before the automatic restart runs, inspect `server_log.txt` for the
+                // SA-MP default-password warning and, when it is present, replace the
+                // stock `rcon_password changeme` with a generated CRC32 value.
+                // Otherwise the restart would relaunch the engine only for it to quit
+                // again on the very same check.
+                runCatching {
+                    val guarded = com.pocketsamp.server.engine_handler.RconPasswordGuard
+                        .guardOnUnexpectedShutdown(
+                            _DirectoryManager.getServerDirectory(applicationContext)
+                        )
+                    if (guarded) {
+                        appendLog(
+                            "\$System [Config] Default rcon_password detected in server_log.txt; " +
+                                "replaced it with a generated CRC32 password before restarting."
+                        )
+                    }
+                }.onFailure {
+                    appendLog("\$System [Config] RCON password guard failed: ${it.message.orEmpty()}")
+                }
                 // Bound the recovery: each consecutive kill backs off longer and
                 // after several in a row the server is left stopped instead of
                 // relaunching forever. The counter is NOT reset blindly: a server
