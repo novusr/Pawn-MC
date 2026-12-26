@@ -116,44 +116,6 @@ internal object HelpContent {
             "- samaya nizhnyaya knopka: skryvaet vtorostepennye knopki, ostavlyaya v rilya tolko tri vazhnye."
     }
 
-    /**
-     * Compiler optimization-level guide: the three levels are named `o-1`, `o-2` and
-     * `o-3` and each entry is paired with the real pawncc flag it stands for.
-     */
-    fun compilerOptionsGuide(lang: Locales.Lang): String = when (lang) {
-        Locales.Lang.ID ->
-            "Tingkat optimasi compiler:\n\n" +
-            "- o-1: tanpa optimasi (-O0); paling aman tetapi hasil .amx paling besar.\n\n" +
-            "- o-2: optimasi standar / JIT-safe (-O1); level bawaan untuk build stabil.\n\n" +
-            "- o-3: optimasi penuh (-O2); .amx lebih kecil dan cepat, tersedia dengan Pawn 3.10.11."
-
-        Locales.Lang.EN ->
-            "Compiler optimization levels:\n\n" +
-            "- o-1: no optimization (-O0); safest, but the .amx output is largest.\n\n" +
-            "- o-2: standard / JIT-safe optimization (-O1); the default for stable builds.\n\n" +
-            "- o-3: full optimization (-O2); smaller and faster .amx, available with Pawn 3.10.11."
-
-        Locales.Lang.TL ->
-            "Mga antas ng optimization ng compiler:\n\n" +
-            "- o-1: walang optimization (-O0); pinakaligtas, pero pinakamalaki ang .amx.\n\n" +
-            "- o-2: standard / JIT-safe na optimization (-O1); default para sa stable na build.\n\n" +
-            "- o-3: buong optimization (-O2); mas maliit at mabilis na .amx, available sa Pawn 3.10.11."
-
-        Locales.Lang.ES ->
-            "Niveles de optimización del compilador:\n\n" +
-            "- o-1: sin optimización (-O0); lo más seguro, pero el .amx resultante es el más grande.\n\n" +
-            "- o-2: optimización estándar / JIT-safe (-O1); el nivel predeterminado para builds estables.\n\n" +
-            "- o-3: optimización completa (-O2); .amx más pequeño y rápido, disponible con Pawn 3.10.11."
-
-        // Russian entries stay in Latin transliteration, matching every other RU row:
-        // the embedded font set ships no Cyrillic glyphs.
-        Locales.Lang.RU ->
-            "Urovni optimizatsii kompilyatora:\n\n" +
-            "- o-1: bez optimizatsii (-O0); samyj bezopasnyj, no .amx samyj bolshoj.\n\n" +
-            "- o-2: standartnaya / JIT-safe optimizatsiya (-O1); urovni po umolchaniyu dlya stabilnykh sborok.\n\n" +
-            "- o-3: polnaya optimizatsiya (-O2); .amx menshe i bystree, dostupno s Pawn 3.10.11."
-    }
-
     fun footer(lang: Locales.Lang): String = when (lang) {
         Locales.Lang.ID ->
             "Simpan shared library (.so) eksternal di File Manager PocketSAMP, di sebelah folder Game Mode.\n\n" +
@@ -426,15 +388,6 @@ fun _Help(lang: Locales.Lang) {
         Card(colors = CardDefaults.cardColors(containerColor = ServerThemeColors.card)) {
             Text(
                 text = HelpContent.railGuide(lang),
-                modifier = Modifier.padding(14.dp),
-                style = MaterialTheme.typography.bodySmall,
-                color = ServerThemeColors.textPrimary
-            )
-        }
-
-        Card(colors = CardDefaults.cardColors(containerColor = ServerThemeColors.card)) {
-            Text(
-                text = HelpContent.compilerOptionsGuide(lang),
                 modifier = Modifier.padding(14.dp),
                 style = MaterialTheme.typography.bodySmall,
                 color = ServerThemeColors.textPrimary
