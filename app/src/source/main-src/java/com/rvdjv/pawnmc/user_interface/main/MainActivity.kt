@@ -61,6 +61,22 @@ class MainActivity : ComponentActivity() {
     private var launchedForXed = false
 
     /**
+     * Bumped every time a document arrives from an external application.
+     *
+     * Opening a document from another app must not inherit whatever interface
+     * state the activity was carrying before (restored workspace tabs, the
+     * floating workspace panel, dragged floating controls, a stale selection or
+     * a previous compile). The bump is passed to [EditorScreen] as its
+     * `sessionKey`, which re-initialises the editor's layout state for the new
+     * session so none of the previous panels can survive the external open.
+     */
+    private var externalOpenKey by mutableIntStateOf(0)
+
+    private fun beginExternalFileSession() {
+        externalOpenKey++
+    }
+
+    /**
      * Runs the editor's deferred remembered-workspace restore on resume.
      *
      * Registered once in [onCreate]. The first resume happens after the storage gate has
@@ -89,6 +105,15 @@ class MainActivity : ComponentActivity() {
         val requestId: Long
     )
 
+    /**
+     * True when [intent] is a document opened by another application (viewer,
+     * file manager, PocketSAMP's File Manager), as opposed to the internal
+     * `OPEN_XED_PATH` hand-off. Keeping the two apart lets the external flow
+     * start from a clean editor instead of inheriting the previous UI state.
+     */
+    private fun isExternalDocumentIntent(intent: Intent): Boolean =
+        intent.data != null && xedRequest(intent) == null
+
     private fun xedRequest(intent: Intent): XedRequest? {
         if (intent.action != ACTION_OPEN_XED_PATH) return null
         val path = intent.getStringExtra(EXTRA_XED_PATH)?.takeIf(String::isNotBlank) ?: return null
@@ -100,6 +125,22 @@ class MainActivity : ComponentActivity() {
             displayName = intent.getStringExtra(EXTRA_XED_NAME)?.takeIf { it.isNotBlank() },
             requestId = System.nanoTime()
         )
+    }
+
+    /**
+     * Re-targets the editor at a document opened by another application.
+     *
+     * Attaches the buffer and registers it in the workspace documents so it gets
+     * a tab like any other file. The clean editor layout (no auto-opened panel)
+     * comes from the fresh `sessionKey` passed to [EditorScreen], not from
+     * tearing down the user's existing workspaces.
+     */
+    private fun openExternalDocumentInEditor(path: String, displayName: String?, reopen: Boolean) {
+        val target = File(path)
+        if (!target.isFile || !target.canRead()) return
+        editorViewModel.attachFile(path, displayName, reopen = reopen)
+        editorViewModel.workspace.openExternalFile(target, displayName)
+        editorViewModel.invalidateWorkspaceObservation()
     }
 
     companion object {
@@ -165,6 +206,9 @@ class MainActivity : ComponentActivity() {
         initialUri = intent.data
         pendingXedRequest = xedRequest(intent)
         launchedForXed = pendingXedRequest != null
+        // A cold start that delivers a document from another app must present a
+        // clean editor, not one built on top of the last session's UI state.
+        if (isExternalDocumentIntent(intent)) beginExternalFileSession()
 
     // The compiler libraries now ship as one archive per ABI inside the APK and live
     // in Documents/PawnMC/library/<abi>/ afterwards. Point the compiler at that folder
@@ -238,10 +282,15 @@ class MainActivity : ComponentActivity() {
                     config.pruneMissingIncludePaths()
                 }
 
+                // The editor is opened straight away for an external document, the
+                // same way the PocketSAMP shortcut skips the main screen; the main
+                // screen is only drawn once the external open is known to have failed.
                 var isEditorOpen by remember { mutableStateOf(launchedForXed) }
                 // Null until the PocketSAMP shortcut finishes; null means "not a shortcut".
                 // While it is false nothing is composed, which is what removes the main screen
-                // flash between the tap and the editor.
+                // flash between the tap and the editor. An external document resolves the same
+                // way: while the picked document is being read the main screen must not flash
+                // behind it, and the editor comes up once the file is actually attached.
                 var xedShortcutOpened by remember { mutableStateOf(if (launchedForXed) null else false) }
                 var returnToPocketSamp by remember { mutableStateOf(false) }
                 val currentFilePath = viewModel.selectedFilePath
@@ -297,13 +346,11 @@ class MainActivity : ComponentActivity() {
                     pendingXedRequest = null
                 }
 
-                // The editor follows the file chosen on the main screen, without
-                // recreating its view model so the workspaces stay intact.
-                //
-                // Keyed on the path only: the effect used to re-run for
-                // `lastOpenedNonCompileFile` too, so every toggle back from the editor
-                // re-attached and re-opened the very same file. That is what kept
-                // duplicating tabs (`pawnmc-open-<nano>`) and re-opening workspaces.
+                // A document opened from another app is announced through the same
+                // path as a file picked on the main screen; the startup decision must
+                // not fight it with the last selected file. This effect consumes the
+                // "waiting" state an external cold start enters so the editor opens
+                // as soon as the document has been resolved and attached.
                 // The demo templates (error.pwn / warning.pwn) that belong beside the
                 // starter: opened as workspace tabs once per starter rewrite, so the
                 // compile-error and compile-warning flows sit one tab away just like
@@ -320,9 +367,17 @@ class MainActivity : ComponentActivity() {
                     editorViewModel.workspace.openStarterTemplates(listOf(normal) + starter)
                 }
 
-                // The file is announced once per path, plus once per outside document that
-                // the user opens (see [MainViewModel.externalAnnouncementId]).
-                LaunchedEffect(currentFilePath, viewModel.externalAnnouncementId) {
+                // The editor follows the file chosen on the main screen, without
+                // recreating its view model so the workspaces stay intact.
+                //
+                // Keyed on the path only: the effect used to re-run for
+                // `lastOpenedNonCompileFile` too, so every toggle back from the editor
+                // re-attached and re-opened the very same file. That is what kept
+                // duplicating tabs (`pawnmc-open-<nano>`) and re-opening workspaces.
+                // `externalOpenKey` re-runs this block when a document arrives from
+                // another app: a fresh external open must open the editor even when
+                // the path is unchanged (re-opening the same file from outside).
+                LaunchedEffect(currentFilePath, viewModel.externalAnnouncementId, externalOpenKey) {
                     // Only a *new* announcement re-opens a tab. The editor's back handler
                     // calls `syncEditorSelection`, which reports the very path it just
                     // showed so the main screen follows; re-opening it there put the file
@@ -339,20 +394,7 @@ class MainActivity : ComponentActivity() {
                         (announce || announcedPath != currentFilePath)
                     ) {
                         announcedPath = currentFilePath
-                        editorViewModel.attachFile(
-                            currentFilePath,
-                            viewModel.selectedFileDisplayName,
-                            reopen = announce
-                        )
-                        // Register the file in workspace documents so it appears in
-                        // the "Opened Editors" section of the workspace panel, not just
-                        // loaded silently into the editor buffer. A file opened from
-                        // outside the panel gets a workspace for its own folder, so it
-                        // always has a tab there instead of only a single-file buffer.
-                        editorViewModel.workspace.openExternalFile(
-                            File(currentFilePath),
-                            viewModel.selectedFileDisplayName
-                        )
+                        openExternalDocumentInEditor(currentFilePath, viewModel.selectedFileDisplayName, announce)
                     }
                 }
 
@@ -463,6 +505,7 @@ class MainActivity : ComponentActivity() {
                             // hints the moment this changes, so the comment shows up on the
                             // broken line while the user is still in the editor.
                             diagnosticsRevision = viewModel.diagnosticsRevision,
+                            sessionKey = externalOpenKey,
                             onCompileRequest = { path ->
                                 viewModel.requestCompileFromEditor(path)
                             },
@@ -502,6 +545,11 @@ class MainActivity : ComponentActivity() {
         initialUri = intent.data
         pendingXedRequest = xedRequest(intent)
         if (pendingXedRequest != null) launchedForXed = true
+        // A document opened from another app into an already-running activity must
+        // start a fresh editor session: bump the session key so the previous
+        // interface state (workspace panel, floating controls, tabs, dialogs)
+        // cannot survive into the newly opened file.
+        if (isExternalDocumentIntent(intent)) beginExternalFileSession()
         if (intent.data != null) {
             viewModel.handleInitialUri(intent.data)
         }

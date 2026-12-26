@@ -203,9 +203,25 @@ fun EditorScreen(
     /** Lets Discard tell the host the JSON changed, so other screens re-read it. */
     onDiagnosticsChanged: () -> Unit = {},
     /** Called when the last workspace closes and the editor should return to normal.pwn. */
-    onReturnToBlankPawn: () -> Unit = {}
+    onReturnToBlankPawn: () -> Unit = {},
+    /**
+     * Identifies the editor session the host wants rendered.
+     *
+     * The host bumps this every time a document arrives from another app. The
+     * editor keys its layout state on it, so a fresh session starts with the
+     * same clean surface as opening a file normally: no restored workspace panel,
+     * no temporary overlay, no stale floating-control positions and no open
+     * dialogs inherited from the previous interface.
+     */
+    sessionKey: Int = 0
 ) {
     val context = LocalContext.current
+    // Clean layout state for the session: every piece of UI that should not leak
+    // across an external open is keyed on `sessionKey`, so a new session starts
+    // fresh instead of carrying residuals from the previous interface. The
+    // floating controls (compile button, rectangle toolbar, round actions) key
+    // their own drag offsets on the same session below.
+    val sessionEpoch = sessionKey
     // Folder picker that saves the compiled .amx archive when the workspace panel's
     // download dialog picks "Compiled .amx". Mirrors the main screen's archive flow.
     val archiveScope = rememberCoroutineScope()
@@ -216,7 +232,7 @@ fun EditorScreen(
     val canOfferAmxArchive = compiledAmxFile != null && !isCompiling && hasCompiled
     // Save-choice dialog: when a workspace folder is open the shared Save All /
     // Save As button asks which action is wanted before doing anything.
-    var showSaveChoiceDialog by remember { mutableStateOf(false) }
+    var showSaveChoiceDialog by remember(sessionEpoch) { mutableStateOf(false) }
     val archiveFolderPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocumentTree()
     ) { treeUri ->
@@ -302,19 +318,19 @@ fun EditorScreen(
     var cursorLine by remember { mutableIntStateOf(0) }
     var cursorCol by remember { mutableIntStateOf(0) }
 
-    var showExitDialog by remember { mutableStateOf(false) }
+    var showExitDialog by remember(sessionEpoch) { mutableStateOf(false) }
     /** Shown when the user asks to close a workspace while files are dirty. */
-    var showCloseWorkspaceDialog by remember { mutableStateOf(false) }
+    var showCloseWorkspaceDialog by remember(sessionEpoch) { mutableStateOf(false) }
     /** Which workspaces the pending close-workspace dialog refers to. */
-    var closeWorkspaceTargets by remember { mutableStateOf<List<Workspace>>(emptyList()) }
-    var showMenu by remember { mutableStateOf(false) }
-    var showNewFileDialog by remember { mutableStateOf(false) }
-    var newFileName by remember { mutableStateOf("Server.pwn") }
-    var newFileParent by remember { mutableStateOf<File?>(null) }
-    var showNewFolderDialog by remember { mutableStateOf(false) }
-    var newFolderName by remember { mutableStateOf("gamemodes") }
-    var showSearchBar by remember { mutableStateOf(false) }
-    var showJumpDialog by remember { mutableStateOf(false) }
+    var closeWorkspaceTargets by remember(sessionEpoch) { mutableStateOf<List<Workspace>>(emptyList()) }
+    var showMenu by remember(sessionEpoch) { mutableStateOf(false) }
+    var showNewFileDialog by remember(sessionEpoch) { mutableStateOf(false) }
+    var newFileName by remember(sessionEpoch) { mutableStateOf("Server.pwn") }
+    var newFileParent by remember(sessionEpoch) { mutableStateOf<File?>(null) }
+    var showNewFolderDialog by remember(sessionEpoch) { mutableStateOf(false) }
+    var newFolderName by remember(sessionEpoch) { mutableStateOf("gamemodes") }
+    var showSearchBar by remember(sessionEpoch) { mutableStateOf(false) }
+    var showJumpDialog by remember(sessionEpoch) { mutableStateOf(false) }
 
     fun openNewFileDialog(directory: File) {
         newFileParent = directory
@@ -332,9 +348,9 @@ fun EditorScreen(
         hideAutoCompletion(editorRef)
     }
 
-    var showAboutDialog by remember { mutableStateOf(false) }
-    var showHashDialog by remember { mutableStateOf(false) }
-    var showHashAlgorithmMenu by remember { mutableStateOf(false) }
+    var showAboutDialog by remember(sessionEpoch) { mutableStateOf(false) }
+    var showHashDialog by remember(sessionEpoch) { mutableStateOf(false) }
+    var showHashAlgorithmMenu by remember(sessionEpoch) { mutableStateOf(false) }
     var hashAlgorithm by remember { mutableStateOf("SHA-256") }
     var hashText by remember { mutableStateOf("") }
     var hashResult by remember { mutableStateOf<String?>(null) }
@@ -344,7 +360,7 @@ fun EditorScreen(
     var hashFileName by remember { mutableStateOf<String?>(null) }
     var isHashing by remember { mutableStateOf(false) }
     var noticeMessage by remember { mutableStateOf<String?>(null) }
-    var isQuickSymbolBarVisible by remember { mutableStateOf(true) }
+    var isQuickSymbolBarVisible by remember(sessionEpoch) { mutableStateOf(true) }
 
     // ------------------------------------------------------------------
     // Workspace: several files/folders open at once, Visual Studio style.
@@ -463,15 +479,15 @@ fun EditorScreen(
      * because a clean reading surface was the one thing the editor could not
      * offer while four buttons floated over it.
      */
-    var floatingButtonsHidden by remember { mutableStateOf(false) }
+    var floatingButtonsHidden by remember(sessionEpoch) { mutableStateOf(false) }
 
-    var searchQuery by remember { mutableStateOf("") }
-    var replaceQuery by remember { mutableStateOf("") }
-    var showReplaceRow by remember { mutableStateOf(false) }
+    var searchQuery by remember(sessionEpoch) { mutableStateOf("") }
+    var replaceQuery by remember(sessionEpoch) { mutableStateOf("") }
+    var showReplaceRow by remember(sessionEpoch) { mutableStateOf(false) }
 
-    var isWordWrap by remember { mutableStateOf(false) }
-    var isReadOnly by remember { mutableStateOf(false) }
-    var isLineNumbers by remember { mutableStateOf(true) }
+    var isWordWrap by remember(sessionEpoch) { mutableStateOf(false) }
+    var isReadOnly by remember(sessionEpoch) { mutableStateOf(false) }
+    var isLineNumbers by remember(sessionEpoch) { mutableStateOf(true) }
 
     /**
      * Whether the custom scrollbar gutter (the bar plus its two line
@@ -479,7 +495,7 @@ fun EditorScreen(
      * the floating buttons, so the reader can decide how clean the
      * canvas is.
      */
-    var gutterScrollbarVisible by remember { mutableStateOf(true) }
+    var gutterScrollbarVisible by remember(sessionEpoch) { mutableStateOf(true) }
 
     // ------------------------------------------------------------------
     // Workspace: declared above, before the explain-sync loop; the scope
@@ -505,13 +521,17 @@ fun EditorScreen(
     }
 
     // The panel opens in front when a workspace is open; a restored session therefore
-    // shows its folders instead of an empty editor with a hidden panel.
-    var isExplorerVisible by remember { mutableStateOf(workspace.isWorkspaceOpen) }
-    var explorerOffset by remember { mutableStateOf(IntOffset.Zero) }
-    var isPawnTerminalVisible by remember { mutableStateOf(false) }
+    // shows its folders instead of an empty editor with a hidden panel. A fresh
+    // external-file session starts with the panel closed so the editor opens
+    // clean, like opening a file normally within PawnMC.
+    var isExplorerVisible by remember(sessionEpoch) {
+        mutableStateOf(if (sessionKey > 0) false else workspace.isWorkspaceOpen)
+    }
+    var explorerOffset by remember(sessionEpoch) { mutableStateOf(IntOffset.Zero) }
+    var isPawnTerminalVisible by remember(sessionEpoch) { mutableStateOf(false) }
     // Landscape toggle: `true` forces landscape, `false` releases the lock back to
     // whatever orientation the activity reports by default (portrait).
-    var isLandscapeForced by remember { mutableStateOf(false) }
+    var isLandscapeForced by remember(sessionEpoch) { mutableStateOf(false) }
     // The portal mirrors the stored compiler selection; it never holds a private
     // 3.10.7 default that would disagree with Settings. `switch` stores the version
     // plus Forced mode through `Compiler.bindForcedContentVersion`, so the next
@@ -521,12 +541,12 @@ fun EditorScreen(
     LaunchedEffect(isPawnTerminalVisible) {
         if (isPawnTerminalVisible) pawnConsoleVersion = portalConfig.n_compiler_version
     }
-    var explorerWidth by remember { mutableFloatStateOf(320f) }
-    var toolPanelMode by remember { mutableStateOf<ToolPanelMode?>(null) }
+    var explorerWidth by remember(sessionEpoch) { mutableFloatStateOf(320f) }
+    var toolPanelMode by remember(sessionEpoch) { mutableStateOf<ToolPanelMode?>(null) }
     // Focus modes: when either floating surface expands to the whole canvas, the
     // rest of the floating stack steps aside until it is collapsed again.
-    var isPortalExpanded by remember { mutableStateOf(false) }
-    var isPanelExpanded by remember { mutableStateOf(false) }
+    var isPortalExpanded by remember(sessionEpoch) { mutableStateOf(false) }
+    var isPanelExpanded by remember(sessionEpoch) { mutableStateOf(false) }
     // Ticked only by the compile button: the panel then scrolls straight to the
     // compiler output instead of leaving the log under the folder list. Opening
     // the panel normally never ticks it, so browsing is not yanked downwards.
@@ -603,14 +623,14 @@ fun EditorScreen(
     // Intent.createChooser, so installed managers (ZArchiver and friends) answer
     // the system chooser directly.
     // ------------------------------------------------------------------
-    var showBuiltInWorkspaceBrowser by remember { mutableStateOf(false) }
+    var showBuiltInWorkspaceBrowser by remember(sessionEpoch) { mutableStateOf(false) }
     /** Source chooser shown before a folder pick (system vs built-in). */
-    var showFolderSourceDialog by remember { mutableStateOf(false) }
+    var showFolderSourceDialog by remember(sessionEpoch) { mutableStateOf(false) }
 
     /** Folder waiting to be opened once the user decides about unsaved files. */
-    var pendingWorkspaceFolder by remember { mutableStateOf<File?>(null) }
+    var pendingWorkspaceFolder by remember(sessionEpoch) { mutableStateOf<File?>(null) }
     /** Shown when opening a workspace while dirty files exist. */
-    var showSaveBeforeWorkspaceDialog by remember { mutableStateOf(false) }
+    var showSaveBeforeWorkspaceDialog by remember(sessionEpoch) { mutableStateOf(false) }
 
     /** Opens the picked folder as the active workspace. */
     fun openWorkspaceFolder(folder: File) {
@@ -2800,6 +2820,7 @@ fun EditorScreen(
                     reservedBelow = TOOLBAR_HEIGHT + FLOAT_GAP + PANEL_BUTTON_SIZE + FLOAT_GAP,
                     bubbleIndex = 0,
                     editor = editorRef,
+                    sessionEpoch = sessionEpoch,
                     onClick = { isPawnTerminalVisible = !isPawnTerminalVisible }
                 )
 
@@ -2818,6 +2839,7 @@ fun EditorScreen(
                     alignRight = false,
                     bubbleIndex = 1,
                     editor = editorRef,
+                    sessionEpoch = sessionEpoch,
                     onClick = {
                         val next = !isLandscapeForced
                         isLandscapeForced = next
@@ -2842,6 +2864,7 @@ fun EditorScreen(
                     reservedBelow = TOOLBAR_HEIGHT + FLOAT_GAP,
                     bubbleIndex = 2,
                     editor = editorRef,
+                    sessionEpoch = sessionEpoch,
                     onClick = { isExplorerVisible = !isExplorerVisible }
                 )
 
@@ -2857,6 +2880,7 @@ fun EditorScreen(
                         },
                     saveEnabled = workspace.isWorkspaceOpen || !viewModel.isTemporaryFile,
                     isSearchOpen = showSearchBar,
+                    sessionEpoch = sessionEpoch,
                     onBeforeAction = ::dismissAutoCompletion,
                     onSearchClick = {
                         showSearchBar = !showSearchBar
@@ -2952,6 +2976,7 @@ fun EditorScreen(
                             }
                         }
                     },
+                    sessionEpoch = sessionEpoch,
                     modifier = Modifier.align(Alignment.TopStart)
                 )
             }
@@ -3358,6 +3383,7 @@ private fun FloatingRectToolbar(
     onOpenWorkspaceClick: () -> Unit,
     onSaveClick: () -> Unit,
     onSaveAllClick: () -> Unit,
+    sessionEpoch: Int = 0,
     modifier: Modifier = Modifier
 ) {
     val density = LocalDensity.current
@@ -3369,7 +3395,7 @@ private fun FloatingRectToolbar(
         val toolbarWidthPx = with(density) { TOOLBAR_WIDTH.toPx() }
         val toolbarHeightPx = with(density) { TOOLBAR_HEIGHT.toPx() }
 
-        val draggedOffset = remember { mutableStateOf<IntOffset?>(null) }
+        val draggedOffset = remember(sessionEpoch) { mutableStateOf<IntOffset?>(null) }
 
         Surface(
             shape = RoundedCornerShape(14.dp),
@@ -3530,6 +3556,7 @@ private fun FloatingRoundAction(
     /** Icon colour. Each action carries its own so the stack reads by function. */
     tint: Color = Color.Unspecified,
     editor: CodeEditor?,
+    sessionEpoch: Int = 0,
     onClick: () -> Unit
 ) {
     val density = LocalDensity.current
@@ -3552,7 +3579,7 @@ private fun FloatingRoundAction(
         )
         val sizePx = with(density) { size.toPx() }
 
-        val draggedOffset = remember { mutableStateOf<IntOffset?>(null) }
+        val draggedOffset = remember(sessionEpoch) { mutableStateOf<IntOffset?>(null) }
 
         // First-entrance bubble: each floating button rises into place one after
         // another, scaled like a bubble surfacing, instead of the whole stack
@@ -4133,6 +4160,7 @@ private fun QuickSymbolBar(
 private fun FloatingCompileButton(
     enabled: Boolean,
     onClick: () -> Unit,
+    sessionEpoch: Int = 0,
     modifier: Modifier = Modifier
 ) {
     val n_density = LocalDensity.current
@@ -4145,7 +4173,7 @@ private fun FloatingCompileButton(
 
         // `null` means "not dragged yet", so the button starts in the bottom end
         // corner and follows the panel whenever it has not been moved.
-        val n_draggedOffset = remember { mutableStateOf<IntOffset?>(null) }
+        val n_draggedOffset = remember(sessionEpoch) { mutableStateOf<IntOffset?>(null) }
         val n_restOffset = IntOffset(
             x = (n_maxWidth - n_diameterPx - with(n_density) { 16.dp.toPx() })
                 .coerceAtLeast(0f)
