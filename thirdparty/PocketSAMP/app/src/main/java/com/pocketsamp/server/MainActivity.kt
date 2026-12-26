@@ -75,18 +75,14 @@ import com.pocketsamp.server.user_interface.screens._phpMyAdmin
 import com.pocketsamp.server.user_interface.theme.*
 
 enum class AppTab(val label: String, val icon: ImageVector) {
-    // Every rail icon is a circled letter so the whole rail reads in sequence
-    // top to bottom. The sequence is no longer named after the plain alphabet
-    // (A, B, C...) but after the X-series: the Leave-PocketSAMP back button keeps
-    // CircledA, then X1 = Help, X2 = Dashboard, X3 = Console, X4 = Files,
-    // X5 = Crash Logs, X6 = Config. The hide/show button keeps its own letter (X)
-    // so it never joins the sequence.
-    HELP("Help", _Icons.CircledX1),
-    DASHBOARD("Dashboard", _Icons.CircledX2),
-    CONSOLE("Console", _Icons.CircledX3),
-    FILES("Files", _Icons.CircledX4),
-    CRASHES("Crash Logs", _Icons.CircledX5),
-    CONFIG("Config", _Icons.CircledX6)
+    // Every rail button is a plain circle: the circular controls keep their
+    // positions, sizes, colours and clicks, but carry no letters or numbers.
+    HELP("Help", _Icons.CirclePlain),
+    DASHBOARD("Dashboard", _Icons.CirclePlain),
+    CONSOLE("Console", _Icons.CirclePlain),
+    FILES("Files", _Icons.CirclePlain),
+    CRASHES("Crash Logs", _Icons.CirclePlain),
+    CONFIG("Config", _Icons.CirclePlain)
 }
 
 private const val RAIL_BACK_KEY = "rail.back"
@@ -639,7 +635,7 @@ class MainActivity : ComponentActivity() {
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
-                                    imageVector = _Icons.CircledA,
+                                    imageVector = _Icons.CirclePlain,
                                     contentDescription = t("back.to.pawnmc"),
                                     tint = ServerThemeColors.textSecondary,
                                     modifier = Modifier.size(20.dp)
@@ -696,7 +692,7 @@ class MainActivity : ComponentActivity() {
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = _Icons.CircledX,
+                                imageVector = _Icons.CirclePlain,
                                 contentDescription = t(
                                     if (railCollapsed) "rail.expand" else "rail.collapse"
                                 ),

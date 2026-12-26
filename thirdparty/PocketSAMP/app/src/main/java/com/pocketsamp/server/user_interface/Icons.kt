@@ -168,6 +168,36 @@ object _Icons {
         }.build()
     }
 
+    /**
+     * Plain circle glyph — the same outer circle the circled-letter and X-series
+     * families share, with nothing drawn inside. Used by the floating rail buttons
+     * so the circular controls stay but no letters or numbers are labelled on them.
+     */
+    val CirclePlain: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "_Icons.CirclePlain",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f
+        ).apply {
+            path(
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.8f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round
+            ) {
+                val k = 9f * 0.5523f
+                moveTo(21f, 12f)
+                curveTo(21f, 12f + k, 12f + k, 21f, 12f, 21f)
+                curveTo(12f - k, 21f, 3f, 12f + k, 3f, 12f)
+                curveTo(3f, 12f - k, 12f - k, 3f, 12f, 3f)
+                curveTo(12f + k, 3f, 21f, 12f - k, 21f, 12f)
+                close()
+            }
+        }.build()
+    }
+
     /** Circled letter glyph family — same circle, different letter inside. */
     private fun CircledLetter(letter: String): ImageVector =
         ImageVector.Builder(

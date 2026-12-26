@@ -1,15 +1,16 @@
 package com.pocketsamp.server.user_interface.screens
 
+import com.pocketsamp.server.AppTab
 import com.pocketsamp.server.Locales
 import com.pocketsamp.server.user_interface._Icons
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertSame
 import org.junit.Test
 
 /** Verifies the new PocketSAMP File Manager icons, folder open/closed selection logic,
  * and the floating-action-bar circled-letter icon family (B, i, I).
- * The rail no longer reads as the plain alphabet; the sequence is named X1..X6
- * (back button keeps A), and the hide/show button keeps the letter X. */
+ * The rail buttons now use the plain circle glyph with no letters or numbers inside. */
 class FileManagerIconTest {
 
     @Test
@@ -52,6 +53,15 @@ class FileManagerIconTest {
     fun circledBIconsIsNotNull() {
         assertNotNull("_Icons.CircledB should be created", _Icons.CircledB)
         assertEquals("_Icons.CircledB", _Icons.CircledB.name)
+    }
+
+    @Test
+    fun railTabsUseThePlainCircleIconWithoutLabels() {
+        assertNotNull("_Icons.CirclePlain should be created", _Icons.CirclePlain)
+        assertEquals("_Icons.CirclePlain", _Icons.CirclePlain.name)
+        AppTab.values().forEach { tab ->
+            assertSame("${tab.name} rail button should use the plain circle", _Icons.CirclePlain, tab.icon)
+        }
     }
 
     @Test
