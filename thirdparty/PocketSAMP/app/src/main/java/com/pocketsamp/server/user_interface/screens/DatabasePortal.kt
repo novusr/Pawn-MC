@@ -1247,7 +1247,7 @@ Vvedite komandu v pole vvoda i otpravte ee. Vstroennye komandy ne chuvstvitelny 
 
 ## SQL passthrough
 
-Lyuboj vvod, ne yavlyayushchijsya vstroennoj komandoj, peredayotsya v MariaDB kak SQL s aktivnoj bazoj. Ispolzuetsya lokalnoe soedinenie (`root`, bez parolya). `DROP`, `TRUNCATE`, `DELETE`, `GRANT`, `REVOKE`, `KILL` i `RESET` srazu vozdejstvuyut na bazu; pesочницы i avtomaticheskogo otkata net.
+Lyuboj vvod, ne yavlyayushchijsya vstroennoj komandoj, peredayotsya v MariaDB kak SQL s aktivnoj bazoj. Ispolzuetsya lokalnoe soedinenie (`root`, bez parolya). `DROP`, `TRUNCATE`, `DELETE`, `GRANT`, `REVOKE`, `KILL` i `RESET` srazu vozdejstvuyut na bazu; pesochnitsy i avtomaticheskogo otkata net.
 
 ## Rezultat zaprosov
 
