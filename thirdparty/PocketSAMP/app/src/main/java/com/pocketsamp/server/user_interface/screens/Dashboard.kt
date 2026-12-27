@@ -3,15 +3,9 @@ package com.pocketsamp.server.user_interface.screens
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.content.Intent
-import android.net.Uri
-import android.provider.Settings
 import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,10 +21,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-
-import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Button
@@ -43,10 +33,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -84,20 +74,12 @@ fun _Dashboard(
     fun t(key: String): String = Locales.text(lang, key)
 
     val context = LocalContext.current
-    val lifecycleOwner = context as? LifecycleOwner
     var currentServerDir by remember { mutableStateOf(_DirectoryManager.getServerDirectory(context)) }
     var hasStoragePermission by remember { mutableStateOf(_DirectoryManager.hasStoragePermission(context)) }
     var configReloadToken by remember { mutableIntStateOf(0) }
-    var showphpMyAdmin by remember { mutableStateOf(false) }
-    val powerManager = remember {
-        context.getSystemService(Context.POWER_SERVICE) as? android.os.PowerManager
-    }
-    var isBatteryOptIgnored by remember {
-        mutableStateOf(
-            android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.M ||
-                powerManager?.isIgnoringBatteryOptimizations(context.packageName) == true
-        )
-    }
+    var showControlPanel by remember { mutableStateOf(false) }
+    var showControlPanel by remember { mutableStateOf(false) }
+    val lifecycleOwner = context as? LifecycleOwner
 
     if (lifecycleOwner != null) {
         DisposableEffect(lifecycleOwner) {
@@ -106,9 +88,6 @@ fun _Dashboard(
                     hasStoragePermission = _DirectoryManager.hasStoragePermission(context)
                     currentServerDir = _DirectoryManager.getServerDirectory(context)
                     configReloadToken++
-                    isBatteryOptIgnored =
-                        android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.M ||
-                            powerManager?.isIgnoringBatteryOptimizations(context.packageName) == true
                 }
             }
             lifecycleOwner.lifecycle.addObserver(observer)
@@ -116,35 +95,10 @@ fun _Dashboard(
         }
     }
 
-    val folderPickerLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        val uri = result.data?.data ?: return@rememberLauncherForActivityResult
-        runCatching {
-            context.contentResolver.takePersistableUriPermission(
-                uri,
-                Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-            )
-        }
-        val directory = _DirectoryManager.parseTreeUriToFile(uri)
-        if (directory != null && directory.exists() && directory.isDirectory && directory.canRead()) {
-            if (status != Status.STOPPED) {
-                Toast.makeText(context, t("folder.running"), Toast.LENGTH_LONG).show()
-            } else if (_DirectoryManager.hasStoragePermission(context) && _DirectoryManager.setServerDirectory(context, directory)) {
-                currentServerDir = directory
-                Toast.makeText(context, "${t("folder.changed")}: ${directory.name}", Toast.LENGTH_SHORT).show()
-            } else {
-                Toast.makeText(context, t("folder.pick.failed"), Toast.LENGTH_LONG).show()
-            }
-        } else {
-            Toast.makeText(context, t("folder.pick.failed"), Toast.LENGTH_LONG).show()
-        }
-    }
-
-    if (showphpMyAdmin) {
-        _phpMyAdmin(
+    if (showControlPanel) {
+        DatabasePortal(
             isDbRunning = isDbRunning,
-            onClose = { showphpMyAdmin = false },
+            onClose = { showControlPanel = false },
             lang = lang
         )
         return
@@ -215,7 +169,7 @@ fun _Dashboard(
             }
         }
 
-        SectionLabel("MySQL/phpMyAdmin")
+        SectionLabel("MySQL/Control")
         CardSurface {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(
@@ -236,133 +190,23 @@ fun _Dashboard(
                         color = if (isDbRunning) ServerThemeColors.success else ServerThemeColors.textMuted
                     )
                 }
+                Text(
+                    text = t("db.stopped"),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = ServerThemeColors.textSecondary
+                )
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedButton(
                         onClick = pocketButtonInfoAction(
                             "dashboard.phpmyadmin",
                             "Upravlenie"
-                        ) { showphpMyAdmin = true },
-                        enabled = isDbRunning,
+                        ) { showControlPanel = true },
                         modifier = Modifier.weight(1f).height(48.dp),
                         shape = RoundedCornerShape(12.dp)
                     ) {
                         Text("Upravlenie", maxLines = 1)
                     }
                 }
-            }
-        }
-
-        if (!hasStoragePermission) {
-            NoticeSurface(
-                title = t("perm.file.title"),
-                message = t("perm.file.desc"),
-                color = ServerThemeColors.warn,
-                action = t("perm.file.button"),
-                onAction = {
-                    try {
-                        context.startActivity(_DirectoryManager.getManageStorageIntent(context))
-                    } catch (error: Exception) {
-                        Toast.makeText(context, t("perm.file.settings"), Toast.LENGTH_LONG).show()
-                    }
-                }
-            )
-        }
-
-        if (!isBatteryOptIgnored) {
-            NoticeSurface(
-                title = t("perm.battery.title"),
-                message = t("perm.battery.desc"),
-                color = ServerThemeColors.accent,
-                action = t("perm.battery.button"),
-                onAction = {
-                    try {
-                        val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
-                            data = Uri.parse("package:${context.packageName}")
-                        }
-                        context.startActivity(intent)
-                    } catch (error: Exception) {
-                        try {
-                            context.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
-                        } catch (fallbackError: Exception) {
-                            Toast.makeText(context, t("perm.battery.settings"), Toast.LENGTH_LONG).show()
-                        }
-                    }
-                }
-            )
-        }
-
-        SectionLabel(t("section.directory"))
-        CardSurface {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = currentServerDir.absolutePath,
-                        modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
-                        color = ServerThemeColors.textPrimary,
-                        maxLines = 3,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    IconButton(
-                        onClick = pocketButtonInfoAction(
-                            "dashboard.copy_server_path",
-                            t("copy.path.description")
-                        ) {
-                            copyToClipboard(
-                                context = context,
-                                label = "Server Path",
-                                value = currentServerDir.absolutePath,
-                                message = t("copy.path.done")
-                            )
-                        }
-                    ) {
-                        Icon(
-                            imageVector = _Icons.CopySlash,
-                            contentDescription = t("copy.path.description"),
-                            tint = ServerThemeColors.accent
-                        )
-                    }
-                }
-                Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(
-                            (if (hasCfg) ServerThemeColors.success else ServerThemeColors.warn)
-                                .copy(alpha = 0.1f)
-                        )
-                        .padding(horizontal = 10.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(8.dp)
-                            .clip(CircleShape)
-                            .background(if (hasCfg) ServerThemeColors.success else ServerThemeColors.warn)
-                    )
-                    Text(
-                        text = if (hasCfg) t("folder.has.cfg") else t("folder.no.cfg.defaults"),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = ServerThemeColors.textPrimary
-                    )
-                }
-                serverConfig.exceptionOrNull()?.let { error ->
-                    Text(
-                        text = "${t("dash.cfg.read.failed")}: ${error.message.orEmpty()}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = ServerThemeColors.danger
-                    )
-                }
-                // Folder selection moved out of the dashboard: the File Manager owns
-                // picking (its reset button lives beside the run control), so the
-                // home page only shows the active folder as information.
-                Text(
-                    text = t("folder.current").replace("{dir}", currentServerDir.absolutePath),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = ServerThemeColors.textSecondary,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
             }
         }
 
@@ -538,50 +382,6 @@ private fun ConnectionAddress(
             style = MaterialTheme.typography.bodySmall,
             color = ServerThemeColors.textSecondary
         )
-    }
-}
-
-/**
- * Live RAM readout of the device.
- *
- * Refreshes every 11 seconds while the server is running and once on entry
- * otherwise, so the numbers track what the OS actually reports rather than a
- * hardcoded estimate.
- */
-@Composable
-private fun NoticeSurface(
-    title: String,
-    message: String,
-    color: Color,
-    action: String,
-    onAction: () -> Unit
-) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(1.dp, color.copy(alpha = 0.45f), RoundedCornerShape(14.dp)),
-        colors = CardDefaults.cardColors(containerColor = color.copy(alpha = 0.08f)),
-        shape = RoundedCornerShape(14.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-    ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleSmall,
-                color = color
-            )
-            Text(
-                text = message,
-                style = MaterialTheme.typography.bodySmall,
-                color = ServerThemeColors.textPrimary
-            )
-            TextButton(
-                onClick = pocketButtonInfoAction("dashboard.action", action, onAction)
-            ) { Text(action) }
-        }
     }
 }
 

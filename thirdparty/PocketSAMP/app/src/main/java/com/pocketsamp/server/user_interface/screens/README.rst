@@ -26,8 +26,9 @@ Berkas
 ``Console.kt``
     Konsol server: log ``server_log.txt`` yang bergulir dan perintah.
 
-``Database.kt`` / ``phpMyAdmin.kt``
-    Panel MariaDB: status, akun, kueri, dan akses phpMyAdmin.
+``DatabasePortal.kt``
+    Database Developer Portal: terminal-style control panel for MariaDB opened
+    from the Dashboard's ``MySQL/Control`` section (``Upravlenie``).
 
 ``Configuration.kt``
     Editor ``server.cfg`` berformat formulir (memakai ``configuration/Reader``

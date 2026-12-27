@@ -71,7 +71,6 @@ import com.pocketsamp.server.user_interface.screens._CrashInfo
 import com.pocketsamp.server.user_interface.screens._Dashboard
 import com.pocketsamp.server.user_interface.screens._FileManager
 import com.pocketsamp.server.user_interface.screens._Help
-import com.pocketsamp.server.user_interface.screens._phpMyAdmin
 import com.pocketsamp.server.user_interface.theme.*
 
 enum class AppTab(val label: String, val icon: ImageVector) {
@@ -418,7 +417,6 @@ class MainActivity : ComponentActivity() {
                 openFilesManager.value = false
             }
         }
-        var isphpMyAdminVisible by remember { mutableStateOf(false) }
         val lang = Locales.current
         fun t(key: String): String = Locales.text(lang, key)
 
@@ -585,14 +583,6 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                if (isphpMyAdminVisible) {
-                    _phpMyAdmin(
-                        isDbRunning = isDbRunning,
-                        onClose = { isphpMyAdminVisible = false },
-                        lang = lang
-                    )
-                }
-
                 // Keep the original rail arrangement, while each button can move
                 // independently outside the rail without being clipped by it.
                 Box(
@@ -615,63 +605,61 @@ class MainActivity : ComponentActivity() {
                         verticalArrangement = Arrangement.spacedBy(3.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        if (!isphpMyAdminVisible) {
-                            // Leave-PocketSAMP button, parked at the very top of the
-                            // rail above Help so the exit gesture is always reachable.
-                            val onBackClick = pocketButtonInfoAction(
-                                "rail.back",
-                                "Return to PawnMC"
-                            ) {
-                                val callback = onNavigateBack
-                                if (callback != null) callback() else if (handleBackPress()) finish()
-                            }
-                            Box(
-                                modifier = floatingRailItemModifier(
-                                    RAIL_BACK_KEY, railItemOffsets, railItemBounds, rootPositionState, railBoundsState
-                                )
-                                    .size(36.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .clickable(onClick = onBackClick),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = _Icons.CirclePlain,
-                                    contentDescription = t("back.to.pawnmc"),
-                                    tint = ServerThemeColors.textSecondary,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-
-                            AppTab.values()
-                                .filter { tab -> isRailTabVisible(tab, railCollapsed, currentTab) }
-                                .forEach { tab ->
-                                    val selected = tab == currentTab
-                                    val itemKey = "$RAIL_TAB_PREFIX${tab.name}"
-                                    val onTabClick = pocketButtonInfoAction(
-                                        "rail.tab.${tab.name.lowercase()}",
-                                        tab.label
-                                    ) {
-                                        selectTab(tab)
-                                    }
-                                    Box(
-                                        modifier = floatingRailItemModifier(
-                                            itemKey, railItemOffsets, railItemBounds, rootPositionState, railBoundsState
-                                        )
-                                            .size(36.dp)
-                                            .clip(RoundedCornerShape(10.dp))
-                                            .background(if (selected) ServerThemeColors.card else Color.Transparent)
-                                            .clickable(onClick = onTabClick),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(
-                                            imageVector = tab.icon,
-                                            contentDescription = t("tab.${tab.name.lowercase()}"),
-                                            tint = if (selected) FloatingRailAccent else ServerThemeColors.textMuted,
-                                            modifier = Modifier.size(20.dp)
-                                        )
-                                    }
-                                }
+                        // Leave-PocketSAMP button, parked at the very top of the
+                        // rail above Help so the exit gesture is always reachable.
+                        val onBackClick = pocketButtonInfoAction(
+                            "rail.back",
+                            "Return to PawnMC"
+                        ) {
+                            val callback = onNavigateBack
+                            if (callback != null) callback() else if (handleBackPress()) finish()
                         }
+                        Box(
+                            modifier = floatingRailItemModifier(
+                                RAIL_BACK_KEY, railItemOffsets, railItemBounds, rootPositionState, railBoundsState
+                            )
+                                .size(36.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .clickable(onClick = onBackClick),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = _Icons.CirclePlain,
+                                contentDescription = t("back.to.pawnmc"),
+                                tint = ServerThemeColors.textSecondary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+
+                        AppTab.values()
+                            .filter { tab -> isRailTabVisible(tab, railCollapsed, currentTab) }
+                            .forEach { tab ->
+                                val selected = tab == currentTab
+                                val itemKey = "$RAIL_TAB_PREFIX${tab.name}"
+                                val onTabClick = pocketButtonInfoAction(
+                                    "rail.tab.${tab.name.lowercase()}",
+                                    tab.label
+                                ) {
+                                    selectTab(tab)
+                                }
+                                Box(
+                                    modifier = floatingRailItemModifier(
+                                        itemKey, railItemOffsets, railItemBounds, rootPositionState, railBoundsState
+                                    )
+                                        .size(36.dp)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(if (selected) ServerThemeColors.card else Color.Transparent)
+                                        .clickable(onClick = onTabClick),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = tab.icon,
+                                        contentDescription = t("tab.${tab.name.lowercase()}"),
+                                        tint = if (selected) FloatingRailAccent else ServerThemeColors.textMuted,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                            }
                         val onCollapseClick = pocketButtonInfoAction(
                             "rail.collapse",
                             if (railCollapsed) "Show all pages" else "Hide other pages"
