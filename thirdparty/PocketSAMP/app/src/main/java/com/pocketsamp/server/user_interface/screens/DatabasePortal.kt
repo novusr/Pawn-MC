@@ -9,12 +9,15 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -28,6 +31,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
@@ -52,16 +56,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.pocketsamp.server.Locales
 import com.pocketsamp.server.database_handler.DatabaseManager
 import com.pocketsamp.server.database_handler.DatabaseOperationEvent
 import com.pocketsamp.server.database_handler.DatabasePortalParser
@@ -89,27 +96,20 @@ private data class PortalEntry(
 )
 
 /**
- * Database Developer Portal — PocketSAMP's terminal-style MariaDB control
- * panel, opened from the Dashboard's `MySQL/Control` section.
+ * Database Portal — PocketSAMP's terminal-style MariaDB control panel, opened
+ * from the Dashboard's `MySQL/Control` section.
  *
- * Shape follows PawnMC's editor Developer Portal (docs-first console, 3x3
- * suggestion grid, quoted-argument tokenizer, typo hints, copy / download
- * buttons), while every command runs against [DatabaseManager]: a small set
- * of built-ins, and everything else is forwarded verbatim as SQL.
+ * The UI follows the PocketSAMP Console: English only (no localization), a
+ * console card with a vertical scrollbar on the right, a row of large Copy /
+ * Download / Refresh / Close buttons, and coloured highlights for important
+ * words in the transcript. Commands run against [DatabaseManager]; anything
+ * that is not a built-in is forwarded verbatim as SQL.
  */
 @Composable
 fun DatabasePortal(
     isDbRunning: Boolean,
-    onClose: () -> Unit,
-    lang: Locales.Lang = Locales.current
+    onClose: () -> Unit
 ) {
-    fun t(key: String): String = Locales.text(lang, key)
-    fun tr(key: String, vararg args: Pair<String, String>): String {
-        var text = t(key)
-        for ((name, value) in args) text = text.replace("{$name}", value)
-        return text
-    }
-
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
@@ -134,7 +134,7 @@ fun DatabasePortal(
     }
 
     fun updateStatus(online: Boolean) {
-        statusLine = t(if (online) "portal.status.connected" else "portal.status.offline")
+        statusLine = if (online) STATUS_CONNECTED else STATUS_OFFLINE
         if (!online) {
             // Connection lost: never leave the active database stale.
             activeDb = null
@@ -180,17 +180,17 @@ fun DatabasePortal(
                     }
                 }.getOrNull()
             } ?: uri.lastPathSegment ?: "script.sql"
-            appendOutput(PortalEntry("import", tr("portal.import.file", "name" to displayName), showPrompt = false))
-            statusLine = t("portal.importing")
+            appendOutput(PortalEntry("import", "Importing file: $displayName", showPrompt = false))
+            statusLine = "Importing SQL..."
             // (ok, message, reachable) - reachable=false when MariaDB could not be reached,
             // which also updates the connection status.
             val outcome = withContext(Dispatchers.IO) {
                 val stream = runCatching { context.contentResolver.openInputStream(uri) }.getOrNull()
                 if (stream == null) {
-                    Triple(false, t("portal.import.open.failed"), true)
+                    Triple(false, "Could not open the selected file", true)
                 } else if (!dbManager.checkServerConnection().available) {
                     stream.close()
-                    Triple(false, t("portal.error.offline"), false)
+                    Triple(false, OFFLINE_MESSAGE, false)
                 } else {
                     stream.use { raw ->
                         val (ok, message) = dbManager.importSql(
@@ -199,7 +199,7 @@ fun DatabasePortal(
                         ) { event ->
                             when (event) {
                                 is DatabaseOperationEvent.ImportStatement -> scope.launch(Dispatchers.Main) {
-                                    statusLine = tr("portal.import.progress", "index" to event.index.toString())
+                                    statusLine = "Statement ${event.index}..."
                                 }
                                 // A `USE`/`CREATE DATABASE` inside the dump changes the
                                 // import context; keep the portal's active database in
@@ -215,7 +215,7 @@ fun DatabasePortal(
                 }
             }
             updateStatus(outcome.third)
-            statusLine = t(if (outcome.third) "portal.status.connected" else "portal.status.offline")
+            statusLine = if (outcome.third) STATUS_CONNECTED else STATUS_OFFLINE
             appendOutput(PortalEntry("", outcome.second, isError = !outcome.first, showPrompt = false))
             if (outcome.first) {
                 activeDb?.let { db -> tableCount = runCatching { dbManager.listTables(db).size }.getOrNull() }
@@ -237,7 +237,7 @@ fun DatabasePortal(
         appendOutput(
             PortalEntry(
                 "export",
-                tr("portal.export.start", "name" to (uri.lastPathSegment ?: SqlExporter.defaultFileName(targetDb))),
+                "Exporting to: ${uri.lastPathSegment ?: SqlExporter.defaultFileName(targetDb)}",
                 showPrompt = false
             )
         )
@@ -245,7 +245,7 @@ fun DatabasePortal(
             val result = withContext(Dispatchers.IO) {
                 val stream = runCatching { context.contentResolver.openOutputStream(uri) }.getOrNull()
                 if (stream == null) {
-                    false to t("portal.export.open.failed")
+                    false to "Could not open the export destination"
                 } else {
                     stream.use { output ->
                         try {
@@ -253,35 +253,31 @@ fun DatabasePortal(
                             dbManager.exportSql(targetDb, options, writer) { event ->
                                 if (event is DatabaseOperationEvent.ExportTable) {
                                     scope.launch(Dispatchers.Main) {
-                                        statusLine = tr(
-                                            "portal.export.progress",
-                                            "database" to event.database,
-                                            "table" to event.table
-                                        )
+                                        statusLine = "Exporting ${event.database}.${event.table}..."
                                     }
                                 }
                             }
                         } catch (e: Throwable) {
-                            false to (e.message ?: t("db.error.export"))
+                            false to (e.message ?: "SQL export failed")
                         }
                     }
                 }
             }
             appendOutput(PortalEntry("", result.second, isError = !result.first, showPrompt = false))
-            statusLine = t("portal.status.connected")
+            statusLine = STATUS_CONNECTED
             isRunning = false
         }
     }
 
     // Opening the portal fills the console with the docs page so it never
-    // starts empty; the docs entry hides the `% docs` prompt like the editor.
+    // starts empty; the docs entry hides the `% docs` prompt.
     LaunchedEffect(Unit) {
         refreshState()
         if (entries.isEmpty()) {
             appendOutput(
                 PortalEntry(
                     command = "docs",
-                    output = docsContent(lang),
+                    output = DOCS_CONTENT,
                     isDocs = true,
                     showPrompt = false
                 )
@@ -309,13 +305,11 @@ fun DatabasePortal(
                 if (activeDb == null && dbs.isNotEmpty()) activeDb = dbs.first()
             }
             val lines = buildString {
-                appendLine(t(if (connection.available) "portal.status.connected" else "portal.status.offline"))
-                appendLine(
-                    tr("portal.status.engine", "state" to (if (isDbRunning) t("db.running") else t("status.offline")))
-                )
+                appendLine(if (connection.available) STATUS_CONNECTED else STATUS_OFFLINE)
+                appendLine("MariaDB engine: ${if (isDbRunning) "RUNNING" else "OFFLINE"}")
                 if (connection.available) {
-                    appendLine(tr("portal.status.active", "database" to (activeDb ?: t("portal.status.none"))))
-                    append(tr("portal.status.databases", "list" to dbs.joinToString(", ")))
+                    appendLine("Active database: ${activeDb ?: "none"}")
+                    append("Databases: ${dbs.joinToString(", ")}")
                 }
             }.trim()
             appendOutput(PortalEntry(commandLine, lines, isError = !connection.available))
@@ -326,7 +320,7 @@ fun DatabasePortal(
     fun runTables(commandLine: String) {
         val db = activeDb
         if (db == null) {
-            appendOutput(PortalEntry(commandLine, t("portal.error.no.active"), isError = true))
+            appendOutput(PortalEntry(commandLine, "No active database. Choose one with use <name>.", isError = true))
             return
         }
         isRunning = true
@@ -334,13 +328,13 @@ fun DatabasePortal(
             val online = dbManager.checkServerConnection().available
             updateStatus(online)
             if (!online) {
-                appendOutput(PortalEntry(commandLine, t("portal.error.offline"), isError = true))
+                appendOutput(PortalEntry(commandLine, OFFLINE_MESSAGE, isError = true))
                 isRunning = false
                 return@launch
             }
             val tables = dbManager.listTables(db)
             tableCount = tables.size
-            val output = if (tables.isEmpty()) t("portal.tables.empty") else tables.joinToString("\n")
+            val output = if (tables.isEmpty()) "This database has no tables yet." else tables.joinToString("\n")
             appendOutput(PortalEntry(commandLine, output))
             isRunning = false
         }
@@ -349,7 +343,7 @@ fun DatabasePortal(
     fun runUse(commandLine: String, tokens: List<String>) {
         val name = tokens.getOrNull(1)?.let { DatabasePortalParser.normalizeDatabaseName(it) }
         if (tokens.size != 2 || name.isNullOrBlank()) {
-            appendOutput(PortalEntry(commandLine, t("portal.use.usage"), isError = true))
+            appendOutput(PortalEntry(commandLine, "Usage: use <name>", isError = true))
             return
         }
         isRunning = true
@@ -357,25 +351,20 @@ fun DatabasePortal(
             val online = dbManager.checkServerConnection().available
             updateStatus(online)
             if (!online) {
-                appendOutput(PortalEntry(commandLine, t("portal.error.offline"), isError = true))
+                appendOutput(PortalEntry(commandLine, OFFLINE_MESSAGE, isError = true))
                 isRunning = false
                 return@launch
             }
             val dbs = dbManager.listDatabases()
             if (name !in dbs) {
-                appendOutput(
-                    PortalEntry(commandLine, tr("portal.use.not.found", "name" to name), isError = true)
-                )
+                appendOutput(PortalEntry(commandLine, "Database '$name' was not found", isError = true))
                 isRunning = false
                 return@launch
             }
             activeDb = name
             tableCount = dbManager.listTables(name).size
             appendOutput(
-                PortalEntry(
-                    commandLine,
-                    tr("portal.use.ok", "name" to name, "tables" to (tableCount ?: 0).toString())
-                )
+                PortalEntry(commandLine, "Active database: $name (${tableCount ?: 0} tables)")
             )
             isRunning = false
         }
@@ -384,11 +373,11 @@ fun DatabasePortal(
     fun runCreate(commandLine: String, tokens: List<String>) {
         val name = tokens.getOrNull(1)?.let { DatabasePortalParser.normalizeDatabaseName(it) }
         if (tokens.size != 2 || name.isNullOrBlank()) {
-            appendOutput(PortalEntry(commandLine, t("portal.create.usage"), isError = true))
+            appendOutput(PortalEntry(commandLine, "Usage: create <name>", isError = true))
             return
         }
         if (!DatabasePortalParser.isValidDatabaseName(name)) {
-            appendOutput(PortalEntry(commandLine, t("portal.error.name"), isError = true))
+            appendOutput(PortalEntry(commandLine, INVALID_NAME_MESSAGE, isError = true))
             return
         }
         isRunning = true
@@ -396,7 +385,7 @@ fun DatabasePortal(
             val online = dbManager.checkServerConnection().available
             updateStatus(online)
             if (!online) {
-                appendOutput(PortalEntry(commandLine, t("portal.error.offline"), isError = true))
+                appendOutput(PortalEntry(commandLine, OFFLINE_MESSAGE, isError = true))
                 isRunning = false
                 return@launch
             }
@@ -413,11 +402,11 @@ fun DatabasePortal(
     fun runDrop(commandLine: String, tokens: List<String>) {
         val name = tokens.getOrNull(1)?.let { DatabasePortalParser.normalizeDatabaseName(it) }
         if (tokens.size != 2 || name.isNullOrBlank()) {
-            appendOutput(PortalEntry(commandLine, t("portal.drop.usage"), isError = true))
+            appendOutput(PortalEntry(commandLine, "Usage: drop <name>", isError = true))
             return
         }
         if (!DatabasePortalParser.isValidDatabaseName(name)) {
-            appendOutput(PortalEntry(commandLine, t("portal.error.name"), isError = true))
+            appendOutput(PortalEntry(commandLine, INVALID_NAME_MESSAGE, isError = true))
             return
         }
         // Destructive command: confirm before doing anything.
@@ -425,43 +414,42 @@ fun DatabasePortal(
     }
 
     fun runSay(commandLine: String, tokens: List<String>) {
-        val text = tokens.drop(1).joinToString(" ").trim()
-        if (text.isEmpty()) {
-            appendOutput(PortalEntry(commandLine, t("portal.say.usage"), isError = true))
+        val message = tokens.drop(1).joinToString(" ").trim()
+        if (message.isEmpty()) {
+            appendOutput(PortalEntry(commandLine, "Usage: say \"text\"", isError = true))
             return
         }
         // Only appends to the PocketSAMP Console feed: no RCON, no server
         // process, no server_log.txt write.
-        RuntimeService.appendLog(text)
-        appendOutput(PortalEntry(commandLine, tr("portal.say.ok", "text" to text)))
+        RuntimeService.appendLog(message)
+        appendOutput(PortalEntry(commandLine, "Sent to the PocketSAMP Console: $message"))
     }
 
     fun launchImport(commandLine: String, tokens: List<String>) {
         if (tokens.size > 2) {
-            appendOutput(PortalEntry(commandLine, t("portal.import.usage"), isError = true))
+            appendOutput(PortalEntry(commandLine, "Usage: import [database]", isError = true))
             return
         }
         val requestedDb = tokens.getOrNull(1)?.takeIf { it.isNotBlank() }
             ?.let { DatabasePortalParser.normalizeDatabaseName(it) }
         if (requestedDb != null && !DatabasePortalParser.isValidDatabaseName(requestedDb)) {
-            appendOutput(PortalEntry(commandLine, t("portal.error.name"), isError = true))
+            appendOutput(PortalEntry(commandLine, INVALID_NAME_MESSAGE, isError = true))
             return
         }
         if (requestedDb != null) activeDb = requestedDb
         // A dump may create and select its own databases via CREATE DATABASE / USE,
         // so an import is still allowed when no database is active yet; the
         // portal target is then null and the script's own USE sets the context.
-        // `import <name>` was validated above and switches the active database.
         runCatching {
             importLauncher.launch(arrayOf("application/sql", "text/plain", "*/*"))
         }.onFailure {
-            appendOutput(PortalEntry(commandLine, t("portal.import.unavailable"), isError = true))
+            appendOutput(PortalEntry(commandLine, "File picker is unavailable", isError = true))
         }
     }
 
     fun launchExport(commandLine: String, tokens: List<String>) {
         if (tokens.size > 2) {
-            appendOutput(PortalEntry(commandLine, t("portal.export.usage"), isError = true))
+            appendOutput(PortalEntry(commandLine, "Usage: export [schema|data|all]", isError = true))
             return
         }
         val mode = tokens.getOrNull(1)?.lowercase()
@@ -472,7 +460,7 @@ fun DatabasePortal(
             }
             "schema" -> {
                 if (activeDb == null) {
-                    appendOutput(PortalEntry(commandLine, t("portal.error.no.active"), isError = true))
+                    appendOutput(PortalEntry(commandLine, NO_ACTIVE_MESSAGE, isError = true))
                     return
                 }
                 pendingExportOptions = SqlExporter.Options(includeData = false, allDatabases = false)
@@ -480,7 +468,7 @@ fun DatabasePortal(
             }
             "data" -> {
                 if (activeDb == null) {
-                    appendOutput(PortalEntry(commandLine, t("portal.error.no.active"), isError = true))
+                    appendOutput(PortalEntry(commandLine, NO_ACTIVE_MESSAGE, isError = true))
                     return
                 }
                 pendingExportOptions = SqlExporter.Options(includeData = true, allDatabases = false)
@@ -491,14 +479,14 @@ fun DatabasePortal(
                 pendingExportDb = null
             }
             else -> {
-                appendOutput(PortalEntry(commandLine, t("portal.export.usage"), isError = true))
+                appendOutput(PortalEntry(commandLine, "Usage: export [schema|data|all]", isError = true))
                 return
             }
         }
         runCatching {
             exportLauncher.launch(SqlExporter.defaultFileName(pendingExportDb))
         }.onFailure {
-            appendOutput(PortalEntry(commandLine, t("portal.export.unavailable"), isError = true))
+            appendOutput(PortalEntry(commandLine, "The save file picker is unavailable", isError = true))
         }
     }
 
@@ -509,7 +497,7 @@ fun DatabasePortal(
             val online = dbManager.checkServerConnection().available
             updateStatus(online)
             if (!online) {
-                appendOutput(PortalEntry(commandLine, t("portal.error.offline"), isError = true))
+                appendOutput(PortalEntry(commandLine, OFFLINE_MESSAGE, isError = true))
                 isRunning = false
                 return@launch
             }
@@ -526,10 +514,10 @@ fun DatabasePortal(
                         .takeIf { it.isNotEmpty() }
                 } else null
                 val message = buildString {
-                    append(tr("portal.sql.error", "message" to result.error))
+                    append("Error: ${result.error}")
                     if (hint != null) {
                         append("\n")
-                        append(tr("portal.sql.typo", "suggestions" to hint.joinToString(", ")))
+                        append("Command not recognised. Did you mean: ${hint.joinToString(", ")}")
                     }
                 }
                 appendOutput(PortalEntry(commandLine, message, isError = true))
@@ -538,21 +526,16 @@ fun DatabasePortal(
             val duration = result.durationMs.takeIf { it > 0 } ?: ((System.nanoTime() - startedAt) / 1_000_000L)
             if (result.isSelect) {
                 val summary = buildString {
-                    append(tr("portal.sql.rows", "count" to result.rows.size.toString()))
+                    append("${result.rows.size} rows")
                     if (result.omittedRows > 0) {
-                        append(" — ")
-                        append(tr("portal.sql.omitted", "count" to result.omittedRows.toString()))
+                        append(" — ... ${result.omittedRows} rows omitted")
                     }
-                    append(" · ")
-                    append(tr("portal.sql.duration", "ms" to duration.toString()))
+                    append(" · ${duration} ms")
                 }
                 appendOutput(PortalEntry(commandLine, summary, table = result))
             } else {
                 appendOutput(
-                    PortalEntry(
-                        commandLine,
-                        tr("portal.sql.affected", "count" to result.affectedRows.toString(), "ms" to duration.toString())
-                    )
+                    PortalEntry(commandLine, "OK — ${result.affectedRows} rows affected ($duration ms)")
                 )
             }
         }
@@ -566,7 +549,7 @@ fun DatabasePortal(
 
         val tokens = DatabasePortalParser.tokenize(commandLine)
         if (tokens == null) {
-            appendOutput(PortalEntry(commandLine, t("portal.error.quote"), isError = true))
+            appendOutput(PortalEntry(commandLine, "Unterminated quote in the command", isError = true))
             return
         }
         val command = DatabasePortalParser.resolveCommand(commandLine)
@@ -577,8 +560,8 @@ fun DatabasePortal(
             return
         }
         when (command) {
-            "help" -> appendOutput(PortalEntry(commandLine, DatabasePortalParser.commandHelp(lang.name)))
-            "docs" -> appendOutput(PortalEntry(commandLine, docsContent(lang), isDocs = true))
+            "help" -> appendOutput(PortalEntry(commandLine, DatabasePortalParser.commandHelp()))
+            "docs" -> appendOutput(PortalEntry(commandLine, DOCS_CONTENT, isDocs = true))
             "clear" -> entries.clear()
             "status" -> runStatus(commandLine)
             "tables" -> runTables(commandLine)
@@ -594,161 +577,167 @@ fun DatabasePortal(
 
     BackHandler(enabled = true) { onClose() }
 
+    // The IME inset is applied once at the MainActivity root so the floating
+    // rail follows the keyboard instead of stacking under the portal output.
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(ServerThemeColors.bg)
-            .imePadding()
     ) {
-        // Header toolbar
-        Row(
+        // Header toolbar: title + connection status, then the console action row
+        // (Refresh, Clear, Download, Copy, Close) in the same large style the
+        // PocketSAMP Console uses.
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 6.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .padding(horizontal = 12.dp, vertical = 4.dp)
         ) {
-            IconButton(
-                onClick = pocketButtonInfoAction("dbportal.close", t("back.to.pawnmc"), onClose),
-                modifier = Modifier.size(38.dp)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = t("back.to.pawnmc"),
-                    tint = ServerThemeColors.textPrimary,
-                    modifier = Modifier.size(20.dp)
-                )
+                IconButton(
+                    onClick = pocketButtonInfoAction("dbportal.close", "Back", onClose),
+                    modifier = Modifier.size(38.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "Back",
+                        tint = ServerThemeColors.textPrimary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Database Portal",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = ServerThemeColors.textPrimary,
+                        maxLines = 1
+                    )
+                    Text(
+                        text = buildString {
+                            append(if (statusLine.isEmpty()) "Checking connection..." else statusLine)
+                            append(" · ")
+                            append(activeDb ?: "no active database")
+                            tableCount?.let { append(" · $it tables") }
+                        },
+                        fontSize = 10.sp,
+                        color = ServerThemeColors.textMuted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = t("portal.title"),
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = ServerThemeColors.textPrimary,
-                    maxLines = 1
-                )
-                Text(
-                    text = buildString {
-                        append(if (statusLine.isEmpty()) t("portal.status.checking") else statusLine)
-                        append(" · ")
-                        append(activeDb ?: t("portal.status.none"))
-                        tableCount?.let { append(" · ${tr("db.tables", "count" to it.toString())}") }
-                    },
-                    fontSize = 10.sp,
-                    color = ServerThemeColors.textMuted,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-            IconButton(
-                onClick = pocketButtonInfoAction("dbportal.refresh", t("db.refresh")) { refreshState() },
-                modifier = Modifier.size(38.dp)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    imageVector = Icons.Default.Refresh,
-                    contentDescription = t("db.refresh"),
-                    tint = ServerThemeColors.accent
-                )
-            }
-            IconButton(
-                onClick = pocketButtonInfoAction("dbportal.download", t("portal.download")) {
-                    if (activeDb == null) {
-                        appendOutput(PortalEntry("", t("portal.error.no.active"), isError = true))
-                    } else {
-                        pendingExportOptions = SqlExporter.Options(includeData = true, allDatabases = false)
-                        pendingExportDb = activeDb
-                        runCatching {
-                            exportLauncher.launch(SqlExporter.defaultFileName(activeDb))
-                        }.onFailure {
-                            appendOutput(PortalEntry("", t("portal.export.unavailable"), isError = true))
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    PortalIconButton(Icons.Default.Refresh, "Refresh connection", "dbportal.refresh") {
+                        refreshState()
+                    }
+                    PortalIconButton(Icons.Default.Close, "Clear output", "dbportal.clear") {
+                        entries.clear()
+                    }
+                    PortalIconButton(Icons.Default.Download, "Export active database", "dbportal.download") {
+                        if (activeDb == null) {
+                            appendOutput(PortalEntry("", NO_ACTIVE_MESSAGE, isError = true))
+                        } else {
+                            pendingExportOptions = SqlExporter.Options(includeData = true, allDatabases = false)
+                            pendingExportDb = activeDb
+                            runCatching {
+                                exportLauncher.launch(SqlExporter.defaultFileName(activeDb))
+                            }.onFailure {
+                                appendOutput(PortalEntry("", "The save file picker is unavailable", isError = true))
+                            }
                         }
                     }
-                },
-                enabled = !isRunning,
-                modifier = Modifier.size(38.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Download,
-                    contentDescription = t("portal.download"),
-                    tint = ServerThemeColors.accent
-                )
-            }
-            IconButton(
-                onClick = pocketButtonInfoAction("dbportal.copy", t("portal.copy")) {
-                    val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE)
-                        as? android.content.ClipboardManager
-                    clipboard?.setPrimaryClip(
-                        android.content.ClipData.newPlainText("Database Developer Portal", transcriptText())
-                    )
-                    android.widget.Toast.makeText(
-                        context, t("portal.copy.done"), android.widget.Toast.LENGTH_SHORT
-                    ).show()
-                },
-                enabled = !isRunning && entries.isNotEmpty(),
-                modifier = Modifier.size(38.dp)
-            ) {
-                Icon(
-                    imageVector = _Icons.CopySlash,
-                    contentDescription = t("portal.copy"),
-                    tint = ServerThemeColors.accent
+                    PortalIconButton(_Icons.CopySlash, "Copy transcript", "dbportal.copy") {
+                        val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE)
+                            as? android.content.ClipboardManager
+                        clipboard?.setPrimaryClip(
+                            android.content.ClipData.newPlainText("Database Portal", transcriptText())
+                        )
+                        android.widget.Toast.makeText(
+                            context, "Transcript copied", android.widget.Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
+                Text(
+                    text = "${entries.size} total",
+                    fontSize = 11.sp,
+                    fontFamily = FontFamily.Monospace,
+                    color = ServerThemeColors.textSecondary
                 )
             }
         }
 
-        // Console output
-        Column(
+        // Console card + vertical scrollbar on the right, mirroring the Console
+        // screen: a flat terminal surface with a draggable thumb.
+        Row(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp)
-                .verticalScroll(scrollState)
-                .padding(vertical = 6.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            entries.forEachIndexed { index, entry ->
-                if (entry.showPrompt) {
-                    Text(
-                        text = "% ${entry.command}",
-                        color = ServerThemeColors.accent,
-                        fontSize = 12.sp,
-                        fontFamily = FontFamily.Monospace,
-                        modifier = Modifier.padding(top = if (index == 0) 0.dp else 6.dp)
-                    )
-                }
-                when {
-                    entry.isDocs -> DocsText(entry.output)
-                    entry.table != null -> {
-                        QueryResultView(entry.table)
-                        if (entry.output.isNotEmpty()) {
-                            Text(
-                                text = entry.output,
-                                color = ServerThemeColors.textMuted,
-                                fontSize = 10.sp,
-                                fontFamily = FontFamily.Monospace
-                            )
-                        }
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(ServerThemeColors.terminal)
+                    .verticalScroll(scrollState)
+                    .padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                entries.forEachIndexed { index, entry ->
+                    if (entry.showPrompt) {
+                        Text(
+                            text = "% ${entry.command}",
+                            color = ServerThemeColors.accent,
+                            fontSize = 12.sp,
+                            fontFamily = FontFamily.Monospace,
+                            modifier = Modifier.padding(top = if (index == 0) 0.dp else 6.dp)
+                        )
                     }
-                    else -> Text(
-                        text = entry.output,
-                        color = if (entry.isError) ServerThemeColors.danger else ServerThemeColors.textPrimary,
-                        fontSize = 11.sp,
-                        fontFamily = if (entry.isError) FontFamily.Default else FontFamily.Monospace
-                    )
+                    when {
+                        entry.isDocs -> DocsText(entry.output)
+                        entry.table != null -> {
+                            QueryResultView(entry.table)
+                            if (entry.output.isNotEmpty()) {
+                                Text(
+                                    text = highlightSummary(entry.output),
+                                    fontSize = 10.sp,
+                                    fontFamily = FontFamily.Monospace
+                                )
+                            }
+                        }
+                        else -> Text(
+                            text = highlightOutput(entry.output, entry.isError),
+                            fontSize = 11.sp,
+                            fontFamily = if (entry.isError) FontFamily.Default else FontFamily.Monospace
+                        )
+                    }
+                }
+                if (isRunning) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = statusLine.ifEmpty { "Running..." },
+                            fontSize = 11.sp,
+                            color = ServerThemeColors.textMuted
+                        )
+                    }
                 }
             }
-            if (isRunning) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(modifier = Modifier.size(14.dp), strokeWidth = 2.dp)
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = statusLine.ifEmpty { t("portal.running") },
-                        fontSize = 11.sp,
-                        color = ServerThemeColors.textMuted
-                    )
-                }
-            }
+
+            PortalScrollbar(scrollState)
         }
 
-        // Suggestion grid: the 3x3 command grid when empty, inline matches while typing.
+        // Suggestion grid: six commands per row (not 3x3) when the input is empty.
         val suggestions = DatabasePortalParser.suggestions(input)
         val gridCells = if (input.isBlank()) DatabasePortalParser.commandGrid() else suggestions
         if (gridCells.isNotEmpty()) {
@@ -763,6 +752,7 @@ fun DatabasePortal(
                         row.forEach { cell ->
                             Box(
                                 modifier = Modifier
+                                    .weight(1f)
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(ServerThemeColors.card)
                                     .border(1.dp, ServerThemeColors.cardBorder, RoundedCornerShape(8.dp))
@@ -773,16 +763,20 @@ fun DatabasePortal(
                                             submit(cell)
                                         }
                                     }
-                                    .padding(horizontal = 8.dp, vertical = 5.dp)
+                                    .padding(horizontal = 6.dp, vertical = 5.dp)
                             ) {
                                 Text(
                                     text = cell,
                                     fontSize = 10.sp,
                                     fontFamily = FontFamily.Monospace,
                                     color = ServerThemeColors.textSecondary,
-                                    maxLines = 1
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
+                        }
+                        repeat(DatabasePortalParser.SUGGESTION_COLUMNS - row.size) {
+                            Spacer(modifier = Modifier.weight(1f))
                         }
                     }
                 }
@@ -811,7 +805,7 @@ fun DatabasePortal(
                 shape = CircleShape,
                 placeholder = {
                     Text(
-                        t("portal.input.placeholder"),
+                        "Type a command or SQL...",
                         fontSize = 12.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -831,12 +825,12 @@ fun DatabasePortal(
                 )
             )
             IconButton(
-                onClick = pocketButtonInfoAction("dbportal.run", t("portal.run")) { submit() },
+                onClick = pocketButtonInfoAction("dbportal.run", "Run") { submit() },
                 enabled = !isRunning && input.isNotBlank()
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.Send,
-                    contentDescription = t("portal.run"),
+                    contentDescription = "Run",
                     tint = ServerThemeColors.accent
                 )
             }
@@ -851,14 +845,17 @@ fun DatabasePortal(
             titleContentColor = ServerThemeColors.textPrimary,
             textContentColor = ServerThemeColors.textSecondary,
             title = {
-                Text(t("portal.drop.confirm.title"), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text("Drop database?", fontSize = 16.sp, fontWeight = FontWeight.Bold)
             },
             text = {
-                Text(text = tr("portal.drop.confirm.body", "name" to name), fontSize = 12.sp)
+                Text(
+                    text = "Database '$name' and all its tables and data will be permanently removed.",
+                    fontSize = 12.sp
+                )
             },
             confirmButton = {
                 TextButton(
-                    onClick = pocketButtonInfoAction("dbportal.drop.confirm", t("portal.drop.confirm.yes")) {
+                    onClick = pocketButtonInfoAction("dbportal.drop.confirm", "Drop it") {
                         val target = name
                         pendingDrop = null
                         isRunning = true
@@ -866,7 +863,7 @@ fun DatabasePortal(
                             val online = dbManager.checkServerConnection().available
                             updateStatus(online)
                             if (!online) {
-                                appendOutput(PortalEntry("drop $target", t("portal.error.offline"), isError = true))
+                                appendOutput(PortalEntry("drop $target", OFFLINE_MESSAGE, isError = true))
                                 isRunning = false
                                 return@launch
                             }
@@ -880,16 +877,16 @@ fun DatabasePortal(
                         }
                     }
                 ) {
-                    Text(t("portal.drop.confirm.yes"), color = ServerThemeColors.danger)
+                    Text("Drop it", color = ServerThemeColors.danger)
                 }
             },
             dismissButton = {
                 TextButton(
-                    onClick = pocketButtonInfoAction("dbportal.drop.cancel", t("portal.drop.confirm.no")) {
+                    onClick = pocketButtonInfoAction("dbportal.drop.cancel", "Cancel") {
                         pendingDrop = null
                     }
                 ) {
-                    Text(t("portal.drop.confirm.no"), color = ServerThemeColors.textSecondary)
+                    Text("Cancel", color = ServerThemeColors.textSecondary)
                 }
             }
         )
@@ -906,29 +903,29 @@ fun DatabasePortal(
             titleContentColor = ServerThemeColors.textPrimary,
             textContentColor = ServerThemeColors.textSecondary,
             title = {
-                Text(t("portal.export.dialog.title"), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text("Export SQL", fontSize = 16.sp, fontWeight = FontWeight.Bold)
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(t("portal.export.dialog.body"), fontSize = 12.sp)
+                    Text("Pick what to include and the scope, then choose the .sql file.", fontSize = 12.sp)
                     OptionRow(
-                        label = t("portal.export.option.schema"),
+                        label = "Schema only",
                         selected = schemaOnly,
                         onClick = { schemaOnly = true }
                     )
                     OptionRow(
-                        label = t("portal.export.option.schema.data"),
+                        label = "Schema + Data",
                         selected = !schemaOnly,
                         onClick = { schemaOnly = false }
                     )
                     OptionRow(
-                        label = t("portal.export.option.current"),
+                        label = "Current database",
                         selected = !allDatabases,
                         enabled = currentDb != null,
                         onClick = { allDatabases = false }
                     )
                     OptionRow(
-                        label = t("portal.export.option.all"),
+                        label = "All databases",
                         selected = allDatabases,
                         onClick = { allDatabases = true }
                     )
@@ -936,7 +933,7 @@ fun DatabasePortal(
             },
             confirmButton = {
                 TextButton(
-                    onClick = pocketButtonInfoAction("dbportal.export.confirm", t("portal.export.confirm")) {
+                    onClick = pocketButtonInfoAction("dbportal.export.confirm", "Continue") {
                         showExportDialog = false
                         pendingExportOptions = SqlExporter.Options(
                             includeData = !schemaOnly,
@@ -944,33 +941,82 @@ fun DatabasePortal(
                         )
                         pendingExportDb = if (allDatabases) null else currentDb
                         if (!allDatabases && currentDb == null) {
-                            appendOutput(PortalEntry("export", t("portal.error.no.active"), isError = true))
+                            appendOutput(PortalEntry("export", NO_ACTIVE_MESSAGE, isError = true))
                         } else {
                             runCatching {
                                 exportLauncher.launch(SqlExporter.defaultFileName(pendingExportDb))
                             }.onFailure {
-                                appendOutput(PortalEntry("export", t("portal.export.unavailable"), isError = true))
+                                appendOutput(PortalEntry("export", "The save file picker is unavailable", isError = true))
                             }
                         }
                     }
                 ) {
-                    Text(
-                        t("portal.export.confirm"),
-                        color = ServerThemeColors.accent,
-                        fontWeight = FontWeight.SemiBold
-                    )
+                    Text("Continue", color = ServerThemeColors.accent, fontWeight = FontWeight.SemiBold)
                 }
             },
             dismissButton = {
                 TextButton(
-                    onClick = pocketButtonInfoAction("dbportal.export.cancel", t("perm.close")) {
+                    onClick = pocketButtonInfoAction("dbportal.export.cancel", "Close") {
                         showExportDialog = false
                     }
                 ) {
-                    Text(t("perm.close"), color = ServerThemeColors.textSecondary)
+                    Text("Close", color = ServerThemeColors.textSecondary)
                 }
             }
         )
+    }
+}
+
+/** Large console-style icon button used by the Database Portal toolbar. */
+@Composable
+private fun PortalIconButton(
+    icon: ImageVector,
+    label: String,
+    id: String,
+    enabled: Boolean = true,
+    onClick: () -> Unit
+) {
+    IconButton(
+        onClick = pocketButtonInfoAction(id, label, onClick),
+        enabled = enabled,
+        modifier = Modifier.size(40.dp)
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = label,
+            tint = if (enabled) ServerThemeColors.textSecondary else ServerThemeColors.textMuted,
+            modifier = Modifier.size(22.dp)
+        )
+    }
+}
+
+/** Vertical scrollbar for the Database Portal transcript (same look as Console). */
+@Composable
+private fun PortalScrollbar(scrollState: androidx.compose.foundation.ScrollState) {
+    val maxScroll = scrollState.maxValue
+    val viewport = scrollState.viewportSize
+    if (maxScroll <= 0 || viewport <= 0) return
+    val visibleFraction = (viewport.toFloat() / (viewport + maxScroll)).coerceIn(0.08f, 1f)
+    val progress = (scrollState.value.toFloat() / maxScroll).coerceIn(0f, 1f)
+    Box(
+        modifier = Modifier
+            .width(18.dp)
+            .fillMaxHeight()
+            .padding(start = 6.dp, top = 12.dp, bottom = 12.dp)
+            .clip(RoundedCornerShape(6.dp))
+            .background(ServerThemeColors.card)
+    ) {
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val thumbHeight = maxHeight * visibleFraction
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(thumbHeight)
+                    .offset(y = (maxHeight - thumbHeight) * progress)
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(ServerThemeColors.textMuted)
+            )
+        }
     }
 }
 
@@ -1053,8 +1099,7 @@ private fun QueryResultView(result: QueryResult) {
         if (result.omittedRows > 0) {
             Spacer(Modifier.size(4.dp))
             Text(
-                text = Locales.text(Locales.current, "portal.sql.omitted")
-                    .replace("{count}", result.omittedRows.toString()),
+                text = "... ${result.omittedRows} rows omitted",
                 fontSize = 10.sp,
                 fontFamily = FontFamily.Monospace,
                 color = ServerThemeColors.warn
@@ -1097,33 +1142,44 @@ private fun DocsText(markdown: String) {
                 if (trimmed.isEmpty()) return@forEach
                 when {
                     trimmed.startsWith("# ") -> Text(
-                        text = trimmed.removePrefix("# "),
+                        text = markdownInline(trimmed.removePrefix("# "), bold = true),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         color = ServerThemeColors.textPrimary
                     )
                     trimmed.startsWith("## ") -> Text(
-                        text = trimmed.removePrefix("## "),
+                        text = markdownInline(trimmed.removePrefix("## "), bold = true),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = ServerThemeColors.accent,
                         modifier = Modifier.padding(top = 4.dp)
                     )
-                    trimmed.startsWith("- ") -> {
+                    trimmed.startsWith("o ") -> {
                         trimmed.lines().filter { it.isNotBlank() }.forEach { line ->
-                            val content = line.trimStart().removePrefix("- ")
-                            Text(
-                                text = "• $content",
-                                fontSize = 10.sp,
-                                fontFamily = FontFamily.Monospace,
-                                color = ServerThemeColors.textSecondary
-                            )
+                            val content = line.trimStart().removePrefix("o ")
+                            Row(modifier = Modifier.fillMaxWidth()) {
+                                Text(
+                                    text = "o",
+                                    fontSize = 10.sp,
+                                    fontFamily = FontFamily.Monospace,
+                                    fontWeight = FontWeight.Bold,
+                                    color = ServerThemeColors.accent,
+                                    modifier = Modifier.width(14.dp)
+                                )
+                                Text(
+                                    text = markdownInline(content),
+                                    fontSize = 10.sp,
+                                    fontFamily = FontFamily.Monospace,
+                                    color = ServerThemeColors.textSecondary,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
                         }
                     }
                     trimmed.startsWith("```") -> {
                         val code = trimmed.lines()
                             .drop(1)
-                            .dropLastWhile { it.trim().isEmpty() || it.trim() == "```" || it.trim().startsWith("```") }
+                            .dropLastWhile { it.trim().isEmpty() || it.trim().startsWith("```") }
                             .joinToString("\n")
                         Box(
                             modifier = Modifier
@@ -1133,15 +1189,14 @@ private fun DocsText(markdown: String) {
                                 .padding(8.dp)
                         ) {
                             Text(
-                                text = code,
+                                text = highlightOutput(code, false),
                                 fontSize = 10.sp,
-                                fontFamily = FontFamily.Monospace,
-                                color = ServerThemeColors.textSecondary
+                                fontFamily = FontFamily.Monospace
                             )
                         }
                     }
                     else -> Text(
-                        text = trimmed,
+                        text = markdownInline(trimmed),
                         fontSize = 11.sp,
                         color = ServerThemeColors.textSecondary
                     )
@@ -1152,255 +1207,143 @@ private fun DocsText(markdown: String) {
 }
 
 /**
- * The portal's `docs` content in the five PocketSAMP languages.
- *
- * Shown before the first command runs; describes only what the implementation
- * actually does (including the export/import limits and destructive SQL).
+ * Inline markdown subset for the portal docs: `**bold**` and `` `code` ``.
+ * Backtick spans render as monospace accent tokens, matching the main
+ * Developer Portal's markdown renderer.
  */
-private fun docsContent(lang: Locales.Lang): String = when (lang) {
-    Locales.Lang.ID -> """
-# Database Developer Portal
+@Composable
+private fun markdownInline(line: String, bold: Boolean = false): AnnotatedString {
+    val accent = ServerThemeColors.accent
+    val codeBackground = ServerThemeColors.terminal
+    return remember(line, bold, accent, codeBackground) {
+        buildAnnotatedString {
+            if (bold) pushStyle(SpanStyle(fontWeight = FontWeight.Bold))
+            val token = Regex("(\\*\\*[^*]+\\*\\*|`[^`]+`)")
+            var cursor = 0
+            token.findAll(line).forEach { match ->
+                append(line.substring(cursor, match.range.first))
+                val value = match.value
+                if (value.startsWith("**")) {
+                    pushStyle(SpanStyle(fontWeight = FontWeight.Bold))
+                    append(value.removeSurrounding("**"))
+                    pop()
+                } else {
+                    pushStyle(
+                        SpanStyle(
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 11.sp,
+                            color = accent,
+                            background = codeBackground
+                        )
+                    )
+                    append(value.removeSurrounding("`"))
+                    pop()
+                }
+                cursor = match.range.last + 1
+            }
+            if (cursor < line.length) append(line.substring(cursor))
+            if (bold) pop()
+        }
+    }
+}
 
-Portal ini adalah console administrasi MariaDB milik PocketSAMP. Gunakan untuk mengelola database, menjalankan SQL, impor/ekspor script SQL, dan menulis pesan ke Console PocketSAMP.
+/**
+ * Highlights important words in the portal output: SQL keywords (SELECT,
+ * CREATE, DROP, ...), numbers/counts, success/failure words and paths.
+ */
+@Composable
+private fun highlightOutput(text: String, isError: Boolean): AnnotatedString {
+    val defaultColor = if (isError) ServerThemeColors.danger else ServerThemeColors.textPrimary
+    val accent = ServerThemeColors.accent
+    val keywordColor = ServerThemeColors.accent
+    val numberColor = ServerThemeColors.warn
+    val successColor = ServerThemeColors.success
+    val dangerColor = ServerThemeColors.danger
+    val warnColor = ServerThemeColors.warn
+    val codeBackground = ServerThemeColors.terminal
+    return remember(
+        text, isError, defaultColor, accent, keywordColor, numberColor,
+        successColor, dangerColor, warnColor, codeBackground
+    ) {
+        buildAnnotatedString {
+            val pattern = Regex(
+                "\\b(SELECT|INSERT|UPDATE|DELETE|REPLACE|CREATE|ALTER|DROP|TRUNCATE|SHOW|USE|" +
+                    "FROM|WHERE|INTO|VALUES|TABLE|DATABASE|INDEX|VIEW|GRANT|REVOKE|CALL|SET|" +
+                    "BEGIN|COMMIT|ROLLBACK|EXPLAIN|DESCRIBE|LIMIT|JOIN|ON|AND|OR|NOT|NULL)\\b" +
+                    "|\\b\\d+(?:\\.\\d+)?\\b" +
+                    "|\\b(OK|Error|Warning|FAILED|Failed|SUCCESS|Success|row|rows|table|tables)\\b" +
+                    "|`[^`]+`",
+                RegexOption.IGNORE_CASE
+            )
+            var cursor = 0
+            pattern.findAll(text).forEach { match ->
+                append(text.substring(cursor, match.range.first))
+                val value = match.value
+                val word = value.trim('`').uppercase()
+                when {
+                    value.startsWith("`") -> pushStyle(
+                        SpanStyle(
+                            fontFamily = FontFamily.Monospace,
+                            color = accent,
+                            background = codeBackground
+                        )
+                    )
+                    word in setOf("OK", "SUCCESS") -> pushStyle(
+                        SpanStyle(color = successColor, fontWeight = FontWeight.SemiBold)
+                    )
+                    word in setOf("ERROR", "FAILED", "WARNING") -> pushStyle(
+                        SpanStyle(color = if (word == "WARNING") warnColor else dangerColor, fontWeight = FontWeight.SemiBold)
+                    )
+                    word in setOf("ROW", "ROWS", "TABLE", "TABLES") -> pushStyle(
+                        SpanStyle(color = accent, fontWeight = FontWeight.SemiBold)
+                    )
+                    value.firstOrNull()?.isDigit() == true -> pushStyle(
+                        SpanStyle(color = numberColor, fontWeight = FontWeight.SemiBold)
+                    )
+                    else -> pushStyle(SpanStyle(color = keywordColor, fontWeight = FontWeight.SemiBold))
+                }
+                append(value)
+                pop()
+                cursor = match.range.last + 1
+            }
+            if (cursor < text.length) append(text.substring(cursor))
+        }
+    }
+}
 
-## Cara Menjalankan Perintah
+/** Highlight for the summary line above a query result (`10 rows · 3 ms`). */
+@Composable
+private fun highlightSummary(text: String): AnnotatedString = highlightOutput(text, isError = false)
 
-Ketik perintah di kolom input lalu kirim. Perintah bawaan tidak case-sensitive dan mendukung argumen berspasi dengan tanda kutip.
+private const val MAX_TRANSCRIPT_ENTRIES = 120
 
-## Perintah Bawaan
+private const val STATUS_CONNECTED = "Connected on 127.0.0.1:3306 (root)"
+private const val STATUS_OFFLINE = "MariaDB is not available — start the server to bring it up"
+private const val OFFLINE_MESSAGE = "MariaDB is not available. Start the PocketSAMP server and try again."
+private const val NO_ACTIVE_MESSAGE = "No active database. Choose one with use <name>."
+private const val INVALID_NAME_MESSAGE = "Database names may only contain letters, digits and underscores"
 
-- `help` — menampilkan daftar perintah.
-- `docs` — menampilkan dokumentasi ini.
-- `clear` — membersihkan output console.
-- `status` — status MariaDB, koneksi aktif, dan daftar database.
-- `import [nama]` — membuka file picker Android untuk memilih file `.sql`; database tujuan adalah database aktif atau `nama`.
-- `export [schema|data|all]` — mengekspor schema, data, atau seluruh database pengguna ke file `.sql`.
-- `create <nama>` — membuat database baru.
-- `drop <nama>` — menghapus database (meminta konfirmasi).
-- `use <nama>` — memilih database aktif.
-- `tables` — menampilkan tabel database aktif.
-- `say "teks"` — menulis pesan ke feed Console PocketSAMP, tanpa RCON dan tanpa `server_log.txt`.
+private const val DOCS_CONTENT = """# Database Portal
+
+PocketSAMP's MariaDB control panel. Manage databases, run SQL, import/export `.sql`, and write to the Console feed.
+
+## Commands
+
+o `help` — print this list.
+o `docs` — show this documentation.
+o `clear` — clear the console output.
+o `status` — MariaDB status, active database and database list.
+o `import [name]` — pick a `.sql` file; targets the active database or `name`.
+o `export [schema|data|all]` — dump schema, data, or every user database.
+o `create <name>` — create a database.
+o `drop <name>` — drop a database (asks first).
+o `use <name>` — select the active database.
+o `tables` — list tables in the active database.
+o `say "text"` — append a message to the PocketSAMP Console feed.
 
 ## SQL Passthrough
 
-Semua input yang bukan perintah bawaan dikirim apa adanya sebagai SQL ke MariaDB dengan database aktif. SQL dieksekusi dengan privilege koneksi lokal (`root`, tanpa password). Statement seperti `DROP`, `TRUNCATE`, `DELETE`, `GRANT`, `REVOKE`, `KILL`, dan `RESET` langsung memengaruhi database; tidak ada sandbox atau rollback otomatis.
-
-## Contoh
-
-```text
-status
-create pawnmc
-use pawnmc
-CREATE TABLE users (id INT PRIMARY KEY, name VARCHAR(50))
-INSERT INTO users (id, name) VALUES (1, 'Alice')
-SELECT * FROM users
-tables
-say "Database berhasil diinisialisasi"
-import pawnmc
-export data
-export
-```
-
-## Hasil Query
-
-Query yang menghasilkan tabel menampilkan nama kolom, baris, jumlah baris, dan waktu eksekusi. Tampilan dibatasi 200 baris; baris sisanya ditulis sebagai `... N rows omitted`.
-
-## Impor dan Ekspor
-
-Impor memakai Android Storage Access Framework (`OpenDocument`) dan menjalankan script di background. Importer menangani semicolon dalam string, statement multi-line, komentar SQL, `DELIMITER`, procedure, trigger, `CREATE DATABASE`, dan `USE`. Ekspor memakai `CreateDocument`; schema tabel diambil dari `SHOW CREATE TABLE`/`SHOW CREATE VIEW`, tabel diurutkan berdasarkan foreign key, lalu view, trigger, dan event. Data ditulis sebagai `INSERT` bertahap. Database sistem (`mysql`, `information_schema`, `performance_schema`, `sys`) tidak ikut saat mengekspor semua database. Stored procedure/function, tablespace, sequence, dan definisi privilege user belum diekspor.
-
-## Batasan
-
-Tidak ada shell, pipe, atau perintah OS. Impor dan ekspor berjalan di thread background; UI tidak diblokir.
-        """.trimIndent()
-    Locales.Lang.TL -> """
-# Database Developer Portal
-
-Ang portal na ito ang MariaDB administration console ng PocketSAMP. Gamitin ito para pamahalaan ang mga database, magpatakbo ng SQL, mag-import at mag-export ng SQL script, at magdagdag ng mensahe sa Console ng PocketSAMP.
-
-## Paano Magpatakbo ng Command
-
-I-type ang command sa input field at ipadala. Hindi case-sensitive ang mga built-in na command at sinusuportahan ang quoted argument.
-
-## Mga Built-in na Command
-
-- `help` — ipinapakita ang listahan ng command.
-- `docs` — ipinapakita ang dokumentasyong ito.
-- `clear` — binubura ang output ng console.
-- `status` — status ng MariaDB, aktibong koneksyon, at listahan ng database.
-- `import [name]` — magbubukas ng Android file picker para pumili ng `.sql` file; ang target ay ang aktibong database o `name`.
-- `export [schema|data|all]` — mag-export ng schema, data, o lahat ng user database sa `.sql` file.
-- `create <name>` — gumawa ng bagong database.
-- `drop <name>` — burahin ang database (may kumpirmasyon).
-- `use <name>` — piliin ang aktibong database.
-- `tables` — ipakita ang mga table ng aktibong database.
-- `say "text"` — magdagdag ng mensahe sa Console feed ng PocketSAMP, walang RCON at walang `server_log.txt`.
-
-## SQL Passthrough
-
-Lahat ng input na hindi built-in ay ipinapasa bilang SQL sa MariaDB gamit ang aktibong database. Gumagamit ito ng lokal na koneksyon (`root`, walang password). Ang `DROP`, `TRUNCATE`, `DELETE`, `GRANT`, `REVOKE`, `KILL`, at `RESET` ay direktang nakakaapekto sa database; walang sandbox o automatic rollback.
-
-## Mga halimbawa
-
-```text
-status
-create pawnmc
-use pawnmc
-CREATE TABLE users (id INT PRIMARY KEY, name VARCHAR(50))
-SELECT * FROM users
-tables
-say "Database ready"
-import pawnmc
-export data
-export
-```
-
-## Query Result
-
-Ang query na may table result ay nagpapakita ng column names, rows, bilang ng rows, at execution time. Hanggang 200 rows lang ang tinatanggap; ang natitira ay ipinapakita bilang `... N rows omitted`.
-
-## Import at Export
-
-Ang import ay gumagamit ng Android Storage Access Framework (`OpenDocument`) at tumatakbo sa background. Sinusuportahan ng importer ang semicolon sa loob ng string, multi-line statement, comment, `DELIMITER`, procedure, trigger, `CREATE DATABASE`, at `USE`. Ang export ay gumagamit ng `CreateDocument`; ang schema ay mula sa `SHOW CREATE TABLE`/`SHOW CREATE VIEW`, inaayos ang tables ayon sa foreign key, tapos ang views, triggers, at events. Ang data ay `INSERT` batches. Hindi kasama sa "all databases" ang system databases (`mysql`, `information_schema`, `performance_schema`, `sys`). Hindi pa naka-export ang stored procedures/functions, tablespaces, sequences, at user privileges.
-
-## Mga Limitasyon
-
-Walang shell, pipe, o OS command. Tumatakbo sa background thread ang import at export; hindi naka-block ang UI.
-        """.trimIndent()
-    Locales.Lang.ES -> """
-# Database Developer Portal
-
-Esta es la consola de administracion de MariaDB de PocketSAMP. Sirve para gestionar bases de datos, ejecutar SQL, importar y exportar scripts SQL, y escribir mensajes en la consola de PocketSAMP.
-
-## Como ejecutar comandos
-
-Escribe el comando en el campo de entrada y envialo. Los comandos integrados no distinguen mayusculas y aceptan argumentos con espacios entre comillas.
-
-## Comandos integrados
-
-- `help` — muestra la lista de comandos.
-- `docs` — muestra esta documentacion.
-- `clear` — limpia la salida de la consola.
-- `status` — estado de MariaDB, conexion activa y lista de bases.
-- `import [nombre]` — abre el selector de archivos Android para elegir un archivo `.sql`; el destino es la base activa o `nombre`.
-- `export [schema|data|all]` — exporta esquema, datos o todas las bases de usuario a un archivo `.sql`.
-- `create <nombre>` — crea una base de datos.
-- `drop <nombre>` — elimina una base de datos (pide confirmacion).
-- `use <nombre>` — selecciona la base de datos activa.
-- `tables` — muestra las tablas de la base activa.
-- `say "texto"` — agrega un mensaje al feed de Console de PocketSAMP, sin RCON y sin escribir en `server_log.txt`.
-
-## SQL passthrough
-
-Todo lo que no sea un comando integrado se envia tal cual como SQL a MariaDB usando la base activa. Se ejecuta con la conexion local (`root`, sin password). `DROP`, `TRUNCATE`, `DELETE`, `GRANT`, `REVOKE`, `KILL` y `RESET` afectan directamente la base; no hay sandbox ni rollback automatico.
-
-## Ejemplos
-
-```text
-status
-create pawnmc
-use pawnmc
-CREATE TABLE users (id INT PRIMARY KEY, name VARCHAR(50))
-SELECT * FROM users
-tables
-say "Base de datos lista"
-import pawnmc
-export data
-export
-```
-
-## Resultado de consultas
-
-Las consultas de tabla muestran nombres de columna, filas, cantidad y tiempo de ejecucion. Se muestran hasta 200 filas; las demas aparecen como `... N rows omitted`.
-
-## Importar y exportar
-
-La importacion usa Android Storage Access Framework (`OpenDocument`) y corre en segundo plano. El importador maneja punto y coma dentro de strings, sentencias multilinea, comentarios, `DELIMITER`, procedimientos, triggers, `CREATE DATABASE` y `USE`. La exportacion usa `CreateDocument`; el esquema viene de `SHOW CREATE TABLE`/`SHOW CREATE VIEW`, las tablas se ordenan por foreign key, luego views, triggers y events. Los datos se escriben como `INSERT` por lotes. Las bases del sistema (`mysql`, `information_schema`, `performance_schema`, `sys`) no se incluyen al exportar todas. Todavia no se exportan stored procedures/functions, tablespaces, sequences ni privilegios de usuarios.
-
-## Limitaciones
-
-No hay shell, pipes ni comandos del sistema. Import y export corren en hilos de fondo; la UI no se bloquea.
-        """.trimIndent()
-    Locales.Lang.RU -> """
-# Database Developer Portal
-
-Eta konsol administrirovaniya MariaDB v PocketSAMP. Cherez neyo mozhno upravlyat bazami dannyh, vypolnyat SQL, importirovat i eksportirovat SQL-skripty i dobavlyat soobshcheniya v Console PocketSAMP.
-
-## Zapusk komand
-
-Vvedite komandu v pole vvoda i otpravte ee. Vstroennye komandy ne chuvstvitelny k registru i podderzhivayut argumenty v kavychkah.
-
-## Vstroennye komandy
-
-- `help` — spisok komand.
-- `docs` — eta dokumentatsiya.
-- `clear` — ochistka vyhoda konsoli.
-- `status` — status MariaDB, aktivnoe soedinenie i spisok baz.
-- `import [name]` — otkryt vybor fajlov Android dlya fajla `.sql`; tsel — aktivnaya baza ili `name`.
-- `export [schema|data|all]` — eksport shemy, dannyh ili vseh polzovatelskih baz v fajl `.sql`.
-- `create <name>` — sozdat bazu dannyh.
-- `drop <name>` — udalit bazu dannyh (s podtverzhdeniem).
-- `use <name>` — vybrat aktivnuyu bazu dannyh.
-- `tables` — pokazat tablitsy aktivnoj bazy.
-- `say "text"` — dobavit soobshchenie v Console PocketSAMP, bez RCON i bez `server_log.txt`.
-
-## SQL passthrough
-
-Lyuboj vvod, ne yavlyayushchijsya vstroennoj komandoj, peredayotsya v MariaDB kak SQL s aktivnoj bazoj. Ispolzuetsya lokalnoe soedinenie (`root`, bez parolya). `DROP`, `TRUNCATE`, `DELETE`, `GRANT`, `REVOKE`, `KILL` i `RESET` srazu vozdejstvuyut na bazu; pesochnitsy i avtomaticheskogo otkata net.
-
-## Primery
-
-```text
-status
-create pawnmc
-use pawnmc
-CREATE TABLE users (id INT PRIMARY KEY, name VARCHAR(50))
-SELECT * FROM users
-tables
-say "Baza dannyh gotova"
-import pawnmc
-export data
-export
-```
-
-## Rezultat zaprosov
-
-Zaprosy s tablitsej pokazyvayut imena stolbtsov, stroki, kolichestvo i vremya vypolneniya. Pokazyvayutsya do 200 strok; ostalnye otobrazhayutsya kak `... N rows omitted`.
-
-## Import i eksport
-
-Import ispolzuet Android Storage Access Framework (`OpenDocument`) i rabotaet v fone. Importer obrabatyvaet tochku s zapyatoj vnutri strok, mnogostrochnye zaprosy, kommentarii, `DELIMITER`, procedury, triggery, `CREATE DATABASE` i `USE`. Eksport ispolzuet `CreateDocument`; shema beryotsya iz `SHOW CREATE TABLE`/`SHOW CREATE VIEW`, tablitsy uporyadochivayutsya po foreign key, zatem views, triggers i events. Dannye pishutsya kak `INSERT` paketami. Sistemnye bazy (`mysql`, `information_schema`, `performance_schema`, `sys`) ne vklyuchayutsya pri eksporte vseh baz. Stored procedures/functions, tablespaces, sequences i privilegii polzovatelej poka ne eksportiruyutsya.
-
-## Ogranicheniya
-
-Net shell, konvejerov i OS-komand. Import i eksport rabotayut v fonovyh potokah; UI ne blokiruetsya.
-        """.trimIndent()
-    else -> """
-# Database Developer Portal
-
-This is PocketSAMP's MariaDB administration console. Use it to manage databases, run SQL, import and export SQL scripts, and write messages to the PocketSAMP Console feed.
-
-## Running Commands
-
-Type a command into the input field and send it. Built-in commands are case-insensitive and accept quoted arguments containing spaces.
-
-## Built-in Commands
-
-- `help` — print the command list.
-- `docs` — show this documentation.
-- `clear` — clear the console output.
-- `status` — MariaDB status, active connection, and database list.
-- `import [name]` — open the Android file picker for a `.sql` file; the target is the active database or `name`.
-- `export [schema|data|all]` — export schema, data, or every user database to a `.sql` file.
-- `create <name>` — create a database.
-- `drop <name>` — drop a database (asks for confirmation).
-- `use <name>` — select the active database.
-- `tables` — list tables in the active database.
-- `say "text"` — append a message to the PocketSAMP Console feed, without RCON and without `server_log.txt`.
-
-## SQL Passthrough
-
-Everything that is not a built-in command is forwarded verbatim as SQL to MariaDB with the active database. Statements run with the local connection's privileges (`root`, no password). `DROP`, `TRUNCATE`, `DELETE`, `GRANT`, `REVOKE`, `KILL` and `RESET` take effect immediately; there is no sandbox and no automatic rollback.
+Anything that is not a built-in command is sent verbatim as SQL to MariaDB using the active database (`root`, no password). `DROP`, `TRUNCATE`, `DELETE`, `GRANT`, `REVOKE`, `KILL` and `RESET` apply immediately — no sandbox, no rollback.
 
 ## Examples
 
@@ -1409,27 +1352,21 @@ status
 create pawnmc
 use pawnmc
 CREATE TABLE users (id INT PRIMARY KEY, name VARCHAR(50))
-INSERT INTO users (id, name) VALUES (1, 'Alice')
 SELECT * FROM users
-tables
 say "Database ready"
 import pawnmc
 export data
-export
 ```
 
 ## Query Results
 
-Table-returning queries show column names, rows, row count, and execution time. At most 200 rows are rendered; the rest are reported as `... N rows omitted`.
+Tables show column names, rows, row count and duration; more than 200 rows are reported as `... N rows omitted`.
 
 ## Import and Export
 
-Import uses Android Storage Access Framework (`OpenDocument`) and runs in the background. The importer handles semicolons inside strings, multi-line statements, SQL comments, `DELIMITER`, procedures, triggers, `CREATE DATABASE`, and `USE`. Export uses `CreateDocument`; table schema comes from `SHOW CREATE TABLE`/`SHOW CREATE VIEW`, tables are ordered by foreign key, then views, triggers and events follow. Data is written as batched `INSERT`s. System databases (`mysql`, `information_schema`, `performance_schema`, `sys`) are excluded from an all-databases export. Stored procedures/functions, tablespaces, sequences, and user privilege grants are not exported yet.
+Import uses SAF (`OpenDocument`) and runs in the background; it handles comments, `DELIMITER`, procedures, triggers, `CREATE DATABASE` and `USE`. Export uses `CreateDocument` and streams schema (tables in foreign-key order, views, triggers, events) and batched `INSERT`s. System databases are skipped. Stored routines, tablespaces, sequences and user grants are not exported.
 
-## Limitations
+## Limits
 
-No shell, pipes, or OS commands. Import and export run on background threads; the UI stays responsive.
-        """.trimIndent()
-}
-
-private const val MAX_TRANSCRIPT_ENTRIES = 120
+No shell or OS commands. Import and export run off the UI thread.
+"""

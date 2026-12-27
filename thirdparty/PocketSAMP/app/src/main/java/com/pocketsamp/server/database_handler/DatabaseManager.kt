@@ -1,6 +1,5 @@
 package com.pocketsamp.server.database_handler
 
-import com.pocketsamp.server.Locales
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -58,7 +57,7 @@ sealed class DatabaseOperationEvent {
 
 /**
  * Single JDBC access point for the local MariaDB (root, no password) used by
- * the Database Developer Portal.
+ * the Database Portal.
  */
 class DatabaseManager internal constructor(
     private val connectionProvider: DatabaseConnectionProvider
@@ -69,8 +68,6 @@ class DatabaseManager internal constructor(
             DriverManager.getConnection(url, user, password)
         }
     )
-
-    private fun t(key: String): String = Locales.text(Locales.current, key)
 
     internal companion object {
         const val TAG = "DatabaseManager"
@@ -180,9 +177,9 @@ class DatabaseManager internal constructor(
      */
     suspend fun createDatabase(name: String): Pair<Boolean, String> = withContext(Dispatchers.IO) {
         val cleanName = name.trim()
-        if (cleanName.isEmpty()) return@withContext Pair(false, t("db.error.name.empty"))
+        if (cleanName.isEmpty()) return@withContext Pair(false, "Database name is empty")
         if (!DatabasePortalParser.isValidDatabaseName(cleanName)) {
-            return@withContext Pair(false, t("db.error.name.invalid"))
+            return@withContext Pair(false, "Database name can only contain letters, digits and underscores")
         }
         try {
             getConnection().use { conn ->
@@ -190,18 +187,18 @@ class DatabaseManager internal constructor(
                     stmt.execute("CREATE DATABASE IF NOT EXISTS `$cleanName`")
                 }
             }
-            Pair(true, t("db.create.ok").replace("{name}", cleanName))
+            Pair(true, "Database '$cleanName' created")
         } catch (e: Throwable) {
-            Pair(false, e.message ?: t("db.error.create"))
+            Pair(false, e.message ?: "Failed to create database")
         }
     }
 
     /** Drops [name] from MariaDB. The name is validated before quoting. */
     suspend fun dropDatabase(name: String): Pair<Boolean, String> = withContext(Dispatchers.IO) {
         val cleanName = name.trim()
-        if (cleanName.isEmpty()) return@withContext Pair(false, t("db.error.name.empty"))
+        if (cleanName.isEmpty()) return@withContext Pair(false, "Database name is empty")
         if (!DatabasePortalParser.isValidDatabaseName(cleanName)) {
-            return@withContext Pair(false, t("db.error.name.invalid"))
+            return@withContext Pair(false, "Database name can only contain letters, digits and underscores")
         }
         try {
             getConnection().use { conn ->
@@ -209,9 +206,9 @@ class DatabaseManager internal constructor(
                     stmt.execute("DROP DATABASE `$cleanName`")
                 }
             }
-            Pair(true, t("db.drop.ok").replace("{name}", cleanName))
+            Pair(true, "Database '$cleanName' dropped")
         } catch (e: Throwable) {
-            Pair(false, e.message ?: t("db.error.drop"))
+            Pair(false, e.message ?: "Failed to drop database")
         }
     }
 
@@ -239,7 +236,7 @@ class DatabaseManager internal constructor(
     suspend fun executeQuery(database: String?, sql: String): QueryResult = withContext(Dispatchers.IO) {
         val cleanSql = sql.trim()
         if (cleanSql.isEmpty()) {
-            return@withContext QueryResult(error = t("db.error.query.empty"))
+            return@withContext QueryResult(error = "Query is empty")
         }
         val startedAt = System.nanoTime()
         try {
@@ -282,7 +279,7 @@ class DatabaseManager internal constructor(
             }
         } catch (e: Throwable) {
             QueryResult(
-                error = e.message ?: t("db.error.query"),
+                error = e.message ?: "Database query error",
                 durationMs = (System.nanoTime() - startedAt) / 1_000_000L
             )
         }
@@ -336,15 +333,13 @@ class DatabaseManager internal constructor(
             Pair(
                 true,
                 if (database.isNullOrBlank()) {
-                    t("db.import.ok.generic").replace("{count}", statements.toString())
+                    "SQL script imported ($statements statements)"
                 } else {
-                    t("db.import.ok")
-                        .replace("{name}", database)
-                        .replace("{count}", statements.toString())
+                    "SQL script '$database' imported ($statements statements)"
                 }
             )
         } catch (e: Throwable) {
-            Pair(false, e.message ?: t("db.error.import"))
+            Pair(false, e.message ?: "SQL import failed")
         }
     }
 
@@ -447,13 +442,10 @@ class DatabaseManager internal constructor(
             onEvent(DatabaseOperationEvent.ExportFinished(targets.size, tablesExported, rowsExported))
             Pair(
                 true,
-                t("db.export.ok")
-                    .replace("{databases}", targets.size.toString())
-                    .replace("{tables}", tablesExported.toString())
-                    .replace("{rows}", rowsExported.toString())
+                "Export finished: ${targets.size} databases, $tablesExported tables, $rowsExported rows"
             )
         } catch (e: Throwable) {
-            Pair(false, e.message ?: t("db.error.export"))
+            Pair(false, e.message ?: "SQL export failed")
         }
     }
 

@@ -97,8 +97,7 @@ fun _Dashboard(
     if (showControlPanel) {
         DatabasePortal(
             isDbRunning = isDbRunning,
-            onClose = { showControlPanel = false },
-            lang = lang
+            onClose = { showControlPanel = false }
         )
         return
     }

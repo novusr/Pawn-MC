@@ -1,7 +1,7 @@
 package com.pocketsamp.server.database_handler
 
 /**
- * Parsing rules for the PocketSAMP Database Developer Portal.
+ * Parsing rules for the PocketSAMP Database Portal.
  *
  * The portal recognises a small set of built-in commands; everything else is
  * passed through untouched as SQL to [DatabaseManager.executeQuery]. This
@@ -225,11 +225,12 @@ object DatabasePortalParser {
     }
 
     /**
-     * The 3x3 grid shown above the input field when nothing is being typed.
-     * Nine everyday commands, ordered by how often they are needed.
+     * The suggestion grid shown above the input field when nothing is typed.
+     * Six everyday commands per row (the portal is English-only, matching the
+     * PocketSAMP Console).
      */
     fun commandGrid(): List<String> = listOf(
-        "docs", "help", "status", "tables", "use", "create", "import", "export", "clear"
+        "docs", "help", "status", "tables", "use", "create", "import", "export", "clear", "drop", "say"
     ).take(SUGGESTION_LIMIT)
 
     /** Commands close enough to [word] to be worth naming in the error output. */
@@ -246,124 +247,30 @@ object DatabasePortalParser {
             .take(limit)
     }
 
-    /** Help text for the `help` built-in. */
-    fun commandHelp(lang: String): String = when (lang.uppercase()) {
-        "ID" -> """
-            Perintah bawaan:
-              help            menampilkan daftar perintah
-              docs            dokumentasi lengkap portal
-              clear           membersihkan output console
-              status          status MariaDB dan koneksi aktif
-              import          membuka file picker untuk file SQL
-              export          mengekspor database menjadi file SQL
-              create <nama>   membuat database
-              drop <nama>     menghapus database
-              use <nama>      memilih database aktif
-              tables          menampilkan tabel database aktif
-              say "text"      menulis pesan ke feed Console PocketSAMP
+    /** Help text for the `help` built-in (English, like the PocketSAMP Console). */
+    fun commandHelp(): String = """
+        Built-in commands:
+          help            print this command list
+          docs            full portal documentation
+          clear           clear the console output
+          status          MariaDB status and active connection
+          import          open the file picker for an SQL file
+          export          export databases to an SQL file
+          create <name>   create a database
+          drop <name>     drop a database
+          use <name>      select the active database
+          tables          list tables in the active database
+          say "text"      append a message to the PocketSAMP Console feed
 
-            Input lain yang bukan perintah bawaan dikirim sebagai SQL.
+        Any other input is passed through as SQL.
 
-            Contoh:
-              create pawnmc
-              use pawnmc
-              tables
-              SELECT * FROM users
-              say "Database berhasil diinisialisasi"
-        """.trimIndent()
-        "TL" -> """
-            Mga built-in na command:
-              help            ipinapakita ang listahan ng command
-              docs            buong dokumentasyon ng portal
-              clear           binubura ang output ng console
-              status          status ng MariaDB at aktibong koneksyon
-              import          magbubukas ng file picker para sa SQL file
-              export          i-export ang database sa SQL file
-              create <name>   gumawa ng database
-              drop <name>     burahin ang database
-              use <name>      piliin ang aktibong database
-              tables          ipakita ang mga table ng aktibong database
-              say "text"      magdagdag ng mensahe sa Console feed ng PocketSAMP
-
-            Ang ibang input na hindi built-in ay ipinapasa bilang SQL.
-
-            Mga halimbawa:
-              create pawnmc
-              use pawnmc
-              tables
-              SELECT * FROM users
-              say "Database ready"
-        """.trimIndent()
-        "ES" -> """
-            Comandos integrados:
-              help            muestra la lista de comandos
-              docs            documentacion completa del portal
-              clear           limpia la salida de la consola
-              status          estado de MariaDB y la conexion activa
-              import          abre el selector de archivos para un archivo SQL
-              export          exporta la base de datos a un archivo SQL
-              create <nombre> crea una base de datos
-              drop <nombre>   elimina una base de datos
-              use <nombre>    selecciona la base de datos activa
-              tables          muestra las tablas de la base activa
-              say "texto"     escribe un mensaje en el feed de Console de PocketSAMP
-
-            Cualquier otra entrada que no sea un comando integrado se envia como SQL.
-
-            Ejemplos:
-              create pawnmc
-              use pawnmc
-              tables
-              SELECT * FROM users
-              say "Base de datos lista"
-        """.trimIndent()
-        "RU" -> """
-            Vstroennye komandy:
-              help            spisok komand
-              docs            polnaya dokumentatsiya portala
-              clear           ochistka vyhoda konsoli
-              status          status MariaDB i aktivnogo soedineniya
-              import          otkryt viborku fajlov dlya SQL-fajla
-              export          eksport bazy dannyh v SQL-fajl
-              create <name>   sozdat bazu dannyh
-              drop <name>     udalit bazu dannyh
-              use <name>      vybrat aktivnuyu bazu dannyh
-              tables          pokazat tablitsy aktivnoj bazy dannyh
-              say "text"      dobavit soobshchenie v Console PocketSAMP
-
-            Lyuboj vvod, ne yavlyayushchijsya vstroennoj komandoj, peredayotsya kak SQL.
-
-            Primery:
-              create pawnmc
-              use pawnmc
-              tables
-              SELECT * FROM users
-              say "Baza dannyh gotova"
-        """.trimIndent()
-        else -> """
-            Built-in commands:
-              help            print this command list
-              docs            full portal documentation
-              clear           clear the console output
-              status          MariaDB status and active connection
-              import          open the file picker for an SQL file
-              export          export databases to an SQL file
-              create <name>   create a database
-              drop <name>     drop a database
-              use <name>      select the active database
-              tables          list tables in the active database
-              say "text"      append a message to the PocketSAMP Console feed
-
-            Any other input is passed through as SQL.
-
-            Examples:
-              create pawnmc
-              use pawnmc
-              tables
-              SELECT * FROM users
-              say "Database ready"
-        """.trimIndent()
-    }
+        Examples:
+          create pawnmc
+          use pawnmc
+          tables
+          SELECT * FROM users
+          say "Database ready"
+    """.trimIndent()
 
     /** Levenshtein distance, small enough to inline for typo hints. */
     private fun editDistance(a: String, b: String): Int {
@@ -385,11 +292,11 @@ object DatabasePortalParser {
     /** Suggestions per state; the grid and the inline list both cap at nine. */
     const val SUGGESTION_LIMIT = 9
 
-    /** Columns in the suggestion grid. */
-    const val SUGGESTION_COLUMNS = 3
+    /** Columns in the suggestion grid (six commands per row). */
+    const val SUGGESTION_COLUMNS = 6
 
-    /** Rows in the suggestion grid (3x3). */
-    const val SUGGESTION_ROWS = 3
+    /** Rows in the suggestion grid. */
+    const val SUGGESTION_ROWS = 2
 
     /** The panel renderer never shows more rows than this. */
     const val MAX_RENDERED_ROWS = 200
