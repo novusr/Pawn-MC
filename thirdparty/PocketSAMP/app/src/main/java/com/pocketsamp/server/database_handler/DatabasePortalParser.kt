@@ -127,9 +127,17 @@ object DatabasePortalParser {
         val token = StringBuilder()
         var quote: Char? = null
         var tokenStarted = false
-
-        command.forEach { character ->
+        var index = 0
+        while (index < command.length) {
+            val character = command[index]
             when {
+                quote != null && character == '\\' && index + 1 < command.length -> {
+                    // Backslash escapes the next character inside a quoted argument
+                    // (e.g. say 'it\'s ok'), matching common shell quoting.
+                    token.append(command[index + 1])
+                    index += 2
+                    continue
+                }
                 quote != null && character == quote -> quote = null
                 quote != null -> token.append(character)
                 character == '\'' || character == '"' -> {
@@ -148,6 +156,7 @@ object DatabasePortalParser {
                     tokenStarted = true
                 }
             }
+            index++
         }
 
         if (quote != null) return null

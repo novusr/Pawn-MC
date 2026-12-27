@@ -90,7 +90,10 @@ class SqlImporter(
                 else -> {
                     atLineStart = false
                     statement.append(character)
-                    if (endsWithDelimiter(statement, delimiter) && !delimiterInsideWord(statement, delimiter)) {
+                    if (endsWithDelimiter(statement, delimiter) &&
+                        !delimiterInsideWord(statement, delimiter) &&
+                        !delimiterFollowedByWordChar(source, delimiter)
+                    ) {
                         statement.setLength(statement.length - delimiter.length)
                         flush()
                         // After a statement the next line start is reset by a newline.
@@ -146,6 +149,18 @@ class SqlImporter(
         if (before < 0) return false
         val previous = statement[before]
         return previous.isLetterOrDigit() || previous == '_'
+    }
+
+    /**
+     * Guards against a delimiter being the start of a longer word (a custom
+     * word delimiter such as `GO` inside `GOTO`).
+     */
+    private fun delimiterFollowedByWordChar(source: CharSource, delimiter: String): Boolean {
+        if (delimiter.isEmpty() || !delimiter[0].isLetter()) return false
+        val next = source.peek()
+        if (next < 0) return false
+        val c = next.toChar()
+        return c.isLetterOrDigit() || c == '_'
     }
 
     /** Character source with a small pushback stack for line lookahead. */
