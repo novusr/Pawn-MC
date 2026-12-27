@@ -692,14 +692,63 @@ tl = "I-download"
 ru = "Skachat"
 es = "Descargar"
 
-[button.info.title.phpmyadmin.back]
+[button.info.title.dbportal.close]
 id = "Kembali"
 en = "Back"
 tl = "Bumalik"
 ru = "Nazad"
 es = "Atras"
 
-[button.info.title.phpmyadmin.close]
+[button.info.title.dbportal.refresh]
+id = "Muat ulang"
+en = "Refresh"
+tl = "I-refresh"
+ru = "Obnovit"
+es = "Recargar"
+
+[button.info.title.dbportal.download]
+id = "Unduh"
+en = "Download"
+tl = "I-download"
+ru = "Skachat"
+es = "Descargar"
+
+[button.info.title.dbportal.copy]
+id = "Salin"
+en = "Copy"
+tl = "Kopyahin"
+ru = "Kopirovat"
+es = "Copiar"
+
+[button.info.title.dbportal.run]
+id = "Jalankan"
+en = "Run"
+tl = "Patakbuhin"
+ru = "Zapustit"
+es = "Ejecutar"
+
+[button.info.title.dbportal.drop.confirm]
+id = "Hapus"
+en = "Drop it"
+tl = "Burahin"
+ru = "Udalit"
+es = "Eliminar"
+
+[button.info.title.dbportal.drop.cancel]
+id = "Batal"
+en = "Cancel"
+tl = "Kanselahin"
+ru = "Otmena"
+es = "Cancelar"
+
+[button.info.title.dbportal.export.confirm]
+id = "Lanjutkan"
+en = "Continue"
+tl = "Magpatuloy"
+ru = "Prodolzhit"
+es = "Continuar"
+
+[button.info.title.dbportal.export.cancel]
 id = "Tutup"
 en = "Close"
 tl = "Isara"
