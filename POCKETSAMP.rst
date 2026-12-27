@@ -305,6 +305,9 @@ Perintah bawaan tidak case-sensitive dan mendukung argumen berspasi dengan tanda
 * ``import [nama]`` — membuka file picker Android (SAF ``OpenDocument``) untuk file ``.sql``; diproses di background.
 * ``export [schema|data|all]`` — membuka dialog opsi (schema only, schema + data, current database, all databases) lalu file picker ``CreateDocument``.
 * ``say "teks"`` — menambahkan pesan ke feed Console PocketSAMP; tidak mengirim RCON dan tidak menulis ke ``server_log.txt``.
+* ``refresh`` — memeriksa ulang koneksi MariaDB dan daftar database.
+* ``download`` — mengekspor database aktif ke file ``.sql``.
+* ``copy`` — menyalin transkrip konsol ke clipboard.
 
 SQL passthrough dikirim utuh ke MariaDB memakai database aktif; statement seperti ``DROP``, ``TRUNCATE``, ``DELETE``, ``GRANT``, ``REVOKE``, ``KILL``, dan ``RESET`` langsung berefek dan tidak ada sandbox maupun rollback otomatis. Hasil query berupa tabel menampilkan kolom, baris, durasi, dan jumlah baris; tampilan dibatasi 200 baris dan sisanya ditulis ``... N rows omitted``.
 
@@ -323,6 +326,9 @@ Built-in commands are case-insensitive and accept quoted arguments containing sp
 * ``import [name]`` — open the Android file picker (SAF ``OpenDocument``) for a ``.sql`` file; runs in the background.
 * ``export [schema|data|all]`` — open the options dialog (schema only, schema + data, current database, all databases) then the ``CreateDocument`` picker.
 * ``say "text"`` — append a message to the PocketSAMP Console feed; no RCON and no ``server_log.txt`` write.
+* ``refresh`` — re-check the MariaDB connection and databases.
+* ``download`` — export the active database to an ``.sql`` file.
+* ``copy`` — copy the console transcript to the clipboard.
 
 SQL passthrough is sent verbatim to MariaDB against the active database; statements such as ``DROP``, ``TRUNCATE``, ``DELETE``, ``GRANT``, ``REVOKE``, ``KILL`` and ``RESET`` take effect immediately, with no sandbox and no automatic rollback. Table results show columns, rows, duration and row count; rendering is capped at 200 rows and the remainder is reported as ``... N rows omitted``.
 

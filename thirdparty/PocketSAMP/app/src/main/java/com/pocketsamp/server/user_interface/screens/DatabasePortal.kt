@@ -29,11 +29,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -56,7 +52,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -75,7 +70,6 @@ import com.pocketsamp.server.database_handler.DatabasePortalParser
 import com.pocketsamp.server.database_handler.QueryResult
 import com.pocketsamp.server.database_handler.SqlExporter
 import com.pocketsamp.server.service_handler.RuntimeService
-import com.pocketsamp.server.user_interface._Icons
 import com.pocketsamp.server.user_interface.pocketButtonInfoAction
 import com.pocketsamp.server.user_interface.theme.ServerThemeColors
 import kotlinx.coroutines.Dispatchers
@@ -490,6 +484,52 @@ fun DatabasePortal(
         }
     }
 
+    fun runRefresh(commandLine: String) {
+        isRunning = true
+        scope.launch {
+            val online = dbManager.checkServerConnection().available
+            updateStatus(online)
+            if (online) {
+                val dbs = dbManager.listDatabases()
+                if (activeDb != null && activeDb !in dbs) activeDb = null
+                if (activeDb == null && dbs.isNotEmpty()) activeDb = dbs.first()
+                activeDb?.let { db ->
+                    tableCount = dbManager.listTables(db).size
+                } ?: run { tableCount = null }
+            }
+            val lines = buildString {
+                append(if (online) STATUS_CONNECTED else OFFLINE_MESSAGE)
+                append(" · "); append(activeDb ?: "no active database")
+                tableCount?.let { append(" · $it tables") }
+            }
+            appendOutput(PortalEntry(commandLine, lines, isError = !online))
+            isRunning = false
+        }
+    }
+
+    fun runDownload(commandLine: String) {
+        if (activeDb == null) {
+            appendOutput(PortalEntry(commandLine, NO_ACTIVE_MESSAGE, isError = true))
+            return
+        }
+        pendingExportOptions = SqlExporter.Options(includeData = true, allDatabases = false)
+        pendingExportDb = activeDb
+        runCatching {
+            exportLauncher.launch(SqlExporter.defaultFileName(activeDb))
+        }.onFailure {
+            appendOutput(PortalEntry(commandLine, "The save file picker is unavailable", isError = true))
+        }
+    }
+
+    fun runCopy(commandLine: String) {
+        val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE)
+            as? android.content.ClipboardManager
+        clipboard?.setPrimaryClip(
+            android.content.ClipData.newPlainText("Database Portal", transcriptText())
+        )
+        appendOutput(PortalEntry(commandLine, "Transcript copied"))
+    }
+
     fun runSql(commandLine: String) {
         isRunning = true
         val startedAt = System.nanoTime()
@@ -571,6 +611,9 @@ fun DatabasePortal(
             "say" -> runSay(commandLine, tokens)
             "import" -> launchImport(commandLine, tokens)
             "export" -> launchExport(commandLine, tokens)
+            "refresh" -> runRefresh(commandLine)
+            "download" -> runDownload(commandLine)
+            "copy" -> runCopy(commandLine)
             else -> runSql(commandLine)
         }
     }
@@ -584,103 +627,15 @@ fun DatabasePortal(
             .fillMaxSize()
             .background(ServerThemeColors.bg)
     ) {
-        // Header toolbar: title + connection status, then the console action row
-        // (Refresh, Clear, Download, Copy, Close) in the same large style the
-        // PocketSAMP Console uses.
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 4.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(
-                    onClick = pocketButtonInfoAction("dbportal.close", "Back", onClose),
-                    modifier = Modifier.size(38.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
-                        tint = ServerThemeColors.textPrimary,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Database Portal",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = ServerThemeColors.textPrimary,
-                        maxLines = 1
-                    )
-                    Text(
-                        text = buildString {
-                            append(if (statusLine.isEmpty()) "Checking connection..." else statusLine)
-                            append(" · ")
-                            append(activeDb ?: "no active database")
-                            tableCount?.let { append(" · $it tables") }
-                        },
-                        fontSize = 10.sp,
-                        color = ServerThemeColors.textMuted,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    PortalIconButton(Icons.Default.Refresh, "Refresh connection", "dbportal.refresh") {
-                        refreshState()
-                    }
-                    PortalIconButton(Icons.Default.Close, "Clear output", "dbportal.clear") {
-                        entries.clear()
-                    }
-                    PortalIconButton(Icons.Default.Download, "Export active database", "dbportal.download") {
-                        if (activeDb == null) {
-                            appendOutput(PortalEntry("", NO_ACTIVE_MESSAGE, isError = true))
-                        } else {
-                            pendingExportOptions = SqlExporter.Options(includeData = true, allDatabases = false)
-                            pendingExportDb = activeDb
-                            runCatching {
-                                exportLauncher.launch(SqlExporter.defaultFileName(activeDb))
-                            }.onFailure {
-                                appendOutput(PortalEntry("", "The save file picker is unavailable", isError = true))
-                            }
-                        }
-                    }
-                    PortalIconButton(_Icons.CopySlash, "Copy transcript", "dbportal.copy") {
-                        val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE)
-                            as? android.content.ClipboardManager
-                        clipboard?.setPrimaryClip(
-                            android.content.ClipData.newPlainText("Database Portal", transcriptText())
-                        )
-                        android.widget.Toast.makeText(
-                            context, "Transcript copied", android.widget.Toast.LENGTH_SHORT
-                        ).show()
-                    }
-                }
-                Text(
-                    text = "${entries.size} total",
-                    fontSize = 11.sp,
-                    fontFamily = FontFamily.Monospace,
-                    color = ServerThemeColors.textSecondary
-                )
-            }
-        }
-
         // Console card + vertical scrollbar on the right, mirroring the Console
-        // screen: a flat terminal surface with a draggable thumb.
+        // screen: a flat terminal surface with a draggable thumb. The portal has
+        // no top title bar; back exits through the system back gesture and the
+        // console fills the extra room.
         Row(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp)
+                .padding(horizontal = 12.dp, vertical = 6.dp),
         ) {
             Column(
                 modifier = Modifier
@@ -695,8 +650,7 @@ fun DatabasePortal(
                 entries.forEachIndexed { index, entry ->
                     if (entry.showPrompt) {
                         Text(
-                            text = "% ${entry.command}",
-                            color = ServerThemeColors.accent,
+                            text = highlightCommand(entry.command),
                             fontSize = 12.sp,
                             fontFamily = FontFamily.Monospace,
                             modifier = Modifier.padding(top = if (index == 0) 0.dp else 6.dp)
@@ -737,7 +691,9 @@ fun DatabasePortal(
             PortalScrollbar(scrollState)
         }
 
-        // Suggestion grid: six commands per row (not 3x3) when the input is empty.
+        // Suggestion grid: three columns like the main Developer Portal, in
+        // one compact area above the input. Tapping a plain command runs it;
+        // commands with arguments (export, say…) drop into the input field.
         val suggestions = DatabasePortalParser.suggestions(input)
         val gridCells = if (input.isBlank()) DatabasePortalParser.commandGrid() else suggestions
         if (gridCells.isNotEmpty()) {
@@ -748,7 +704,10 @@ fun DatabasePortal(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 gridCells.chunked(DatabasePortalParser.SUGGESTION_COLUMNS).forEach { row ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
                         row.forEach { cell ->
                             Box(
                                 modifier = Modifier
@@ -763,13 +722,14 @@ fun DatabasePortal(
                                             submit(cell)
                                         }
                                     }
-                                    .padding(horizontal = 6.dp, vertical = 5.dp)
+                                    .padding(horizontal = 6.dp, vertical = 6.dp)
                             ) {
                                 Text(
                                     text = cell,
                                     fontSize = 10.sp,
                                     fontFamily = FontFamily.Monospace,
-                                    color = ServerThemeColors.textSecondary,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = ServerThemeColors.accent,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -967,29 +927,6 @@ fun DatabasePortal(
     }
 }
 
-/** Large console-style icon button used by the Database Portal toolbar. */
-@Composable
-private fun PortalIconButton(
-    icon: ImageVector,
-    label: String,
-    id: String,
-    enabled: Boolean = true,
-    onClick: () -> Unit
-) {
-    IconButton(
-        onClick = pocketButtonInfoAction(id, label, onClick),
-        enabled = enabled,
-        modifier = Modifier.size(40.dp)
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = label,
-            tint = if (enabled) ServerThemeColors.textSecondary else ServerThemeColors.textMuted,
-            modifier = Modifier.size(22.dp)
-        )
-    }
-}
-
 /** Vertical scrollbar for the Database Portal transcript (same look as Console). */
 @Composable
 private fun PortalScrollbar(scrollState: androidx.compose.foundation.ScrollState) {
@@ -1141,19 +1078,25 @@ private fun DocsText(markdown: String) {
                 val trimmed = block.trim()
                 if (trimmed.isEmpty()) return@forEach
                 when {
-                    trimmed.startsWith("# ") -> Text(
-                        text = markdownInline(trimmed.removePrefix("# "), bold = true),
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = ServerThemeColors.textPrimary
-                    )
-                    trimmed.startsWith("## ") -> Text(
-                        text = markdownInline(trimmed.removePrefix("## "), bold = true),
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = ServerThemeColors.accent,
-                        modifier = Modifier.padding(top = 4.dp)
-                    )
+                    trimmed.startsWith("# ") -> Column {
+                        Text(
+                            text = markdownInline(trimmed.removePrefix("# "), bold = true),
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = ServerThemeColors.textPrimary
+                        )
+                        DocsRule()
+                    }
+                    trimmed.startsWith("## ") -> Column {
+                        Text(
+                            text = markdownInline(trimmed.removePrefix("## "), bold = true),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = ServerThemeColors.accent,
+                            modifier = Modifier.padding(top = 4.dp)
+                        )
+                        DocsRule()
+                    }
                     trimmed.startsWith("o ") -> {
                         trimmed.lines().filter { it.isNotBlank() }.forEach { line ->
                             val content = line.trimStart().removePrefix("o ")
@@ -1204,6 +1147,19 @@ private fun DocsText(markdown: String) {
             }
         }
     }
+}
+
+/** Thin full-width rule under a docs heading, like the Developer Portal's SectionRule. */
+@Composable
+private fun DocsRule() {
+    Spacer(Modifier.height(4.dp))
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(1.dp)
+            .clip(RoundedCornerShape(1.dp))
+            .background(ServerThemeColors.accent.copy(alpha = 0.35f))
+    )
 }
 
 /**
@@ -1272,6 +1228,7 @@ private fun highlightOutput(text: String, isError: Boolean): AnnotatedString {
                     "BEGIN|COMMIT|ROLLBACK|EXPLAIN|DESCRIBE|LIMIT|JOIN|ON|AND|OR|NOT|NULL)\\b" +
                     "|\\b\\d+(?:\\.\\d+)?\\b" +
                     "|\\b(OK|Error|Warning|FAILED|Failed|SUCCESS|Success|row|rows|table|tables)\\b" +
+                    "|\\b(Import|Importing|Export|Exporting|Connected|Active|Statement|Refresh|Copy|Clear|Usage)\\b" +
                     "|`[^`]+`",
                 RegexOption.IGNORE_CASE
             )
@@ -1288,15 +1245,17 @@ private fun highlightOutput(text: String, isError: Boolean): AnnotatedString {
                             background = codeBackground
                         )
                     )
-                    word in setOf("OK", "SUCCESS") -> pushStyle(
+                    word in setOf("OK", "SUCCESS", "CONNECTED") -> pushStyle(
                         SpanStyle(color = successColor, fontWeight = FontWeight.SemiBold)
                     )
                     word in setOf("ERROR", "FAILED", "WARNING") -> pushStyle(
                         SpanStyle(color = if (word == "WARNING") warnColor else dangerColor, fontWeight = FontWeight.SemiBold)
                     )
-                    word in setOf("ROW", "ROWS", "TABLE", "TABLES") -> pushStyle(
+                    word in setOf("ROW", "ROWS", "TABLE", "TABLES", "ACTIVE", "STATEMENT") -> pushStyle(
                         SpanStyle(color = accent, fontWeight = FontWeight.SemiBold)
                     )
+                    word in setOf("IMPORT", "IMPORTING", "EXPORT", "EXPORTING", "REFRESH", "COPY", "CLEAR", "USAGE") ->
+                        pushStyle(SpanStyle(color = warnColor, fontWeight = FontWeight.SemiBold))
                     value.firstOrNull()?.isDigit() == true -> pushStyle(
                         SpanStyle(color = numberColor, fontWeight = FontWeight.SemiBold)
                     )
@@ -1314,6 +1273,61 @@ private fun highlightOutput(text: String, isError: Boolean): AnnotatedString {
 /** Highlight for the summary line above a query result (`10 rows · 3 ms`). */
 @Composable
 private fun highlightSummary(text: String): AnnotatedString = highlightOutput(text, isError = false)
+
+/**
+ * Colours a command prompt line (`% create database_1`) by token:
+ * the built-in command name is bold accent, quoted arguments are amber,
+ * numbers amber, and SQL keywords keep their own accent tone.
+ */
+@Composable
+private fun highlightCommand(commandLine: String): AnnotatedString {
+    val accent = ServerThemeColors.accent
+    val promptColor = ServerThemeColors.textMuted
+    val argColor = ServerThemeColors.warn
+    val numberColor = ServerThemeColors.warn
+    val keywordColor = ServerThemeColors.accent
+    val identifierColor = ServerThemeColors.textPrimary
+    return remember(commandLine, accent, promptColor, argColor, numberColor, keywordColor, identifierColor) {
+        buildAnnotatedString {
+            pushStyle(SpanStyle(color = promptColor))
+            append("% ")
+            pop()
+            val command = commandLine.trim().substringBefore(' ')
+            val rest = commandLine.trim().removePrefix(command)
+            val builtin = DatabasePortalParser.resolveCommand(commandLine) != null
+            pushStyle(
+                SpanStyle(
+                    color = if (builtin) keywordColor else identifierColor,
+                    fontWeight = FontWeight.SemiBold
+                )
+            )
+            append(command)
+            pop()
+            // Arguments after the command: quoted strings amber, numbers amber,
+            // SQL keywords accent, everything else text colour.
+            val pattern = Regex("('[^']*'|\"[^\"]*\"|\\b\\d+(?:\\.\\d+)?\\b|\\b[A-Za-z_]+\\b)")
+            var cursor = 0
+            pattern.findAll(rest).forEach { match ->
+                append(rest.substring(cursor, match.range.first))
+                val value = match.value
+                val style = when {
+                    value.startsWith("'") || value.startsWith("\"") -> SpanStyle(color = argColor)
+                    value.firstOrNull()?.isDigit() == true -> SpanStyle(color = numberColor)
+                    value.uppercase() in setOf(
+                        "SELECT", "INSERT", "UPDATE", "DELETE", "CREATE", "DROP", "ALTER",
+                        "SHOW", "USE", "TABLE", "DATABASE"
+                    ) -> SpanStyle(color = keywordColor, fontWeight = FontWeight.SemiBold)
+                    else -> SpanStyle(color = identifierColor)
+                }
+                pushStyle(style)
+                append(value)
+                pop()
+                cursor = match.range.last + 1
+            }
+            if (cursor < rest.length) append(rest.substring(cursor))
+        }
+    }
+}
 
 private const val MAX_TRANSCRIPT_ENTRIES = 120
 
@@ -1340,6 +1354,9 @@ o `drop <name>` — drop a database (asks first).
 o `use <name>` — select the active database.
 o `tables` — list tables in the active database.
 o `say "text"` — append a message to the PocketSAMP Console feed.
+o `refresh` — re-check the MariaDB connection and databases.
+o `download` — export the active database to an SQL file.
+o `copy` — copy the transcript to the clipboard.
 
 ## SQL Passthrough
 
@@ -1347,16 +1364,14 @@ Anything that is not a built-in command is sent verbatim as SQL to MariaDB using
 
 ## Examples
 
-```text
-status
-create pawnmc
-use pawnmc
-CREATE TABLE users (id INT PRIMARY KEY, name VARCHAR(50))
-SELECT * FROM users
-say "Database ready"
-import pawnmc
-export data
-```
+o Create a database: `create database_1`
+o Select the database: `use database_1`
+o List tables: `tables`
+o Create a table: `CREATE TABLE users (id INT PRIMARY KEY, name VARCHAR(50))`
+o Query data: `SELECT * FROM users`
+o Write to Console: `say "Database ready"`
+o Import SQL: `import database_1`
+o Export data: `export data`
 
 ## Query Results
 
@@ -1365,8 +1380,4 @@ Tables show column names, rows, row count and duration; more than 200 rows are r
 ## Import and Export
 
 Import uses SAF (`OpenDocument`) and runs in the background; it handles comments, `DELIMITER`, procedures, triggers, `CREATE DATABASE` and `USE`. Export uses `CreateDocument` and streams schema (tables in foreign-key order, views, triggers, events) and batched `INSERT`s. System databases are skipped. Stored routines, tablespaces, sequences and user grants are not exported.
-
-## Limits
-
-No shell or OS commands. Import and export run off the UI thread.
 """

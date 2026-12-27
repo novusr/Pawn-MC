@@ -13,7 +13,8 @@ object DatabasePortalParser {
     /** Every built-in command the portal dispatches. */
     val commandNames = listOf(
         "help", "docs", "clear", "status", "import", "export",
-        "create", "drop", "use", "tables", "say"
+        "create", "drop", "use", "tables", "say",
+        "refresh", "download", "copy"
     )
 
     /** Common misspellings accepted as aliases of the real command. */
@@ -235,11 +236,12 @@ object DatabasePortalParser {
 
     /**
      * The suggestion grid shown above the input field when nothing is typed.
-     * Six everyday commands per row (the portal is English-only, matching the
-     * PocketSAMP Console).
+     * Laid out in three columns like the main Developer Portal; nine cells in
+     * one compact area.
      */
     fun commandGrid(): List<String> = listOf(
-        "docs", "help", "status", "tables", "use", "create", "import", "export", "clear", "drop", "say"
+        "docs", "help", "status", "tables", "use", "create", "import", "export", "refresh",
+        "clear", "download", "copy", "drop", "say"
     ).take(SUGGESTION_LIMIT)
 
     /** Commands close enough to [word] to be worth naming in the error output. */
@@ -270,12 +272,15 @@ object DatabasePortalParser {
           use <name>      select the active database
           tables          list tables in the active database
           say "text"      append a message to the PocketSAMP Console feed
+          refresh         re-check the MariaDB connection and databases
+          download        export the active database to an SQL file
+          copy            copy the transcript to the clipboard
 
         Any other input is passed through as SQL.
 
         Examples:
-          create pawnmc
-          use pawnmc
+          create database_1
+          use database_1
           tables
           SELECT * FROM users
           say "Database ready"
@@ -301,11 +306,11 @@ object DatabasePortalParser {
     /** Suggestions per state; the grid and the inline list both cap at nine. */
     const val SUGGESTION_LIMIT = 9
 
-    /** Columns in the suggestion grid (six commands per row). */
-    const val SUGGESTION_COLUMNS = 6
+    /** Columns in the suggestion grid (three, like the main Developer Portal). */
+    const val SUGGESTION_COLUMNS = 3
 
     /** Rows in the suggestion grid. */
-    const val SUGGESTION_ROWS = 2
+    const val SUGGESTION_ROWS = 3
 
     /** The panel renderer never shows more rows than this. */
     const val MAX_RENDERED_ROWS = 200

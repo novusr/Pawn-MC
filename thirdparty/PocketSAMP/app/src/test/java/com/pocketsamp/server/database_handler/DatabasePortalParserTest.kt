@@ -12,7 +12,8 @@ class DatabasePortalParserTest {
     fun `recognises every built-in command case-insensitively`() {
         val expected = listOf(
             "help", "docs", "clear", "status", "import", "export",
-            "create", "drop", "use", "tables", "say"
+            "create", "drop", "use", "tables", "say",
+            "refresh", "download", "copy"
         )
         expected.forEach { command ->
             assertTrue(DatabasePortalParser.isKnownCommand(command))
@@ -99,10 +100,10 @@ class DatabasePortalParserTest {
     }
 
     @Test
-    fun `command grid lays out six suggestions per row`() {
+    fun `command grid lays out three suggestions per row`() {
         val grid = DatabasePortalParser.commandGrid()
         assertEquals(9, grid.size)
-        assertEquals(6, DatabasePortalParser.SUGGESTION_COLUMNS)
+        assertEquals(3, DatabasePortalParser.SUGGESTION_COLUMNS)
         assertTrue(grid.contains("docs"))
         assertTrue(grid.contains("export"))
         assertTrue(grid.contains("status"))
