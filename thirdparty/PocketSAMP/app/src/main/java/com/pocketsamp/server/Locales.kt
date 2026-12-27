@@ -453,13 +453,6 @@ object Locales {
         Lang.ES to "Recargar la lista de bases de datos",
         Lang.RU to "Obnovit spisok",
         ),
-        "db.new" to mapOf(
-        Lang.ID to "Baru",
-        Lang.EN to "New",
-        Lang.TL to "Bago",
-        Lang.ES to "Nueva",
-        Lang.RU to "Novaya",
-        ),
         "db.tables" to mapOf(
         Lang.ID to "{count} tabel",
         Lang.EN to "{count} tables",
