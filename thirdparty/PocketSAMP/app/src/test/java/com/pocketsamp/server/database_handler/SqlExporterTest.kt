@@ -159,4 +159,39 @@ class SqlExporterTest {
         assertFalse(SqlExporter.Options.SCHEMA_ONLY.includeData)
         assertFalse(SqlExporter.Options.SCHEMA_AND_DATA.allDatabases)
     }
+
+    @Test
+    fun `view definition uses DROP VIEW and a CREATE VIEW`() {
+        val out = StringWriter()
+        SqlExporter(out).writeViewCreate("v_users", "CREATE VIEW `v_users` AS SELECT id FROM `users`")
+        val text = out.toString()
+        assertTrue(text.contains("DROP VIEW IF EXISTS `v_users`;"))
+        assertTrue(text.contains("CREATE VIEW `v_users` AS SELECT id FROM `users`;"))
+        assertFalse(text.contains("DROP TABLE"))
+    }
+
+    @Test
+    fun `trigger definition is wrapped in DELIMITER and round-trips through the importer`() {
+        val out = StringWriter()
+        val create = "CREATE TRIGGER `trg` BEFORE INSERT ON `t` FOR EACH ROW\nBEGIN\n  SET NEW.a = 1;\nEND"
+        SqlExporter(out).writeRoutineObject("TRIGGER", "trg", create)
+
+        val statements = mutableListOf<String>()
+        SqlImporter { statements.add(it) }.import(out.toString().reader())
+        assertEquals(2, statements.size)
+        assertEquals("DROP TRIGGER IF EXISTS `trg`", statements[0])
+        assertTrue(statements[1].startsWith("CREATE TRIGGER `trg`"))
+        assertTrue(statements[1].contains("SET NEW.a = 1;"))
+    }
+
+    @Test
+    fun `event definition is wrapped in DELIMITER`() {
+        val out = StringWriter()
+        val create = "CREATE EVENT `ev` ON SCHEDULE EVERY 1 DAY DO DELETE FROM `t`"
+        SqlExporter(out).writeRoutineObject("EVENT", "ev", create)
+        val text = out.toString()
+        assertTrue(text.contains("DROP EVENT IF EXISTS `ev`;"))
+        assertTrue(text.contains("DELIMITER //"))
+        assertTrue(text.contains("DELIMITER ;"))
+    }
 }
