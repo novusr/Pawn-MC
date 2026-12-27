@@ -18,6 +18,7 @@ import com.rvdjv.pawnmc.apps_data.data_compiler.CompileBanter
 import com.rvdjv.pawnmc.apps_data.data_compiler.Runner
 import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
 import com.rvdjv.pawnmc.apps_data.data_config.AppStorage
+import com.rvdjv.pawnmc.apps_data.data_logging.ConsoleLogFormatter
 import com.rvdjv.pawnmc.apps_data.data_logging._log_export
 import com.rvdjv.pawnmc.user_interface.editor.workspace.SourceStaging
 import kotlinx.coroutines.Dispatchers
@@ -27,40 +28,48 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
- * Builds the device/compiler info block shown as the initial output text,
- * mirroring the device info block that `_log_export` writes into `.log` exports.
- *
- * Replaces the old static "Hello, World!" assembly placeholder with live
- * device information so the output panel shows something useful before the
- * first compilation.
+ * Builds the raw (unformatted) device/compiler info lines shown as the initial
+ * console output, mirroring the device info block that `_log_export` writes into
+ * `.log` exports. Closed by the caller with `=== End startup ===` when the
+ * startup report is appended.
  */
-fun initialOutputDeviceInfo(context: Context?, config: ContentConfig): String = buildString {
-    appendLine("Compiler Version: ${config.n_compiler_version.label}")
+fun initialOutputDeviceInfoLines(context: Context?, config: ContentConfig, timestamp: Long = System.currentTimeMillis()): List<String> = buildList {
+    val stamp = java.text.SimpleDateFormat("yyyy/MM/dd HH:mm", java.util.Locale.getDefault()).format(java.util.Date(timestamp))
+    add("[LOGGING $stamp]")
+    add("Compiler Version: ${config.n_compiler_version.label}")
     val appVersion = context?.let { appContext ->
         runCatching { appContext.packageManager.getPackageInfo(appContext.packageName, 0).versionName }
             .getOrNull()
     }
-    appendLine("App Version: ${appVersion ?: "unknown"}")
-    appendLine("Compiler Mode: ${if (config.n_forced_compiler_mode) "Forced" else "Auto"}")
-    appendLine("Device Info:")
-    appendLine("    Device: ${Build.MANUFACTURER} ${Build.MODEL}")
-    appendLine("    Brand: ${Build.BRAND} | Product: ${Build.PRODUCT} | Device: ${Build.DEVICE}")
-    appendLine("    Board: ${Build.BOARD} | Hardware: ${Build.HARDWARE}")
-    appendLine("    Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}) | Build: ${Build.ID}")
-    appendLine("    ABIs: ${Build.SUPPORTED_ABIS.joinToString(", ")}")
-    appendLine("    CPU Cores: ${Runtime.getRuntime().availableProcessors()} | Max Heap: ${Runtime.getRuntime().maxMemory() / (1024 * 1024)} MB")
+    add("App Version: ${appVersion ?: "unknown"}")
+    add("Compiler Mode: ${if (config.n_forced_compiler_mode) "Forced" else "Auto"}")
+    add("Device Info:")
+    add("    Device: ${Build.MANUFACTURER} ${Build.MODEL}")
+    add("    Brand: ${Build.BRAND} | Product: ${Build.PRODUCT} | Device: ${Build.DEVICE}")
+    add("    Board: ${Build.BOARD} | Hardware: ${Build.HARDWARE}")
+    add("    Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}) | Build: ${Build.ID}")
+    add("    ABIs: ${Build.SUPPORTED_ABIS.joinToString(", ")}")
+    add("    CPU Cores: ${Runtime.getRuntime().availableProcessors()} | Max Heap: ${Runtime.getRuntime().maxMemory() / (1024 * 1024)} MB")
     runCatching {
         val display = context?.resources?.displayMetrics
         if (display != null) {
             val widthDp = (display.widthPixels / display.density).toInt()
             val heightDp = (display.heightPixels / display.density).toInt()
-            appendLine("    Screen: ${display.widthPixels}x${display.heightPixels} px (~${widthDp}x${heightDp} dp) | Density: ${display.density}")
+            add("    Screen: ${display.widthPixels}x${display.heightPixels} px (~${widthDp}x${heightDp} dp) | Density: ${display.density}")
         }
     }
     runCatching {
-        appendLine("    Locale: ${java.util.Locale.getDefault().toLanguageTag()}")
+        add("    Locale: ${java.util.Locale.getDefault().toLanguageTag()}")
     }
 }
+
+/**
+ * Builds the device/compiler info block shown as the initial output text,
+ * formatted with the `o`-prefixed indented tree used by the main console log.
+ */
+fun initialOutputDeviceInfo(context: Context?, config: ContentConfig, timestamp: Long = System.currentTimeMillis()): String =
+    ConsoleLogFormatter.format(initialOutputDeviceInfoLines(context, config, timestamp))
+        .joinToString("\n")
 
 @android.annotation.SuppressLint("StaticFieldLeak") // always the application context
 class MainViewModel(
@@ -388,6 +397,27 @@ class MainViewModel(
     var outputText by mutableStateOf(initialOutputDeviceInfo(context, config))
         private set
 
+    /**
+     * Formatted startup console lines, revealed one line per second while the main
+     * screen is visible. `null` means the live [outputText] is shown as-is.
+     */
+    private var streamRevealText by mutableStateOf<String?>(null)
+    private var startupConsoleLines: List<String> = emptyList()
+    private var startupStreamIndex = 0
+    private var consoleStreamJob: Job? = null
+
+    /** Bumped each time a fresh startup log starts streaming, so the visible screen can start it. */
+    var consoleStreamRevision by mutableIntStateOf(0)
+        private set
+
+    /** True while the console still shows the untouched startup banner. */
+    var isShowingStartupBanner by mutableStateOf(true)
+        private set
+
+    /** What the main console shows: the partially revealed startup log, or the live output. */
+    val consoleVisibleText: String
+        get() = streamRevealText ?: outputText
+
     /** Startup report (archive hashes, library completeness, Documents/PawnMC breakdown). */
     private var startupReportLines: List<String> = emptyList()
 
@@ -427,17 +457,52 @@ class MainViewModel(
                 com.rvdjv.pawnmc.apps_data.data_library.StartupReport.log(context)
             }
             startupReportLines = n_report
-            if (outputText.startsWith("Compiler Version:")) {
-                outputText = initialConsoleText()
+            if (isShowingStartupBanner) {
+                publishStartupConsole()
             }
         }
     }
 
-    /** Full console text for the first open: device block + startup report. */
-    private fun initialConsoleText(): String {
-        val base = initialOutputDeviceInfo(context, config)
-        if (startupReportLines.isEmpty()) return base
-        return base + "\n" + startupReportLines.joinToString("\n") + "\n"
+    /**
+     * Builds the formatted startup console lines (`o`-prefixed tree) and resets the
+     * one-line-per-second reveal to the first line.
+     */
+    private fun publishStartupConsole() {
+        stopConsoleStreaming()
+        val raw = initialOutputDeviceInfoLines(context, config) +
+            (if (startupReportLines.isEmpty()) emptyList() else startupReportLines)
+        startupConsoleLines = ConsoleLogFormatter.format(raw)
+        startupStreamIndex = 0
+        outputText = startupConsoleLines.joinToString("\n")
+        streamRevealText = ""
+        consoleStreamRevision++
+    }
+
+    /**
+     * Reveals the startup console log one line per second. Called while the main
+     * screen is visible; a second call while a reveal is already running is a no-op.
+     */
+    fun startConsoleStreaming() {
+        if (streamRevealText == null) return
+        if (consoleStreamJob?.isActive == true) return
+        consoleStreamJob = viewModelScope.launch {
+            while (startupStreamIndex < startupConsoleLines.size) {
+                kotlinx.coroutines.delay(1_000)
+                startupStreamIndex++
+                streamRevealText = startupConsoleLines.take(startupStreamIndex).joinToString("\n")
+            }
+            streamRevealText = null
+            consoleStreamJob = null
+        }
+    }
+
+    /**
+     * Stops the reveal when the user leaves the main screen: the already printed
+     * lines stay on screen, nothing further is printed.
+     */
+    fun stopConsoleStreaming() {
+        consoleStreamJob?.cancel()
+        consoleStreamJob = null
     }
 
     /**
@@ -448,12 +513,10 @@ class MainViewModel(
      */
     fun refreshCompilerVersion() {
         n_compiler_version = config.n_compiler_version
-        if (outputText.startsWith("Compiler Version:") ||
-            outputText == initialOutputDeviceInfo(context, config)
-        ) {
-            // Matching prefix catches both the untouched banner and an old banner
-            // whose snapshot no longer equals the freshly built placeholder text.
-            outputText = initialConsoleText()
+        if (isShowingStartupBanner) {
+            // Matching the banner flag catches both the untouched banner and an old
+            // banner whose snapshot no longer equals the freshly built placeholder text.
+            publishStartupConsole()
         }
     }
 
@@ -1120,6 +1183,9 @@ class MainViewModel(
         }
 
         isCompiling = true
+        isShowingStartupBanner = false
+        streamRevealText = null
+        stopConsoleStreaming()
         outputText = ""
         clearCompiledAmxOutput()
         activeCompileStartedAt = System.currentTimeMillis()
@@ -1216,8 +1282,6 @@ class MainViewModel(
         val now = System.currentTimeMillis()
         val startedAt = activeCompileStartedAt
         val elapsedMs = startedAt?.let { (now - it).coerceAtLeast(0L) }
-        val version = activeCompileVersion ?: config.n_compiler_version
-        val source = activeCompileSourcePath ?: selectedFilePath
         compileJob?.cancel()
         compileJob = null
         isCompiling = false
@@ -1227,21 +1291,10 @@ class MainViewModel(
             if (it >= 1000) String.format(java.util.Locale.getDefault(), "%.2f seconds", it / 1000.0)
             else "$it ms"
         }
-        val appVersion = context?.let { appContext ->
-            runCatching {
-                appContext.packageManager.getPackageInfo(appContext.packageName, 0).versionName
-            }.getOrNull()
-        }
-        val info = _log_export.HeaderInfo(
-            compilerVersion = version.label,
-            appVersion = appVersion,
-            sourcePath = source,
-            exitCode = null,
-            durationLabel = durationLabel,
-            lineCount = outputText.lines().size,
-            status = "Cancelled by user"
-        )
-        outputText += "\n" + _log_export.buildHeader(info, timestamp = now)
+        // Keep the cancel note compact: the full `_log_export` header (Compiler Version,
+        // App Version, Device Info…) is already in the startup console block, so
+        // repeating it here would duplicate those lines.
+        outputText += "\nCancelled by user" + (durationLabel?.let { " ($it)" } ?: "") + "\n"
         return true
     }
 

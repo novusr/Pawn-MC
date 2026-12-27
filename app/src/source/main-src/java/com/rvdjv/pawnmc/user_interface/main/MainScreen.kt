@@ -507,6 +507,18 @@ fun MainScreen(
         }
     }
 
+    // The startup console log is revealed one line per second while the main
+    // screen is visible; leaving the screen cancels the reveal immediately and
+    // keeps the lines already printed on screen.
+    DisposableEffect(Unit) {
+        viewModel.startConsoleStreaming()
+        onDispose { viewModel.stopConsoleStreaming() }
+    }
+
+    LaunchedEffect(viewModel.consoleStreamRevision) {
+        viewModel.startConsoleStreaming()
+    }
+
     // A file opened from the system ("Open with" / tapping a .pwn) is only consumed once
     // the permission dialog is out of the way. It is deliberately not part of the startup
     // path: resolving the intent used to scan the file system before the first frame and
@@ -977,8 +989,8 @@ fun MainScreen(
             item { Spacer(modifier = Modifier.height(SpaceXL)) }
 
             item { CompilerLogsSection(
-                outputText = viewModel.outputText,
-                isPlaceholder = viewModel.outputText == initialOutputDeviceInfo(context, viewModel.getContentConfig()),
+                outputText = viewModel.consoleVisibleText,
+                isPlaceholder = viewModel.isShowingStartupBanner,
                 status = deriveStatus(viewModel.isCompiling, viewModel.lastExitCode),
                 scrollState = outputScrollState,
                 canDownload = !viewModel.isCompiling && viewModel.lastExitCode != null,
@@ -996,8 +1008,7 @@ fun MainScreen(
                     }
                 },
                 onCopyClick = {
-                    val isEmpty = viewModel.outputText.isEmpty() ||
-                        viewModel.outputText == initialOutputDeviceInfo(context, viewModel.getContentConfig())
+                    val isEmpty = viewModel.outputText.isEmpty() || viewModel.isShowingStartupBanner
                     if (isEmpty) {
                         Toast.makeText(context, "Output is empty", Toast.LENGTH_SHORT).show()
                     } else {
