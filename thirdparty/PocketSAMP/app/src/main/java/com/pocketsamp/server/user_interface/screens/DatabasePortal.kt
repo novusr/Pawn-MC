@@ -268,6 +268,7 @@ fun DatabasePortal(
                 }
             }
             appendOutput(PortalEntry("", result.second, isError = !result.first, showPrompt = false))
+            statusLine = t("portal.status.connected")
             isRunning = false
         }
     }
