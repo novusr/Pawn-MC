@@ -796,6 +796,13 @@ object Locales {
         Lang.ES to "Error: {message}",
         Lang.RU to "Oshibka: {message}",
         ),
+        "portal.sql.typo" to mapOf(
+        Lang.ID to "Perintah tidak dikenali. Mungkin maksud Anda: {suggestions}",
+        Lang.EN to "Command not recognised. Did you mean: {suggestions}",
+        Lang.TL to "Hindi kilalang command. Baka ito ang ibig sabihin: {suggestions}",
+        Lang.ES to "Comando no reconocido. Quisiste decir: {suggestions}",
+        Lang.RU to "Komanda ne raspoznana. Mozhet byt: {suggestions}",
+        ),
         "portal.sql.rows" to mapOf(
         Lang.ID to "{count} baris",
         Lang.EN to "{count} rows",

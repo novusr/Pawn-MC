@@ -515,7 +515,23 @@ fun DatabasePortal(
             val result = dbManager.executeQuery(activeDb, commandLine)
             isRunning = false
             if (result.error != null) {
-                appendOutput(PortalEntry(commandLine, tr("portal.sql.error", "message" to result.error), isError = true))
+                // Near-miss typo hint: when the whole line is one word close to a
+                // built-in command, MariaDB fails because the word is not valid
+                // SQL - point at the likely command without changing the query.
+                val firstWord = commandLine.trim().substringBefore(' ')
+                val hint = if (!commandLine.trim().contains(' ')) {
+                    DatabasePortalParser.nearMisses(firstWord)
+                        .filter { it != firstWord.lowercase() }
+                        .takeIf { it.isNotEmpty() }
+                } else null
+                val message = buildString {
+                    append(tr("portal.sql.error", "message" to result.error))
+                    if (hint != null) {
+                        append("\n")
+                        append(tr("portal.sql.typo", "suggestions" to hint.joinToString(", ")))
+                    }
+                }
+                appendOutput(PortalEntry(commandLine, message, isError = true))
                 return@launch
             }
             val duration = result.durationMs.takeIf { it > 0 } ?: ((System.nanoTime() - startedAt) / 1_000_000L)
