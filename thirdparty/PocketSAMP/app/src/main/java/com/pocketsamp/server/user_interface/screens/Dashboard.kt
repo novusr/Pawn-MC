@@ -35,6 +35,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -53,6 +54,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import com.pocketsamp.server.Locales
+import com.pocketsamp.server.database_handler.DatabaseManager
 import com.pocketsamp.server.user_interface.pocketButtonInfoAction
 import com.pocketsamp.server.user_interface._Icons
 import com.pocketsamp.server.configuration.Reader
@@ -78,7 +80,13 @@ fun _Dashboard(
     var hasStoragePermission by remember { mutableStateOf(_DirectoryManager.hasStoragePermission(context)) }
     var configReloadToken by remember { mutableIntStateOf(0) }
     var showControlPanel by remember { mutableStateOf(false) }
+    var dbNames by remember { mutableStateOf<List<String>>(emptyList()) }
     val lifecycleOwner = context as? LifecycleOwner
+    val dbManager = remember { DatabaseManager() }
+
+    LaunchedEffect(isDbRunning, configReloadToken) {
+        dbNames = if (isDbRunning) dbManager.listDatabases() else emptyList()
+    }
 
     if (lifecycleOwner != null) {
         DisposableEffect(lifecycleOwner) {
@@ -167,7 +175,7 @@ fun _Dashboard(
             }
         }
 
-        SectionLabel("MySQL/Control")
+        SectionLabel("MySQL/Control Panel")
         CardSurface {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(
@@ -193,6 +201,23 @@ fun _Dashboard(
                     style = MaterialTheme.typography.bodySmall,
                     color = ServerThemeColors.textSecondary
                 )
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = "Host: 127.0.0.1 · Port: 3306",
+                        style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                        color = ServerThemeColors.textSecondary
+                    )
+                    Text(
+                        text = "User: root · Password: (empty)",
+                        style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                        color = ServerThemeColors.textSecondary
+                    )
+                    Text(
+                        text = "Database: ${if (dbNames.isEmpty()) "none" else dbNames.joinToString(", ")}",
+                        style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                        color = ServerThemeColors.textSecondary
+                    )
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedButton(
                         onClick = pocketButtonInfoAction(

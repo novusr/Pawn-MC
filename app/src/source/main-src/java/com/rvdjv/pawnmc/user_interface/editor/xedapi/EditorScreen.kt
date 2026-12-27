@@ -4224,9 +4224,9 @@ private fun FloatingCompileButton(
                 Icon(
                     imageVector = _Icons.Hotspot,
                     contentDescription = "Compile active file",
-                    // Green: the compile action reads as "go", matching the green
-                    // accent the finished compile uses elsewhere in the editor.
-                    tint = Color(0xFF43A047),
+                    // Bright yellow-green: the compile action reads as "go" and
+                    // stays readable against the olive primaryContainer background.
+                    tint = if (enabled) Color(0xFFFFE066) else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(30.dp)
                 )
             }

@@ -118,11 +118,11 @@ object Locales {
         Lang.RU to "OSTANOVKA",
         ),
         "status.offline" to mapOf(
-        Lang.ID to "MODAR",
+        Lang.ID to "OFFLINE",
         Lang.EN to "OFFLINE",
-        Lang.TL to "PATAY",
-        Lang.ES to "APAGADO",
-        Lang.RU to "NE V SETI",
+        Lang.TL to "OFFLINE",
+        Lang.ES to "OFFLINE",
+        Lang.RU to "OFFLINE",
         ),
         "start.blocked.storage" to mapOf(
         Lang.ID to "Duh, lu jangan pura-pura bodoh ya! Kasih izin dulu.",

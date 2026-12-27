@@ -99,13 +99,13 @@ fun _Console(
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                ConsoleIconButton(_Icons.CopySlash, "Copy logs", "console.copy") {
+                ConsoleIconButton(_Icons.CopySlash, "Copy logs", "console.copy", ServerThemeColors.accent) {
                     val joined = logs.joinToString("\n")
                     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                     cm.setPrimaryClip(ClipData.newPlainText("PocketSAMP log", joined))
                     Toast.makeText(context, t("copy.done"), Toast.LENGTH_SHORT).show()
                 }
-                ConsoleIconButton(Icons.Filled.ArrowDownward, "Download logs", "console.download") {
+                ConsoleIconButton(Icons.Filled.ArrowDownward, "Download logs", "console.download", ServerThemeColors.success) {
                     val dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS)
                     val name = "pocketsamp-console-${SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT).format(Date())}.txt"
                     runCatching {
@@ -118,7 +118,7 @@ fun _Console(
                         Toast.makeText(context, t("files.operation.failed"), Toast.LENGTH_SHORT).show()
                     }
                 }
-                ConsoleIconButton(Icons.Default.Close, "Clear logs", "console.clear") { onClearLogs() }
+                ConsoleIconButton(Icons.Default.Close, "Clear logs", "console.clear", ServerThemeColors.danger) { onClearLogs() }
             }
         }
 
@@ -261,19 +261,29 @@ private fun ConsoleIconButton(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     label: String,
     id: String,
+    tint: Color,
     onClick: () -> Unit
 ) {
-    // Bare icon button: no default label text is rendered, only the glyph.
+    // Workspace-style circular action: the glyph sits inside a soft circle tinted
+    // by the action colour so Copy / Download / Clear read at a glance.
     IconButton(
         onClick = pocketButtonInfoAction(id, label, onClick),
-        modifier = Modifier.size(40.dp)
+        modifier = Modifier.size(48.dp)
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = ServerThemeColors.textSecondary,
-            modifier = Modifier.size(22.dp)
-        )
+        Box(
+            modifier = Modifier
+                .size(30.dp)
+                .clip(androidx.compose.foundation.shape.CircleShape)
+                .background(tint.copy(alpha = 0.16f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = label,
+                tint = tint,
+                modifier = Modifier.size(18.dp)
+            )
+        }
     }
 }
 
@@ -320,7 +330,7 @@ private fun DeviceInfoConsole() {
                     text = label,
                     fontSize = 10.sp,
                     fontFamily = FontFamily.Monospace,
-                    color = ServerThemeColors.textSecondary
+                    color = Color(0xFFF0F070)
                 )
                 Text(
                     text = value,

@@ -60,60 +60,60 @@ internal object HelpContent {
     fun railGuide(lang: Locales.Lang): String = when (lang) {
         Locales.Lang.ID ->
             "Setiap tombol di rail mengambang punya tugasnya sendiri. Kini tombolnya berupa lingkaran polos tanpa huruf, jadi kenali dari urutannya dari atas:\n\n" +
-            "- tombol paling atas: kembali ke antarmuka utama PawnMC.\n\n" +
-            "- tombol kedua: membuka halaman Help, panduan yang sedang kamu baca ini.\n\n" +
-            "- tombol ketiga: antarmuka utama PocketSAMP, tempat menjalankan server.\n\n" +
-            "- tombol keempat: Console, untuk melihat hasil progres dan informasi ketika server berjalan.\n\n" +
-            "- tombol kelima: File Manager, untuk menempatkan lokasi folder server.\n\n" +
-            "- tombol keenam: Crash Report, untuk melihat detail crash tertentu.\n\n" +
-            "- tombol ketujuh: Configuration, untuk melihat isi konfigurasi server dari file server.cfg milik folder yang dibuka di File Manager.\n\n" +
-            "- tombol paling bawah: menyembunyikan tombol sekunder, sehingga rail menjadi ringkas hanya dengan tiga tombol penting."
+            "- O-1: kembali ke antarmuka utama PawnMC.\n\n" +
+            "- O-2: membuka halaman Help, panduan yang sedang kamu baca ini.\n\n" +
+            "- O-3: antarmuka utama PocketSAMP, tempat menjalankan server.\n\n" +
+            "- O-4: Console, untuk melihat hasil progres dan informasi ketika server berjalan.\n\n" +
+            "- O-5: File Manager, untuk menempatkan lokasi folder server.\n\n" +
+            "- O-6: Crash Report, untuk melihat detail crash tertentu.\n\n" +
+            "- O-7: Configuration, untuk melihat isi konfigurasi server dari file server.cfg milik folder yang dibuka di File Manager.\n\n" +
+            "- O-8: menyembunyikan tombol sekunder, sehingga rail menjadi ringkas hanya dengan tiga tombol penting."
 
         Locales.Lang.EN ->
             "Every button in the floating rail carries its own duty. The buttons are now plain circles with no letters, so recognise them by their order from the top:\n\n" +
-            "- topmost button: returns to the PawnMC main interface.\n\n" +
-            "- second button: opens the Help page, the very guide you are reading.\n\n" +
-            "- third button: the PocketSAMP main interface, the place where the server is run.\n\n" +
-            "- fourth button: Console, to watch the server's startup progress and its information.\n\n" +
-            "- fifth button: File Manager, where the server folder location is set.\n\n" +
-            "- sixth button: Crash Report, to inspect the details of a particular crash.\n\n" +
-            "- seventh button: Configuration, showing the server configuration taken from the server.cfg of the folder opened in the File Manager.\n\n" +
-            "- bottommost button: hides the secondary buttons, collapsing the rail into just the three essential ones."
+            "- O-1: returns to the PawnMC main interface.\n\n" +
+            "- O-2: opens the Help page, the very guide you are reading.\n\n" +
+            "- O-3: the PocketSAMP main interface, the place where the server is run.\n\n" +
+            "- O-4: Console, to watch the server's startup progress and its information.\n\n" +
+            "- O-5: File Manager, where the server folder location is set.\n\n" +
+            "- O-6: Crash Report, to inspect the details of a particular crash.\n\n" +
+            "- O-7: Configuration, showing the server configuration taken from the server.cfg of the folder opened in the File Manager.\n\n" +
+            "- O-8: hides the secondary buttons, collapsing the rail into just the three essential ones."
 
         Locales.Lang.TL ->
             "Ang bawat button sa floating rail ay may sariling tungkulin. Plainong bilog na ngayon ang mga button na walang letra, kaya kilalanin sila sa pagkakasunod-sunod mula sa itaas:\n\n" +
-            "- pinakataas na button: babalik sa Pangunahing interface ng PawnMC.\n\n" +
-            "- ikalawang button: bubuksan ang pahina ng Help, ang gabay na ito na binabasa mo.\n\n" +
-            "- ikatlong button: ang Pangunahing interface ng PocketSAMP, kung saan pinapatakbo ang server.\n\n" +
-            "- ikaapat na button: Console, para makita ang progreso at impormasyon habang tumatakbo ang server.\n\n" +
-            "- ikalimang button: File Manager, kung saan itinatakda ang lokasyon ng folder ng server.\n\n" +
-            "- ikaanim na button: Crash Report, para tingnan ang detalye ng partikular na crash.\n\n" +
-            "- ikapitong button: Configuration, nagpapakita ng config ng server mula sa server.cfg ng folder na binuksan sa File Manager.\n\n" +
-            "- pinakababang button: itinatago ang mga pangalawang button, kaya tatlo na lang ang mahahalagang button sa rail."
+            "- O-1: babalik sa Pangunahing interface ng PawnMC.\n\n" +
+            "- O-2: bubuksan ang pahina ng Help, ang gabay na ito na binabasa mo.\n\n" +
+            "- O-3: ang Pangunahing interface ng PocketSAMP, kung saan pinapatakbo ang server.\n\n" +
+            "- O-4: Console, para makita ang progreso at impormasyon habang tumatakbo ang server.\n\n" +
+            "- O-5: File Manager, kung saan itinatakda ang lokasyon ng folder ng server.\n\n" +
+            "- O-6: Crash Report, para tingnan ang detalye ng partikular na crash.\n\n" +
+            "- O-7: Configuration, nagpapakita ng config ng server mula sa server.cfg ng folder na binuksan sa File Manager.\n\n" +
+            "- O-8: itinatago ang mga pangalawang button, kaya tatlo na lang ang mahahalagang button sa rail."
 
         Locales.Lang.ES ->
             "Cada botón del riel flotante tiene su propia tarea. Ahora los botones son círculos lisos sin letras, así que reconócelos por su orden desde arriba:\n\n" +
-            "- botón de arriba: vuelve a la interfaz principal de PawnMC.\n\n" +
-            "- segundo botón: abre la página de Help, la guía que estás leyendo.\n\n" +
-            "- tercer botón: la interfaz principal de PocketSAMP, donde se ejecuta el servidor.\n\n" +
-            "- cuarto botón: Console, para ver el progreso y la información mientras el servidor corre.\n\n" +
-            "- quinto botón: File Manager, donde se define la ubicación de la carpeta del servidor.\n\n" +
-            "- sexto botón: Crash Report, para ver el detalle de un crash en particular.\n\n" +
-            "- séptimo botón: Configuration, muestra la configuración del servidor tomada del server.cfg de la carpeta abierta en el File Manager.\n\n" +
-            "- botón de abajo: oculta los botones secundarios, dejando el riel con solo tres botones esenciales."
+            "- O-1: vuelve a la interfaz principal de PawnMC.\n\n" +
+            "- O-2: abre la página de Help, la guía que estás leyendo.\n\n" +
+            "- O-3: la interfaz principal de PocketSAMP, donde se ejecuta el servidor.\n\n" +
+            "- O-4: Console, para ver el progreso y la información mientras el servidor corre.\n\n" +
+            "- O-5: File Manager, donde se define la ubicación de la carpeta del servidor.\n\n" +
+            "- O-6: Crash Report, para ver el detalle de un crash en particular.\n\n" +
+            "- O-7: Configuration, muestra la configuración del servidor tomada del server.cfg de la carpeta abierta en el File Manager.\n\n" +
+            "- O-8: oculta los botones secundarios, dejando el riel con solo tres botones esenciales."
 
         // Russian entries stay in Latin transliteration, matching every other RU row:
         // the embedded font set ships no Cyrillic glyphs.
         Locales.Lang.RU ->
             "U kazhdoj knopki plavayushchego rilya svoya zadacha. Teper knopki - prostye krugi bez bukv, tak chto uznavajte ikh po poryadku sverkhu:\n\n" +
-            "- samaya verkhnyaya knopka: vozvrashchenie k glavnomu interfejsu PawnMC.\n\n" +
-            "- vtoraya knopka: otkrytie stranitsy Help, etogo samogo rukovodstva.\n\n" +
-            "- tretya knopka: glavnyj interfejs PocketSAMP, mesto zapuska servera.\n\n" +
-            "- chetvyortaya knopka: Console, chtoby nablyudat za progressom i informatsiej rabotayushchego servera.\n\n" +
-            "- pyataya knopka: File Manager, gde ukazyvaetsya raspolozhenie papki servera.\n\n" +
-            "- shestaya knopka: Crash Report, chtoby posmotret detali konkretnogo sboya.\n\n" +
-            "- sedmaya knopka: Configuration, pokazyvaet konfiguratsiyu servera iz server.cfg papki, otkrytoj v File Manager.\n\n" +
-            "- samaya nizhnyaya knopka: skryvaet vtorostepennye knopki, ostavlyaya v rilya tolko tri vazhnye."
+            "- O-1: vozvrashchenie k glavnomu interfejsu PawnMC.\n\n" +
+            "- O-2: otkrytie stranitsy Help, etogo samogo rukovodstva.\n\n" +
+            "- O-3: glavnyj interfejs PocketSAMP, mesto zapuska servera.\n\n" +
+            "- O-4: Console, chtoby nablyudat za progressom i informatsiej rabotayushchego servera.\n\n" +
+            "- O-5: File Manager, gde ukazyvaetsya raspolozhenie papki servera.\n\n" +
+            "- O-6: Crash Report, chtoby posmotret detali konkretnogo sboya.\n\n" +
+            "- O-7: Configuration, pokazyvaet konfiguratsiyu servera iz server.cfg papki, otkrytoj v File Manager.\n\n" +
+            "- O-8: skryvaet vtorostepennye knopki, ostavlyaya v rilya tolko tri vazhnye."
     }
 
     fun footer(lang: Locales.Lang): String = when (lang) {

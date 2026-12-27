@@ -31,8 +31,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -1059,22 +1057,14 @@ private fun renderTableText(result: QueryResult): String {
     return builder.toString().trimEnd()
 }
 
-/** Renders the portal's `docs` page in a card, block by block. */
+/** Renders the portal's `docs` page block by block on the console surface itself. */
 @Composable
 private fun DocsText(markdown: String) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(1.dp, ServerThemeColors.cardBorder, RoundedCornerShape(12.dp)),
-        colors = CardDefaults.cardColors(containerColor = ServerThemeColors.card),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        shape = RoundedCornerShape(12.dp)
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        Column(
-            modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            markdown.split("\n\n").forEach { block ->
+        markdown.split("\n\n").forEach { block ->
                 val trimmed = block.trim()
                 if (trimmed.isEmpty()) return@forEach
                 when {
@@ -1144,7 +1134,6 @@ private fun DocsText(markdown: String) {
                         color = ServerThemeColors.textSecondary
                     )
                 }
-            }
         }
     }
 }
