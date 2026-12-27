@@ -166,54 +166,58 @@ fun DatabasePortal(
         val targetDb = activeDb
         if (uri == null) return@rememberLauncherForActivityResult // picker cancelled, not an error
         if (isRunning) return@rememberLauncherForActivityResult
-        val displayName = runCatching {
-            context.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
-                if (cursor.moveToFirst()) {
-                    val column = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
-                    if (column >= 0) cursor.getString(column) else null
-                } else null
-            }
-        }.getOrNull() ?: uri.lastPathSegment ?: "script.sql"
-        appendOutput(PortalEntry("import", tr("portal.import.file", "name" to displayName), showPrompt = false))
         isRunning = true
         scope.launch {
-            val stream = runCatching { context.contentResolver.openInputStream(uri) }.getOrNull()
-            if (stream == null) {
-                appendOutput(PortalEntry("", t("portal.import.open.failed"), isError = true, showPrompt = false))
-                isRunning = false
-                return@launch
-            }
-            val online = dbManager.checkServerConnection().available
-            updateStatus(online)
-            if (!online) {
-                stream.close()
-                appendOutput(PortalEntry("", t("portal.error.offline"), isError = true, showPrompt = false))
-                isRunning = false
-                return@launch
-            }
+            // File access on the SAF provider (query, open, read) runs on IO so
+            // the UI thread is never blocked by slow document providers.
+            val displayName = withContext(Dispatchers.IO) {
+                runCatching {
+                    context.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+                        if (cursor.moveToFirst()) {
+                            val column = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+                            if (column >= 0) cursor.getString(column) else null
+                        } else null
+                    }
+                }.getOrNull()
+            } ?: uri.lastPathSegment ?: "script.sql"
+            appendOutput(PortalEntry("import", tr("portal.import.file", "name" to displayName), showPrompt = false))
             statusLine = t("portal.importing")
-            val result = stream.use { raw ->
-                dbManager.importSql(
-                    targetDb,
-                    InputStreamReader(raw, Charsets.UTF_8)
-                ) { event ->
-                    when (event) {
-                        is DatabaseOperationEvent.ImportStatement -> scope.launch(Dispatchers.Main) {
-                            statusLine = tr("portal.import.progress", "index" to event.index.toString())
+            // (ok, message, reachable) - reachable=false when MariaDB could not be reached,
+            // which also updates the connection status.
+            val outcome = withContext(Dispatchers.IO) {
+                val stream = runCatching { context.contentResolver.openInputStream(uri) }.getOrNull()
+                if (stream == null) {
+                    Triple(false, t("portal.import.open.failed"), true)
+                } else if (!dbManager.checkServerConnection().available) {
+                    stream.close()
+                    Triple(false, t("portal.error.offline"), false)
+                } else {
+                    stream.use { raw ->
+                        val (ok, message) = dbManager.importSql(
+                            targetDb,
+                            InputStreamReader(raw, Charsets.UTF_8)
+                        ) { event ->
+                            when (event) {
+                                is DatabaseOperationEvent.ImportStatement -> scope.launch(Dispatchers.Main) {
+                                    statusLine = tr("portal.import.progress", "index" to event.index.toString())
+                                }
+                                // A `USE`/`CREATE DATABASE` inside the dump changes the
+                                // import context; keep the portal's active database in
+                                // sync so the UI never points at a stale database.
+                                is DatabaseOperationEvent.ImportContext -> scope.launch(Dispatchers.Main) {
+                                    activeDb = event.database
+                                }
+                                else -> Unit
+                            }
                         }
-                        // A `USE`/`CREATE DATABASE` inside the dump changes the
-                        // import context; keep the portal's active database in
-                        // sync so the UI never points at a stale database.
-                        is DatabaseOperationEvent.ImportContext -> scope.launch(Dispatchers.Main) {
-                            activeDb = event.database
-                        }
-                        else -> Unit
+                        Triple(ok, message, true)
                     }
                 }
             }
-            statusLine = t(if (result.first) "portal.status.connected" else "portal.status.offline")
-            appendOutput(PortalEntry("", result.second, isError = !result.first, showPrompt = false))
-            if (result.first) {
+            updateStatus(outcome.third)
+            statusLine = t(if (outcome.third) "portal.status.connected" else "portal.status.offline")
+            appendOutput(PortalEntry("", outcome.second, isError = !outcome.first, showPrompt = false))
+            if (outcome.first) {
                 activeDb?.let { db -> tableCount = runCatching { dbManager.listTables(db).size }.getOrNull() }
             }
             isRunning = false
