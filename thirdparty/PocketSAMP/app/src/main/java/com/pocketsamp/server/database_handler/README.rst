@@ -22,7 +22,7 @@ Berkas
     berdasarkan foreign key, lalu view, trigger, dan event.
 
 ``DatabasePortalParser.kt``
-    Aturan perintah Database Developer Portal: tokenizer ber-tanda kutip,
+    Aturan perintah Database Portal: tokenizer ber-tanda kutip,
     pengenalan perintah bawaan (case-insensitive), SQL passthrough, validasi
     nama database, saran perintah, dan tip typo. Murni JVM agar bisa dites.
 

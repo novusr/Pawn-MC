@@ -261,7 +261,7 @@ Database
 
 **Indonesia**
 
-PocketSAMP menjalankan MariaDB bersama server. Bagian **MySQL/Control** pada Dashboard menampilkan alamat ``127.0.0.1:3306`` dan status database (``JALAN`` saat aktif), lalu tombol **Upravlenie** membuka **Database Developer Portal** — console terminal untuk mengelola MariaDB. Portal tetap bisa dibuka meskipun MariaDB belum berjalan; perintah yang membutuhkan database akan memberi pesan offline.
+PocketSAMP menjalankan MariaDB bersama server. Bagian **MySQL/Control** pada Dashboard menampilkan alamat ``127.0.0.1:3306`` dan status database (``JALAN`` saat aktif), lalu tombol **Upravlenie** membuka **Database Portal** — console terminal untuk mengelola MariaDB. Portal tetap bisa dibuka meskipun MariaDB belum berjalan; perintah yang membutuhkan database akan memberi pesan offline.
 
 Melalui portal Anda dapat:
 
@@ -275,7 +275,7 @@ Akun bawaan yang umum digunakan adalah ``root`` tanpa password, dengan privilege
 
 **English (US)**
 
-PocketSAMP runs MariaDB alongside the server. The Dashboard's **MySQL/Control** section shows the ``127.0.0.1:3306`` address and database status (``RUNNING`` when active); the **Upravlenie** button opens the **Database Developer Portal** — a terminal-style console for MariaDB. The portal opens even while MariaDB is down; commands that need the database report a clear offline message.
+PocketSAMP runs MariaDB alongside the server. The Dashboard's **MySQL/Control** section shows the ``127.0.0.1:3306`` address and database status (``RUNNING`` when active); the **Upravlenie** button opens the **Database Portal** — a terminal-style console for MariaDB. The portal opens even while MariaDB is down; commands that need the database report a clear offline message. The portal UI is English-only, matching the PocketSAMP Console.
 
 From the portal you can:
 
@@ -287,7 +287,7 @@ From the portal you can:
 
 The usual default account is ``root`` with no password; passthrough SQL runs with that local connection's privileges. Adjust the database account and credentials if your gamemode requires different settings. System database initialization runs during setup; if bootstrap is interrupted, run Setup again so an incomplete ``mysql`` schema can be rebuilt.
 
-Database Developer Portal commands
+Database Portal commands
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 **Indonesia**
