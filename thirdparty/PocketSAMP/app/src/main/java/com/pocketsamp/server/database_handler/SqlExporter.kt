@@ -71,6 +71,31 @@ class SqlExporter(
     }
 
     /**
+     * Writes a view definition. A view always follows the tables it reads
+     * from; the `DROP VIEW` makes the dump re-importable over an existing
+     * database.
+     */
+    fun writeViewCreate(view: String, createSql: String) {
+        write("-- View: $view\n")
+        write("DROP VIEW IF EXISTS ${quoteIdentifier(view)};\n")
+        write(createSql.trimEnd().trimEnd(';') + ";\n\n")
+    }
+
+    /**
+     * Writes a trigger/event definition. MariaDB's `SHOW CREATE` output for
+     * these objects contains internal semicolons inside a `BEGIN ... END` body,
+     * so the CREATE runs between `DELIMITER //` and `DELIMITER ;`. The DROP is
+     * written first with the default delimiter.
+     */
+    fun writeRoutineObject(kind: String, name: String, createSql: String) {
+        write("-- $kind: $name\n")
+        write("DROP $kind IF EXISTS ${quoteIdentifier(name)};\n")
+        write("DELIMITER //\n")
+        write(createSql.trimEnd().trimEnd(';') + "//\n")
+        write("DELIMITER ;\n\n")
+    }
+
+    /**
      * Writes a batch of rows as `INSERT INTO ... VALUES (...),(...);`.
      *
      * [rows] must already be converted to SQL literals per column by

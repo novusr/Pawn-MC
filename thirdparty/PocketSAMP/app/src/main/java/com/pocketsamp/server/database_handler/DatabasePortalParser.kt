@@ -25,12 +25,51 @@ object DatabasePortalParser {
         "makdb" to "create"
     )
 
-    /** SQL keywords shown in the docs and offered as inline suggestions. */
+    /**
+     * SQL keywords offered as inline suggestions and documented for the portal.
+     *
+     * Grouped as data-manipulation, database/schema, table, index, view,
+     * trigger, stored routines, transaction, user/privilege, event/server and
+     * query/utility statements. They are suggestions only - some need context,
+     * arguments, privileges or a specific MariaDB version to execute.
+     */
     val sqlKeywords = listOf(
-        "SELECT", "INSERT", "UPDATE", "DELETE", "REPLACE", "SHOW", "DESCRIBE",
-        "CREATE TABLE", "ALTER TABLE", "DROP TABLE", "TRUNCATE", "CREATE INDEX",
-        "CREATE VIEW", "CREATE TRIGGER", "CREATE PROCEDURE", "CREATE FUNCTION",
-        "GRANT", "REVOKE", "CALL", "EXPLAIN", "USE"
+        // Data manipulation
+        "SELECT", "INSERT", "UPDATE", "DELETE", "REPLACE", "LOAD DATA", "LOAD XML",
+        // Database and schema
+        "CREATE", "ALTER", "DROP", "TRUNCATE", "RENAME",
+        "CREATE DATABASE", "ALTER DATABASE", "DROP DATABASE",
+        // Table
+        "CREATE TABLE", "ALTER TABLE", "DROP TABLE", "CREATE TEMPORARY TABLE",
+        "LOCK TABLES", "UNLOCK TABLES", "ANALYZE TABLE", "CHECK TABLE",
+        "OPTIMIZE TABLE", "REPAIR TABLE",
+        // Index
+        "CREATE INDEX", "ALTER INDEX", "DROP INDEX", "CREATE UNIQUE INDEX",
+        "CREATE FULLTEXT INDEX", "CREATE SPATIAL INDEX",
+        // View
+        "CREATE VIEW", "ALTER VIEW", "DROP VIEW",
+        // Trigger
+        "CREATE TRIGGER", "DROP TRIGGER",
+        // Stored routines
+        "CREATE PROCEDURE", "ALTER PROCEDURE", "DROP PROCEDURE",
+        "CREATE FUNCTION", "ALTER FUNCTION", "DROP FUNCTION",
+        "CALL", "EXECUTE", "PREPARE", "DEALLOCATE PREPARE",
+        // Transaction
+        "BEGIN", "START TRANSACTION", "COMMIT", "ROLLBACK",
+        "SAVEPOINT", "RELEASE SAVEPOINT",
+        // User and privilege
+        "CREATE USER", "ALTER USER", "DROP USER", "CREATE ROLE", "DROP ROLE",
+        "GRANT", "REVOKE",
+        // Event and server
+        "CREATE EVENT", "ALTER EVENT", "DROP EVENT",
+        "CREATE SERVER", "ALTER SERVER", "DROP SERVER",
+        "CREATE TABLESPACE", "ALTER TABLESPACE", "DROP TABLESPACE",
+        "CREATE SEQUENCE", "ALTER SEQUENCE", "DROP SEQUENCE",
+        "INSTALL PLUGIN", "UNINSTALL PLUGIN",
+        // Query and utility
+        "SHOW", "DESCRIBE", "DESC", "EXPLAIN", "SET", "DO", "FLUSH", "KILL",
+        "RESET", "HANDLER", "IMPORT TABLESPACE", "DECLARE", "FETCH", "OPEN", "CLOSE",
+        "USE"
     )
 
     /** SQL object keywords that turn `create`/`drop` into SQL statements. */

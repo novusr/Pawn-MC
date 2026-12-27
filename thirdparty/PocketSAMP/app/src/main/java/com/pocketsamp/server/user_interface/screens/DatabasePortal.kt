@@ -135,6 +135,11 @@ fun DatabasePortal(
 
     fun updateStatus(online: Boolean) {
         statusLine = t(if (online) "portal.status.connected" else "portal.status.offline")
+        if (!online) {
+            // Connection lost: never leave the active database stale.
+            activeDb = null
+            tableCount = null
+        }
     }
 
     fun refreshState() {
@@ -149,9 +154,6 @@ fun DatabasePortal(
                 activeDb?.let { db ->
                     tableCount = dbManager.listTables(db).size
                 } ?: run { tableCount = null }
-            } else {
-                activeDb = null
-                tableCount = null
             }
         }
     }
@@ -195,15 +197,25 @@ fun DatabasePortal(
                     targetDb,
                     InputStreamReader(raw, Charsets.UTF_8)
                 ) { event ->
-                    if (event is DatabaseOperationEvent.ImportStatement) {
-                        scope.launch(Dispatchers.Main) {
+                    when (event) {
+                        is DatabaseOperationEvent.ImportStatement -> scope.launch(Dispatchers.Main) {
                             statusLine = tr("portal.import.progress", "index" to event.index.toString())
                         }
+                        // A `USE`/`CREATE DATABASE` inside the dump changes the
+                        // import context; keep the portal's active database in
+                        // sync so the UI never points at a stale database.
+                        is DatabaseOperationEvent.ImportContext -> scope.launch(Dispatchers.Main) {
+                            activeDb = event.database
+                        }
+                        else -> Unit
                     }
                 }
             }
             statusLine = t(if (result.first) "portal.status.connected" else "portal.status.offline")
             appendOutput(PortalEntry("", result.second, isError = !result.first, showPrompt = false))
+            if (result.first) {
+                activeDb?.let { db -> tableCount = runCatching { dbManager.listTables(db).size }.getOrNull() }
+            }
             isRunning = false
         }
     }
@@ -431,10 +443,10 @@ fun DatabasePortal(
             return
         }
         if (requestedDb != null) activeDb = requestedDb
-        if (activeDb == null) {
-            appendOutput(PortalEntry(commandLine, t("portal.error.no.active"), isError = true))
-            return
-        }
+        // A dump may create and select its own databases via CREATE DATABASE / USE,
+        // so an import is still allowed when no database is active yet; the
+        // portal target is then null and the script's own USE sets the context.
+        // `import <name>` was validated above and switches the active database.
         runCatching {
             importLauncher.launch(arrayOf("application/sql", "text/plain", "*/*"))
         }.onFailure {
@@ -1138,7 +1150,7 @@ Query yang menghasilkan tabel menampilkan nama kolom, baris, jumlah baris, dan w
 
 ## Impor dan Ekspor
 
-Impor memakai Android Storage Access Framework (`OpenDocument`) dan menjalankan script di background. Importer menangani semicolon dalam string, statement multi-line, komentar SQL, `DELIMITER`, procedure, trigger, `CREATE DATABASE`, dan `USE`. Ekspor memakai `CreateDocument`; schema diambil dari `SHOW CREATE TABLE`, data ditulis sebagai `INSERT` bertahap. Database sistem (`mysql`, `information_schema`, `performance_schema`, `sys`) tidak ikut saat mengekspor semua database. Event, tablespace, sequence, dan definisi privilege user tidak diekspor.
+Impor memakai Android Storage Access Framework (`OpenDocument`) dan menjalankan script di background. Importer menangani semicolon dalam string, statement multi-line, komentar SQL, `DELIMITER`, procedure, trigger, `CREATE DATABASE`, dan `USE`. Ekspor memakai `CreateDocument`; schema tabel diambil dari `SHOW CREATE TABLE`/`SHOW CREATE VIEW`, tabel diurutkan berdasarkan foreign key, lalu view, trigger, dan event. Data ditulis sebagai `INSERT` bertahap. Database sistem (`mysql`, `information_schema`, `performance_schema`, `sys`) tidak ikut saat mengekspor semua database. Stored procedure/function, tablespace, sequence, dan definisi privilege user belum diekspor.
 
 ## Batasan
 
@@ -1177,7 +1189,7 @@ Ang query na may table result ay nagpapakita ng column names, rows, bilang ng ro
 
 ## Import at Export
 
-Ang import ay gumagamit ng Android Storage Access Framework (`OpenDocument`) at tumatakbo sa background. Sinusuportahan ng importer ang semicolon sa loob ng string, multi-line statement, comment, `DELIMITER`, procedure, trigger, `CREATE DATABASE`, at `USE`. Ang export ay gumagamit ng `CreateDocument`; ang schema ay mula sa `SHOW CREATE TABLE` at ang data ay `INSERT` batches. Hindi kasama sa "all databases" ang system databases (`mysql`, `information_schema`, `performance_schema`, `sys`). Hindi naka-export ang events, tablespaces, sequences, at user privileges.
+Ang import ay gumagamit ng Android Storage Access Framework (`OpenDocument`) at tumatakbo sa background. Sinusuportahan ng importer ang semicolon sa loob ng string, multi-line statement, comment, `DELIMITER`, procedure, trigger, `CREATE DATABASE`, at `USE`. Ang export ay gumagamit ng `CreateDocument`; ang schema ay mula sa `SHOW CREATE TABLE`/`SHOW CREATE VIEW`, inaayos ang tables ayon sa foreign key, tapos ang views, triggers, at events. Ang data ay `INSERT` batches. Hindi kasama sa "all databases" ang system databases (`mysql`, `information_schema`, `performance_schema`, `sys`). Hindi pa naka-export ang stored procedures/functions, tablespaces, sequences, at user privileges.
 
 ## Mga Limitasyon
 
@@ -1216,7 +1228,7 @@ Las consultas de tabla muestran nombres de columna, filas, cantidad y tiempo de 
 
 ## Importar y exportar
 
-La importacion usa Android Storage Access Framework (`OpenDocument`) y corre en segundo plano. El importador maneja punto y coma dentro de strings, sentencias multilinea, comentarios, `DELIMITER`, procedimientos, triggers, `CREATE DATABASE` y `USE`. La exportacion usa `CreateDocument`; el esquema viene de `SHOW CREATE TABLE` y los datos se escriben como `INSERT` por lotes. Las bases del sistema (`mysql`, `information_schema`, `performance_schema`, `sys`) no se incluyen al exportar todas. No se exportan events, tablespaces, sequences ni privilegios de usuarios.
+La importacion usa Android Storage Access Framework (`OpenDocument`) y corre en segundo plano. El importador maneja punto y coma dentro de strings, sentencias multilinea, comentarios, `DELIMITER`, procedimientos, triggers, `CREATE DATABASE` y `USE`. La exportacion usa `CreateDocument`; el esquema viene de `SHOW CREATE TABLE`/`SHOW CREATE VIEW`, las tablas se ordenan por foreign key, luego views, triggers y events. Los datos se escriben como `INSERT` por lotes. Las bases del sistema (`mysql`, `information_schema`, `performance_schema`, `sys`) no se incluyen al exportar todas. Todavia no se exportan stored procedures/functions, tablespaces, sequences ni privilegios de usuarios.
 
 ## Limitaciones
 
@@ -1255,7 +1267,7 @@ Zaprosy s tablitsej pokazyvayut imena stolbtsov, stroki, kolichestvo i vremya vy
 
 ## Import i eksport
 
-Import ispolzuet Android Storage Access Framework (`OpenDocument`) i rabotaet v fone. Importer obrabatyvaet tochku s zapyatoj vnutri strok, mnogostrochnye zaprosy, kommentarii, `DELIMITER`, procedury, triggery, `CREATE DATABASE` i `USE`. Eksport ispolzuet `CreateDocument`; shema beryotsya iz `SHOW CREATE TABLE`, dannye pishutsya kak `INSERT` paketami. Sistemnye bazy (`mysql`, `information_schema`, `performance_schema`, `sys`) ne vklyuchayutsya pri eksporte vseh baz. Events, tablespaces, sequences i privilegii polzovatelej ne eksportiruyutsya.
+Import ispolzuet Android Storage Access Framework (`OpenDocument`) i rabotaet v fone. Importer obrabatyvaet tochku s zapyatoj vnutri strok, mnogostrochnye zaprosy, kommentarii, `DELIMITER`, procedury, triggery, `CREATE DATABASE` i `USE`. Eksport ispolzuet `CreateDocument`; shema beryotsya iz `SHOW CREATE TABLE`/`SHOW CREATE VIEW`, tablitsy uporyadochivayutsya po foreign key, zatem views, triggers i events. Dannye pishutsya kak `INSERT` paketami. Sistemnye bazy (`mysql`, `information_schema`, `performance_schema`, `sys`) ne vklyuchayutsya pri eksporte vseh baz. Stored procedures/functions, tablespaces, sequences i privilegii polzovatelej poka ne eksportiruyutsya.
 
 ## Ogranicheniya
 
@@ -1294,7 +1306,7 @@ Table-returning queries show column names, rows, row count, and execution time. 
 
 ## Import and Export
 
-Import uses Android Storage Access Framework (`OpenDocument`) and runs in the background. The importer handles semicolons inside strings, multi-line statements, SQL comments, `DELIMITER`, procedures, triggers, `CREATE DATABASE`, and `USE`. Export uses `CreateDocument`; schema comes from `SHOW CREATE TABLE` and data is written as batched `INSERT`s. System databases (`mysql`, `information_schema`, `performance_schema`, `sys`) are excluded from an all-databases export. Events, tablespaces, sequences, and user privilege grants are not exported.
+Import uses Android Storage Access Framework (`OpenDocument`) and runs in the background. The importer handles semicolons inside strings, multi-line statements, SQL comments, `DELIMITER`, procedures, triggers, `CREATE DATABASE`, and `USE`. Export uses `CreateDocument`; table schema comes from `SHOW CREATE TABLE`/`SHOW CREATE VIEW`, tables are ordered by foreign key, then views, triggers and events follow. Data is written as batched `INSERT`s. System databases (`mysql`, `information_schema`, `performance_schema`, `sys`) are excluded from an all-databases export. Stored procedures/functions, tablespaces, sequences, and user privilege grants are not exported yet.
 
 ## Limitations
 

@@ -46,6 +46,11 @@ data class ExportedColumn(
  */
 sealed class DatabaseOperationEvent {
     data class ImportStatement(val index: Int, val sql: String) : DatabaseOperationEvent()
+    /**
+     * The import context (`USE <db>` or `CREATE DATABASE <db>` executed by the
+     * script) changed; the UI syncs its active database from this.
+     */
+    data class ImportContext(val database: String) : DatabaseOperationEvent()
     data class ImportFinished(val statements: Int) : DatabaseOperationEvent()
     data class ExportTable(val database: String, val table: String, val rows: Long) : DatabaseOperationEvent()
     data class ExportFinished(val databases: Int, val tables: Int, val rows: Long) : DatabaseOperationEvent()
@@ -289,7 +294,12 @@ class DatabaseManager internal constructor(
      * directives and stored routines are executed correctly.
      *
      * The script is read incrementally from [input] and every statement is
-     * executed in its own round trip, all inside one transaction.
+     * executed in its own round trip, all inside one transaction. When
+     * [database] is null (no active database) the connection still enables
+     * `allowMultiQueries` so a dump that creates and selects its own databases
+     * via `CREATE DATABASE`/`USE` runs; each `USE` (or the database created by
+     * `CREATE DATABASE`) is reported through [DatabaseOperationEvent.ImportContext]
+     * so the portal can sync its active database.
      */
     suspend fun importSql(
         database: String?,
@@ -298,7 +308,7 @@ class DatabaseManager internal constructor(
     ): Pair<Boolean, String> = withContext(Dispatchers.IO) {
         var statements = 0
         try {
-            getConnection(database).use { conn ->
+            getConnection(database, multiQueries = true).use { conn ->
                 val wasAutoCommit = conn.autoCommit
                 conn.autoCommit = false
                 try {
@@ -309,6 +319,9 @@ class DatabaseManager internal constructor(
                             stmt.execute(sql)
                         }
                         statements = index
+                        importContextChange(sql)?.let { changed ->
+                            onEvent(DatabaseOperationEvent.ImportContext(changed))
+                        }
                     }
                     importer.import(input)
                     conn.commit()
@@ -322,11 +335,34 @@ class DatabaseManager internal constructor(
             onEvent(DatabaseOperationEvent.ImportFinished(statements))
             Pair(
                 true,
-                t("db.import.ok").replace("{name}", database.orEmpty()).replace("{count}", statements.toString())
+                if (database.isNullOrBlank()) {
+                    t("db.import.ok.generic").replace("{count}", statements.toString())
+                } else {
+                    t("db.import.ok")
+                        .replace("{name}", database)
+                        .replace("{count}", statements.toString())
+                }
             )
         } catch (e: Throwable) {
             Pair(false, e.message ?: t("db.error.import"))
         }
+    }
+
+    /**
+     * Returns the database named by a script statement when it changes the
+     * import context (`USE \`db\`` or `CREATE DATABASE [IF NOT EXISTS] db`),
+     * null for every other statement.
+     */
+    internal fun importContextChange(sql: String): String? {
+        val trimmed = sql.trimStart().trimEnd()
+        val use = Regex("""^USE\s+`?([^`\s;]+)`?\s*;?$""", RegexOption.IGNORE_CASE).matchEntire(trimmed)
+        if (use != null) return DatabasePortalParser.normalizeDatabaseName(use.groupValues[1])
+        val create = Regex(
+            """^CREATE\s+(?:DATABASE|SCHEMA)\s+(?:IF\s+NOT\s+EXISTS\s+)?`?([^`\s;]+)`?\s*;?$""",
+            RegexOption.IGNORE_CASE
+        ).matchEntire(trimmed)
+        if (create != null) return DatabasePortalParser.normalizeDatabaseName(create.groupValues[1])
+        return null
     }
 
     /**
@@ -357,19 +393,50 @@ class DatabaseManager internal constructor(
             for (db in targets) {
                 exporter.writeDatabaseHeader(db)
                 getConnection(db).use { conn ->
-                    val tables = listTableEntries(conn, db)
-                    for (entry in tables) {
+                    val entries = listTableEntries(conn, db)
+                    val baseTables = entries.filter { !it.isView }
+                    val views = entries.filter { it.isView }
+                    // Tables in dependency order: a table that references
+                    // another is exported after the one it references, so a
+                    // dump with both schema and data can be re-imported in order.
+                    val dependencyOrder = orderTablesByDependency(baseTables, foreignKeyReferences(conn, db))
+                    for (entry in dependencyOrder) {
                         if (options.includeSchema) {
-                            val createSql = showCreate(conn, db, entry.name, entry.isView) ?: continue
+                            val createSql = showCreate(conn, db, entry.name, isView = false) ?: continue
                             exporter.writeTableCreate(entry.name, createSql)
                         }
-                        if (options.includeData && !entry.isView) {
-                            rowsExported += exportTableData(
-                                conn, exporter, db, entry.name, onEvent
-                            )
+                        if (options.includeData) {
+                            rowsExported += exportTableData(conn, exporter, db, entry.name, onEvent)
                         }
                         tablesExported++
                         onEvent(DatabaseOperationEvent.ExportTable(db, entry.name, rowsExported))
+                    }
+                    // Views can select from tables and from other views.
+                    for (entry in views) {
+                        if (options.includeSchema) {
+                            val createSql = showCreate(conn, db, entry.name, isView = true) ?: continue
+                            exporter.writeViewCreate(entry.name, createSql)
+                            tablesExported++
+                            onEvent(DatabaseOperationEvent.ExportTable(db, entry.name, rowsExported))
+                        }
+                    }
+                    if (options.includeSchema) {
+                        // Triggers and events reference tables, so they follow
+                        // every table/view definition.
+                        val triggers = listRoutineObjects(conn, db, "TRIGGER")
+                        for (trigger in triggers) {
+                            val createSql = showCreateRoutine(conn, db, trigger, "TRIGGER") ?: continue
+                            exporter.writeRoutineObject("TRIGGER", trigger, createSql)
+                            tablesExported++
+                            onEvent(DatabaseOperationEvent.ExportTable(db, trigger, rowsExported))
+                        }
+                        val events = listRoutineObjects(conn, db, "EVENT")
+                        for (event in events) {
+                            val createSql = showCreateRoutine(conn, db, event, "EVENT") ?: continue
+                            exporter.writeRoutineObject("EVENT", event, createSql)
+                            tablesExported++
+                            onEvent(DatabaseOperationEvent.ExportTable(db, event, rowsExported))
+                        }
                     }
                 }
             }
@@ -400,6 +467,111 @@ class DatabaseManager internal constructor(
             }
         }
         return entries
+    }
+
+    /**
+     * Reads `(table) -> set of referenced tables` from `information_schema`, for
+     * foreign-key ordering. Returns an empty map when the query fails (views,
+     * restricted accounts) - export then keeps MariaDB's metadata order.
+     */
+    private fun foreignKeyReferences(conn: Connection, db: String): Map<String, Set<String>> {
+        val refs = mutableMapOf<String, MutableSet<String>>()
+        runCatching {
+            conn.createStatement().use { stmt ->
+                stmt.executeQuery(
+                    """
+                    SELECT TABLE_NAME, REFERENCED_TABLE_NAME
+                    FROM information_schema.KEY_COLUMN_USAGE
+                    WHERE TABLE_SCHEMA = '${db.replace("'", "''")}'
+                      AND REFERENCED_TABLE_NAME IS NOT NULL
+                    """.trimIndent()
+                ).use { rs ->
+                    while (rs.next()) {
+                        val table = rs.getString(1)
+                        val referenced = rs.getString(2)
+                        if (!table.isNullOrBlank() && !referenced.isNullOrBlank()) {
+                            refs.getOrPut(table) { mutableSetOf() }.add(referenced)
+                        }
+                    }
+                }
+            }
+        }
+        return refs
+    }
+
+    /**
+     * Sorts [tables] so referenced tables come before the tables referencing
+     * them. Cycles fall back to the original order (MariaDB export still works
+     * because the dump disables `FOREIGN_KEY_CHECKS`).
+     */
+    private fun orderTablesByDependency(
+        tables: List<TableEntry>,
+        references: Map<String, Set<String>>
+    ): List<TableEntry> {
+        if (tables.isEmpty()) return tables
+        val byName = tables.associateBy { it.name }
+        val result = mutableListOf<TableEntry>()
+        val placed = mutableSetOf<String>()
+        val remaining = tables.toMutableList()
+        while (remaining.isNotEmpty()) {
+            val ready = remaining.firstOrNull { entry ->
+                val deps = references[entry.name].orEmpty()
+                deps.all { dep -> dep == entry.name || dep !in byName || dep in placed }
+            } ?: remaining.first()
+            result.add(ready)
+            placed.add(ready.name)
+            remaining.remove(ready)
+        }
+        return result
+    }
+
+    private fun listRoutineObjects(conn: Connection, db: String, kind: String): List<String> {
+        val names = mutableListOf<String>()
+        val sql = when (kind) {
+            "TRIGGER" -> "SHOW TRIGGERS FROM ${quoteIdentifier(db)}"
+            "EVENT" -> "SHOW EVENTS FROM ${quoteIdentifier(db)}"
+            else -> return names
+        }
+        val nameColumn = if (kind == "TRIGGER") "Trigger" else "Name"
+        runCatching {
+            conn.createStatement().use { stmt ->
+                stmt.executeQuery(sql).use { rs ->
+                    while (rs.next()) {
+                        runCatching { rs.getString(nameColumn) }.getOrNull()?.let { names.add(it) }
+                    }
+                }
+            }
+        }
+        return names
+    }
+
+    private fun showCreateRoutine(conn: Connection, db: String, name: String, kind: String): String? {
+        val sql = "SHOW CREATE $kind ${quoteIdentifier(db)}.${quoteIdentifier(name)}"
+        return runCatching {
+            conn.createStatement().use { stmt ->
+                stmt.executeQuery(sql).use { rs ->
+                    if (!rs.next()) return@use null
+                    // Column labels differ per object (e.g. `SQL Original Statement`
+                    // for triggers, `Create Event` for events, `Create Procedure`
+                    // for routines): pick the first column whose label mentions
+                    // "create" or "statement" and contains a CREATE keyword.
+                    val meta = rs.metaData
+                    val candidates = (1..meta.columnCount).sortedBy { index ->
+                        val label = meta.getColumnLabel(index).lowercase()
+                        when {
+                            label.contains("create") || label.contains("statement") -> 0
+                            label == "database" || label == "definer" -> 2
+                            else -> 1
+                        }
+                    }
+                    for (index in candidates) {
+                        val value = rs.getString(index)
+                        if (value != null && value.trimStart().uppercase().contains("CREATE")) return@use value
+                    }
+                    null
+                }
+            }
+        }.getOrNull()
     }
 
     private fun showCreate(conn: Connection, db: String, table: String, isView: Boolean): String? {
