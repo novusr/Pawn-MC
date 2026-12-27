@@ -25,7 +25,7 @@
 
 # MariaDB JDBC is loaded by name (Class.forName) and self-registers with
 # DriverManager from its static initialiser. R8 would strip or rename the whole
-# driver otherwise, leaving the database screen dead in a release build.
+# driver otherwise, leaving the Database Developer Portal dead in a release build.
 -keep class org.mariadb.jdbc.Driver { *; }
 
 # The driver resolves codecs, plugins and authentication handlers by class name at
