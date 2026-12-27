@@ -1,4 +1,4 @@
-﻿package com.pocketsamp.server
+package com.pocketsamp.server
 
 /**
  * Localisation for the embedded PocketSAMP UI.
@@ -96,13 +96,6 @@ object Locales {
         Lang.ES to "X: Dirección IP de un dispositivo. Y: Dirección IP de dos o más dispositivos.",
         Lang.RU to "X: IP-adres odnogo ustroystva. Y: IP-adres dvukh ili bolee ustroystv.",
         ),
-        "section.runtime" to mapOf(
-        Lang.ID to "Kondisi mesin berkarat mu itu:",
-        Lang.EN to "The condition of your rusty old machine:",
-        Lang.TL to "Kondisyon ng kinakalawang mong makina:",
-        Lang.ES to "El estado de tu vieja máquina oxidada:",
-        Lang.RU to "Sostoyanie tvoey staroy rzhavoy mashiny:",
-        ),
         "status.online" to mapOf(
         Lang.ID to "AKTIF",
         Lang.EN to "LIVE",
@@ -159,13 +152,6 @@ object Locales {
         Lang.ES to "APAGAR SERVIDOR",
         Lang.RU to "OSTANOVIT SERVER",
         ),
-        "perm.file.title" to mapOf(
-        Lang.ID to "Kasih akses file dulu yuk",
-        Lang.EN to "Let PocketSAMP peek at your files",
-        Lang.TL to "Bigyan ng access sa files",
-        Lang.ES to "Dale acceso a tus archivos",
-        Lang.RU to "Day dostup k fajlam",
-        ),
         "perm.file.grant" to mapOf(
         Lang.ID to "Buka pengaturan akses file",
         Lang.EN to "Open the file access setting",
@@ -179,41 +165,6 @@ object Locales {
         Lang.TL to "Sige, bahala na",
         Lang.ES to "Bueno, como sea",
         Lang.RU to "Ladno, kak ugodno",
-        ),
-        "folder.pick" to mapOf(
-        Lang.ID to "Bagikan folder",
-        Lang.EN to "Share a folder",
-        Lang.TL to "Magbahagi ng folder",
-        Lang.ES to "Compartir carpeta",
-        Lang.RU to "Podelitsya papkoj",
-        ),
-        "folder.reset" to mapOf(
-        Lang.ID to "Balik ke awal deh",
-        Lang.EN to "Back to default",
-        Lang.TL to "Balik sa default",
-        Lang.ES to "Volver al default",
-        Lang.RU to "Sbrosit",
-        ),
-        "folder.current" to mapOf(
-        Lang.ID to "{dir}",
-        Lang.EN to "{dir}",
-        Lang.TL to "{dir}",
-        Lang.ES to "{dir}",
-        Lang.RU to "{dir}",
-        ),
-        "folder.reset.done" to mapOf(
-        Lang.ID to "Udah balik ke folder awal",
-        Lang.EN to "Back to the default folder",
-        Lang.TL to "Balik na sa default folder",
-        Lang.ES to "De vuelta al default",
-        Lang.RU to "Vernulis k standartnoj papke",
-        ),
-        "folder.gamemode" to mapOf(
-        Lang.ID to "Folder Game Mode Pasaran mu",
-        Lang.EN to "Your generic-looking gamemode folder",
-        Lang.TL to "Ordinaryong gamemode folder mo",
-        Lang.ES to "Tu típica carpeta de gamemode",
-        Lang.RU to "Tvoya obyknovennaya papka gamemode",
         ),
         "tab.help" to mapOf(
         Lang.ID to "Panduan",
@@ -403,13 +354,6 @@ object Locales {
         Lang.TL to "Mukhang hindi pa handa ang config file. Inihahanda ang file gamit ang mga default na value...",
         Lang.ES to "Parece que el archivo de configuración todavía no está preparado. Preparando uno con los valores predeterminados...",
         Lang.RU to "Pokhozhe, fayl konfiguratsii eshchyo ne podgotovlen. Gotovim fayl so znacheniyami po umolchaniyu...",
-        ),
-        "folder.no.cfg.defaults" to mapOf(
-        Lang.ID to "Belum ada server cfg di sini. Runner pakai bawaan: hostname PocketSAMP/PawnMC Runner, port 7777, 20 pemain, rcon234.",
-        Lang.EN to "server cfg is not here yet. Defaults apply: hostname PocketSAMP/PawnMC Runner, port 7777, 20 players, rcon234.",
-        Lang.TL to "Wala pang server cfg dito. Gagamitin ng runner ang default: hostname PocketSAMP/PawnMC Runner, port 7777, 20 players, rcon234.",
-        Lang.ES to "Todavia no hay server cfg aca. El runner usa los defaults: hostname PocketSAMP/PawnMC Runner, puerto 7777, 20 jugadores, rcon234.",
-        Lang.RU to "server cfg poka net. Runner ispolzuet znacheniya po umolchaniyu: hostname PocketSAMP/PawnMC Runner, port 7777, 20 igrokov, rcon234.",
         ),
         "config.read.failed" to mapOf(
         Lang.ID to "server cfg gak kebaca",
@@ -953,27 +897,6 @@ object Locales {
         /*
          * --- dashboard and guide ----------------------------------------------------
          */
-        "folder.changed" to mapOf(
-        Lang.ID to "Folder gamemode sekarang",
-        Lang.EN to "Gamemode folder is now",
-        Lang.TL to "Gamemode folder ngayon ay",
-        Lang.ES to "Carpeta de gamemode cambiada a",
-        Lang.RU to "Papka gamemode teper",
-        ),
-        "folder.pick.failed" to mapOf(
-        Lang.ID to "Foldernya nggak kebuka. Coba yang lain deh.",
-        Lang.EN to "Couldn't open that folder. Give another one a shot.",
-        Lang.TL to "Hindi mabuksan ang folder. Subukan iba.",
-        Lang.ES to "No se pudo abrir esa carpeta. Probá con otra.",
-        Lang.RU to "Papka ne otkrylas. Poprobuyte druguyu.",
-        ),
-        "folder.running" to mapOf(
-        Lang.ID to "Server masih jalan — matiin dulu baru ganti foldernya.",
-        Lang.EN to "Server is still up — stop it before swapping folders.",
-        Lang.TL to "Tumatakbo pa ang server — patayin muna bago palitan ang folder.",
-        Lang.ES to "El servidor sigue andando — apagalo antes de cambiar la carpeta.",
-        Lang.RU to "Server eschyo rabotaet — ostanovite pered smenoj papki.",
-        ),
         "files.reset.root" to mapOf(
         Lang.ID to "Balik ke titik awal",
         Lang.EN to "Back to the starting point",
@@ -1443,13 +1366,6 @@ object Locales {
         Lang.ES to "127.0.0.1: Es la dirección IPv4 de loopback estándar que apunta al propio dispositivo (localhost).",
         Lang.RU to "127.0.0.1: Standartnyy IPv4-adres loopback, kotoryy ssylayetsya na samo ustroystvo (localhost).",
         ),
-        "dash.cfg.read.failed" to mapOf(
-        Lang.ID to "Konfigurasi gagal dibaca",
-        Lang.EN to "Could not read server configuration",
-        Lang.TL to "Hindi mabasa ang server configuration",
-        Lang.ES to "No se pudo leer la configuración del servidor",
-        Lang.RU to "Ne udalos prochitat konfiguratsiyu servera",
-        ),
         "dash.lan.title" to mapOf(
         Lang.ID to "Z | Satu untuk semua",
         Lang.EN to "Z | Shared Use",
@@ -1470,34 +1386,6 @@ object Locales {
         Lang.TL to "Nakopya",
         Lang.ES to "Copiado:",
         Lang.RU to "Skopirovano:",
-        ),
-        "copy.path.done" to mapOf(
-        Lang.ID to "Path tersalin",
-        Lang.EN to "Path copied",
-        Lang.TL to "Nakopya ang path",
-        Lang.ES to "¡Ruta copiada al portapapeles!",
-        Lang.RU to "Put skopirovan v bufer obmena!",
-        ),
-        "perm.file.desc" to mapOf(
-        Lang.ID to "Android minta izin \"Akses semua file\" sebelum server bisa baca folder gamemode kamu. Cuma sekali tap kok.",
-        Lang.EN to "Android needs \"All files access\" before the server can read your gamemode folder. It is a one-time tap.",
-        Lang.TL to "Kailangan ng Android ang \"All files access\" bago mabasa ng server ang gamemode folder mo. Isang tap lang naman.",
-        Lang.ES to "Android requiere el permiso 'Acceso a todos los archivos' para que el servidor lea tu carpeta de gamemode directamente.",
-        Lang.RU to "Android trebuet razreshenie «Dostup ko vsem fajlam», chtoby server mog napryamuyu chitat vashu papku gamemode.",
-        ),
-        "perm.file.settings" to mapOf(
-        Lang.ID to "Setelan > Aplikasi > PocketSAMP > Izin",
-        Lang.EN to "Settings > Apps > PocketSAMP > Permissions",
-        Lang.TL to "Settings > Apps > PocketSAMP > Permissions",
-        Lang.ES to "Abre Ajustes -> Apps -> PocketSAMP -> Permisos",
-        Lang.RU to "Otkrojte Nastrojki -> Prilozheniya -> PocketSAMP -> Razresheniya",
-        ),
-        "perm.file.button" to mapOf(
-        Lang.ID to "Kasih aksesnya",
-        Lang.EN to "Give it access",
-        Lang.TL to "Bigyan ng access",
-        Lang.ES to "Conceder acceso a archivos",
-        Lang.RU to "Razreshit dostup k fajlam",
         ),
         "storage.gate.title" to mapOf(
         Lang.ID to "Akses penyimpanan wajib diberikan",
@@ -1645,48 +1533,6 @@ object Locales {
         Lang.TL to "Kopyahin ang LAN IP",
         Lang.ES to "Copiar IP de la red local",
         Lang.RU to "Skopirovat IP lokalnoj seti",
-        ),
-        "copy.path.description" to mapOf(
-        Lang.ID to "Salin path",
-        Lang.EN to "Copy path",
-        Lang.TL to "Kopyahin ang path",
-        Lang.ES to "Copiar ruta",
-        Lang.RU to "Skopirovat put",
-        ),
-        "spec.arch.note" to mapOf(
-        Lang.ID to "ARM64 ke x86",
-        Lang.EN to "ARM64 to x86",
-        Lang.TL to "ARM64 papuntang x86",
-        Lang.ES to "ARM64 a x86",
-        Lang.RU to "ARM64 v x86",
-        ),
-        "spec.ram.title" to mapOf(
-        Lang.ID to "PROFIL RAM",
-        Lang.EN to "RAM PROFILE",
-        Lang.TL to "PROFILE NG RAM",
-        Lang.ES to "PERFIL DE RAM",
-        Lang.RU to "PROFIL OZU",
-        ),
-        "spec.ram.note" to mapOf(
-        Lang.ID to "terpakai / total · update 11 detik sekali saat server jalan",
-        Lang.EN to "used / total · refreshes every 11s while the server runs",
-        Lang.TL to "ginamit / kabuuan · nag-refresh kada 11s habang tumatakbo ang server",
-        Lang.ES to "usado / total · se actualiza cada 11s con el servidor activo",
-        Lang.RU to "ispolzovano / vsego · obnovlenie kazhdye 11s pri rabote servera",
-        ),
-        "spec.ram.free" to mapOf(
-        Lang.ID to "sisa",
-        Lang.EN to "free",
-        Lang.TL to "libre",
-        Lang.ES to "libre",
-        Lang.RU to "svobodno",
-        ),
-        "folder.cfg.ok" to mapOf(
-        Lang.ID to "server cfg siap",
-        Lang.EN to "server cfg OK",
-        Lang.TL to "server cfg ayos",
-        Lang.ES to "server cfg OK",
-        Lang.RU to "server cfg v poryadke",
         ),
         "console.clear" to mapOf(
         Lang.ID to "Sapu semuanya",
