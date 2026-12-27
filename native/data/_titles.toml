@@ -706,6 +706,13 @@ tl = "I-refresh"
 ru = "Obnovit"
 es = "Recargar"
 
+[button.info.title.dbportal.clear]
+id = "Bersihkan"
+en = "Clear"
+tl = "Linisin"
+ru = "Ochistit"
+es = "Limpiar"
+
 [button.info.title.dbportal.download]
 id = "Unduh"
 en = "Download"
