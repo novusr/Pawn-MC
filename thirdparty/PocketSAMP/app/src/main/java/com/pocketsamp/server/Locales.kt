@@ -425,6 +425,13 @@ object Locales {
         Lang.ES to "Script SQL '{name}' importado ({count} sentencias)",
         Lang.RU to "SQL-skript '{name}' importirovan ({count} zaprosov)",
         ),
+        "db.import.ok.generic" to mapOf(
+        Lang.ID to "Script SQL berhasil diimpor ({count} statement)",
+        Lang.EN to "SQL script imported ({count} statements)",
+        Lang.TL to "Matagumpay na na-import ang SQL script ({count} statements)",
+        Lang.ES to "Script SQL importado ({count} sentencias)",
+        Lang.RU to "SQL-skript importirovan ({count} zaprosov)",
+        ),
         "db.error.import" to mapOf(
         Lang.ID to "Impor SQL gagal",
         Lang.EN to "SQL import failed",
