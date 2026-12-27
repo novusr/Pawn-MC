@@ -515,6 +515,32 @@ jobs:
         shell: bash
         run: ./gradlew test --console=rich --no-daemon
 
+      - name: Collect failing unit tests (temporary)
+        if: failure()
+        shell: bash
+        run: |
+          python3 - <<'PY' >> "$GITHUB_ENV"
+import glob, xml.etree.ElementTree as ET
+names = []
+files = []
+for path in glob.glob("thirdparty/PocketSAMP/app/build/test-results/**/*.xml", recursive=True):
+    try:
+        root = ET.parse(path).getroot()
+    except Exception:
+        continue
+    for case in root.iter("testcase"):
+        if case.find("failure") is not None or case.find("error") is not None:
+            names.append(case.get("classname", "") + "." + case.get("name", ""))
+            files.append(path.rsplit("/", 1)[-1])
+print("FAILED_TEST_FILES=" + " ".join(files)[:900])
+print("FAILED_TEST_NAMES=" + "; ".join(names)[:900])
+PY
+
+      - name: "Failed tests: ${{ env.FAILED_TEST_FILES }} | ${{ env.FAILED_TEST_NAMES }}"
+        if: failure()
+        shell: bash
+        run: true
+
       - name: Upload Test Results
         if: always()
         continue-on-error: true
