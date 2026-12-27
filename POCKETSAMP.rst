@@ -261,25 +261,85 @@ Database
 
 **Indonesia**
 
-PocketSAMP menjalankan MariaDB bersama server. Melalui halaman Database, Anda dapat:
+PocketSAMP menjalankan MariaDB bersama server. Bagian **MySQL/Control** pada Dashboard menampilkan alamat ``127.0.0.1:3306`` dan status database (``JALAN`` saat aktif), lalu tombol **Upravlenie** membuka **Database Developer Portal** — console terminal untuk mengelola MariaDB. Portal tetap bisa dibuka meskipun MariaDB belum berjalan; perintah yang membutuhkan database akan memberi pesan offline.
 
-* Membuat database baru.
-* Melihat tabel dalam database.
-* Menjalankan perintah SQL.
-* Mengimpor file ``.sql``.
+Melalui portal Anda dapat:
 
-Akun bawaan yang umum digunakan adalah ``root`` tanpa password. Sesuaikan akun dan kredensial database jika gamemode yang digunakan memerlukan konfigurasi berbeda. Inisialisasi database sistem dilakukan saat setup pertama; jika bootstrap terputus, jalankan Setup lagi agar skema ``mysql`` yang belum lengkap dapat dibuat ulang.
+* Membuat dan menghapus database (``create <nama>``, ``drop <nama>`` dengan konfirmasi).
+* Memilih database aktif (``use <nama>``) dan melihat tabelnya (``tables``).
+* Menjalankan perintah SQL langsung (SQL passthrough).
+* Mengimpor file ``.sql`` (``import``) dan mengekspor database ke file ``.sql`` (``export``).
+* Menulis pesan ke feed Console PocketSAMP (``say "teks"``).
+
+Akun bawaan yang umum digunakan adalah ``root`` tanpa password, dengan privilege koneksi lokal yang sama untuk semua SQL. Sesuaikan akun dan kredensial database jika gamemode yang digunakan memerlukan konfigurasi berbeda. Inisialisasi database sistem dilakukan saat setup pertama; jika bootstrap terputus, jalankan Setup lagi agar skema ``mysql`` yang belum lengkap dapat dibuat ulang.
 
 **English (US)**
 
-PocketSAMP runs MariaDB alongside the server. The Database section lets you:
+PocketSAMP runs MariaDB alongside the server. The Dashboard's **MySQL/Control** section shows the ``127.0.0.1:3306`` address and database status (``RUNNING`` when active); the **Upravlenie** button opens the **Database Developer Portal** — a terminal-style console for MariaDB. The portal opens even while MariaDB is down; commands that need the database report a clear offline message.
 
-* Create databases.
-* View database tables.
-* Execute SQL statements.
-* Import ``.sql`` files.
+From the portal you can:
 
-The usual default account is ``root`` with no password. Adjust the database account and credentials if your gamemode requires different settings. System database initialization runs during setup; if bootstrap is interrupted, run Setup again so an incomplete ``mysql`` schema can be rebuilt.
+* Create and drop databases (``create <name>``, ``drop <name>`` with confirmation).
+* Select the active database (``use <name>``) and list its tables (``tables``).
+* Run SQL directly (SQL passthrough).
+* Import ``.sql`` files (``import``) and export databases to ``.sql`` files (``export``).
+* Write a message to the PocketSAMP Console feed (``say "text"``).
+
+The usual default account is ``root`` with no password; passthrough SQL runs with that local connection's privileges. Adjust the database account and credentials if your gamemode requires different settings. System database initialization runs during setup; if bootstrap is interrupted, run Setup again so an incomplete ``mysql`` schema can be rebuilt.
+
+Database Developer Portal commands
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+**Indonesia**
+
+Perintah bawaan tidak case-sensitive dan mendukung argumen berspasi dengan tanda kutip. Input lain yang bukan perintah bawaan diteruskan apa adanya sebagai SQL.
+
+* ``help`` — daftar perintah.
+* ``docs`` — dokumentasi lengkap portal.
+* ``clear`` — membersihkan output console.
+* ``status`` — status MariaDB, koneksi aktif, dan daftar database.
+* ``use <nama>`` — memilih database aktif.
+* ``tables`` — menampilkan tabel database aktif.
+* ``create <nama>`` — membuat database (hanya huruf, angka, garis bawah).
+* ``drop <nama>`` — menghapus database setelah konfirmasi.
+* ``import [nama]`` — membuka file picker Android (SAF ``OpenDocument``) untuk file ``.sql``; diproses di background.
+* ``export [schema|data|all]`` — membuka dialog opsi (schema only, schema + data, current database, all databases) lalu file picker ``CreateDocument``.
+* ``say "teks"`` — menambahkan pesan ke feed Console PocketSAMP; tidak mengirim RCON dan tidak menulis ke ``server_log.txt``.
+
+SQL passthrough dikirim utuh ke MariaDB memakai database aktif; statement seperti ``DROP``, ``TRUNCATE``, ``DELETE``, ``GRANT``, ``REVOKE``, ``KILL``, dan ``RESET`` langsung berefek dan tidak ada sandbox maupun rollback otomatis. Hasil query berupa tabel menampilkan kolom, baris, durasi, dan jumlah baris; tampilan dibatasi 200 baris dan sisanya ditulis ``... N rows omitted``.
+
+**English (US)**
+
+Built-in commands are case-insensitive and accept quoted arguments containing spaces. Anything that is not a built-in command is forwarded verbatim as SQL.
+
+* ``help`` — command list.
+* ``docs`` — full portal documentation.
+* ``clear`` — clear the console output.
+* ``status`` — MariaDB status, active connection and database list.
+* ``use <name>`` — select the active database.
+* ``tables`` — list the active database's tables.
+* ``create <name>`` — create a database (letters, digits, underscores only).
+* ``drop <name>`` — drop a database after confirmation.
+* ``import [name]`` — open the Android file picker (SAF ``OpenDocument``) for a ``.sql`` file; runs in the background.
+* ``export [schema|data|all]`` — open the options dialog (schema only, schema + data, current database, all databases) then the ``CreateDocument`` picker.
+* ``say "text"`` — append a message to the PocketSAMP Console feed; no RCON and no ``server_log.txt`` write.
+
+SQL passthrough is sent verbatim to MariaDB against the active database; statements such as ``DROP``, ``TRUNCATE``, ``DELETE``, ``GRANT``, ``REVOKE``, ``KILL`` and ``RESET`` take effect immediately, with no sandbox and no automatic rollback. Table results show columns, rows, duration and row count; rendering is capped at 200 rows and the remainder is reported as ``... N rows omitted``.
+
+SQL import and export limits
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+**Indonesia**
+
+Importer menangani semicolon dalam string literal, statement multi-line, komentar SQL, ``DELIMITER``, stored procedure, function, trigger, ``CREATE DATABASE``, dan ``USE``. Impor berjalan di dalam satu transaksi dan dibatalkan bila ada statement gagal.
+
+Ekspor tidak memakai ``mysqldump`` (tidak tersedia di bundle runtime); schema diambil dari ``SHOW CREATE TABLE``/``SHOW CREATE VIEW`` dan data ditulis sebagai ``INSERT`` bertahap melalui output stream. Database sistem (``mysql``, ``information_schema``, ``performance_schema``, ``sys``) tidak ikut pada ekspor *all databases*. Event, tablespace, sequence, dan definisi privilege user tidak diekspor. Nama dan urutan tabel mengikuti metadata MariaDB.
+
+**English (US)**
+
+The importer handles semicolons inside string literals, multi-line statements, SQL comments, ``DELIMITER``, stored procedures, functions, triggers, ``CREATE DATABASE`` and ``USE``. Import runs inside one transaction and is rolled back when a statement fails.
+
+Export does not use ``mysqldump`` (not bundled in the runtime); schema comes from ``SHOW CREATE TABLE``/``SHOW CREATE VIEW`` and data is written as batched ``INSERT`` statements through the output stream. System databases (``mysql``, ``information_schema``, ``performance_schema``, ``sys``) are excluded from an *all databases* export. Events, tablespaces, sequences and user privilege grants are not exported. Table names and order follow MariaDB metadata.
 
 **Tagalog**
 
@@ -411,6 +471,17 @@ Misalnya, saat terminal PocketSAMP menampilkan pesan error karena ada shared lib
 
 Caranya gampang, cukup cari library yang dibutuhkan lewat Google. Setelah menemukan file `.so` yang cocok (dalam contoh ini, ``libcurl.so``), simpan saja di sebelah file executable `samp03svr` melalui File Manager PocketSAMP.
 
+**Server berhenti dengan exit 137 atau 139 (Android Phantom Process Killer / battery optimization)**
+
+Jika Console menampilkan peringatan bahwa proses server dihentikan Android dengan exit 137 (SIGKILL) — atau exit 139 yang pada emulasi QEMU biasanya bermula dari hal yang sama — penyebabnya umumnya **Android Phantom Process Killer**, pembatasan proses anak Android 12+ yang mematikan proses latar belakang, atau **battery optimization** yang membekukan/mematikan aplikasi. PocketSAMP hanya mencoba pemulihan otomatis satu kali; setelah itu server tetap berhenti.
+
+Langkah yang disarankan:
+
+1. Kunci PocketSAMP di menu **Recents** (recent apps) agar tidak dibekukan sistem.
+2. Di **Developer options**, aktifkan **"Disable child process restrictions"** — ini mematikan Phantom Process Killer.
+3. Di pengaturan baterai perangkat (Settings > Battery > Battery optimization), pilih **Don't optimize** untuk PocketSAMP (atau PawnMC) agar proses server tidak dibekukan.
+4. Untuk pengujian lokal (server dan SA-MP launcher di perangkat yang sama), hubungkan ke ``127.0.0.1:7777``.
+
 **English (US)**
 
 If the server encounters a problem or does not behave as expected, check the Console messages first.
@@ -428,6 +499,17 @@ For example, if PocketSAMP's terminal displays an error saying that an external 
    ./samp03svr: error while loading shared libraries: libcurl.so.1: cannot open shared object file: No such file or directory
 
 All you need to do is search Google for the required library. Once you've found the correct ``.so`` file (in this case, ``libcurl.so``), place it inside your selected game mode folder next to ``samp03svr`` using PocketSAMP File Manager. On the next server start, PocketSAMP adds that folder to ``LD_LIBRARY_PATH`` so the library is resolved automatically.
+
+**Server stopped with exit 137 or 139 (Android Phantom Process Killer / battery optimization)**
+
+If the Console warns that Android terminated the server process with exit 137 (SIGKILL) — or exit 139, which under QEMU emulation usually traces back to the same OS-side kill — the usual causes are **Android's Phantom Process Killer**, the Android 12+ restriction that kills background child processes, and **battery optimization** freezing or killing the app. PocketSAMP makes only one automatic recovery attempt; after that the server stays stopped.
+
+Suggested steps:
+
+1. Lock PocketSAMP in **Recents** so it does not get frozen.
+2. In **Developer options**, turn on **"Disable child process restrictions"** — this disables the Phantom Process Killer.
+3. In the device battery settings (Settings > Battery > Battery optimization), choose **Don't optimize** for PocketSAMP (or PawnMC) so the server process is not frozen.
+4. For local testing (server and SA-MP launcher on the same device), connect to ``127.0.0.1:7777``.
 
 **Tagalog**
 
@@ -447,6 +529,17 @@ Halimbawa, kung may lumabas na error sa PocketSAMP terminal dahil may nawawalang
 
 Ang kailangan mo lang gawin ay hanapin sa Google ang tamang library. Kapag nahanap mo na ang kailangang ``.so`` file (sa halimbawang ito, ``libcurl.so``), ilagay mo lang ito katabi ng `samp03svr` executable gamit ang PocketSAMP File Manager.
 
+**Huminto ang server na may exit 137 o 139 (Android Phantom Process Killer / battery optimization)**
+
+Kapag nagbabala ang Console na pinatigil ng Android ang server process na may exit 137 (SIGKILL) — o exit 139 na sa QEMU ay kadalasang pareho ring OS-side kill — ang karaniwang sanhi ay **Android Phantom Process Killer** (restriction sa Android 12+ na pumapatay sa background child process) at **battery optimization** na nagfa-freeze o pumapatay sa app. Isang beses lang sinubukan ng PocketSAMP ang automatic recovery; pagkatapos ay mananatiling naka-stop ang server.
+
+Mga hakbang:
+
+1. I-lock ang PocketSAMP sa **Recents** para hindi ma-freeze.
+2. Sa **Developer options**, i-on ang **"Disable child process restrictions"** para mapatay ang Phantom Process Killer.
+3. Sa battery settings ng device (Settings > Battery > Battery optimization), piliin ang **Don't optimize** para sa PocketSAMP (o PawnMC).
+4. Para sa local testing, kumonekta sa ``127.0.0.1:7777``.
+
 **Español**
 
 Si el servidor presenta algún problema o no funciona como debería, revisa primero los mensajes de Console.
@@ -465,6 +558,17 @@ Por ejemplo, si la terminal de PocketSAMP muestra un error porque falta una bibl
 
 Solo tienes que buscar la biblioteca que falta en Google. Cuando encuentres el archivo ``.so`` correcto (en este caso, ``libcurl.so``), guárdalo junto al ejecutable `samp03svr` desde el administrador de archivos de PocketSAMP.
 
+**El servidor se detuvo con exit 137 o 139 (Android Phantom Process Killer / optimizacion de bateria)**
+
+Si la consola avisa que Android detuvo el proceso del servidor con exit 137 (SIGKILL) — o exit 139, que bajo QEMU suele deberse a la misma causa — los sospechosos habituales son el **Phantom Process Killer** de Android (restriccion de Android 12+ que mata procesos hijo en segundo plano) y la **optimizacion de bateria** que congela o mata la app. PocketSAMP solo intenta una recuperacion automatica; despues el servidor queda detenido.
+
+Pasos sugeridos:
+
+1. Fija PocketSAMP en **Recientes** para que no se congele.
+2. En **Opciones de desarrollador**, activa **"Desactivar restricciones de procesos hijo"** (Disable child process restrictions).
+3. En los ajustes de bateria (Ajustes > Bateria > Optimizacion de bateria), elige **No optimizar** para PocketSAMP (o PawnMC).
+4. Para pruebas locales, conecta a ``127.0.0.1:7777``.
+
 **Russkiy**
 
 Vy mozhete razmestit vneshnie biblioteki (``.so``) v faylovom menedzhere PocketSAMP, ryadom s papkoy Game Mode.
@@ -476,6 +580,17 @@ Naprimer, esli terminal PocketSAMP soobschaet ob otsutstvii biblioteki, naprimer
    ./samp03svr: error while loading shared libraries: libcurl.so.1: cannot open shared object file: No such file or directory
 
 Chtoby ustranit etu problemu, naydite podhodyaschuyu versiyu biblioteki, sovmestimuyu s vashey sistemoy. Ubedites, chto ona sootvetstvuet arhitekture i trebovaniyam programmy, a zatem pomestite eyo ryadom s ispolnyaemym faylom `samp03svr` cherez faylovyy menedzher PocketSAMP.
+
+**Server ostanovlen s kodom 137 ili 139 (Android Phantom Process Killer / battery optimization)**
+
+Esli Console preduprezhdaet, chto Android zavershil protsess servera s kodom 137 (SIGKILL) — ili 139, kotoryj v QEMU obychno imeet tu zhe prichinu — vinovaty **Android Phantom Process Killer** (ogranichenie Android 12+, ubivayushchee fonovye dochernie protsessy) i **battery optimization**, zamorazhivayushchaya prilozhenie. PocketSAMP delaet tolko odnu popytku avtovosstanovleniya, posle chego server ostayotsya ostanovlennym.
+
+Rekomenduemye shagi:
+
+1. Zakreplyte PocketSAMP v **Recents**, chtoby sistema ne zamorozila prilozhenie.
+2. V **Developer options** vklyuchite **"Disable child process restrictions"** — eto otklyuchaet Phantom Process Killer.
+3. V nastrojkah batarei (Settings > Battery > Battery optimization) vyberite **Don't optimize** dlya PocketSAMP (ili PawnMC).
+4. Dlya lokalnogo testirovaniya podklyuchaytes k ``127.0.0.1:7777``.
 
 Final Notes
 -----------

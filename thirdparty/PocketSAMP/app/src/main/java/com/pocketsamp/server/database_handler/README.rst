@@ -12,6 +12,22 @@ Berkas
 ------
 
 ``DatabaseManager.kt``
-    Menyiapkan direktori data MariaDB, menyalakan/mematikan mysqld, membuat akun
-    awal dari konfigurasi, dan menjalankan kueri untuk panel database. Semua
+    Satu-satunya klien JDBC ke MariaDB lokal (``127.0.0.1:3306``, user ``root``,
+    tanpa password): status koneksi, daftar database/tabel, ``createDatabase``,
+    ``dropDatabase``, ``executeQuery``, ``importSql``, dan ``exportSql``. Semua
     panggilan berat berjalan di ``Dispatchers.IO``.
+
+``DatabasePortalParser.kt``
+    Aturan perintah Database Developer Portal: tokenizer ber-tanda kutip,
+    pengenalan perintah bawaan (case-insensitive), SQL passthrough, validasi
+    nama database, saran perintah, dan tip typo. Murni JVM agar bisa dites.
+
+``SqlImporter.kt``
+    Pemisah script SQL bertahap (streaming): semicolon di dalam string literal,
+    statement multi-line, komentar SQL, ``DELIMITER``, dan stored routine
+    ditangani tanpa memuat seluruh file ke memori.
+
+``SqlExporter.kt``
+    Penulis dump SQL bertahap (streaming) berbasis ``SHOW CREATE TABLE`` dan
+    ``INSERT`` bertahap, dengan escaping literal, hex untuk kolom biner, serta
+    pengecualian database sistem pada ekspor semua database.

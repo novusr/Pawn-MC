@@ -37,8 +37,10 @@ The server and optional database run independently:
 SA-MP plugins remain i386 and can connect to MariaDB over TCP loopback at
 ``127.0.0.1:3306``. MariaDB initialization or startup failures leave SQL access
 unavailable but do not prevent the SA-MP server from starting. The in-app database
-manager is a JDBC client on the same address, so no web server is involved. phpMyAdmin
-requires a separate PHP-capable web server, which is not bundled.
+manager is a JDBC client on the same address, so no web server is involved: the
+Dashboard's ``MySQL/Control`` section opens the Database Developer Portal
+(``Upravlenie``), a terminal-style console for SQL, database management and SQL
+import/export.
 
 Memory footprint stays near 150 MB by running MariaDB with
 ``innodb_buffer_pool_size = 16M`` and ``performance_schema = OFF``.
@@ -191,8 +193,8 @@ Source layout
         service/
             RuntimeService.kt    foreground service, wakelocks, notification
         ui/
-            screens/             Dashboard, Console, Database, Crash logs, Configuration,
-                                 phpMyAdmin browser
+            screens/             Dashboard, Console, Database Developer Portal, Crash logs,
+                                 File Manager, Configuration
             theme/               colour ramp and typography
 
 Cross-references
