@@ -333,13 +333,13 @@ SQL import and export limits
 
 Importer menangani semicolon dalam string literal, statement multi-line, komentar SQL, ``DELIMITER``, stored procedure, function, trigger, ``CREATE DATABASE``, dan ``USE``. Impor berjalan di dalam satu transaksi dan dibatalkan bila ada statement gagal.
 
-Ekspor tidak memakai ``mysqldump`` (tidak tersedia di bundle runtime); schema diambil dari ``SHOW CREATE TABLE``/``SHOW CREATE VIEW`` dan data ditulis sebagai ``INSERT`` bertahap melalui output stream. Database sistem (``mysql``, ``information_schema``, ``performance_schema``, ``sys``) tidak ikut pada ekspor *all databases*. Event, tablespace, sequence, dan definisi privilege user tidak diekspor. Nama dan urutan tabel mengikuti metadata MariaDB.
+Ekspor tidak memakai ``mysqldump`` (tidak tersedia di bundle runtime); schema tabel diambil dari ``SHOW CREATE TABLE``/``SHOW CREATE VIEW``, tabel diurutkan berdasarkan foreign key, lalu view, trigger (``SHOW CREATE TRIGGER``), dan event (``SHOW CREATE EVENT``) mengikuti setelahnya. Data ditulis sebagai ``INSERT`` bertahap melalui output stream. Database sistem (``mysql``, ``information_schema``, ``performance_schema``, ``sys``) tidak ikut pada ekspor *all databases*. Stored procedure/function, tablespace, sequence, dan definisi privilege user belum diekspor.
 
 **English (US)**
 
 The importer handles semicolons inside string literals, multi-line statements, SQL comments, ``DELIMITER``, stored procedures, functions, triggers, ``CREATE DATABASE`` and ``USE``. Import runs inside one transaction and is rolled back when a statement fails.
 
-Export does not use ``mysqldump`` (not bundled in the runtime); schema comes from ``SHOW CREATE TABLE``/``SHOW CREATE VIEW`` and data is written as batched ``INSERT`` statements through the output stream. System databases (``mysql``, ``information_schema``, ``performance_schema``, ``sys``) are excluded from an *all databases* export. Events, tablespaces, sequences and user privilege grants are not exported. Table names and order follow MariaDB metadata.
+Export does not use ``mysqldump`` (not bundled in the runtime); table schema comes from ``SHOW CREATE TABLE``/``SHOW CREATE VIEW``, tables are ordered by foreign key, then views, triggers (``SHOW CREATE TRIGGER``) and events (``SHOW CREATE EVENT``) follow. Data is written as batched ``INSERT`` statements through the output stream. System databases (``mysql``, ``information_schema``, ``performance_schema``, ``sys``) are excluded from an *all databases* export. Stored procedures/functions, tablespaces, sequences and user privilege grants are not exported yet.
 
 **Tagalog**
 
