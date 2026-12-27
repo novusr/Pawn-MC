@@ -138,6 +138,7 @@ class SqlImporterTest {
     fun `custom delimiter containing a letter does not split inside a word`() {
         val sql = "DELIMITER GO\nSELECT 1 FROM GOTO;\nGO\nSELECT 2;\nGO"
         val statements = split(sql)
-        assertEquals(listOf("SELECT 1 FROM GOTO", "SELECT 2"), statements)
+        // With a custom delimiter the semicolon stays part of the statement.
+        assertEquals(listOf("SELECT 1 FROM GOTO;", "SELECT 2;"), statements)
     }
 }

@@ -76,12 +76,12 @@ class SqlImporter(
                     readQuoted(source, statement, character)
                 }
                 character == '#' -> {
-                    atLineStart = false
                     source.skipLine()
+                    atLineStart = true
                 }
                 character == '-' && source.isDashCommentStart() -> {
-                    atLineStart = false
                     source.skipLine()
+                    atLineStart = true
                 }
                 character == '/' && source.isBlockCommentStart() -> {
                     atLineStart = false
