@@ -24,7 +24,6 @@ import com.pocketsamp.server.engine_handler.ThirdExtractor
 import com.pocketsamp.server.engine_handler.ThirdMariaDb
 import com.pocketsamp.server.engine_handler.ThirdRuntime
 import com.pocketsamp.server.database_handler.DatabaseManager
-import com.pocketsamp.server.player_occupancy.Monitor
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -451,7 +450,6 @@ class RuntimeService : Service() {
                 }
             } else {
                 _serverStatus.value = Status.STOPPED
-                Monitor.stopMonitoring()
                 serviceScope.launch { stopDatabase() }
             }
         }
@@ -737,8 +735,6 @@ class RuntimeService : Service() {
                     return@launch
                 }
                 _serverStatus.value = Status.RUNNING
-                // Player occupancy tracking runs only while the engine lives.
-                Monitor.startMonitoring(applicationContext)
                 // Stability window starts here: a run that lives this long earns a
                 // fresh recovery budget the next time something kills it.
                 markRunStarted()
@@ -787,7 +783,6 @@ class RuntimeService : Service() {
         serviceScope.launch {
             appendLog("\$System [Server] Powering down the SA-MP server...")
             serverEngine.stop()
-            Monitor.stopMonitoring()
             appendLog("\$System [SQL] Powering down MariaDB...")
             stopDatabase()
             _serverStatus.value = Status.STOPPED
@@ -937,7 +932,6 @@ class RuntimeService : Service() {
         databaseInitializationGeneration.incrementAndGet()
         databaseInitializationJob?.cancel()
         if (::mariaDbEngine.isInitialized) mariaDbEngine.stop(gracePeriodMillis = 300L)
-        Monitor.stopMonitoring()
         serviceScope.cancel()
         releaseLocks()
         super.onDestroy()

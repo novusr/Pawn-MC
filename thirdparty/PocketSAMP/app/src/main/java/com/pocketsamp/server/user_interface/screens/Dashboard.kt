@@ -47,7 +47,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -58,7 +57,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -70,12 +68,7 @@ import com.pocketsamp.server.user_interface._Icons
 import com.pocketsamp.server.configuration.Reader
 import com.pocketsamp.server.configuration._DirectoryManager
 import com.pocketsamp.server.service_handler.Status
-import com.pocketsamp.server.player_occupancy.Monitor
 import com.pocketsamp.server.user_interface.theme.ServerThemeColors
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.runtime.collectAsState
-import androidx.compose.foundation.layout.aspectRatio
 import java.io.File
 
 @Composable
@@ -373,8 +366,6 @@ fun _Dashboard(
             }
         }
 
-        PlayerOccupancyCard(lang = lang, isRunning = isRunning)
-
         Spacer(Modifier.height(2.dp))
         // Simple notice right above the start button: when a start is refused
         // (busy, missing runtime, no folder) the user sees a short reason instead
@@ -631,131 +622,4 @@ private fun pocketsampFolderPickerIntent(): Intent = Intent(Intent.ACTION_OPEN_D
     }
 }
 
-/**
- * Live player occupancy card.
- *
- * The grid mirrors `server.cfg` `maxplayers` exactly (never hardcoded) and the
- * blue/grey split is driven by real `[join]` / `[part]` lines from the
- * running engine's `server_log.txt`, tracked by [Monitor].
- */
-@Composable
-private fun PlayerOccupancyCard(lang: Locales.Lang, isRunning: Boolean) {
-    fun t(key: String): String = Locales.text(lang, key)
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val occupancy by Monitor.occupancy.collectAsState()
 
-    // One immediate pass on entry so the card is never stale while the poller
-    // waits for its next 120-second tick.
-    androidx.compose.runtime.LaunchedEffect(isRunning) {
-        Monitor.inspectNow(context)
-    }
-
-    CardSurface {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(
-                text = t("progress.boxes.title"),
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                color = ServerThemeColors.textPrimary
-            )
-
-            if (occupancy.max > 0) {
-                OccupancyGrid(occupied = occupancy.slots, maxSlots = occupancy.max)
-            } else {
-                Text(
-                    text = t("progress.no.maxplayers"),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = ServerThemeColors.textSecondary
-                )
-            }
-
-            Text(
-                text = "${occupancy.active} / ${occupancy.max} players slot",
-                style = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Monospace),
-                color = ServerThemeColors.accent
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(7.dp)
-                        .clip(CircleShape)
-                        .background(
-                            when {
-                                occupancy.monitoring && isRunning -> ServerThemeColors.success
-                                else -> ServerThemeColors.textMuted
-                            }
-                        )
-                )
-                Text(
-                    text = when {
-                        occupancy.monitoring && isRunning -> t("progress.monitoring.active")
-                        else -> t("progress.monitoring.idle")
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = ServerThemeColors.textSecondary,
-                    modifier = Modifier.weight(1f)
-                )
-            }
-            if (occupancy.lastInspectionMs > 0L) {
-                Text(
-                    text = t("progress.last.check").replace(
-                        "{time}",
-                        java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.getDefault())
-                            .format(java.util.Date(occupancy.lastInspectionMs))
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = ServerThemeColors.textMuted
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun OccupancyGrid(occupied: List<Boolean>, maxSlots: Int) {
-    // Fixed at six boxes: the full mirror of `maxplayers` grew into a wall of
-    // squares nobody counted, and six read at a glance.
-    val visibleBoxes = 6
-    // Box one is red whenever nobody is online: an explicit "the counter works,
-    // there is just nobody in it" marker. As soon as a player joins it takes
-    // the accent colour of an occupied slot, and the red comes back when the
-    // last one leaves.
-    val emptyMarker = ServerThemeColors.danger
-    val rows = List(visibleBoxes) { index ->
-        when {
-            index < occupied.size -> occupied[index]
-            index == 0 -> false
-            else -> false
-        }
-    }
-    val anyPlayer = occupied.any { it }
-    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(5.dp)
-        ) {
-            rows.forEachIndexed { index, isOccupied ->
-                val cellColor by animateColorAsState(
-                    targetValue = when {
-                        index == 0 && !anyPlayer -> emptyMarker
-                        isOccupied -> ServerThemeColors.accent
-                        else -> ServerThemeColors.cardBorder
-                    },
-                    animationSpec = tween(durationMillis = 300),
-                    label = "cellColor"
-                )
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .aspectRatio(1f)
-                        .clip(RoundedCornerShape(3.dp))
-                        .background(cellColor)
-                )
-            }
-        }
-    }
-}
