@@ -437,19 +437,7 @@ jobs:
 
       - name: Build Newer Debug APK
         shell: bash
-        run: |
-          set -o pipefail
-          ./gradlew assembleNewerDebug --console=plain --no-daemon 2>&1 | tee gradle-build.log
-
-      - name: Upload debug build log (temporary)
-        if: always()
-        continue-on-error: true
-        uses: actions/upload-artifact@v4
-        with:
-          name: gradle-debug-build-log
-          path: gradle-build.log
-          if-no-files-found: ignore
-          retention-days: 1
+        run: ./gradlew assembleNewerDebug --console=rich --no-daemon
 
       - name: Verify Newer Debug APK belongs to this flavor
         shell: bash

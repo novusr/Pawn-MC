@@ -355,10 +355,12 @@ class DatabaseManager internal constructor(
      */
     internal fun importContextChange(sql: String): String? {
         val trimmed = sql.trimStart().trimEnd()
-        val use = Regex("""^USE\s+`?([^`\s;]+)`?\s*;?$""", RegexOption.IGNORE_CASE).matchEntire(trimmed)
+        val dollar = "$"
+        val use = Regex("^USE\\s+`?([^`\\s;]+)`?\\s*;?" + dollar, RegexOption.IGNORE_CASE)
+            .matchEntire(trimmed)
         if (use != null) return DatabasePortalParser.normalizeDatabaseName(use.groupValues[1])
         val create = Regex(
-            """^CREATE\s+(?:DATABASE|SCHEMA)\s+(?:IF\s+NOT\s+EXISTS\s+)?`?([^`\s;]+)`?\s*;?$""",
+            "^CREATE\\s+(?:DATABASE|SCHEMA)\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?`?([^`\\s;]+)`?\\s*;?" + dollar,
             RegexOption.IGNORE_CASE
         ).matchEntire(trimmed)
         if (create != null) return DatabasePortalParser.normalizeDatabaseName(create.groupValues[1])

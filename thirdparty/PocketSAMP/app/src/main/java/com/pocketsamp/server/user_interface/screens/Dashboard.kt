@@ -407,18 +407,4 @@ private fun copyToClipboard(context: Context, label: String, value: String, mess
     Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
 }
 
-private fun pocketsampFolderPickerIntent(): Intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
-    addFlags(
-        Intent.FLAG_GRANT_READ_URI_PERMISSION or
-            Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
-            Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
-    )
-    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-        putExtra(
-            android.provider.DocumentsContract.EXTRA_INITIAL_URI,
-            Uri.parse("content://com.android.externalstorage.documents/document/primary%3ADownload")
-        )
-    }
-}
-
 
