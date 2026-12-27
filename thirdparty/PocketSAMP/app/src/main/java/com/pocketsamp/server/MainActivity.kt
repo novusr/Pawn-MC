@@ -25,6 +25,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
@@ -443,6 +445,11 @@ class MainActivity : ComponentActivity() {
             var railPlaced by remember { mutableStateOf(false) }
             var railCollapsed by remember { mutableStateOf(false) }
             val density = LocalDensity.current
+            // With the soft keyboard open the content area shrinks to a sliver;
+            // clamping the rail into it would scramble the buttons and leave
+            // them stacked after the keyboard closes. Hide the rail while the
+            // IME is visible so it returns to its saved position afterwards.
+            val imeVisible = WindowInsets.ime.getBottom(density) > 0
             val railMarginXPx = with(density) { 12.dp.toPx() }.roundToInt()
             val railMarginYPx = with(density) { 16.dp.toPx() }.roundToInt()
             val railItemClickHandler = rememberUpdatedState<(String) -> Unit> { key ->
@@ -460,7 +467,8 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            LaunchedEffect(railBounds, railSize) {
+            LaunchedEffect(railBounds, railSize, imeVisible) {
+                if (imeVisible) return@LaunchedEffect
                 if (railBounds.width <= 0 || railBounds.height <= 0 ||
                     railSize.width <= 0 || railSize.height <= 0
                 ) {
@@ -486,6 +494,10 @@ class MainActivity : ComponentActivity() {
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
+                    // Keep the whole PocketSAMP surface (content and floating rail)
+                    // above the soft keyboard so the rail buttons never stack over
+                    // the portal input when the keyboard opens.
+                    .imePadding()
                     .background(ServerThemeColors.bg)
                     .onGloballyPositioned { rootCoords ->
                         railBoundsState.value = rootCoords.size
@@ -585,6 +597,7 @@ class MainActivity : ComponentActivity() {
 
                 // Keep the original rail arrangement, while each button can move
                 // independently outside the rail without being clipped by it.
+                if (!imeVisible) {
                 Box(
                     modifier = Modifier
                         .align(Alignment.TopStart)
@@ -689,6 +702,7 @@ class MainActivity : ComponentActivity() {
                             )
                         }
                     }
+                }
                 }
             }
         }
