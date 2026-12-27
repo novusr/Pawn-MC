@@ -78,7 +78,6 @@ fun _Dashboard(
     var hasStoragePermission by remember { mutableStateOf(_DirectoryManager.hasStoragePermission(context)) }
     var configReloadToken by remember { mutableIntStateOf(0) }
     var showControlPanel by remember { mutableStateOf(false) }
-    var showControlPanel by remember { mutableStateOf(false) }
     val lifecycleOwner = context as? LifecycleOwner
 
     if (lifecycleOwner != null) {
@@ -179,7 +178,7 @@ fun _Dashboard(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = if (isDbRunning) "127.0.0.1:3306" else t("db.stopped"),
+                            text = "127.0.0.1:3306",
                             style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
                             color = ServerThemeColors.textPrimary
                         )
@@ -198,7 +197,7 @@ fun _Dashboard(
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedButton(
                         onClick = pocketButtonInfoAction(
-                            "dashboard.phpmyadmin",
+                            "dashboard.database_control",
                             "Upravlenie"
                         ) { showControlPanel = true },
                         modifier = Modifier.weight(1f).height(48.dp),

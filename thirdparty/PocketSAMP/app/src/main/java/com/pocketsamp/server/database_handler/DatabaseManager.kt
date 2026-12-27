@@ -4,9 +4,8 @@ import com.pocketsamp.server.Locales
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.io.BufferedReader
-import java.io.InputStream
-import java.io.InputStreamReader
+import java.io.Reader
+import java.io.Writer
 import java.sql.Connection
 import java.sql.DriverManager
 import java.sql.SQLException
@@ -25,9 +24,37 @@ data class QueryResult(
     val rows: List<List<String>> = emptyList(),
     val affectedRows: Int = 0,
     val isSelect: Boolean = false,
-    val error: String? = null
+    val error: String? = null,
+    /** Rows beyond [SELECT_ROW_LIMIT] that were not fetched into [rows]. */
+    val omittedRows: Int = 0,
+    /** Wall-clock duration of the query in milliseconds. */
+    val durationMs: Long = 0L
 )
 
+/**
+ * Column metadata handed to [SqlExporter] together with each row.
+ */
+data class ExportedColumn(
+    val name: String,
+    val typeName: String,
+    val sqlType: Int,
+    val binary: Boolean
+)
+
+/**
+ * Per-operation progress reported by import and export.
+ */
+sealed class DatabaseOperationEvent {
+    data class ImportStatement(val index: Int, val sql: String) : DatabaseOperationEvent()
+    data class ImportFinished(val statements: Int) : DatabaseOperationEvent()
+    data class ExportTable(val database: String, val table: String, val rows: Long) : DatabaseOperationEvent()
+    data class ExportFinished(val databases: Int, val tables: Int, val rows: Long) : DatabaseOperationEvent()
+}
+
+/**
+ * Single JDBC access point for the local MariaDB (root, no password) used by
+ * the Database Developer Portal.
+ */
 class DatabaseManager internal constructor(
     private val connectionProvider: DatabaseConnectionProvider
 ) {
@@ -40,11 +67,14 @@ class DatabaseManager internal constructor(
 
     private fun t(key: String): String = Locales.text(Locales.current, key)
 
-    companion object {
-        private const val TAG = "DatabaseManager"
+    internal companion object {
+        const val TAG = "DatabaseManager"
         private const val DB_URL_BASE = "jdbc:mariadb://127.0.0.1:3306"
         private const val DB_USER = "root"
         private const val DB_PASS = ""
+
+        /** Maximum rows the portal renderer keeps per SELECT query. */
+        const val SELECT_ROW_LIMIT = 200
 
         /** Logs safely: [android.util.Log] is unmocked in JVM unit tests. */
         private fun logWarning(message: String) {
@@ -60,11 +90,18 @@ class DatabaseManager internal constructor(
         }
     }
 
-    private fun getConnection(database: String? = null): Connection {
+    private fun getConnection(
+        database: String? = null,
+        multiQueries: Boolean = false
+    ): Connection {
+        val options = buildString {
+            append("?connectTimeout=10000&socketTimeout=10000")
+            if (multiQueries) append("&allowMultiQueries=true")
+        }
         val url = if (database.isNullOrBlank()) {
-            "$DB_URL_BASE?connectTimeout=10000&socketTimeout=10000"
+            "$DB_URL_BASE$options"
         } else {
-            "$DB_URL_BASE/${quoteIdentifier(database)}?connectTimeout=10000&socketTimeout=10000&allowMultiQueries=true"
+            "$DB_URL_BASE/${quoteIdentifier(database)}$options"
         }
         return connectionProvider.connect(url, DB_USER, DB_PASS)
     }
@@ -132,10 +169,14 @@ class DatabaseManager internal constructor(
         dbs
     }
 
+    /**
+     * Creates a database. The name is validated by [DatabasePortalParser]
+     * before it is backtick-quoted, so a name can never inject SQL.
+     */
     suspend fun createDatabase(name: String): Pair<Boolean, String> = withContext(Dispatchers.IO) {
         val cleanName = name.trim()
         if (cleanName.isEmpty()) return@withContext Pair(false, t("db.error.name.empty"))
-        if (!cleanName.matches(Regex("[A-Za-z0-9_]+"))) {
+        if (!DatabasePortalParser.isValidDatabaseName(cleanName)) {
             return@withContext Pair(false, t("db.error.name.invalid"))
         }
         try {
@@ -150,11 +191,30 @@ class DatabaseManager internal constructor(
         }
     }
 
+    /** Drops [name] from MariaDB. The name is validated before quoting. */
+    suspend fun dropDatabase(name: String): Pair<Boolean, String> = withContext(Dispatchers.IO) {
+        val cleanName = name.trim()
+        if (cleanName.isEmpty()) return@withContext Pair(false, t("db.error.name.empty"))
+        if (!DatabasePortalParser.isValidDatabaseName(cleanName)) {
+            return@withContext Pair(false, t("db.error.name.invalid"))
+        }
+        try {
+            getConnection().use { conn ->
+                conn.createStatement().use { stmt ->
+                    stmt.execute("DROP DATABASE `$cleanName`")
+                }
+            }
+            Pair(true, t("db.drop.ok").replace("{name}", cleanName))
+        } catch (e: Throwable) {
+            Pair(false, e.message ?: t("db.error.drop"))
+        }
+    }
+
     suspend fun listTables(database: String): List<String> = withContext(Dispatchers.IO) {
         val tables = mutableListOf<String>()
         try {
             getConnection(database).use { conn ->
-                conn.metaData.getTables(null, null, "%", arrayOf("TABLE")).use { rs ->
+                conn.metaData.getTables(null, null, "%", arrayOf("TABLE", "VIEW")).use { rs ->
                     while (rs.next()) {
                         tables.add(rs.getString("TABLE_NAME"))
                     }
@@ -166,12 +226,17 @@ class DatabaseManager internal constructor(
         tables
     }
 
+    /**
+     * Runs one SQL statement. SELECT-like statements page through up to
+     * [SELECT_ROW_LIMIT] rows, count how many rows were omitted, and record
+     * the execution time.
+     */
     suspend fun executeQuery(database: String?, sql: String): QueryResult = withContext(Dispatchers.IO) {
         val cleanSql = sql.trim()
         if (cleanSql.isEmpty()) {
             return@withContext QueryResult(error = t("db.error.query.empty"))
         }
-
+        val startedAt = System.nanoTime()
         try {
             getConnection(database).use { conn ->
                 conn.createStatement().use { stmt ->
@@ -184,61 +249,234 @@ class DatabaseManager internal constructor(
                             val columns = (1..colCount).map { meta.getColumnLabel(it) }
                             val rows = mutableListOf<List<String>>()
 
-                            var count = 0
-                            while (rs.next() && count < 200) {
-                                val row = (1..colCount).map { rs.getString(it) ?: "NULL" }
-                                rows.add(row)
-                                count++
+                            var omitted = 0
+                            while (rs.next()) {
+                                if (rows.size < SELECT_ROW_LIMIT) {
+                                    rows.add((1..colCount).map { rs.getString(it) ?: "NULL" })
+                                } else {
+                                    omitted++
+                                }
                             }
 
                             QueryResult(
                                 columns = columns,
                                 rows = rows,
-                                isSelect = true
+                                isSelect = true,
+                                omittedRows = omitted,
+                                durationMs = (System.nanoTime() - startedAt) / 1_000_000L
                             )
                         }
                     } else {
                         QueryResult(
                             affectedRows = stmt.updateCount,
-                            isSelect = false
+                            isSelect = false,
+                            durationMs = (System.nanoTime() - startedAt) / 1_000_000L
                         )
                     }
                 }
             }
         } catch (e: Throwable) {
-            QueryResult(error = e.message ?: t("db.error.query"))
+            QueryResult(
+                error = e.message ?: t("db.error.query"),
+                durationMs = (System.nanoTime() - startedAt) / 1_000_000L
+            )
         }
     }
 
-    suspend fun importSql(database: String, inputStream: InputStream): Pair<Boolean, String> = withContext(Dispatchers.IO) {
+    /**
+     * Imports a SQL script through [SqlImporter] so statements that contain
+     * semicolons inside literals, multi-line statements, comments, DELIMITER
+     * directives and stored routines are executed correctly.
+     *
+     * The script is read incrementally from [input] and every statement is
+     * executed in its own round trip, all inside one transaction.
+     */
+    suspend fun importSql(
+        database: String?,
+        input: Reader,
+        onEvent: (DatabaseOperationEvent) -> Unit = {}
+    ): Pair<Boolean, String> = withContext(Dispatchers.IO) {
+        var statements = 0
         try {
             getConnection(database).use { conn ->
+                val wasAutoCommit = conn.autoCommit
                 conn.autoCommit = false
-                val reader = BufferedReader(InputStreamReader(inputStream))
-                val statementBuilder = StringBuilder()
-                var line: String? = reader.readLine()
-
-                conn.createStatement().use { stmt ->
-                    while (line != null) {
-                        val trimmed = line!!.trim()
-                        if (trimmed.isNotEmpty() && !trimmed.startsWith("--") && !trimmed.startsWith("/*")) {
-                            statementBuilder.append(line).append("\n")
-                            if (trimmed.endsWith(";")) {
-                                val query = statementBuilder.toString().trim()
-                                if (query.isNotEmpty()) {
-                                    stmt.execute(query)
-                                }
-                                statementBuilder.clear()
-                            }
+                try {
+                    val importer = SqlImporter { sql ->
+                        val index = statements + 1
+                        onEvent(DatabaseOperationEvent.ImportStatement(index, firstLine(sql)))
+                        conn.createStatement().use { stmt ->
+                            stmt.execute(sql)
                         }
-                        line = reader.readLine()
+                        statements = index
                     }
+                    importer.import(input)
+                    conn.commit()
+                } catch (e: Throwable) {
+                    runCatching { conn.rollback() }
+                    throw e
+                } finally {
+                    runCatching { conn.autoCommit = wasAutoCommit }
                 }
-                conn.commit()
             }
-            Pair(true, t("db.import.ok"))
+            onEvent(DatabaseOperationEvent.ImportFinished(statements))
+            Pair(
+                true,
+                t("db.import.ok").replace("{name}", database.orEmpty()).replace("{count}", statements.toString())
+            )
         } catch (e: Throwable) {
             Pair(false, e.message ?: t("db.error.import"))
         }
     }
+
+    /**
+     * Exports [database] (or every user database when [SqlExporter.Options.allDatabases])
+     * into [writer] as a streaming SQL dump. Rows are fetched through a
+     * forward-only cursor and written in batches, so a large table is never
+     * buffered whole in memory.
+     */
+    suspend fun exportSql(
+        database: String?,
+        options: SqlExporter.Options,
+        writer: Writer,
+        onEvent: (DatabaseOperationEvent) -> Unit = {}
+    ): Pair<Boolean, String> = withContext(Dispatchers.IO) {
+        var tablesExported = 0
+        var rowsExported = 0L
+        try {
+            val targets = if (options.allDatabases) {
+                listDatabases().filterNot { it in SqlExporter.SYSTEM_DATABASES }
+            } else {
+                database?.takeIf { it.isNotBlank() }?.let { listOf(it) } ?: emptyList()
+            }
+            val exporter = SqlExporter(writer)
+            val serverVersion = runCatching {
+                getConnection().use { conn -> conn.metaData.databaseProductVersion }
+            }.getOrDefault("MariaDB")
+            exporter.writeHeader(serverVersion)
+            for (db in targets) {
+                exporter.writeDatabaseHeader(db)
+                getConnection(db).use { conn ->
+                    val tables = listTableEntries(conn, db)
+                    for (entry in tables) {
+                        if (options.includeSchema) {
+                            val createSql = showCreate(conn, db, entry.name, entry.isView) ?: continue
+                            exporter.writeTableCreate(entry.name, createSql)
+                        }
+                        if (options.includeData && !entry.isView) {
+                            rowsExported += exportTableData(
+                                conn, exporter, db, entry.name, onEvent
+                            )
+                        }
+                        tablesExported++
+                        onEvent(DatabaseOperationEvent.ExportTable(db, entry.name, rowsExported))
+                    }
+                }
+            }
+            exporter.writeFooter()
+            exporter.flush()
+            onEvent(DatabaseOperationEvent.ExportFinished(targets.size, tablesExported, rowsExported))
+            Pair(
+                true,
+                t("db.export.ok")
+                    .replace("{databases}", targets.size.toString())
+                    .replace("{tables}", tablesExported.toString())
+                    .replace("{rows}", rowsExported.toString())
+            )
+        } catch (e: Throwable) {
+            Pair(false, e.message ?: t("db.error.export"))
+        }
+    }
+
+    private data class TableEntry(val name: String, val isView: Boolean)
+
+    private fun listTableEntries(conn: Connection, db: String): List<TableEntry> {
+        val entries = mutableListOf<TableEntry>()
+        conn.metaData.getTables(null, null, "%", arrayOf("TABLE", "VIEW")).use { rs ->
+            while (rs.next()) {
+                val name = rs.getString("TABLE_NAME")
+                val type = (rs.getString("TABLE_TYPE") ?: "TABLE").uppercase()
+                entries.add(TableEntry(name = name, isView = type.contains("VIEW")))
+            }
+        }
+        return entries
+    }
+
+    private fun showCreate(conn: Connection, db: String, table: String, isView: Boolean): String? {
+        val sql = if (isView) {
+            "SHOW CREATE VIEW ${quoteIdentifier(db)}.${quoteIdentifier(table)}"
+        } else {
+            "SHOW CREATE TABLE ${quoteIdentifier(db)}.${quoteIdentifier(table)}"
+        }
+        return runCatching {
+            conn.createStatement().use { stmt ->
+                stmt.executeQuery(sql).use { rs ->
+                    if (rs.next()) rs.getString(2) else null
+                }
+            }
+        }.getOrNull()
+    }
+
+    private fun exportTableData(
+        conn: Connection,
+        exporter: SqlExporter,
+        db: String,
+        table: String,
+        onEvent: (DatabaseOperationEvent) -> Unit
+    ): Long {
+        val columns = mutableListOf<ExportedColumn>()
+        runCatching {
+            conn.createStatement().use { stmt ->
+                stmt.executeQuery(
+                    "SELECT * FROM ${quoteIdentifier(db)}.${quoteIdentifier(table)} LIMIT 0"
+                ).use { rs ->
+                    val meta = rs.metaData
+                    for (index in 1..meta.columnCount) {
+                        val typeName = meta.getColumnTypeName(index)
+                        val sqlType = meta.getColumnType(index)
+                        columns.add(
+                            ExportedColumn(
+                                name = meta.getColumnName(index),
+                                typeName = typeName,
+                                sqlType = sqlType,
+                                binary = SqlExporter.isBinaryType(typeName, sqlType)
+                            )
+                        )
+                    }
+                }
+            }
+        }
+        if (columns.isEmpty()) return 0L
+        conn.createStatement(
+            java.sql.ResultSet.TYPE_FORWARD_ONLY,
+            java.sql.ResultSet.CONCUR_READ_ONLY
+        ).use { stmt ->
+            stmt.fetchSize = 200
+            stmt.executeQuery("SELECT * FROM ${quoteIdentifier(db)}.${quoteIdentifier(table)}").use { rs ->
+                val batch = mutableListOf<List<String?>>()
+                var total = 0L
+                while (rs.next()) {
+                    val row = columns.map { column ->
+                        val index = rs.findColumn(column.name)
+                        when {
+                            column.binary -> SqlExporter.binaryLiteral(rs.getBytes(index))
+                            else -> rs.getString(index)?.let { SqlExporter.sqlLiteral(it) }
+                        }
+                    }
+                    batch.add(row)
+                    total++
+                    if (batch.size >= 100) {
+                        exporter.writeRows(table, columns.map { it.name }, batch)
+                        batch.clear()
+                    }
+                }
+                if (batch.isNotEmpty()) exporter.writeRows(table, columns.map { it.name }, batch)
+                onEvent(DatabaseOperationEvent.ExportTable(db, table, total))
+                return total
+            }
+        }
+    }
+
+    private fun firstLine(sql: String): String =
+        sql.lineSequence().firstOrNull { it.isNotBlank() }?.trim()?.take(80) ?: ""
 }
