@@ -450,6 +450,20 @@ tl = "Magdag ng paliwanag sa simpleng salita sa tabi ng bawat warning, error, at
 ru = "Dobavlyaet ponyatnye poyasneniya ryadom s preduprezhdeniyami, oshibkami i fatalnymi soobshcheniyami, izvlechyonnymi iz zhurnala kompilyatora."
 es = "Agrega explicaciones legibles junto a las advertencias, errores y mensajes fatales extraidos del log del compiler."
 
+[settings.option.starminigame]
+id = "Minigame Bintang"
+en = "Star Minigame"
+tl = "Star Minigame"
+ru = "Minigra Zvyozdochki"
+es = "Minijuego de Estrellas"
+
+[settings.option.starminigame.desc]
+id = "Tampilkan panel minigame Star setelah setiap kompilasi. Nonaktif secara default."
+en = "Show the Star minigame panel after each compilation. Off by default."
+tl = "Ipakita ang Star minigame panel pagkatapos ng bawat compilation. Naka-off bilang default."
+ru = "Pokazyvat panel minigry Star posle kazhdoj kompilyatsii. Po umolchaniyu vyklyucheno."
+es = "Mostrar el panel del minijuego Star despues de cada compilacion. Desactivado por defecto."
+
 [settings.option.customflags]
 id = "Flag Kustom"
 en = "Custom Flags"

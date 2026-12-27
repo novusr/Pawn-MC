@@ -27,6 +27,9 @@ class SettingsViewModel(private val config: ContentConfig) : ViewModel() {
     var n_explain_output by mutableStateOf(config.n_explain_output)
         private set
 
+    var n_star_minigame_enabled by mutableStateOf(config.n_star_minigame_enabled)
+        private set
+
     var n_mandatory_semicolons by mutableStateOf(config.n_mandatory_semicolons)
         private set
 
@@ -104,6 +107,11 @@ class SettingsViewModel(private val config: ContentConfig) : ViewModel() {
     fun updateExplainOutput(enabled: Boolean) {
         n_explain_output = enabled
         config.n_explain_output = enabled
+    }
+
+    fun updateStarMinigame(enabled: Boolean) {
+        n_star_minigame_enabled = enabled
+        config.n_star_minigame_enabled = enabled
     }
 
     fun updateMandatorySemicolons(enabled: Boolean) {

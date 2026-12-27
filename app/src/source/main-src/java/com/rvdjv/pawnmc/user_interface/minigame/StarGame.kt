@@ -127,6 +127,12 @@ internal class StarHostViewModel : ViewModel() {
             // this app run without writing anything to storage, so the next launch
             // shows it again.
             if (dismissedForSession) return@launch
+            // Settings switch: the Star minigame is off by default and only
+            // appears while the Settings switch is turned on.
+            val enabledInSettings = runCatching {
+                ContentConfig.getInstanceOrNull()?.n_star_minigame_enabled == true
+            }.getOrDefault(false)
+            if (!enabledInSettings) return@launch
             val hidden = withContext(Dispatchers.IO) { StarStorage.isNoStar(context) }
             if (hidden) return@launch
             // Only a fresh open reads the stored score; an already open session is never reset.

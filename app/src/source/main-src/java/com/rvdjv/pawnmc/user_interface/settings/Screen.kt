@@ -930,6 +930,19 @@ fun SettingsScreen(
                     )
 
                     SwitchRow(
+                        title = localizer.get("settings.option.starminigame", appLanguage, "Star Minigame"),
+                        helpId = "settings.option.starminigame",
+                        description = localizer.get("settings.option.starminigame.desc", appLanguage, "Show the Star minigame panel after each compilation. Off by default."),
+                        checked = viewModel.n_star_minigame_enabled,
+                        onCheckedChange = { viewModel.updateStarMinigame(it) }
+                    )
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        thickness = 1.2.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                    )
+
+                    SwitchRow(
                         modifier = Modifier.sectionOffset(sectionOffsets, SettingsTarget.Filesystem),
                         title = localizer.get("settings.option.ignorecase", appLanguage, "Filesystem"),
                         helpId = "settings.option.ignorecase",

@@ -116,6 +116,7 @@ internal object ContentConfigFile {
         validateBoolean(ContentConfig.KEY_FORCED_MODE, false)
         validateBoolean(ContentConfig.KEY_FORCED_INCLUDE_PATH_AUTO, false)
         validateBoolean(ContentConfig.KEY_EDITOR_QUOTE_CLOSE, false)
+        validateBoolean(ContentConfig.KEY_STAR_MINIGAME_ENABLED, false)
 
         // 4. custom_flags: String
         if (root.has(ContentConfig.KEY_CUSTOM_FLAGS)) {
@@ -301,6 +302,7 @@ internal object ContentConfigFile {
             root.optBoolean(ContentConfig.KEY_FORCED_MODE, null)?.let { editor.putBoolean(ContentConfig.KEY_FORCED_MODE, it) }
             root.optBoolean(ContentConfig.KEY_FORCED_INCLUDE_PATH_AUTO, null)?.let { editor.putBoolean(ContentConfig.KEY_FORCED_INCLUDE_PATH_AUTO, it) }
             root.optBoolean(ContentConfig.KEY_EDITOR_QUOTE_CLOSE, null)?.let { editor.putBoolean(ContentConfig.KEY_EDITOR_QUOTE_CLOSE, it) }
+            root.optBoolean(ContentConfig.KEY_STAR_MINIGAME_ENABLED, null)?.let { editor.putBoolean(ContentConfig.KEY_STAR_MINIGAME_ENABLED, it) }
 
             if (root.has(ContentConfig.KEY_EDITOR_BG_COLOR)) {
                 val color = root.optStringOrNull(ContentConfig.KEY_EDITOR_BG_COLOR)
@@ -341,6 +343,7 @@ internal object ContentConfigFile {
         root.put(ContentConfig.KEY_FORCED_MODE, prefs.getBoolean(ContentConfig.KEY_FORCED_MODE, false))
         root.put(ContentConfig.KEY_FORCED_INCLUDE_PATH_AUTO, prefs.getBoolean(ContentConfig.KEY_FORCED_INCLUDE_PATH_AUTO, false))
         root.put(ContentConfig.KEY_EDITOR_QUOTE_CLOSE, prefs.getBoolean(ContentConfig.KEY_EDITOR_QUOTE_CLOSE, false))
+        root.put(ContentConfig.KEY_STAR_MINIGAME_ENABLED, prefs.getBoolean(ContentConfig.KEY_STAR_MINIGAME_ENABLED, false))
 
         val color = prefs.getString(ContentConfig.KEY_EDITOR_BG_COLOR, null)
         if (color == null) root.put(ContentConfig.KEY_EDITOR_BG_COLOR, JSONObject.NULL)

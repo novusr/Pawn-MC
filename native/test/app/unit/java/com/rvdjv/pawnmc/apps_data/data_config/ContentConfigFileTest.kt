@@ -258,6 +258,7 @@ class ContentConfigFileTest {
         prefs.all[ContentConfig.KEY_OPTIMIZATION] = ContentConfig.OptimizationLevel.O0.value
         prefs.all[ContentConfig.KEY_IGNORE_CASE] = true
         prefs.all[ContentConfig.KEY_EXPLAIN_OUTPUT] = true
+        prefs.all[ContentConfig.KEY_STAR_MINIGAME_ENABLED] = true
         prefs.all[ContentConfig.KEY_SEMICOLONS] = false
         prefs.all[ContentConfig.KEY_PARENTHESES] = false
         prefs.all[ContentConfig.KEY_CUSTOM_FLAGS] = "-v=0 -e=2"
@@ -273,6 +274,7 @@ class ContentConfigFileTest {
             ContentConfig.KEY_FORCED_MODE, ContentConfig.KEY_FORCED_INCLUDE_PATH_AUTO,
             ContentConfig.KEY_DEBUG, ContentConfig.KEY_OPTIMIZATION,
             ContentConfig.KEY_IGNORE_CASE, ContentConfig.KEY_EXPLAIN_OUTPUT,
+            ContentConfig.KEY_STAR_MINIGAME_ENABLED,
             ContentConfig.KEY_SEMICOLONS, ContentConfig.KEY_PARENTHESES,
             ContentConfig.KEY_CUSTOM_FLAGS, ContentConfig.KEY_INCLUDE_PATHS,
             ContentConfig.KEY_COMPILER_VERSION, ContentConfig.KEY_APP_THEME,

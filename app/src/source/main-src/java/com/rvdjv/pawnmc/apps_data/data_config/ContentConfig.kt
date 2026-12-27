@@ -47,6 +47,7 @@ class ContentConfig private constructor(context: Context) {
             n_optimization_level = n_optimization_level
             n_ignore_case = n_ignore_case
             n_explain_output = n_explain_output
+            n_star_minigame_enabled = n_star_minigame_enabled
             n_mandatory_semicolons = n_mandatory_semicolons
             n_mandatory_parentheses = n_mandatory_parentheses
             n_editor_auto_close = n_editor_auto_close
@@ -82,6 +83,7 @@ class ContentConfig private constructor(context: Context) {
         n_optimization_level = n_optimization_level
         n_ignore_case = n_ignore_case
         n_explain_output = n_explain_output
+        n_star_minigame_enabled = n_star_minigame_enabled
         n_mandatory_semicolons = n_mandatory_semicolons
         n_mandatory_parentheses = n_mandatory_parentheses
         n_editor_auto_close = n_editor_auto_close
@@ -131,6 +133,21 @@ class ContentConfig private constructor(context: Context) {
         get() = prefs.getBoolean(KEY_EXPLAIN_OUTPUT, true)
         set(value) {
             prefs.edit { putBoolean(KEY_EXPLAIN_OUTPUT, value) }
+            mirrorToFile()
+        }
+
+    /**
+     * Whether the Star compile minigame appears after a compilation starts.
+     *
+     * Off by default: the panel only shows when the user turns this on in Settings
+     * (or when the legacy `Documents/PawnMC/._nostar` marker is absent, which the
+     * settings switch mirrors: switching it off writes the marker, switching it on
+     * removes it).
+     */
+    var n_star_minigame_enabled: Boolean
+        get() = prefs.getBoolean(KEY_STAR_MINIGAME_ENABLED, false)
+        set(value) {
+            prefs.edit { putBoolean(KEY_STAR_MINIGAME_ENABLED, value) }
             mirrorToFile()
         }
 
@@ -734,6 +751,7 @@ class ContentConfig private constructor(context: Context) {
         internal const val KEY_OPTIMIZATION      = "optimization_level"
         internal const val KEY_IGNORE_CASE       = "ignore_case"
         internal const val KEY_EXPLAIN_OUTPUT    = "explain_output"
+        internal const val KEY_STAR_MINIGAME_ENABLED = "star_minigame_enabled"
         private const val PREFS_NAME           = "content_config"
         internal const val KEY_LAST_DIR         = "last_open_dir"
         internal const val KEY_LAST_FILE        = "last_sel_file"
