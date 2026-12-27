@@ -78,15 +78,27 @@ fun _Console(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
+                val byteCount = remember(logs) { logs.sumOf { it.toByteArray(Charsets.UTF_8).size } }
+                val lastAt = remember(logs) { logs.lastOrNull()?.substringBefore(']')?.removePrefix("[") }
                 Text(
-                    text = "${logs.size} total",
+                    text = buildString {
+                        append("${logs.size} total")
+                        append(" · ${formatBytes(byteCount)}")
+                        lastAt?.takeIf { it.isNotBlank() }?.let { append(" · last $it") }
+                    },
                     fontSize = 12.sp,
                     color = ServerThemeColors.textSecondary,
                     maxLines = 1
                 )
+                Text(
+                    text = t("console.summary.hint"),
+                    fontSize = 10.sp,
+                    color = ServerThemeColors.textMuted,
+                    maxLines = 1
+                )
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy((-8).dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 ConsoleIconButton(_Icons.CopySlash, "Copy logs", "console.copy") {
                     val joined = logs.joinToString("\n")
                     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
@@ -254,15 +266,22 @@ private fun ConsoleIconButton(
     // Bare icon button: no default label text is rendered, only the glyph.
     IconButton(
         onClick = pocketButtonInfoAction(id, label, onClick),
-        modifier = Modifier.size(30.dp)
+        modifier = Modifier.size(40.dp)
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
             tint = ServerThemeColors.textSecondary,
-            modifier = Modifier.size(18.dp)
+            modifier = Modifier.size(22.dp)
         )
     }
+}
+
+/** Human-readable byte count for the Console summary line. */
+private fun formatBytes(bytes: Int): String = when {
+    bytes < 1024 -> "$bytes B"
+    bytes < 1024 * 1024 -> "${bytes / 1024} KB"
+    else -> String.format(Locale.ROOT, "%.1f MB", bytes / (1024.0 * 1024.0))
 }
 
 @Composable
