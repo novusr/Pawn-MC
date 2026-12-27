@@ -1103,6 +1103,26 @@ private fun DocsText(markdown: String) {
                             )
                         }
                     }
+                    trimmed.startsWith("```") -> {
+                        val code = trimmed.lines()
+                            .drop(1)
+                            .dropLastWhile { it.trim().isEmpty() || it.trim() == "```" || it.trim().startsWith("```") }
+                            .joinToString("\n")
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(ServerThemeColors.terminal)
+                                .padding(8.dp)
+                        ) {
+                            Text(
+                                text = code,
+                                fontSize = 10.sp,
+                                fontFamily = FontFamily.Monospace,
+                                color = ServerThemeColors.textSecondary
+                            )
+                        }
+                    }
                     else -> Text(
                         text = trimmed,
                         fontSize = 11.sp,
@@ -1148,6 +1168,22 @@ Ketik perintah di kolom input lalu kirim. Perintah bawaan tidak case-sensitive d
 
 Semua input yang bukan perintah bawaan dikirim apa adanya sebagai SQL ke MariaDB dengan database aktif. SQL dieksekusi dengan privilege koneksi lokal (`root`, tanpa password). Statement seperti `DROP`, `TRUNCATE`, `DELETE`, `GRANT`, `REVOKE`, `KILL`, dan `RESET` langsung memengaruhi database; tidak ada sandbox atau rollback otomatis.
 
+## Contoh
+
+```text
+status
+create pawnmc
+use pawnmc
+CREATE TABLE users (id INT PRIMARY KEY, name VARCHAR(50))
+INSERT INTO users (id, name) VALUES (1, 'Alice')
+SELECT * FROM users
+tables
+say "Database berhasil diinisialisasi"
+import pawnmc
+export data
+export
+```
+
 ## Hasil Query
 
 Query yang menghasilkan tabel menampilkan nama kolom, baris, jumlah baris, dan waktu eksekusi. Tampilan dibatasi 200 baris; baris sisanya ditulis sebagai `... N rows omitted`.
@@ -1186,6 +1222,21 @@ I-type ang command sa input field at ipadala. Hindi case-sensitive ang mga built
 ## SQL Passthrough
 
 Lahat ng input na hindi built-in ay ipinapasa bilang SQL sa MariaDB gamit ang aktibong database. Gumagamit ito ng lokal na koneksyon (`root`, walang password). Ang `DROP`, `TRUNCATE`, `DELETE`, `GRANT`, `REVOKE`, `KILL`, at `RESET` ay direktang nakakaapekto sa database; walang sandbox o automatic rollback.
+
+## Mga halimbawa
+
+```text
+status
+create pawnmc
+use pawnmc
+CREATE TABLE users (id INT PRIMARY KEY, name VARCHAR(50))
+SELECT * FROM users
+tables
+say "Database ready"
+import pawnmc
+export data
+export
+```
 
 ## Query Result
 
@@ -1226,6 +1277,21 @@ Escribe el comando en el campo de entrada y envialo. Los comandos integrados no 
 
 Todo lo que no sea un comando integrado se envia tal cual como SQL a MariaDB usando la base activa. Se ejecuta con la conexion local (`root`, sin password). `DROP`, `TRUNCATE`, `DELETE`, `GRANT`, `REVOKE`, `KILL` y `RESET` afectan directamente la base; no hay sandbox ni rollback automatico.
 
+## Ejemplos
+
+```text
+status
+create pawnmc
+use pawnmc
+CREATE TABLE users (id INT PRIMARY KEY, name VARCHAR(50))
+SELECT * FROM users
+tables
+say "Base de datos lista"
+import pawnmc
+export data
+export
+```
+
 ## Resultado de consultas
 
 Las consultas de tabla muestran nombres de columna, filas, cantidad y tiempo de ejecucion. Se muestran hasta 200 filas; las demas aparecen como `... N rows omitted`.
@@ -1265,6 +1331,21 @@ Vvedite komandu v pole vvoda i otpravte ee. Vstroennye komandy ne chuvstvitelny 
 
 Lyuboj vvod, ne yavlyayushchijsya vstroennoj komandoj, peredayotsya v MariaDB kak SQL s aktivnoj bazoj. Ispolzuetsya lokalnoe soedinenie (`root`, bez parolya). `DROP`, `TRUNCATE`, `DELETE`, `GRANT`, `REVOKE`, `KILL` i `RESET` srazu vozdejstvuyut na bazu; pesochnitsy i avtomaticheskogo otkata net.
 
+## Primery
+
+```text
+status
+create pawnmc
+use pawnmc
+CREATE TABLE users (id INT PRIMARY KEY, name VARCHAR(50))
+SELECT * FROM users
+tables
+say "Baza dannyh gotova"
+import pawnmc
+export data
+export
+```
+
 ## Rezultat zaprosov
 
 Zaprosy s tablitsej pokazyvayut imena stolbtsov, stroki, kolichestvo i vremya vypolneniya. Pokazyvayutsya do 200 strok; ostalnye otobrazhayutsya kak `... N rows omitted`.
@@ -1303,6 +1384,22 @@ Type a command into the input field and send it. Built-in commands are case-inse
 ## SQL Passthrough
 
 Everything that is not a built-in command is forwarded verbatim as SQL to MariaDB with the active database. Statements run with the local connection's privileges (`root`, no password). `DROP`, `TRUNCATE`, `DELETE`, `GRANT`, `REVOKE`, `KILL` and `RESET` take effect immediately; there is no sandbox and no automatic rollback.
+
+## Examples
+
+```text
+status
+create pawnmc
+use pawnmc
+CREATE TABLE users (id INT PRIMARY KEY, name VARCHAR(50))
+INSERT INTO users (id, name) VALUES (1, 'Alice')
+SELECT * FROM users
+tables
+say "Database ready"
+import pawnmc
+export data
+export
+```
 
 ## Query Results
 

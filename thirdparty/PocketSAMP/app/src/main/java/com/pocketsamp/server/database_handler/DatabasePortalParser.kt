@@ -263,6 +263,13 @@ object DatabasePortalParser {
               say "text"      menulis pesan ke feed Console PocketSAMP
 
             Input lain yang bukan perintah bawaan dikirim sebagai SQL.
+
+            Contoh:
+              create pawnmc
+              use pawnmc
+              tables
+              SELECT * FROM users
+              say "Database berhasil diinisialisasi"
         """.trimIndent()
         "TL" -> """
             Mga built-in na command:
@@ -279,6 +286,13 @@ object DatabasePortalParser {
               say "text"      magdagdag ng mensahe sa Console feed ng PocketSAMP
 
             Ang ibang input na hindi built-in ay ipinapasa bilang SQL.
+
+            Mga halimbawa:
+              create pawnmc
+              use pawnmc
+              tables
+              SELECT * FROM users
+              say "Database ready"
         """.trimIndent()
         "ES" -> """
             Comandos integrados:
@@ -295,6 +309,13 @@ object DatabasePortalParser {
               say "texto"     escribe un mensaje en el feed de Console de PocketSAMP
 
             Cualquier otra entrada que no sea un comando integrado se envia como SQL.
+
+            Ejemplos:
+              create pawnmc
+              use pawnmc
+              tables
+              SELECT * FROM users
+              say "Base de datos lista"
         """.trimIndent()
         "RU" -> """
             Vstroennye komandy:
@@ -311,6 +332,13 @@ object DatabasePortalParser {
               say "text"      dobavit soobshchenie v Console PocketSAMP
 
             Lyuboj vvod, ne yavlyayushchijsya vstroennoj komandoj, peredayotsya kak SQL.
+
+            Primery:
+              create pawnmc
+              use pawnmc
+              tables
+              SELECT * FROM users
+              say "Baza dannyh gotova"
         """.trimIndent()
         else -> """
             Built-in commands:
@@ -327,6 +355,13 @@ object DatabasePortalParser {
               say "text"      append a message to the PocketSAMP Console feed
 
             Any other input is passed through as SQL.
+
+            Examples:
+              create pawnmc
+              use pawnmc
+              tables
+              SELECT * FROM users
+              say "Database ready"
         """.trimIndent()
     }
 
