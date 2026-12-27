@@ -99,9 +99,10 @@ class DatabasePortalParserTest {
     }
 
     @Test
-    fun `command grid is a 3x3 set of everyday commands`() {
+    fun `command grid lays out six suggestions per row`() {
         val grid = DatabasePortalParser.commandGrid()
         assertEquals(9, grid.size)
+        assertEquals(6, DatabasePortalParser.SUGGESTION_COLUMNS)
         assertTrue(grid.contains("docs"))
         assertTrue(grid.contains("export"))
         assertTrue(grid.contains("status"))
@@ -116,13 +117,12 @@ class DatabasePortalParserTest {
     }
 
     @Test
-    fun `help text is available in every language`() {
-        listOf("ID", "EN", "TL", "ES", "RU").forEach { lang ->
-            val help = DatabasePortalParser.commandHelp(lang)
-            assertTrue(help.contains("docs"))
-            assertTrue(help.contains("say"))
-            assertTrue(help.contains("export"))
-        }
+    fun `help text is English only`() {
+        val help = DatabasePortalParser.commandHelp()
+        assertTrue(help.contains("docs"))
+        assertTrue(help.contains("say"))
+        assertTrue(help.contains("export"))
+        assertTrue(help.contains("Examples"))
     }
 
     @Test
