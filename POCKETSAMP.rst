@@ -4,7 +4,7 @@ PocketSAMP Help Guide
 This guide introduces the main PocketSAMP interface and explains how to set up and manage a server. Each section covers one part of the application, so first-time users can become familiar with the available features step by step.
 
 Panduan PocketSAMP
------------------
+------------------
 
 Panduan singkat untuk menyiapkan dan menggunakan PocketSAMP. Ikuti setiap bagian untuk mengenal fungsi utama aplikasi dan memahami cara mengelola server.
 
@@ -466,7 +466,7 @@ Pesan startup, kegagalan pemuatan plugin, dan error gamemode biasanya memberikan
 
 Jika aplikasi berhenti secara tiba-tiba, periksa Crash Logs untuk mendapatkan laporan yang dapat dibagikan kepada developer.
 
-Kamu bisa menyimpan shared library eksternal (`.so`) di File Manager PocketSAMP, tepat di sebelah folder Game Mode milikmu.
+Kamu bisa menyimpan shared library eksternal (``.so``) di File Manager PocketSAMP, tepat di sebelah folder Game Mode milikmu.
 
 Misalnya, saat terminal PocketSAMP menampilkan pesan error karena ada shared library eksternal yang belum tersedia, seperti ``libcurl.so``, kamu mungkin akan melihat pesan seperti ini:
 
@@ -474,7 +474,7 @@ Misalnya, saat terminal PocketSAMP menampilkan pesan error karena ada shared lib
 
    ./samp03svr: error while loading shared libraries: libcurl.so.1: cannot open shared object file: No such file or directory
 
-Caranya gampang, cukup cari library yang dibutuhkan lewat Google. Setelah menemukan file `.so` yang cocok (dalam contoh ini, ``libcurl.so``), simpan saja di sebelah file executable `samp03svr` melalui File Manager PocketSAMP.
+Caranya gampang, cukup cari library yang dibutuhkan lewat Google. Setelah menemukan file ``.so`` yang cocok (dalam contoh ini, ``libcurl.so``), simpan saja di sebelah file executable ``samp03svr`` melalui File Manager PocketSAMP.
 
 **Server berhenti dengan exit 137 atau 139 (Android Phantom Process Killer / battery optimization)**
 
@@ -532,7 +532,7 @@ Halimbawa, kung may lumabas na error sa PocketSAMP terminal dahil may nawawalang
 
    ./samp03svr: error while loading shared libraries: libcurl.so.1: cannot open shared object file: No such file or directory
 
-Ang kailangan mo lang gawin ay hanapin sa Google ang tamang library. Kapag nahanap mo na ang kailangang ``.so`` file (sa halimbawang ito, ``libcurl.so``), ilagay mo lang ito katabi ng `samp03svr` executable gamit ang PocketSAMP File Manager.
+Ang kailangan mo lang gawin ay hanapin sa Google ang tamang library. Kapag nahanap mo na ang kailangang ``.so`` file (sa halimbawang ito, ``libcurl.so``), ilagay mo lang ito katabi ng ``samp03svr`` executable gamit ang PocketSAMP File Manager.
 
 **Huminto ang server na may exit 137 o 139 (Android Phantom Process Killer / battery optimization)**
 
@@ -561,7 +561,7 @@ Por ejemplo, si la terminal de PocketSAMP muestra un error porque falta una bibl
 
    ./samp03svr: error while loading shared libraries: libcurl.so.1: cannot open shared object file: No such file or directory
 
-Solo tienes que buscar la biblioteca que falta en Google. Cuando encuentres el archivo ``.so`` correcto (en este caso, ``libcurl.so``), guárdalo junto al ejecutable `samp03svr` desde el administrador de archivos de PocketSAMP.
+Solo tienes que buscar la biblioteca que falta en Google. Cuando encuentres el archivo ``.so`` correcto (en este caso, ``libcurl.so``), guárdalo junto al ejecutable ``samp03svr`` desde el administrador de archivos de PocketSAMP.
 
 **El servidor se detuvo con exit 137 o 139 (Android Phantom Process Killer / optimizacion de bateria)**
 
@@ -584,7 +584,7 @@ Naprimer, esli terminal PocketSAMP soobschaet ob otsutstvii biblioteki, naprimer
 
    ./samp03svr: error while loading shared libraries: libcurl.so.1: cannot open shared object file: No such file or directory
 
-Chtoby ustranit etu problemu, naydite podhodyaschuyu versiyu biblioteki, sovmestimuyu s vashey sistemoy. Ubedites, chto ona sootvetstvuet arhitekture i trebovaniyam programmy, a zatem pomestite eyo ryadom s ispolnyaemym faylom `samp03svr` cherez faylovyy menedzher PocketSAMP.
+Chtoby ustranit etu problemu, naydite podhodyaschuyu versiyu biblioteki, sovmestimuyu s vashey sistemoy. Ubedites, chto ona sootvetstvuet arhitekture i trebovaniyam programmy, a zatem pomestite eyo ryadom s ispolnyaemym faylom ``samp03svr`` cherez faylovyy menedzher PocketSAMP.
 
 **Server ostanovlen s kodom 137 ili 139 (Android Phantom Process Killer / battery optimization)**
 
