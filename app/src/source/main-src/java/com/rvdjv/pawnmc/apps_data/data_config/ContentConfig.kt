@@ -22,12 +22,32 @@ class ContentConfig private constructor(context: Context) {
     }
 
     private val prefListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
-        if (!suppressMirror) refreshPropertiesFromPreferences()
+        if (!suppressMirrorOnCurrentThread()) refreshPropertiesFromPreferences()
     }
 
-    /** True while the mirror is being written through the setters. */
-    @Volatile
-    private var suppressMirror: Boolean = false
+    /**
+     * Guards every preference write plus its JSON mirror.
+     *
+     * A setter does two steps (write prefs, rewrite the JSON mirror) and the mirror
+     * reads *all* prefs back; if two setters (UI thread and the IO reload) interleave,
+     * one can rewrite the mirror from a half-applied state. Holding this lock across
+     * both steps keeps the two stores in sync. It is re-entrant because
+     * [mirrorToFile] and the restore helpers take it as well.
+     */
+    private val configLock = Any()
+
+    /**
+     * Marker that the current thread is refreshing UI state from prefs, so its own
+     * preference writes must not rewrite the JSON mirror back.
+     *
+     * This used to be a single shared boolean (`suppressMirror`) checked and set
+     * around the refresh. That is a check-then-act race: while thread A had the flag
+     * raised, a setter on thread B skipped `mirrorToFile` and left prefs and the JSON
+     * out of sync. A per-thread flag only suppresses the refresh that owns it.
+     */
+    private val suppressMirror = ThreadLocal.withInitial { false }
+
+    private fun suppressMirrorOnCurrentThread(): Boolean = suppressMirror.get()
 
     init {
         restoreFromFile()
@@ -39,42 +59,46 @@ class ContentConfig private constructor(context: Context) {
 
     /** Repopulates the prefs from the JSON mirror after a reinstall. */
     fun restoreFromFile() {
-        if (!ContentConfigFile.restore(appContext, prefs)) return
+        synchronized(configLock) {
+            if (!ContentConfigFile.restore(appContext, prefs)) return
 
-        suppressMirror = true
-        try {
-            n_debug_level = n_debug_level
-            n_optimization_level = n_optimization_level
-            n_ignore_case = n_ignore_case
-            n_explain_output = n_explain_output
-            n_star_minigame_enabled = n_star_minigame_enabled
-            n_mandatory_semicolons = n_mandatory_semicolons
-            n_mandatory_parentheses = n_mandatory_parentheses
-            n_editor_auto_close = n_editor_auto_close
-            n_editor_quote_close = n_editor_quote_close
-            n_custom_flags = n_custom_flags
-            n_include_paths = n_include_paths
-            n_compiler_version = n_compiler_version
-            n_app_theme = n_app_theme
-            n_app_language = n_app_language
-            n_editor_background_color = n_editor_background_color
-            n_workspace_folders = n_workspace_folders
-            n_last_selected_file_path = n_last_selected_file_path
-            n_last_selected_file_uri = n_last_selected_file_uri
-            n_last_opened_dir_path = n_last_opened_dir_path
-        } finally {
-            suppressMirror = false
+            suppressMirror.set(true)
+            try {
+                n_debug_level = n_debug_level
+                n_optimization_level = n_optimization_level
+                n_ignore_case = n_ignore_case
+                n_explain_output = n_explain_output
+                n_star_minigame_enabled = n_star_minigame_enabled
+                n_mandatory_semicolons = n_mandatory_semicolons
+                n_mandatory_parentheses = n_mandatory_parentheses
+                n_editor_auto_close = n_editor_auto_close
+                n_editor_quote_close = n_editor_quote_close
+                n_custom_flags = n_custom_flags
+                n_include_paths = n_include_paths
+                n_compiler_version = n_compiler_version
+                n_app_theme = n_app_theme
+                n_app_language = n_app_language
+                n_editor_background_color = n_editor_background_color
+                n_workspace_folders = n_workspace_folders
+                n_last_selected_file_path = n_last_selected_file_path
+                n_last_selected_file_uri = n_last_selected_file_uri
+                n_last_opened_dir_path = n_last_opened_dir_path
+            } finally {
+                suppressMirror.set(false)
+            }
+            mirrorToFile()
         }
-        mirrorToFile()
     }
 
     /** Refreshes Compose state holders after a JSON reload without writing them back. */
     private fun refreshPropertiesFromPreferences() {
-        suppressMirror = true
-        try {
-            refreshPropertiesFromPreferencesInternal()
-        } finally {
-            suppressMirror = false
+        synchronized(configLock) {
+            suppressMirror.set(true)
+            try {
+                refreshPropertiesFromPreferencesInternal()
+            } finally {
+                suppressMirror.set(false)
+            }
         }
     }
 
@@ -101,8 +125,24 @@ class ContentConfig private constructor(context: Context) {
 
     /** Rewrites the JSON file from the current prefs. */
     fun mirrorToFile() {
-        if (suppressMirror) return
-        ContentConfigFile.mirror(appContext, prefs)
+        synchronized(configLock) {
+            if (suppressMirrorOnCurrentThread()) return
+            ContentConfigFile.mirror(appContext, prefs)
+        }
+    }
+
+    /**
+     * Runs a preference write and its JSON mirror as one locked step.
+     *
+     * Every setter that keeps a mirror goes through here so a concurrent mirror from
+     * another thread cannot observe the prefs mid-update. The lock is re-entrant, so a
+     * nested [mirrorToFile] or a prefs-change callback that refreshes state is fine.
+     */
+    private inline fun persisting(crossinline write: () -> Unit) {
+        synchronized(configLock) {
+            write()
+            mirrorToFile()
+        }
     }
 
     //
@@ -111,29 +151,25 @@ class ContentConfig private constructor(context: Context) {
     var n_debug_level: DebugLevel
         get() = DebugLevel.fromValue(prefs.getInt(KEY_DEBUG, DebugLevel.D0.value))
         set(value) {
-            prefs.edit { putInt(KEY_DEBUG, value.value) }
-            mirrorToFile()
+            persisting { prefs.edit { putInt(KEY_DEBUG, value.value) } }
         }
 
     var n_optimization_level: OptimizationLevel
         get() = OptimizationLevel.fromValue(prefs.getInt(KEY_OPTIMIZATION, OptimizationLevel.O0.value))
         set(value) {
-            prefs.edit { putInt(KEY_OPTIMIZATION, value.value) }
-            mirrorToFile()
+            persisting { prefs.edit { putInt(KEY_OPTIMIZATION, value.value) } }
         }
 
     var n_ignore_case: Boolean
         get() = prefs.getBoolean(KEY_IGNORE_CASE, false)
         set(value) {
-            prefs.edit { putBoolean(KEY_IGNORE_CASE, value) }
-            mirrorToFile()
+            persisting { prefs.edit { putBoolean(KEY_IGNORE_CASE, value) } }
         }
 
     var n_explain_output: Boolean
         get() = prefs.getBoolean(KEY_EXPLAIN_OUTPUT, true)
         set(value) {
-            prefs.edit { putBoolean(KEY_EXPLAIN_OUTPUT, value) }
-            mirrorToFile()
+            persisting { prefs.edit { putBoolean(KEY_EXPLAIN_OUTPUT, value) } }
         }
 
     /**
@@ -147,8 +183,7 @@ class ContentConfig private constructor(context: Context) {
     var n_star_minigame_enabled: Boolean
         get() = prefs.getBoolean(KEY_STAR_MINIGAME_ENABLED, false)
         set(value) {
-            prefs.edit { putBoolean(KEY_STAR_MINIGAME_ENABLED, value) }
-            mirrorToFile()
+            persisting { prefs.edit { putBoolean(KEY_STAR_MINIGAME_ENABLED, value) } }
         }
 
     //
@@ -157,14 +192,12 @@ class ContentConfig private constructor(context: Context) {
     var n_mandatory_semicolons: Boolean
         get() = prefs.getBoolean(KEY_SEMICOLONS, true)
         set(value) {
-            prefs.edit { putBoolean(KEY_SEMICOLONS, value) }
-            mirrorToFile()
+            persisting { prefs.edit { putBoolean(KEY_SEMICOLONS, value) } }
         }
     var n_mandatory_parentheses: Boolean
         get() = prefs.getBoolean(KEY_PARENTHESES, true)
         set(value) {
-            prefs.edit { putBoolean(KEY_PARENTHESES, value) }
-            mirrorToFile()
+            persisting { prefs.edit { putBoolean(KEY_PARENTHESES, value) } }
         }
 
     /**
@@ -182,8 +215,7 @@ class ContentConfig private constructor(context: Context) {
     var n_editor_auto_close: EditorAutoClose
         get() = EditorAutoClose.fromValue(prefs.getString(KEY_EDITOR_AUTO_CLOSE, EditorAutoClose.SMART.value))
         set(value) {
-            prefs.edit { putString(KEY_EDITOR_AUTO_CLOSE, value.value) }
-            mirrorToFile()
+            persisting { prefs.edit { putString(KEY_EDITOR_AUTO_CLOSE, value.value) } }
         }
 
     /**
@@ -195,8 +227,7 @@ class ContentConfig private constructor(context: Context) {
     var n_editor_quote_close: Boolean
         get() = prefs.getBoolean(KEY_EDITOR_QUOTE_CLOSE, false)
         set(value) {
-            prefs.edit { putBoolean(KEY_EDITOR_QUOTE_CLOSE, value) }
-            mirrorToFile()
+            persisting { prefs.edit { putBoolean(KEY_EDITOR_QUOTE_CLOSE, value) } }
         }
 
     //
@@ -205,8 +236,7 @@ class ContentConfig private constructor(context: Context) {
     var n_custom_flags: String
         get() = prefs.getString(KEY_CUSTOM_FLAGS, "") ?: ""
         set(value) {
-            prefs.edit { putString(KEY_CUSTOM_FLAGS, value) }
-            mirrorToFile()
+            persisting { prefs.edit { putString(KEY_CUSTOM_FLAGS, value) } }
         }
 
     //
@@ -219,10 +249,11 @@ class ContentConfig private constructor(context: Context) {
             return dedupePaths(stored.split(";"))
         }
         set(value) {
-            prefs.edit {
-                putString(KEY_INCLUDE_PATHS, dedupePaths(value).joinToString(";"))
+            persisting {
+                prefs.edit {
+                    putString(KEY_INCLUDE_PATHS, dedupePaths(value).joinToString(";"))
+                }
             }
-            mirrorToFile()
         }
     //
     // [compiler version]
@@ -232,22 +263,19 @@ class ContentConfig private constructor(context: Context) {
             prefs.getString(KEY_COMPILER_VERSION, CompilerVersion.V3107.value) ?: CompilerVersion.V3107.value
         )
         set(value) {
-            prefs.edit { putString(KEY_COMPILER_VERSION, value.value) }
-            mirrorToFile()
+            persisting { prefs.edit { putString(KEY_COMPILER_VERSION, value.value) } }
         }
 
     var n_last_selected_file_path: String?
         get() = prefs.getString(KEY_LAST_FILE, null)
         set(value) {
-            prefs.edit { putString(KEY_LAST_FILE, value) }
-            mirrorToFile()
+            persisting { prefs.edit { putString(KEY_LAST_FILE, value) } }
         }
 
     var n_last_selected_file_uri: String?
         get() = prefs.getString(KEY_LAST_FILE_URI, null)
         set(value) {
-            prefs.edit { putString(KEY_LAST_FILE_URI, value) }
-            mirrorToFile()
+            persisting { prefs.edit { putString(KEY_LAST_FILE_URI, value) } }
         }
 
     /**
@@ -257,11 +285,12 @@ class ContentConfig private constructor(context: Context) {
     var n_last_selected_file_display_name: String?
         get() = prefs.getString(KEY_LAST_FILE_DISPLAY_NAME, null)
         set(value) {
-            prefs.edit {
-                if (value.isNullOrBlank()) remove(KEY_LAST_FILE_DISPLAY_NAME)
-                else putString(KEY_LAST_FILE_DISPLAY_NAME, value)
+            persisting {
+                prefs.edit {
+                    if (value.isNullOrBlank()) remove(KEY_LAST_FILE_DISPLAY_NAME)
+                    else putString(KEY_LAST_FILE_DISPLAY_NAME, value)
+                }
             }
-            mirrorToFile()
         }
 
     /**
@@ -290,13 +319,14 @@ class ContentConfig private constructor(context: Context) {
             .map { group -> group.split('|').map { it.trim() }.filter { it.isNotEmpty() } }
             .filter { it.isNotEmpty() }
         set(value) {
-            prefs.edit {
-                putString(
-                    KEY_WORKSPACE_TABS,
-                    value.joinToString(";") { group -> group.joinToString("|") }
-                )
+            persisting {
+                prefs.edit {
+                    putString(
+                        KEY_WORKSPACE_TABS,
+                        value.joinToString(";") { group -> group.joinToString("|") }
+                    )
+                }
             }
-            mirrorToFile()
         }
 
     /** Active document of each remembered workspace, stored as `folder|path` groups. */
@@ -306,13 +336,14 @@ class ContentConfig private constructor(context: Context) {
             .map { group -> group.split('|').map { it.trim() } }
             .filter { it.size == 2 && it.all { part -> part.isNotEmpty() } }
         set(value) {
-            prefs.edit {
-                putString(
-                    KEY_WORKSPACE_ACTIVE,
-                    value.joinToString(";") { group -> group.joinToString("|") }
-                )
+            persisting {
+                prefs.edit {
+                    putString(
+                        KEY_WORKSPACE_ACTIVE,
+                        value.joinToString(";") { group -> group.joinToString("|") }
+                    )
+                }
             }
-            mirrorToFile()
         }
 
     /**
@@ -326,21 +357,23 @@ class ContentConfig private constructor(context: Context) {
             .map { it.trim() }
             .filter { it.isNotEmpty() }
         set(value) {
-            prefs.edit {
-                putString(KEY_EDITOR_OPEN_FILES, value.joinToString("|"))
+            persisting {
+                prefs.edit {
+                    putString(KEY_EDITOR_OPEN_FILES, value.joinToString("|"))
+                }
             }
-            mirrorToFile()
         }
 
     /** Active editor file across workspaces, so a restart reopens the file the user was on. */
     var n_editor_active_file: String?
         get() = prefs.getString(KEY_EDITOR_ACTIVE_FILE, null)?.takeIf { it.isNotBlank() }
         set(value) {
-            prefs.edit {
-                if (value.isNullOrBlank()) remove(KEY_EDITOR_ACTIVE_FILE)
-                else putString(KEY_EDITOR_ACTIVE_FILE, value)
+            persisting {
+                prefs.edit {
+                    if (value.isNullOrBlank()) remove(KEY_EDITOR_ACTIVE_FILE)
+                    else putString(KEY_EDITOR_ACTIVE_FILE, value)
+                }
             }
-            mirrorToFile()
         }
 
     /**
@@ -364,8 +397,7 @@ class ContentConfig private constructor(context: Context) {
     var n_last_opened_dir_path: String?
         get() = prefs.getString(KEY_LAST_DIR, null)
         set(value) {
-            prefs.edit { putString(KEY_LAST_DIR, value) }
-            mirrorToFile()
+            persisting { prefs.edit { putString(KEY_LAST_DIR, value) } }
         }
 
     var lastOpenedDirPath: String?
@@ -387,15 +419,13 @@ class ContentConfig private constructor(context: Context) {
     var n_forced_compiler_mode: Boolean
         get() = prefs.getBoolean(KEY_FORCED_MODE, false)
         set(value) {
-            prefs.edit { putBoolean(KEY_FORCED_MODE, value) }
-            mirrorToFile()
+            persisting { prefs.edit { putBoolean(KEY_FORCED_MODE, value) } }
         }
 
     var n_forced_include_path_auto: Boolean
         get() = prefs.getBoolean(KEY_FORCED_INCLUDE_PATH_AUTO, false)
         set(value) {
-            prefs.edit { putBoolean(KEY_FORCED_INCLUDE_PATH_AUTO, value) }
-            mirrorToFile()
+            persisting { prefs.edit { putBoolean(KEY_FORCED_INCLUDE_PATH_AUTO, value) } }
         }
 
     /**
@@ -424,15 +454,13 @@ class ContentConfig private constructor(context: Context) {
     var n_app_theme: AppTheme
         get() = AppTheme.fromValue(prefs.getString(KEY_APP_THEME, AppTheme.SYSTEM.value) ?: AppTheme.SYSTEM.value)
         set(value) {
-            prefs.edit { putString(KEY_APP_THEME, value.value) }
-            mirrorToFile()
+            persisting { prefs.edit { putString(KEY_APP_THEME, value.value) } }
         }
 
     var n_app_language: AppLanguage
         get() = AppLanguage.fromValue(prefs.getString(KEY_APP_LANGUAGE, AppLanguage.EN.value) ?: AppLanguage.EN.value)
         set(value) {
-            prefs.edit(commit = true) { putString(KEY_APP_LANGUAGE, value.value) }
-            mirrorToFile()
+            persisting { prefs.edit(commit = true) { putString(KEY_APP_LANGUAGE, value.value) } }
         }
 
     /** Sets the app language from the device locale once, on a fresh install. */
@@ -450,17 +478,17 @@ class ContentConfig private constructor(context: Context) {
             "tl", "fil" -> AppLanguage.TL
             else -> AppLanguage.EN
         }
-        prefs.edit(commit = true) {
-            putString(KEY_APP_LANGUAGE, detected.value)
-            putBoolean(KEY_APP_LANGUAGE_SET, true)
+        persisting {
+            prefs.edit(commit = true) {
+                putString(KEY_APP_LANGUAGE, detected.value)
+                putBoolean(KEY_APP_LANGUAGE_SET, true)
+            }
         }
-        mirrorToFile()
     }
 
     /** Records that the language is user-chosen, so detection never runs again. */
     fun markAppLanguageSet() {
-        prefs.edit { putBoolean(KEY_APP_LANGUAGE_SET, true) }
-        mirrorToFile()
+        persisting { prefs.edit { putBoolean(KEY_APP_LANGUAGE_SET, true) } }
     }
 
     //
@@ -474,21 +502,23 @@ class ContentConfig private constructor(context: Context) {
             .map { it.trim() }
             .filter { it.isNotEmpty() }
         set(value) {
-            prefs.edit {
-                putString(KEY_WORKSPACE_FOLDERS, value.map { it.trim() }.filter { it.isNotEmpty() }.joinToString(";"))
+            persisting {
+                prefs.edit {
+                    putString(KEY_WORKSPACE_FOLDERS, value.map { it.trim() }.filter { it.isNotEmpty() }.joinToString(";"))
+                }
             }
-            mirrorToFile()
         }
 
     /** Forgets the remembered workspace folders, e.g. when the user closes every workspace. */
     fun clearWorkspaceFolders() {
-        prefs.edit { remove(KEY_WORKSPACE_FOLDERS) }
-        // The JSON mirror is what survives an uninstall; leaving it behind made the
-        // folders come back after closing every workspace and reopening the app.
-        runCatching {
-            PathStore.clearPaths(appContext, "workspace")
+        persisting {
+            prefs.edit { remove(KEY_WORKSPACE_FOLDERS) }
+            // The JSON mirror is what survives an uninstall; leaving it behind made the
+            // folders come back after closing every workspace and reopening the app.
+            runCatching {
+                PathStore.clearPaths(appContext, "workspace")
+            }
         }
-        mirrorToFile()
     }
 
     //
@@ -499,11 +529,12 @@ class ContentConfig private constructor(context: Context) {
     var n_editor_background_color: String?
         get() = prefs.getString(KEY_EDITOR_BG_COLOR, null)?.let(::normalizeEditorBackgroundColor)
         set(value) {
-            prefs.edit {
-                val normalized = normalizeEditorBackgroundColor(value)
-                if (normalized == null) remove(KEY_EDITOR_BG_COLOR) else putString(KEY_EDITOR_BG_COLOR, normalized)
+            persisting {
+                prefs.edit {
+                    val normalized = normalizeEditorBackgroundColor(value)
+                    if (normalized == null) remove(KEY_EDITOR_BG_COLOR) else putString(KEY_EDITOR_BG_COLOR, normalized)
+                }
             }
-            mirrorToFile()
         }
 
     /** Normalises a background colour to uppercase `#RRGGBB`, or null when invalid. */
@@ -740,7 +771,7 @@ class ContentConfig private constructor(context: Context) {
 
         /**
          * Compiler version environment identifier injected behind the scenes:
-         * `PAWN_MOBILE_COMPILER=154` identifies PawnMC 1.5.4 (1.5.4 → 154).
+         * `PAWN_MOBILE_COMPILER=154` identifies PawnMC 1.5.4 (1.5.4 ? 154).
          */
         internal const val MOBILE_COMPILER_DEFINE = "PAWN_MOBILE_COMPILER=154"
 
