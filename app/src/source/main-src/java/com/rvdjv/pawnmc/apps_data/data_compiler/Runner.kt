@@ -10,6 +10,9 @@ import com.rvdjv.pawnmc.apps_data.data_config.SystemNotification
 import com.rvdjv.pawnmc.apps_data.data_library.LibraryStore
 import com.rvdjv.pawnmc.apps_data.data_logging._compiler_store
 import java.io.File
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Execution layer: loads the native library, builds the argument list, runs the
@@ -23,9 +26,26 @@ import java.io.File
 @android.annotation.SuppressLint("StaticFieldLeak") // HOST holds applicationContext
 object Runner {
 
+    @Volatile
     private var INITIALIZED_VER: ContentConfig.CompilerVersion? = null
+
+    @Volatile
     private var IS_INITIALIZED = false
+
+    @Volatile
     private var ALT_MUTATION = false
+
+    /**
+     * Serialises native engine selection and every compile run.
+     *
+     * The console compile (MainViewModel) and the Developer Portal compile both run on
+     * `Dispatchers.IO`; without a lock one could call `setLibraryDirectory`/`selectVersion`
+     * while the other is mid-compile, swapping the loaded engine under a running job.
+     * The mutex covers the whole multi-step sequence
+     * (initialise -> build args -> compile -> record output), never just one field write,
+     * so a thread waiting on it always observes a consistent engine.
+     */
+    private val compileMutex = Mutex()
 
     /** Host context used to find `Documents/PawnMC/library/<abi>`; null disables it. */
     @Volatile
@@ -95,6 +115,11 @@ object Runner {
     fun resetSessionState() {
         ALT_MUTATION = false
         CONSECUTIVE_FAILURES = 0
+    }
+
+    /** Runs [block] while holding the compile mutex, blocking the caller until it is free. */
+    private fun <T> withCompileLock(block: () -> T): T = runBlocking {
+        compileMutex.withLock { block() }
     }
 
     /**
@@ -198,25 +223,31 @@ object Runner {
         // assist after a 'cannot read from file' failure.
     }
 
+    /** Fast-path check without taking the lock; safe to call from any thread. */
+    private fun isInitializedFor(version: ContentConfig.CompilerVersion): Boolean {
+        val n_host = HOST ?: return false
+        return IS_INITIALIZED && INITIALIZED_VER == version && NativeBridge.isActive(n_host, version.libraryName)
+    }
+
     /**
-     * Makes [version] the active compiler.
+     * Makes [version] the active compiler, assuming [compileMutex] is already held.
      *
      * The bridge loads once; switching versions only re-points it at another
      * `lib<version>.so` from `library/<abi>/`, so a swap no longer needs a restart.
      * When the extracted folder does not provide the version (the user deleted it, or
      * the archive was never unpacked) the call reports failure and the compile
      * returns an explicit error instead of an `UnsatisfiedLinkError`.
+     *
+     * Re-checks the state after the lock is acquired because another thread may have
+     * prepared the same version while this caller was waiting.
      */
-    private fun ensureInitialized(version: ContentConfig.CompilerVersion): Boolean {
+    private fun ensureInitializedLocked(version: ContentConfig.CompilerVersion): Boolean {
         val n_host = HOST
         if (n_host == null) {
             Log.e("Compiler", "No host context; cannot locate ${version.libraryName}")
             return false
         }
-
-        if (IS_INITIALIZED && INITIALIZED_VER == version && NativeBridge.isActive(n_host, version.libraryName)) {
-            return true
-        }
+        if (isInitializedFor(version)) return true
 
         val n_ready = NativeBridge.prepare(n_host, version.libraryName)
         if (!n_ready) {
@@ -236,6 +267,9 @@ object Runner {
 
     /** Loaded native compiler version, or null before the first compile. */
     fun getLoadedVersion(): ContentConfig.CompilerVersion? = INITIALIZED_VER
+    
+    /** Snapshot of the initialised state, for callers that must not race on the flags. */
+    private fun isInitialized(): Boolean = IS_INITIALIZED
 
     /**
      * True when switching to [requestedVersion] cannot be honoured in this process.
@@ -245,7 +279,7 @@ object Runner {
      * where there is no host context at all and therefore no folder to load from.
      */
     fun isRestartRequired(requestedVersion: ContentConfig.CompilerVersion): Boolean =
-        HOST == null && IS_INITIALIZED && INITIALIZED_VER != requestedVersion
+        HOST == null && isInitialized() && INITIALIZED_VER != requestedVersion
 
     /** True when the error count in [output] reaches the alternative [threshold]. */
     internal fun shouldRetryWithAlternative(output: String, threshold: Int = AUTO_ALTERNATIVE_ERROR_THRESHOLD): Boolean {
@@ -265,7 +299,7 @@ object Runner {
         options: List<String> = emptyList(),
         version: ContentConfig.CompilerVersion =
             ContentConfig.getInstanceOrNull()?.n_compiler_version ?: ContentConfig.CompilerVersion.V3107
-    ): Pair<Int, String> {
+    ): Pair<Int, String> = withCompileLock {
         val n_config = ContentConfig.getInstanceOrNull()
         val n_isForced = n_config?.n_forced_compiler_mode == true
         // Forced mode pins the stored selection even if a caller still passes an
@@ -300,11 +334,11 @@ object Runner {
             if (n_retryResult.first >= 0 ||
             n_retryResult.second.isNotBlank())
             {
-                return n_retryResult
+                return@withCompileLock n_retryResult
             }
         }
 
-        return n_result
+        n_result
     }
 
     /** Runs the manual command; the same __addressof auto-switch applies. */
@@ -312,7 +346,7 @@ object Runner {
         sourceFile: String,
         options: List<String>,
         version: ContentConfig.CompilerVersion
-    ): Pair<Int, String> {
+    ): Pair<Int, String> = withCompileLock {
         val n_config = ContentConfig.getInstanceOrNull()
         val n_version = if (n_config?.n_forced_compiler_mode == true) {
             n_config.n_compiler_version
@@ -321,7 +355,7 @@ object Runner {
         }
         val first = compileWithVersion(sourceFile, options, n_version, manualArguments = true)
         bindAddressOfPolicy(first.second, n_version)
-        return first
+        first
     }
 
     internal fun compilerArgumentsForManual(sourceFile: String, options: List<String>): List<String> =
@@ -409,9 +443,9 @@ object Runner {
         // The archive is unpacked at startup; a missing or wrong-ABI file gets one
         // repair attempt before the compile reports failure.
         // `LibraryStore` re-unpacks when a compiler library is missing or has the wrong ABI.
-        var n_initialized = ensureInitialized(version)
+        var n_initialized = ensureInitializedLocked(version)
         if (!n_initialized && extractLibraries()) {
-            n_initialized = ensureInitialized(version)
+            n_initialized = ensureInitializedLocked(version)
         }
         if (!n_initialized) {
             val n_host = HOST
@@ -480,10 +514,10 @@ object Runner {
     }
 
     /** Last captured compiler output, or empty when not initialized. */
-    fun getCapturedOutput(): String = if (IS_INITIALIZED) getOutput() else ""
+    fun getCapturedOutput(): String = if (isInitialized()) getOutput() else ""
 
     /** Last captured compiler errors, or empty when not initialized. */
-    fun getCapturedErrors(): String = if (IS_INITIALIZED) getErrors() else ""
+    fun getCapturedErrors(): String = if (isInitialized()) getErrors() else ""
 
     private fun compile(args: Array<String>): String = NativeBridge.compile(args)
     private fun getOutput(): String = NativeBridge.getOutput()
