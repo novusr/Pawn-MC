@@ -51,7 +51,7 @@ class ThirdRuntime(private val context: Context) {
             RuntimeArchive(
                 SAMP_ARCHIVE,
                 "template/$SAMP_ARCHIVE",
-                "03601450d8bde12c93183a81204ea5dd787dc855da1dcdddde4c170806d14ddd"
+                "d80d4058ed21c66f2fb4a5d2ee3fdb6607b467eaac65cc5dda58c50ff24e9aee"
             ),
             RuntimeArchive(
                 MARIADB_ARCHIVE,
