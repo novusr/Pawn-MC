@@ -1681,3 +1681,766 @@ en = "Possible unclosed bracket found; the hint was added to the opened file."
 tl = "Posibleng may hindi saradong bracket; naidagdag na ang hint sa binuksang file."
 ru = "Vozmozhno, ne zakryta skobka; podskazka dobavlena v otkrytyj fajl."
 es = "Posible corchete sin cerrar; la pista se agrego al archivo abierto."
+
+[settings.include.add_source]
+id = "Tambah folder include dengan"
+en = "Add include folder with"
+tl = "Idagdag ang include folder gamit ang"
+ru = "Dobavit papku include cherez"
+es = "Agregar carpeta de include con"
+
+[settings.fab.top]
+id = "Kembali ke atas"
+en = "Back to the top"
+tl = "Bumalik sa itaas"
+ru = "Vernutsya naverh"
+es = "Volver arriba"
+
+[settings.fab.bottom]
+id = "Ke bagian bawah"
+en = "Go to the bottom"
+tl = "Pumunta sa ibaba"
+ru = "Perejti vniz"
+es = "Ir al final"
+
+[settings.updates.checking]
+id = "Memeriksa pembaruan..."
+en = "Checking for updates..."
+tl = "Sinusuri ang mga update..."
+ru = "Proverka obnovleniy..."
+es = "Buscando actualizaciones..."
+
+[settings.updates.checking.short]
+id = "Memeriksa..."
+en = "Checking..."
+tl = "Sinusuri..."
+ru = "Proverka..."
+es = "Buscando..."
+
+[settings.updates.available]
+id = "Pembaruan tersedia: {version} ({package})"
+en = "Update available: {version} ({package})"
+tl = "May available na update: {version} ({package})"
+ru = "Dostupno obnovlenie: {version} ({package})"
+es = "Actualizacion disponible: {version} ({package})"
+
+[settings.updates.force_ready]
+id = "Instal ulang siap: {version} ({package})"
+en = "Force reinstall ready: {version} ({package})"
+tl = "Handa na ang pilit na muling pag-install: {version} ({package})"
+ru = "Prinuditelnaya pereustanovka gotova: {version} ({package})"
+es = "Reinstalacion forzada lista: {version} ({package})"
+
+[settings.updates.no_package]
+id = "Pembaruan tersedia, tetapi tidak ada paket yang kompatibel"
+en = "Update available, but no compatible package is attached"
+tl = "May available na update, ngunit walang compatible na package"
+ru = "Obnovlenie dostupno, no net podhodyashchego paketa"
+es = "Actualizacion disponible, pero no hay un paquete compatible"
+
+[settings.updates.unknown_version]
+id = "tidak diketahui"
+en = "unknown"
+tl = "hindi alam"
+ru = "neizvestno"
+es = "desconocida"
+
+[settings.updates.package.nougat]
+id = "Nougat (Android 7/8)"
+en = "Nougat (Android 7/8)"
+tl = "Nougat (Android 7/8)"
+ru = "Nougat (Android 7/8)"
+es = "Nougat (Android 7/8)"
+
+[settings.updates.package.newer]
+id = "Lebih baru (Android 8-15)"
+en = "Newer (Android 8-15)"
+tl = "Mas bago (Android 8-15)"
+ru = "Novee (Android 8-15)"
+es = "Mas nuevo (Android 8-15)"
+
+[settings.updates.no_release_notes]
+id = "Tidak ada catatan rilis yang disediakan."
+en = "No release notes provided."
+tl = "Walang ibinigay na release notes."
+ru = "Primechaniya k relizu ne ukazany."
+es = "No se proporcionaron notas de la version."
+
+[settings.updates.failed]
+id = "Pembaruan gagal: {error}"
+en = "Update failed: {error}"
+tl = "Nabigo ang update: {error}"
+ru = "Oshibka obnovleniya: {error}"
+es = "Error al actualizar: {error}"
+
+[settings.updates.prepare_failed]
+id = "Tidak dapat menyiapkan pembaruan"
+en = "Unable to prepare update"
+tl = "Hindi maihanda ang update"
+ru = "Ne udalos podgotovit obnovlenie"
+es = "No se pudo preparar la actualizacion"
+
+[settings.updates.unable]
+id = "Tidak dapat memeriksa pembaruan"
+en = "Unable to check for updates"
+tl = "Hindi masuri ang mga update"
+ru = "Ne udalos proverit obnovleniya"
+es = "No se pudieron buscar actualizaciones"
+
+[settings.updates.reinstall_failed]
+id = "Instal ulang gagal: {error}"
+en = "Reinstall failed: {error}"
+tl = "Nabigo ang muling pag-install: {error}"
+ru = "Oshibka pereustanovki: {error}"
+es = "Error al reinstalar: {error}"
+
+[settings.updates.prepare_reinstall_failed]
+id = "Tidak dapat menyiapkan instal ulang"
+en = "Unable to prepare reinstall"
+tl = "Hindi maihanda ang muling pag-install"
+ru = "Ne udalos podgotovit pereustanovku"
+es = "No se pudo preparar la reinstalacion"
+
+[settings.updates.permission_denied]
+id = "Izin instal tidak diberikan"
+en = "Install permission was not granted"
+tl = "Hindi ibinigay ang pahintulot sa pag-install"
+ru = "Razreshenie na ustanovku ne vydano"
+es = "No se otorgo el permiso de instalacion"
+
+[settings.updates.release]
+id = "Rilis: {url}"
+en = "Release: {url}"
+tl = "Release: {url}"
+ru = "Reliz: {url}"
+es = "Version: {url}"
+
+[settings.updates.notes.title]
+id = "Pembaruan {version}"
+en = "Update {version}"
+tl = "Update {version}"
+ru = "Obnovlenie {version}"
+es = "Actualizacion {version}"
+
+[settings.updates.notes.available]
+id = "tersedia"
+en = "available"
+tl = "available"
+ru = "dostupno"
+es = "disponible"
+
+[settings.updates.install_action]
+id = "Instal pembaruan"
+en = "Install update"
+tl = "I-install ang update"
+ru = "Ustanovit obnovlenie"
+es = "Instalar actualizacion"
+
+[settings.updates.install]
+id = "Instal"
+en = "Install"
+tl = "I-install"
+ru = "Ustanovit"
+es = "Instalar"
+
+[settings.updates.notes_close_action]
+id = "Tutup catatan pembaruan"
+en = "Close update notes"
+tl = "Isara ang release notes"
+ru = "Zakryt primechaniya k relizu"
+es = "Cerrar notas de actualizacion"
+
+[settings.theme.close_action]
+id = "Tutup pemilihan tema"
+en = "Close theme selection"
+tl = "Isara ang pagpili ng tema"
+ru = "Zakryt vybor temy"
+es = "Cerrar seleccion de tema"
+
+[settings.language.close_action]
+id = "Tutup pemilihan bahasa"
+en = "Close language selection"
+tl = "Isara ang pagpili ng wika"
+ru = "Zakryt vybor yazyka"
+es = "Cerrar seleccion de idioma"
+
+[settings.autoclose.close_action]
+id = "Tutup pengaturan tutup otomatis"
+en = "Close auto-close settings"
+tl = "Isara ang setting ng auto-close"
+ru = "Zakryt nastrojki avtozakrytiya"
+es = "Cerrar ajustes de cierre automatico"
+
+[settings.restart.required]
+id = "Perlu Mulai Ulang"
+en = "Restart Required"
+tl = "Kailangang I-restart"
+ru = "Trebuyetsya perezapusk"
+es = "Se requiere reiniciar"
+
+[settings.restart.version_changed]
+id = "Versi compiler telah diubah dari {from} ke {to}.\n\nKarena keterbatasan Android, perubahan akan berlaku setelah aplikasi dimulai ulang.\n\nApakah Anda ingin memulai ulang sekarang?"
+en = "Compiler version has been changed from {from} to {to}.\n\nDue to Android limitations, the change will take effect after restarting the app.\n\nWould you like to restart now?"
+tl = "Binago ang bersyon ng compiler mula sa {from} patungo sa {to}.\n\nDahil sa limitasyon ng Android, magkakabisa ang pagbabago pagkatapos i-restart ang app.\n\nGusto mo bang mag-restart ngayon?"
+ru = "Versiya kompilyatora izmenena s {from} na {to}.\n\nIz-za ogranichenij Android izmenenie vstupit v silu posle perezapuska prilozheniya.\n\nPerezapustit sejchas?"
+es = "La version del compilador cambio de {from} a {to}.\n\nDebido a las limitaciones de Android, el cambio tendra efecto despues de reiniciar la aplicacion.\n\nQuieres reiniciar ahora?"
+
+[settings.restart.mode_changed]
+id = "Mode compiler telah diubah ke {mode}.\n\nKarena keterbatasan Android, perubahan akan berlaku setelah aplikasi dimulai ulang.\n\nApakah Anda ingin memulai ulang sekarang?"
+en = "Compiler mode has been changed to {mode}.\n\nDue to Android limitations, the change will take effect after restarting the app.\n\nWould you like to restart now?"
+tl = "Binago ang mode ng compiler sa {mode}.\n\nDahil sa limitasyon ng Android, magkakabisa ang pagbabago pagkatapos i-restart ang app.\n\nGusto mo bang mag-restart ngayon?"
+ru = "Rezhim kompilyatora izmenen na {mode}.\n\nIz-za ogranichenij Android izmenenie vstupit v silu posle perezapuska prilozheniya.\n\nPerezapustit sejchas?"
+es = "El modo del compilador cambio a {mode}.\n\nDebido a las limitaciones de Android, el cambio tendra efecto despues de reiniciar la aplicacion.\n\nQuieres reiniciar ahora?"
+
+[settings.restart.now]
+id = "Mulai Ulang Sekarang"
+en = "Restart Now"
+tl = "I-restart Ngayon"
+ru = "Perezapustit sejchas"
+es = "Reiniciar ahora"
+
+[settings.restart.later]
+id = "Nanti"
+en = "Later"
+tl = "Mamaya"
+ru = "Pozzhe"
+es = "Mas tarde"
+
+[settings.restart.unknown_version]
+id = "tidak diketahui"
+en = "unknown"
+tl = "hindi alam"
+ru = "neizvestno"
+es = "desconocida"
+
+[settings.compiler.mode.forced]
+id = "Dipaksa"
+en = "Forced"
+tl = "Pilit"
+ru = "Prinuditelno"
+es = "Forzado"
+
+[settings.compiler.mode.auto]
+id = "Otomatis"
+en = "Auto"
+tl = "Auto"
+ru = "Avto"
+es = "Automatico"
+
+[settings.compiler.mode.set_auto]
+id = "Atur Otomatis"
+en = "Set Auto"
+tl = "Itakda sa Auto"
+ru = "Rezhim Avto"
+es = "Usar automatico"
+
+[settings.compiler.mode.set_forced]
+id = "Atur Dipaksa"
+en = "Set Forced"
+tl = "Itakda sa Pilit"
+ru = "Prinuditelnyj rezhim"
+es = "Usar forzado"
+
+[settings.compiler.mode.toggle_action]
+id = "Atur mode compiler"
+en = "Set compiler mode"
+tl = "Itakda ang mode ng compiler"
+ru = "Zadat rezhim kompilyatora"
+es = "Configurar modo del compilador"
+
+[settings.compiler.version.title]
+id = "Versi Compiler"
+en = "Compiler Version"
+tl = "Bersyon ng Compiler"
+ru = "Versiya kompilyatora"
+es = "Version del compilador"
+
+[settings.compiler.version.selector]
+id = "Pilih Versi Compiler"
+en = "Select Compiler Version"
+tl = "Pumili ng Bersyon ng Compiler"
+ru = "Vybor versii kompilyatora"
+es = "Seleccionar version del compilador"
+
+[settings.compiler.cancel_action]
+id = "Batal"
+en = "Cancel"
+tl = "Kanselahin"
+ru = "Otmena"
+es = "Cancelar"
+
+[settings.manual_restart.cancel_action]
+id = "Batal"
+en = "Cancel"
+tl = "Kanselahin"
+ru = "Otmena"
+es = "Cancelar"
+
+[settings.thanks.indonesian]
+id = "Indonesia | Catatan"
+en = "Indonesian | Notes"
+tl = "Indonesian | Mga Tala"
+ru = "Indonezijskij | Zametki"
+es = "Indonesio | Notas"
+
+[settings.thanks.english]
+id = "Inggris | Catatan"
+en = "English | Notes"
+tl = "English | Mga Tala"
+ru = "Anglijskij | Zametki"
+es = "Ingles | Notas"
+
+[settings.include.path.open_action]
+id = "Buka path include"
+en = "Open include path"
+tl = "Buksan ang include path"
+ru = "Otkryt put include"
+es = "Abrir ruta de include"
+
+[settings.include.remove_action]
+id = "Hapus path include"
+en = "Remove include path"
+tl = "Alisin ang include path"
+ru = "Udalit put include"
+es = "Quitar ruta de include"
+
+[settings.include.remove]
+id = "Hapus"
+en = "Remove"
+tl = "Alisin"
+ru = "Udalit"
+es = "Quitar"
+
+[settings.navigation.navigate]
+id = "Buka"
+en = "Navigate"
+tl = "Mag-navigate"
+ru = "Perejti"
+es = "Navegar"
+
+[settings.option.customflags.placeholder]
+id = "mis. -C+ -O1 -w200 -w217"
+en = "e.g. -C+ -O1 -w200 -w217"
+tl = "hal. -C+ -O1 -w200 -w217"
+ru = "napr. -C+ -O1 -w200 -w217"
+es = "p. ej. -C+ -O1 -w200 -w217"
+
+[editor.dialog.save.title]
+id = "Simpan"
+en = "Save"
+tl = "I-save"
+ru = "Sohranit"
+es = "Guardar"
+
+[editor.dialog.save.message]
+id = "Simpan semua file yang berubah di workspace, atau simpan file ini dengan nama baru?"
+en = "Save every modified workspace file, or save this file under a new name?"
+tl = "I-save ang lahat ng nabagong file sa workspace, o i-save ang file na ito sa bagong pangalan?"
+ru = "Sohranit vse izmenennye fajly workspace ili sohranit etot fajl pod novym imenem?"
+es = "Guardar todos los archivos modificados del workspace o guardar este archivo con un nombre nuevo?"
+
+[editor.dialog.save_all]
+id = "Simpan Semua"
+en = "Save All"
+tl = "I-save Lahat"
+ru = "Sohranit vse"
+es = "Guardar todo"
+
+[editor.dialog.save_as]
+id = "Simpan Sebagai"
+en = "Save As"
+tl = "I-save Bilang"
+ru = "Sohranit kak"
+es = "Guardar como"
+
+[editor.dialog.save_failed]
+id = "Beberapa file tidak dapat disimpan."
+en = "Some files could not be saved."
+tl = "Hindi mai-save ang ilang file."
+ru = "Nekotorye fajly ne udalos sohranit."
+es = "No se pudieron guardar algunos archivos."
+
+[editor.dialog.new_file.title]
+id = "File Kode Baru"
+en = "New Code File"
+tl = "Bagong Code File"
+ru = "Novyj fajl koda"
+es = "Nuevo archivo de codigo"
+
+[editor.dialog.new_file.name]
+id = "Nama file"
+en = "File name"
+tl = "Pangalan ng file"
+ru = "Imya fajla"
+es = "Nombre de archivo"
+
+[editor.dialog.create]
+id = "Buat"
+en = "Create"
+tl = "Gumawa"
+ru = "Sozdat"
+es = "Crear"
+
+[editor.dialog.new_file.action]
+id = "Buat file Pawn"
+en = "Create Pawn file"
+tl = "Gumawa ng Pawn file"
+ru = "Sozdat fajl Pawn"
+es = "Crear archivo Pawn"
+
+[editor.dialog.new_file.cancel_action]
+id = "Batal"
+en = "Cancel"
+tl = "Kanselahin"
+ru = "Otmena"
+es = "Cancelar"
+
+[editor.dialog.new_folder.title]
+id = "Folder Baru"
+en = "New Folder"
+tl = "Bagong Folder"
+ru = "Novaya papka"
+es = "Nueva carpeta"
+
+[editor.dialog.new_folder.name]
+id = "Nama folder"
+en = "Folder name"
+tl = "Pangalan ng folder"
+ru = "Imya papki"
+es = "Nombre de carpeta"
+
+[editor.dialog.new_folder.action]
+id = "Buat folder"
+en = "Create folder"
+tl = "Gumawa ng folder"
+ru = "Sozdat papku"
+es = "Crear carpeta"
+
+[editor.dialog.new_folder.cancel_action]
+id = "Batal"
+en = "Cancel"
+tl = "Kanselahin"
+ru = "Otmena"
+es = "Cancelar"
+
+[editor.dialog.notice.title]
+id = "Informasi"
+en = "Notice"
+tl = "Abiso"
+ru = "Uvedomlenie"
+es = "Aviso"
+
+[editor.dialog.notice.dismiss]
+id = "Tutup"
+en = "Dismiss"
+tl = "Isara"
+ru = "Zakryt"
+es = "Cerrar"
+
+[editor.dialog.notice.dismiss_action]
+id = "Tutup pemberitahuan"
+en = "Dismiss notice"
+tl = "Isara ang abiso"
+ru = "Zakryt uvedomlenie"
+es = "Cerrar aviso"
+
+[editor.dialog.jump.title]
+id = "Lompat ke Posisi"
+en = "Jump to Position"
+tl = "Lumipat sa Posisyon"
+ru = "Perejti k pozicii"
+es = "Ir a una posicion"
+
+[editor.dialog.jump.line]
+id = "Nomor baris"
+en = "Line number"
+tl = "Numero ng linya"
+ru = "Nomer stroki"
+es = "Numero de linea"
+
+[editor.dialog.jump.hide_column]
+id = "Sembunyikan Kolom"
+en = "Hide Column"
+tl = "Itago ang Column"
+ru = "Skryt stolbec"
+es = "Ocultar columna"
+
+[editor.dialog.jump.show_column]
+id = "Tampilkan Kolom"
+en = "Show Column"
+tl = "Ipakita ang Column"
+ru = "Pokazat stolbec"
+es = "Mostrar columna"
+
+[editor.dialog.jump.column]
+id = "Kolom (opsional)"
+en = "Column (optional)"
+tl = "Column (optional)"
+ru = "Stolbec (neobyazatelno)"
+es = "Columna (opcional)"
+
+[editor.dialog.jump.go]
+id = "Buka"
+en = "Go"
+tl = "Pumunta"
+ru = "Perejti"
+es = "Ir"
+
+[editor.dialog.jump.action]
+id = "Lompat ke baris"
+en = "Jump to Line"
+tl = "Lumipat sa linya"
+ru = "Perejti k stroke"
+es = "Ir a la linea"
+
+[editor.dialog.jump.cancel_action]
+id = "Batal"
+en = "Cancel"
+tl = "Kanselahin"
+ru = "Otmena"
+es = "Cancelar"
+
+[editor.menu.workspace.hide]
+id = "Sembunyikan Panel Workspace"
+en = "Hide Workspace Panel"
+tl = "Itago ang Workspace Panel"
+ru = "Skryt panel workspace"
+es = "Ocultar panel de workspace"
+
+[editor.menu.workspace.show]
+id = "Tampilkan Panel Workspace"
+en = "Show Workspace Panel"
+tl = "Ipakita ang Workspace Panel"
+ru = "Pokazat panel workspace"
+es = "Mostrar panel de workspace"
+
+[editor.menu.floating.show]
+id = "Tampilkan tombol mengambang"
+en = "Show floating buttons"
+tl = "Ipakita ang mga floating button"
+ru = "Pokazat plavayushchie knopki"
+es = "Mostrar botones flotantes"
+
+[editor.menu.floating.hide]
+id = "Sembunyikan tombol mengambang"
+en = "Hide floating buttons"
+tl = "Itago ang mga floating button"
+ru = "Skryt plavayushchie knopki"
+es = "Ocultar botones flotantes"
+
+[editor.menu.autoclose.disable]
+id = "Matikan tutup otomatis"
+en = "Disable auto-close brackets"
+tl = "I-disable ang auto-close brackets"
+ru = "Otklyuchit avtozakrytie skobok"
+es = "Desactivar cierre automatico de corchetes"
+
+[editor.menu.autoclose.enable]
+id = "Nyalakan tutup otomatis"
+en = "Enable auto-close brackets"
+tl = "I-enable ang auto-close brackets"
+ru = "Vklyuchit avtozakrytie skobok"
+es = "Activar cierre automatico de corchetes"
+
+[editor.toast.autoclose.enabled]
+id = "Tutup otomatis dinyalakan"
+en = "Auto-close brackets enabled"
+tl = "Naka-enable ang auto-close brackets"
+ru = "Avtozakrytie skobok vklyucheno"
+es = "Cierre automatico de corchetes activado"
+
+[editor.toast.autoclose.disabled]
+id = "Tutup otomatis dimatikan"
+en = "Auto-close brackets disabled"
+tl = "Naka-disable ang auto-close brackets"
+ru = "Avtozakrytie skobok otklyucheno"
+es = "Cierre automatico de corchetes desactivado"
+
+[main.output.copy_action]
+id = "Salin output"
+en = "Copy output"
+tl = "Kopyahin ang output"
+ru = "Skopirovat vyvod"
+es = "Copiar salida"
+
+[main.output.empty]
+id = "Output kosong"
+en = "Output is empty"
+tl = "Walang laman ang output"
+ru = "Vyvod pust"
+es = "La salida esta vacia"
+
+[main.output.copied]
+id = "Disalin ke clipboard"
+en = "Copied to clipboard"
+tl = "Nakopya sa clipboard"
+ru = "Skopirovano v bufer obmena"
+es = "Copiado al portapapeles"
+
+[main.compile.result.success]
+id = "Kompilasi berhasil | .amx dibuat"
+en = "Compilation successful | .amx generated"
+tl = "Matagumpay ang kompilasyon | .amx ay nabuo"
+ru = "Kompilyatsiya uspeshna | .amx sozdan"
+es = "Compilacion exitosa | .amx generado"
+
+[main.compile.result.failed]
+id = "Kompilasi gagal | periksa panel output"
+en = "Compilation failed | check the output panel"
+tl = "Nabigo ang kompilasyon | tingnan ang output panel"
+ru = "Oshibka kompilyatsii | proverte panel vyvoda"
+es = "Compilacion fallida | revisa el panel de salida"
+
+[main.compile.cancel]
+id = "Batalkan kompilasi"
+en = "Cancel compilation"
+tl = "Kanselahin ang kompilasi"
+ru = "Otmenit kompilyatsiyu"
+es = "Cancelar compilacion"
+
+[main.compile.cancelled]
+id = "Kompilasi dibatalkan"
+en = "Compilation cancelled"
+tl = "Kinansela ang kompilasi"
+ru = "Kompilyatsiya otmenena"
+es = "Compilacion cancelada"
+
+[main.compile.compiling]
+id = "Mengompilasi.."
+en = "Compiling.."
+tl = "Nagko-compile.."
+ru = "Kompilyatsiya.."
+es = "Compilando.."
+
+[main.compile.action]
+id = "Kompilasi"
+en = "Compile"
+tl = "I-compile"
+ru = "Skompilirovat"
+es = "Compilar"
+
+[main.file.unknown_size]
+id = "Ukuran tidak diketahui"
+en = "Unknown size"
+tl = "Hindi alam ang laki"
+ru = "Razmer neizvesten"
+es = "Tamano desconocido"
+
+[main.file.template_open_failed]
+id = "Tidak dapat membuka template Pawn kosong."
+en = "Could not open the blank Pawn template."
+tl = "Hindi mabuksan ang blankong Pawn template."
+ru = "Ne udalos otkryt pustoj shablon Pawn."
+es = "No se pudo abrir la plantilla Pawn vacia."
+
+[main.file.missing]
+id = "File Pawn yang dipilih sudah tidak ada. Cari dan pilih kembali."
+en = "The selected Pawn file no longer exists. Browse and select it again."
+tl = "Wala na ang napiling Pawn file. Hanapin at piliin itong muli."
+ru = "Vybrannyj fajl Pawn bolshe ne suschestvuet. Najdite i vyberite ego snova."
+es = "El archivo Pawn seleccionado ya no existe. Buscalo y seleccionalo de nuevo."
+
+[main.archive.saved]
+id = "Arsip .amx berhasil disimpan"
+en = ".amx archive saved successfully"
+tl = "Matagumpay na na-save ang .amx archive"
+ru = "Arhiv .amx uspeshno sohranyon"
+es = "Archivo .amx guardado correctamente"
+
+[main.archive.save_failed]
+id = "Gagal menyimpan arsip .amx: {error}"
+en = "Failed to save .amx archive: {error}"
+tl = "Nabigong i-save ang .amx archive: {error}"
+ru = "Ne udalos sohranit arhiv .amx: {error}"
+es = "Error al guardar el archivo .amx: {error}"
+
+[main.archive.create_failed]
+id = "Gagal membuat arsip .amx: {error}"
+en = "Failed to create .amx archive: {error}"
+tl = "Nabigong gumawa ng .amx archive: {error}"
+ru = "Ne udalos sozdat arhiv .amx: {error}"
+es = "Error al crear el archivo .amx: {error}"
+
+[main.error.unknown]
+id = "kesalahan tidak diketahui"
+en = "unknown error"
+tl = "hindi alam na error"
+ru = "neizvestnaya oshibka"
+es = "error desconocido"
+
+[main.download.result.title]
+id = "Unduh hasil kompilasi"
+en = "Download compile result"
+tl = "I-download ang resulta ng kompilasi"
+ru = "Skachat rezultat kompilyatsii"
+es = "Descargar resultado de compilacion"
+
+[main.download.result.message]
+id = "Kompilasi menghasilkan .amx. Pilih apa yang ingin Anda simpan."
+en = "The compile produced a .amx. Choose what you want to save."
+tl = "Nakabuo ang kompilasi ng .amx. Piliin kung ano ang gusto mong i-save."
+ru = "Kompilyatsiya sozdala .amx. Vyberite, chto sohranit."
+es = "La compilacion genero un .amx. Elige que quieres guardar."
+
+[main.download.result.amx]
+id = ".amx terkompilasi"
+en = "Compiled .amx"
+tl = "Nakompilang .amx"
+ru = "Skompilirovannyj .amx"
+es = ".amx compilado"
+
+[main.download.result.log]
+id = "Log kompilasi (.log)"
+en = "Compile log (.log)"
+tl = "Compile log (.log)"
+ru = "Log kompilyatsii (.log)"
+es = "Registro de compilacion (.log)"
+
+[main.header.editor]
+id = "Editor"
+en = "Editor"
+tl = "Editor"
+ru = "Redaktor"
+es = "Editor"
+
+[main.header.settings]
+id = "Pengaturan"
+en = "Settings"
+tl = "Mga Setting"
+ru = "Nastrojki"
+es = "Configuracion"
+
+[settings.thanks]
+id = "Terima Kasih"
+en = "Thank You"
+tl = "Salamat"
+ru = "Spasibo"
+es = "Gracias"
+
+[main.fab.top]
+id = "Kembali ke atas"
+en = "Back to the top"
+tl = "Bumalik sa itaas"
+ru = "Vernutsya naverh"
+es = "Volver arriba"
+
+[main.fab.bottom]
+id = "Ke bagian bawah"
+en = "Go to the bottom"
+tl = "Pumunta sa ibaba"
+ru = "Perejti vniz"
+es = "Ir al final"
+
+[main.fab.scroll_top]
+id = "Gulir ke atas"
+en = "Scroll to top"
+tl = "Mag-scroll sa itaas"
+ru = "Prokrutit vverh"
+es = "Desplazar arriba"
+
+[main.fab.scroll_bottom]
+id = "Gulir ke bawah"
+en = "Scroll to bottom"
+tl = "Mag-scroll sa ibaba"
+ru = "Prokrutit vniz"
+es = "Desplazar abajo"

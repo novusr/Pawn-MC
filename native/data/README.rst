@@ -96,16 +96,17 @@ Top-level groups and what they cover (table counts):
   screen header, and similar one-off phrases.
 * ``button`` - replaced by ``_titles.toml``: the button-info dialog is gone and
   the toast titles now live in their own file (see below).
-* ``editor`` (70) - strings for the Xed editor screens: toolbar labels, save
+* ``editor`` (103) - strings for the Xed editor screens: toolbar labels, save
   and search dialogs, workspace panel rows, the compile button, and the
   notice dialogs.
-* ``main`` (46) - strings for the main screen: browse-file, compile, output
+* ``main`` (70) - strings for the main screen: browse-file, compile, output
   panel (title, copy, download), status notices and the FAB actions.
 * ``notice`` (1) - the shared notice phrases, such as the temporary starter
   file message ("``normal.pwn`` is a built-in template...") shown when the
   editor falls back to the starter template.
-* ``settings`` (111) - every Settings screen label, section header, option
-  description and value summary, including the compiler version labels.
+* ``settings`` (163) - every Settings screen label, section header, option
+  description and value summary, including the compiler version labels,
+  update-status messages, restart dialogs and accessibility labels.
 
 If you add a new user-visible string, add a table here first - the Kotlin side
 must be able to look it up by the same dotted key.
