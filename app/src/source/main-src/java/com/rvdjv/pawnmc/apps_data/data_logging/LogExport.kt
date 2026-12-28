@@ -34,7 +34,7 @@ object _log_export {
     /** Formats the header block shown at the very top of a `.log` export. */
     fun buildHeader(info: HeaderInfo, timestamp: Long = System.currentTimeMillis()): String = buildString {
         val stamp = SimpleDateFormat("yyyy/MM/dd HH:mm", Locale.getDefault()).format(Date(timestamp))
-        appendLine("[LOGGING $stamp]")
+        appendLine("[$stamp]")
         appendLine("Compiler Version: ${info.compilerVersion ?: "unknown"}")
         appendLine("App Version: ${info.appVersion ?: "unknown"}")
         appendLine("Device Info:")

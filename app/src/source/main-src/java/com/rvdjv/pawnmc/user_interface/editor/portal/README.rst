@@ -19,7 +19,7 @@ Berkas
 
 ``PortalMain.kt``
     Composable utama portal: input perintah, riwayat, status kompilasi, dan
-    tombol salin / unduh log (header ``[LOGGING ...]`` sama seperti Antarmuka
+    tombol salin / unduh log (header ``[...]`` sama seperti Antarmuka
     utama dan Panel Workspace) di kanan tombol full-screen.
 
 ``PortalCommandParser.kt``

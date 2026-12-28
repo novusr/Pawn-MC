@@ -35,7 +35,7 @@ import java.io.File
  */
 fun initialOutputDeviceInfoLines(context: Context?, config: ContentConfig, timestamp: Long = System.currentTimeMillis()): List<String> = buildList {
     val stamp = java.text.SimpleDateFormat("yyyy/MM/dd HH:mm", java.util.Locale.getDefault()).format(java.util.Date(timestamp))
-    add("[LOGGING $stamp]")
+    add("[$stamp]")
     add("Compiler Version: ${config.n_compiler_version.label}")
     val appVersion = context?.let { appContext ->
         runCatching { appContext.packageManager.getPackageInfo(appContext.packageName, 0).versionName }

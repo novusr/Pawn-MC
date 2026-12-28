@@ -4,7 +4,7 @@ WHAT'S NEW
 Unclosed-bracket explainer (cause2), explainer prefix, and console log streaming
 ---------------------------------------------------------------------------------
 * The main console startup log is now printed as an ``o``-prefixed indented tree
-  (``o [LOGGING ...]``, fields one level deeper, device fields two levels deep)
+  (``o [...]``, fields one level deeper, device fields two levels deep)
   and revealed one line per second while the main screen is visible. Leaving the
   main screen cancels the reveal immediately and keeps the lines already printed.
 * Explainer comments now start with ``//// **{{COMPILER}}`` instead of the old
