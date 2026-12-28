@@ -173,6 +173,16 @@ class AppLocalization private constructor(private val entries: Map<String, Strin
         return get(baseKey, language, defaultValue)
     }
 
+    /**
+     * Fills the `{name}` placeholders of a localised template with [args].
+     *
+     * Used by status and dialog strings that embed a value such as a version
+     * number or an error message. Missing placeholders are left untouched so a
+     * stale key or a partial map never blanks the text.
+     */
+    fun format(key: String, language: ContentConfig.AppLanguage, defaultValue: String, args: Map<String, String>): String =
+        format(get(key, language, defaultValue), args)
+
     companion object {
         /**
          * Localisation table shipped as an asset.
@@ -313,6 +323,16 @@ class AppLocalization private constructor(private val entries: Map<String, Strin
                 .replace("\\", "/")
                 .trimEnd('/')
                 .trim()
+        }
+
+        /** Replaces every `{name}` placeholder in [template] with the matching value. */
+        fun format(template: String, args: Map<String, String>): String {
+            if (args.isEmpty()) return template
+            var result = template
+            for ((name, value) in args) {
+                result = result.replace("{$name}", value)
+            }
+            return result
         }
     }
 }
