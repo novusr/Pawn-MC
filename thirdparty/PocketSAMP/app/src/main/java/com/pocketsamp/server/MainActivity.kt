@@ -598,6 +598,8 @@ class MainActivity : ComponentActivity() {
                 // Keep the original rail arrangement, while each button can move
                 // independently outside the rail without being clipped by it.
                 if (!imeVisible) {
+                val railEmptyOfCircleItems = railItemOffsets.isNotEmpty() &&
+                    railItemOffsets.values.all { offset -> offset != IntOffset.Zero }
                 Box(
                     modifier = Modifier
                         .align(Alignment.TopStart)
@@ -605,6 +607,22 @@ class MainActivity : ComponentActivity() {
                         .onGloballyPositioned { railCoords ->
                             railSizeState.value = railCoords.size
                         }
+                        .then(
+                            if (railEmptyOfCircleItems) {
+                                Modifier.pointerInput(railSize, railBounds) {
+                                    androidx.compose.foundation.gestures.detectDragGestures { change, dragAmount ->
+                                        change.consume()
+                                        val next = IntOffset(
+                                            railOffset.x + dragAmount.x.roundToInt(),
+                                            railOffset.y + dragAmount.y.roundToInt()
+                                        )
+                                        railOffset = clampFloatingRailOffset(next, railSize, railBounds)
+                                    }
+                                }
+                            } else {
+                                Modifier
+                            }
+                        )
                 ) {
                     Box(
                         modifier = Modifier
