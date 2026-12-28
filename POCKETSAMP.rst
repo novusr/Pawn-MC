@@ -261,124 +261,123 @@ Database
 
 **Indonesia**
 
-PocketSAMP menjalankan MariaDB bersama server. Bagian **MySQL/Control** pada Dashboard menampilkan alamat ``127.0.0.1:3306`` dan status database (``JALAN`` saat aktif), lalu tombol **Upravlenie** membuka **Database Portal** — console terminal untuk mengelola MariaDB. Portal tetap bisa dibuka meskipun MariaDB belum berjalan; perintah yang membutuhkan database akan memberi pesan offline.
+PocketSAMP menjalankan MariaDB bersama server. Bagian **MySQL/Control Panel** pada Dashboard menampilkan alamat ``127.0.0.1:3306``, status database (``RUNNING`` saat aktif, ``OFFLINE`` saat berhenti), serta kredensial koneksi lokal: Host ``127.0.0.1``, User ``root``, Password kosong, dan daftar database yang ada (``none`` bila belum ada). Tombol **Upravlenie** membuka **Database Portal** — console administrasi MariaDB bergaya terminal. Portal dapat dibuka kapan saja setelah PocketSAMP dimasuki, meskipun MariaDB belum berjalan; perintah yang membutuhkan koneksi akan memberi pesan offline.
 
-Melalui portal Anda dapat:
+Tampilan Database Portal:
 
-* Membuat dan menghapus database (``create <nama>``, ``drop <nama>`` dengan konfirmasi).
-* Memilih database aktif (``use <nama>``) dan melihat tabelnya (``tables``).
-* Menjalankan perintah SQL langsung (SQL passthrough).
-* Mengimpor file ``.sql`` (``import``) dan mengekspor database ke file ``.sql`` (``export``).
-* Menulis pesan ke feed Console PocketSAMP (``say "teks"``).
+* Console card dengan latar utama dan scrollbar vertikal di kanan; ruang kosong pada scrollbar dapat diketuk atau diseret untuk menggulir transkrip.
+* Tampilan berbahasa Inggris saja (EN), sama seperti Console PocketSAMP.
+* Documentation ``docs`` ditampilkan otomatis saat portal pertama dibuka, langsung di atas latar utama tanpa kotak terpisah, dengan garis pemisah di bawah setiap judul.
+* Grid saran perintah 3 kolom di atas kolom input (``docs``, ``help``, ``status``, ``tables``, ``use``, ``create``, ``import``, ``export``, ``refresh``, ``clear``, ``download``, ``copy``, ``drop``, ``say``); mengetik mempersempit saran sesuai awalan.
+* Output console memisahkan baris perintah (``% perintah``) dari hasil; kata kunci SQL, angka, status, dan nama perintah disorot warna berbeda.
+* Tokenizer mendukung argumen berspasi dalam tanda kutip tunggal/ganda beserta escape ``\'``; tanda kutip yang belum ditutup dilaporkan sebagai galat.
+* Typo perintah yang mirip perintah bawaan mendapat saran (near-miss hint) saat MariaDB menolak input.
 
-Akun bawaan yang umum digunakan adalah ``root`` tanpa password, dengan privilege koneksi lokal yang sama untuk semua SQL. Sesuaikan akun dan kredensial database jika gamemode yang digunakan memerlukan konfigurasi berbeda. Inisialisasi database sistem dilakukan saat setup pertama; jika bootstrap terputus, jalankan Setup lagi agar skema ``mysql`` yang belum lengkap dapat dibuat ulang.
-
-**English (US)**
-
-PocketSAMP runs MariaDB alongside the server. The Dashboard's **MySQL/Control** section shows the ``127.0.0.1:3306`` address and database status (``RUNNING`` when active); the **Upravlenie** button opens the **Database Portal** — a terminal-style console for MariaDB. The portal opens even while MariaDB is down; commands that need the database report a clear offline message. The portal UI is English-only, matching the PocketSAMP Console.
-
-From the portal you can:
-
-* Create and drop databases (``create <name>``, ``drop <name>`` with confirmation).
-* Select the active database (``use <name>``) and list its tables (``tables``).
-* Run SQL directly (SQL passthrough).
-* Import ``.sql`` files (``import``) and export databases to ``.sql`` files (``export``).
-* Write a message to the PocketSAMP Console feed (``say "text"``).
-
-The usual default account is ``root`` with no password; passthrough SQL runs with that local connection's privileges. Adjust the database account and credentials if your gamemode requires different settings. System database initialization runs during setup; if bootstrap is interrupted, run Setup again so an incomplete ``mysql`` schema can be rebuilt.
-
-Database Portal commands
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-**Indonesia**
-
-Perintah bawaan tidak case-sensitive dan mendukung argumen berspasi dengan tanda kutip. Input lain yang bukan perintah bawaan diteruskan apa adanya sebagai SQL.
+Perintah bawaan (tidak case-sensitive; argumen pendukung tanda kutip):
 
 * ``help`` — daftar perintah.
-* ``docs`` — dokumentasi lengkap portal.
+* ``docs`` — dokumentasi portal (tampil otomatis saat portal dibuka).
 * ``clear`` — membersihkan output console.
-* ``status`` — status MariaDB, koneksi aktif, dan daftar database.
-* ``use <nama>`` — memilih database aktif.
+* ``status`` — status MariaDB, koneksi aktif, database aktif, dan daftar database.
+* ``use <nama>`` — memilih database aktif untuk query berikutnya.
 * ``tables`` — menampilkan tabel database aktif.
-* ``create <nama>`` — membuat database (hanya huruf, angka, garis bawah).
-* ``drop <nama>`` — menghapus database setelah konfirmasi.
-* ``import [nama]`` — membuka file picker Android (SAF ``OpenDocument``) untuk file ``.sql``; diproses di background.
-* ``export [schema|data|all]`` — membuka dialog opsi (schema only, schema + data, current database, all databases) lalu file picker ``CreateDocument``.
-* ``say "teks"`` — menambahkan pesan ke feed Console PocketSAMP; tidak mengirim RCON dan tidak menulis ke ``server_log.txt``.
+* ``create <nama>`` — membuat database (huruf, angka, garis bawah; maksimal 64 karakter).
+* ``drop <nama>`` — menghapus database setelah dialog konfirmasi.
+* ``import [nama]`` — membuka file picker Android (SAF ``OpenDocument``) untuk file ``.sql``; database tujuan adalah database aktif atau ``nama``. Pembatalan picker bukan galat.
+* ``export [schema|data|all]`` — tanpa argumen membuka dialog opsi (Schema only / Schema + Data / Current database / All databases), lalu picker ``CreateDocument``.
+* ``say "teks"`` — menambahkan pesan ke feed Console PocketSAMP tanpa RCON, tanpa proses server, dan tanpa menulis ``server_log.txt``.
 * ``refresh`` — memeriksa ulang koneksi MariaDB dan daftar database.
 * ``download`` — mengekspor database aktif ke file ``.sql``.
-* ``copy`` — menyalin transkrip konsol ke clipboard.
+* ``copy`` — menyalin transkrip console ke clipboard.
 
-SQL passthrough dikirim utuh ke MariaDB memakai database aktif; statement seperti ``DROP``, ``TRUNCATE``, ``DELETE``, ``GRANT``, ``REVOKE``, ``KILL``, dan ``RESET`` langsung berefek dan tidak ada sandbox maupun rollback otomatis. Hasil query berupa tabel menampilkan kolom, baris, durasi, dan jumlah baris; tampilan dibatasi 200 baris dan sisanya ditulis ``... N rows omitted``.
+Dokumentasi ``docs`` tidak memuat bagian Limits; keterbatasan impor/ekspor dijelaskan pada bagian *Batasan import dan export SQL* di bawah.
+
+**SQL Passthrough.** Semua input yang bukan perintah bawaan dikirim utuh sebagai SQL ke MariaDB memakai database aktif (koneksi lokal ``root`` tanpa password). Statement seperti ``DROP``, ``TRUNCATE``, ``DELETE``, ``GRANT``, ``REVOKE``, ``KILL``, dan ``RESET`` langsung berefek; tidak ada sandbox maupun rollback otomatis. Hasil query berupa tabel menampilkan nama kolom, baris, jumlah baris, dan durasi eksekusi; tampilan dibatasi 200 baris dan sisanya ditulis ``... N rows omitted``. Query non-SELECT menampilkan affected rows, status OK, dan durasi; query gagal menampilkan pesan error MariaDB.
+
+**Contoh** (subjek contoh memakai ``database_1``):
+
+* ``create database_1`` — membuat database baru.
+* ``use database_1`` — memilih database aktif.
+* ``tables`` — daftar tabel.
+* ``CREATE TABLE users (id INT PRIMARY KEY, name VARCHAR(50))`` — membuat tabel.
+* ``SELECT * FROM users`` — query data.
+* ``say "Database ready"`` — menulis ke Console.
+* ``import database_1`` — mengimpor file ``.sql``.
+* ``export data`` — mengekspor database aktif.
 
 **English (US)**
 
-Built-in commands are case-insensitive and accept quoted arguments containing spaces. Anything that is not a built-in command is forwarded verbatim as SQL.
+PocketSAMP runs MariaDB alongside the server. The Dashboard's **MySQL/Control Panel** section shows the ``127.0.0.1:3306`` address, the database status (``RUNNING`` when active, ``OFFLINE`` when stopped), and the local connection credentials: Host ``127.0.0.1``, User ``root``, empty Password, and the existing database names (``none`` when none yet). The **Upravlenie** button opens the **Database Portal** — a terminal-style MariaDB administration console. The portal opens at any time after entering PocketSAMP, even while MariaDB is down; commands that need the connection show an offline message.
+
+Database Portal UI:
+
+* A console card on the main surface with a vertical scrollbar on the right; the empty track of the scrollbar can be tapped or dragged to move the transcript.
+* English-only (EN), matching the PocketSAMP Console.
+* The ``docs`` documentation opens automatically the first time the portal is shown, directly on the main surface (no separate box), with a rule line under every heading.
+* A 3-column command suggestion grid above the input (``docs``, ``help``, ``status``, ``tables``, ``use``, ``create``, ``import``, ``export``, ``refresh``, ``clear``, ``download``, ``copy``, ``drop``, ``say``); typing narrows the suggestions by prefix.
+* Console output separates the command line (``% command``) from its result; SQL keywords, numbers, status words, and command names are highlighted in different colours.
+* The tokenizer supports space-separated arguments in single/double quotes and backslash escapes (``\'``); an unterminated quote is reported as an error.
+* Mistyped commands close to a built-in get a near-miss hint when MariaDB rejects the input.
+
+Built-in commands (case-insensitive; quoted arguments supported):
 
 * ``help`` — command list.
-* ``docs`` — full portal documentation.
+* ``docs`` — full portal documentation (shown automatically when the portal opens).
 * ``clear`` — clear the console output.
-* ``status`` — MariaDB status, active connection and database list.
-* ``use <name>`` — select the active database.
+* ``status`` — MariaDB status, active connection, active database, and database list.
+* ``use <name>`` — select the active database for the following queries.
 * ``tables`` — list the active database's tables.
-* ``create <name>`` — create a database (letters, digits, underscores only).
-* ``drop <name>`` — drop a database after confirmation.
-* ``import [name]`` — open the Android file picker (SAF ``OpenDocument``) for a ``.sql`` file; runs in the background.
-* ``export [schema|data|all]`` — open the options dialog (schema only, schema + data, current database, all databases) then the ``CreateDocument`` picker.
-* ``say "text"`` — append a message to the PocketSAMP Console feed; no RCON and no ``server_log.txt`` write.
-* ``refresh`` — re-check the MariaDB connection and databases.
+* ``create <name>`` — create a database (letters, digits, underscores; up to 64 characters).
+* ``drop <name>`` — drop a database after a confirmation dialog.
+* ``import [name]`` — open the Android file picker (SAF ``OpenDocument``) for a ``.sql`` file; the target is the active database or ``name``. Cancelling the picker is not an error.
+* ``export [schema|data|all]`` — without an argument opens the options dialog (Schema only / Schema + Data / Current database / All databases), then the ``CreateDocument`` picker.
+* ``say "text"`` — append a message to the PocketSAMP Console feed without RCON, without a server process, and without writing ``server_log.txt``.
+* ``refresh`` — re-check the MariaDB connection and database list.
 * ``download`` — export the active database to an ``.sql`` file.
 * ``copy`` — copy the console transcript to the clipboard.
 
-SQL passthrough is sent verbatim to MariaDB against the active database; statements such as ``DROP``, ``TRUNCATE``, ``DELETE``, ``GRANT``, ``REVOKE``, ``KILL`` and ``RESET`` take effect immediately, with no sandbox and no automatic rollback. Table results show columns, rows, duration and row count; rendering is capped at 200 rows and the remainder is reported as ``... N rows omitted``.
+The ``docs`` page has no Limits section; import/export limits are described under *SQL import and export limits* below.
 
-SQL import and export limits
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+**SQL Passthrough.** Anything that is not a built-in command is sent verbatim as SQL to MariaDB against the active database (local connection, ``root`` with no password). Statements such as ``DROP``, ``TRUNCATE``, ``DELETE``, ``GRANT``, ``REVOKE``, ``KILL`` and ``RESET`` take effect immediately; there is no sandbox and no automatic rollback. Table results show column names, rows, row count, and execution time; rendering is capped at 200 rows and the remainder is reported as ``... N rows omitted``. Non-SELECT queries show affected rows, OK status, and duration; failed queries show the MariaDB error message.
 
-**Indonesia**
+**Examples** (using ``database_1`` as the subject):
 
-Importer menangani semicolon dalam string literal, statement multi-line, komentar SQL, ``DELIMITER``, stored procedure, function, trigger, ``CREATE DATABASE``, dan ``USE``. Impor berjalan di dalam satu transaksi dan dibatalkan bila ada statement gagal.
-
-Ekspor tidak memakai ``mysqldump`` (tidak tersedia di bundle runtime); schema tabel diambil dari ``SHOW CREATE TABLE``/``SHOW CREATE VIEW``, tabel diurutkan berdasarkan foreign key, lalu view, trigger (``SHOW CREATE TRIGGER``), dan event (``SHOW CREATE EVENT``) mengikuti setelahnya. Data ditulis sebagai ``INSERT`` bertahap melalui output stream. Database sistem (``mysql``, ``information_schema``, ``performance_schema``, ``sys``) tidak ikut pada ekspor *all databases*. Stored procedure/function, tablespace, sequence, dan definisi privilege user belum diekspor.
-
-**English (US)**
-
-The importer handles semicolons inside string literals, multi-line statements, SQL comments, ``DELIMITER``, stored procedures, functions, triggers, ``CREATE DATABASE`` and ``USE``. Import runs inside one transaction and is rolled back when a statement fails.
-
-Export does not use ``mysqldump`` (not bundled in the runtime); table schema comes from ``SHOW CREATE TABLE``/``SHOW CREATE VIEW``, tables are ordered by foreign key, then views, triggers (``SHOW CREATE TRIGGER``) and events (``SHOW CREATE EVENT``) follow. Data is written as batched ``INSERT`` statements through the output stream. System databases (``mysql``, ``information_schema``, ``performance_schema``, ``sys``) are excluded from an *all databases* export. Stored procedures/functions, tablespaces, sequences and user privilege grants are not exported yet.
+* ``create database_1`` — create a new database.
+* ``use database_1`` — select the active database.
+* ``tables`` — list tables.
+* ``CREATE TABLE users (id INT PRIMARY KEY, name VARCHAR(50))`` — create a table.
+* ``SELECT * FROM users`` — query data.
+* ``say "Database ready"`` — write to the Console.
+* ``import database_1`` — import an ``.sql`` file.
+* ``export data`` — export the active database.
 
 **Tagalog**
 
-Kasabay ng server na tumatakbo ang MariaDB. Sa Database section, puwede mong:
+PocketSAMP ay tumatakbo kasabay ang MariaDB. Sa **MySQL/Control Panel** ng Dashboard, may alamat ``127.0.0.1:3306``, status ng database (``RUNNING`` kapag aktibo, ``OFFLINE`` kapag tumigil), at kredensyal: Host ``127.0.0.1``, User ``root``, walang Password, at listahan ng database (``none`` kung wala pa). Bubukas ng **Upravlenie** ang **Database Portal** — terminal-style na MariaDB console. Bukas ito kalahati-anuman pagkatapos pumasok sa PocketSAMP kahit hindi pa tumatakbo ang MariaDB; may offline message ang mga command na kailangan ng koneksyon.
 
-* Gumawa ng bagong database.
-* Tingnan ang mga table.
-* Magpatakbo ng SQL commands.
-* Mag-import ng mga ``.sql`` file.
+Built-in commands (hindi case-sensitive, may suporta sa mga quoted na argument): ``help``, ``docs``, ``clear``, ``status``, ``use <name>``, ``tables``, ``create <name>``, ``drop <name>`` (may kumpirmasyon), ``import [name]`` (SAF ``OpenDocument``), ``export [schema|data|all]`` (``CreateDocument``), ``say "text"`` (Console feed, walang RCON, walang ``server_log.txt``), ``refresh``, ``download``, ``copy``.
 
-Karaniwang default account ang ``root`` na walang password. Palitan ang account at credentials kung iba ang kailangan ng gamemode mo.
+Ang ``docs`` ay awtomatikong bubukas sa unang bukas ng portal, nasa ibabaw mismo ng pangunahing background at may linya sa ilalim ng bawat heading. Ang console ay may vertical scrollbar sa kanan na puwedeng i-tap o i-drag. Lahat ng iba pang input ay SQL passthrough na direkta sa MariaDB; ang ``DROP``, ``TRUNCATE``, ``DELETE``, ``GRANT``, ``REVOKE``, ``KILL``, ``RESET`` ay walang sandbox o rollback. Hanggang 200 rows ang ipinapakita, at ang natitira ay ``... N rows omitted``. Halimbawa ng database: ``database_1``.
 
 **Español**
 
-PocketSAMP ejecuta MariaDB junto con el servidor. Desde la sección Database puedes:
+PocketSAMP ejecuta MariaDB junto con el servidor. La sección **MySQL/Control Panel** del Dashboard muestra la dirección ``127.0.0.1:3306``, el estado de la base de datos (``RUNNING`` cuando está activa, ``OFFLINE`` cuando está detenida) y las credenciales locales: Host ``127.0.0.1``, User ``root``, Password vacía y la lista de bases de datos (``none`` si no hay ninguna). El botón **Upravlenie** abre el **Database Portal** — una consola de administración de MariaDB estilo terminal. El portal se abre en cualquier momento después de entrar a PocketSAMP, incluso si MariaDB no está corriendo; los comandos que requieren conexión muestran un mensaje offline.
 
-* Crear bases de datos.
-* Consultar las tablas.
-* Ejecutar instrucciones SQL.
-* Importar archivos ``.sql``.
+La interfaz del portal es solo en inglés (EN), igual que la Consola de PocketSAMP; la documentación ``docs`` aparece automáticamente al abrir el portal, directamente sobre el fondo principal y con una línea bajo cada encabezado; el scrollbar vertical de la derecha puede tocarse o arrastrarse para desplazar el texto; las sugerencias de comandos se muestran en una cuadrícula de 3 columnas sobre el campo de entrada.
 
-La cuenta predeterminada habitual es ``root`` sin contraseña. Ajusta la cuenta y las credenciales si tu gamemode necesita una configuración diferente.
+Comandos integrados (sin distinguir mayúsculas; aceptan argumentos entre comillas): ``help``, ``docs``, ``clear``, ``status``, ``use <nombre>``, ``tables``, ``create <nombre>``, ``drop <nombre>`` (con confirmación), ``import [nombre]`` (SAF ``OpenDocument``), ``export [schema|data|all]`` (``CreateDocument``), ``say "texto"`` (feed de Console, sin RCON ni ``server_log.txt``), ``refresh``, ``download``, ``copy``.
+
+Todo lo que no sea un comando integrado se envía tal cual como SQL a MariaDB usando la base activa; ``DROP``, ``TRUNCATE``, ``DELETE``, ``GRANT``, ``REVOKE``, ``KILL`` y ``RESET`` aplican de inmediato, sin sandbox ni rollback. Se muestran hasta 200 filas y el resto como ``... N rows omitted``. Ejemplo con ``database_1``.
 
 **Russkiy**
 
-PocketSAMP zapuskaet MariaDB vmeste s serverom. V razdele Database mozhno:
+PocketSAMP zapuskaet MariaDB vmeste s serverom. Razdel **MySQL/Control Panel** na Dashboard pokazyvaet adres ``127.0.0.1:3306``, status bazy dannyh (``RUNNING`` kogda aktivna, ``OFFLINE`` kogda ostanovlena) i lokalnye uchyotnye dannye: Host ``127.0.0.1``, User ``root``, pustoj Password i spisok baz dannyh (``none``, esli ih eshchyo net). Knopka **Upravlenie** otkryvaet **Database Portal** — konsol administrirovaniya MariaDB v stile terminala. Portal otkryvaetsya v lyuboj moment posle vhoda v PocketSAMP, dazhe esli MariaDB ne zapushchena; komandy, kotorym nuzhno soedinenie, pokazyvayut offline-soobshchenie.
 
-* Sozdavat bazy dannyh.
-* Prosmatrivat tablitsy.
-* Vypolnyat SQL-zaprosy.
-* Importirovat fayly ``.sql``.
+Interfejs portala tolko na anglijskom (EN), kak i Console PocketSAMP; ``docs`` otkryvaetsya avtomaticheski pri pervom otkrytii portala pryamo na osnovnom fone, s liniej pod kazhdym zagolovkom; vertikalnaya polosa prokrutki sprava reagiruet na nakatie i peretaskivanie; podskazki komand raspolozheny setkoj v 3 stolbtsa nad polem vvoda.
 
-Obychno po umolchaniyu ispolzuetsya uchyotnaya zapis ``root`` bez parolya. Izmenite uchyotnuyu zapis i parametry dostupa, esli vash gamemode trebuet druguyu konfiguratsiyu.
+Vstroennye komandy (bez uchyota registra, argumenty v kavychkah): ``help``, ``docs``, ``clear``, ``status``, ``use <name>``, ``tables``, ``create <name>``, ``drop <name>`` (s podtverzhdeniem), ``import [name]`` (SAF ``OpenDocument``), ``export [schema|data|all]`` (``CreateDocument``), ``say "text"`` (feed Console, bez RCON i ``server_log.txt``), ``refresh``, ``download``, ``copy``.
+
+Vsyo ostalnoe peredayotsya kak SQL v MariaDB s aktivnoj bazoj; ``DROP``, ``TRUNCATE``, ``DELETE``, ``GRANT``, ``REVOKE``, ``KILL`` i ``RESET`` primenyayutsya srazu, bez pesochnitsy i avtomaticheskogo otkata. Pokazyvayutsya do 200 strok, ostalnye — ``... N rows omitted``. Primer s ``database_1``.
 
 Crash Logs
 ----------
@@ -472,7 +471,7 @@ Kamu bisa menyimpan shared library eksternal (`.so`) di File Manager PocketSAMP,
 Misalnya, saat terminal PocketSAMP menampilkan pesan error karena ada shared library eksternal yang belum tersedia, seperti ``libcurl.so``, kamu mungkin akan melihat pesan seperti ini:
 
 .. code-block:: text
-   
+
    ./samp03svr: error while loading shared libraries: libcurl.so.1: cannot open shared object file: No such file or directory
 
 Caranya gampang, cukup cari library yang dibutuhkan lewat Google. Setelah menemukan file `.so` yang cocok (dalam contoh ini, ``libcurl.so``), simpan saja di sebelah file executable `samp03svr` melalui File Manager PocketSAMP.
