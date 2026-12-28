@@ -118,6 +118,20 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+private val UPDATE_STATUS_FALLBACKS = mapOf(
+    "settings.updates.checking" to "Checking for updates...",
+    "settings.updates.checking.short" to "Checking...",
+    "settings.updates.latest" to "You're on the latest version",
+    "settings.updates.unable" to "Unable to check for updates",
+    "settings.updates.no_package" to "Update available, but no compatible package is attached",
+    "settings.updates.prepare_failed" to "Unable to prepare update",
+    "settings.updates.prepare_reinstall_failed" to "Unable to prepare reinstall",
+    "settings.updates.failed" to "Update failed: {error}",
+    "settings.updates.reinstall_failed" to "Reinstall failed: {error}",
+    "settings.updates.available" to "Update available: {version} ({package})",
+    "settings.updates.force_ready" to "Force reinstall ready: {version} ({package})",
+)
+
 private const val FAB_SCROLL_STEP_PX = 900
 private const val FAB_SCROLL_STEP_DURATION_MS = 260
 
@@ -201,6 +215,14 @@ fun SettingsScreen(
     val density = LocalDensity.current
     val settingsScrollState = rememberScrollState()
 
+    // Shared across screens so the localisation asset is read and parsed only once
+    // per process; the main screen also warms it up in the background.
+    val localizer = remember(context) { AppLocalization.shared(context) }
+    val appLanguage = viewModel.n_app_language
+    fun t(key: String, fallback: String): String = localizer.get(key, appLanguage, fallback)
+    fun t(key: String, fallback: String, args: Map<String, String>): String =
+        formatLocalized(t(key, fallback), args)
+
     // Section offsets, filled during layout; the deep link runs afterwards.
     val sectionOffsets = remember { mutableMapOf<SettingsTarget, Int>() }
 
@@ -243,7 +265,12 @@ fun SettingsScreen(
     // restart dialog is shown so the user can pick Restart Now or Later rather than
     // the app restarting on its own.
     var pendingForcedMode by remember { mutableStateOf<Boolean?>(null) }
-    var updateStatus by remember { mutableStateOf("Checking for updates...") }
+    val updateStatusKey = viewModel.n_update_status_key
+    val updateStatusArgs = viewModel.n_update_status_args
+    val updateStatus = formatLocalized(
+        t(updateStatusKey, UPDATE_STATUS_FALLBACKS[updateStatusKey] ?: updateStatusKey),
+        updateStatusArgs
+    )
     var updateReady by remember { mutableStateOf(false) }
     var isCheckingUpdates by remember { mutableStateOf(false) }
     var downloadedApk by remember { mutableStateOf<java.io.File?>(null) }
@@ -277,13 +304,25 @@ fun SettingsScreen(
                         installLauncher.launch(updateManager.buildInstallIntent(installedApk))
                     }.onFailure { error ->
                         if (error is kotlinx.coroutines.CancellationException) throw error
-                        updateStatus = error.localizedMessage?.let { "Update failed: $it" } ?: "Unable to prepare update"
+                        val detail = error.localizedMessage
+                        if (detail != null) {
+                            viewModel.setUpdateStatus(
+                                "settings.updates.failed",
+                                mapOf("error" to detail)
+                            )
+                        } else {
+                            viewModel.setUpdateStatus("settings.updates.prepare_failed")
+                        }
                         updateReady = false
                     }
                 }
             } else {
                 updateCheckOnResume = false
-                Toast.makeText(context, "Install permission was not granted", Toast.LENGTH_LONG).show()
+                Toast.makeText(
+                    context,
+                    t("settings.updates.permission_denied", "Install permission was not granted"),
+                    Toast.LENGTH_LONG
+                ).show()
             }
         }
     }
@@ -298,7 +337,7 @@ fun SettingsScreen(
 
         coroutineScope.launch {
             isCheckingUpdates = true
-            updateStatus = "Checking for updates..."
+            viewModel.setUpdateStatus("settings.updates.checking")
 
             try {
                 val result = withContext(Dispatchers.IO) {
@@ -307,7 +346,7 @@ fun SettingsScreen(
                 val status = result.status
 
                 if (status == UpdateStatus.UPDATE_AVAILABLE) {
-                    val latestVersion = result.latestVersion ?: "unknown"
+                    val latestVersion = result.latestVersion
                     val release = result.release
                     val downloaded = if (release != null) {
                         withContext(Dispatchers.IO) { updateManager.downloadLatestApk(release) }
@@ -317,12 +356,33 @@ fun SettingsScreen(
                         throw IllegalStateException("No compatible Android package exists in the latest release.")
                     }
                     val hasValidApk = downloaded != null && downloaded.isFile && downloaded.length() > 0L
-                    val packageLabel = if (updateManager.isNougatBuild()) "Nougat (Android 7/8)" else "Newer (Android 8-15)"
-                    updateStatus = if (hasValidApk) {
-                        if (forceReinstall) "Force reinstall ready: $latestVersion ($packageLabel)" else "Update available: $latestVersion ($packageLabel)"
-                    } else "Update available, but no compatible package is attached"
+                    val packageKey = if (updateManager.isNougatBuild()) {
+                        "settings.updates.package.nougat"
+                    } else {
+                        "settings.updates.package.newer"
+                    }
+                    val versionLabel = latestVersion ?: t("settings.updates.unknown_version", "unknown")
+                    val packageLabel = t(
+                        packageKey,
+                        if (updateManager.isNougatBuild()) "Nougat (Android 7/8)" else "Newer (Android 8-15)"
+                    )
+                    if (hasValidApk) {
+                        val statusKey = if (forceReinstall) {
+                            "settings.updates.force_ready"
+                        } else {
+                            "settings.updates.available"
+                        }
+                        viewModel.setUpdateStatus(
+                            statusKey,
+                            mapOf("version" to versionLabel, "package" to packageLabel)
+                        )
+                    } else {
+                        viewModel.setUpdateStatus("settings.updates.no_package")
+                    }
                     lastReleaseInfo = release?.releaseUrl
-                    releaseNotesMarkdown = release?.bodyMarkdown.orEmpty().ifBlank { "No release notes provided." }
+                    releaseNotesMarkdown = release?.bodyMarkdown.orEmpty().ifBlank {
+                        t("settings.updates.no_release_notes", "No release notes provided.")
+                    }
                     pendingReleaseVersion = latestVersion
                     downloadedApk = downloaded
                     updateReady = hasValidApk
@@ -333,14 +393,14 @@ fun SettingsScreen(
                     // Only the normal (non-forced) path reports "up to date"; a
                     // forced run can never land here because the comparison is
                     // skipped, but the guard keeps a stale flag honest anyway.
-                    updateStatus = "You're on the latest version"
+                    viewModel.setUpdateStatus("settings.updates.latest")
                     lastReleaseInfo = result.release?.releaseUrl
                     releaseNotesMarkdown = ""
                     pendingReleaseVersion = null
                     downloadedApk = null
                     updateReady = false
                 } else {
-                    updateStatus = "Unable to check for updates"
+                    viewModel.setUpdateStatus("settings.updates.unable")
                     releaseNotesMarkdown = ""
                     pendingReleaseVersion = null
                     downloadedApk = null
@@ -348,7 +408,12 @@ fun SettingsScreen(
                 }
             } catch (error: Exception) {
                 if (error is kotlinx.coroutines.CancellationException) throw error
-                updateStatus = error.localizedMessage?.let { "Update failed: $it" } ?: "Unable to check for updates"
+                val detail = error.localizedMessage
+                if (detail != null) {
+                    viewModel.setUpdateStatus("settings.updates.failed", mapOf("error" to detail))
+                } else {
+                    viewModel.setUpdateStatus("settings.updates.unable")
+                }
                 downloadedApk = null
                 pendingReleaseVersion = null
                 updateReady = false
@@ -389,11 +454,6 @@ fun SettingsScreen(
 
         refreshUpdateStatus()
     }
-
-    // Shared across screens so the localisation asset is read and parsed only once
-    // per process; the main screen also warms it up in the background.
-    val localizer = remember(context) { AppLocalization.shared(context) }
-    val appLanguage = viewModel.n_app_language
     val includeFolderPickerLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -460,7 +520,7 @@ fun SettingsScreen(
         FolderPickerSourceDialog(
             localizer = localizer,
             language = appLanguage,
-            title = "Add include folder with",
+            title = t("settings.include.add_source", "Add include folder with"),
             onSystemPicker = {
                 includeFolderPickerLauncher.launch(
                     Intent.createChooser(
@@ -513,10 +573,15 @@ fun SettingsScreen(
             val fabScope = rememberCoroutineScope()
             val atBottom = settingsScrollState.isScrollInProgress.not() &&
                 settingsScrollState.canScrollForward.not()
+            val fabLabel = if (atBottom) {
+                t("settings.fab.top", "Back to the top")
+            } else {
+                t("settings.fab.bottom", "Go to the bottom")
+            }
             SmallFloatingActionButton(
                 onClick = buttonInfoAction(
                     "settings.scroll",
-                    if (atBottom) "Back to the top" else "Go to the bottom"
+                    fabLabel
                 ) {
                     fabScope.launch {
                         if (atBottom) {
@@ -545,14 +610,14 @@ fun SettingsScreen(
                 if (atBottom) {
                     Icon(
                         imageVector = Icons.Filled.ArrowUpward,
-                        contentDescription = localizer.get("main.fab.top", appLanguage, "Back to the top"),
+                        contentDescription = fabLabel,
                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.size(24.dp)
                     )
                 } else {
                     Icon(
                         imageVector = Icons.Filled.ArrowDownward,
-                        contentDescription = localizer.get("main.fab.bottom", appLanguage, "Go to the bottom"),
+                        contentDescription = fabLabel,
                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.size(24.dp)
                     )
@@ -629,7 +694,8 @@ fun SettingsScreen(
                             appLanguage,
                             "Language used for every piece of interface text, including compiler messages and settings descriptions."
                         ),
-                        onClick = { showLanguageDialog = true }
+                        onClick = { showLanguageDialog = true },
+                        language = appLanguage
                     )
 
                     HorizontalDivider(
@@ -667,7 +733,9 @@ fun SettingsScreen(
                             pendingForcedMode = it
                             showRestartDialog = true
                         },
-                        onClick = { showVersionDialog = true }
+                        onClick = { showVersionDialog = true },
+                        language = appLanguage,
+                        localizer = localizer
                     )
 
                     HorizontalDivider(
@@ -689,7 +757,8 @@ fun SettingsScreen(
                             appLanguage,
                             "Controls whether the app follows the system theme, or is pinned to light or dark. This choice also drives the Xed editor background."
                         ),
-                        onClick = { showThemeDialog = true }
+                        onClick = { showThemeDialog = true },
+                        language = appLanguage
                     )
                 }
             }
@@ -721,7 +790,8 @@ fun SettingsScreen(
                             appLanguage,
                             "Pick the editor canvas colour. The default follows the app theme, while a custom pick replaces it completely."
                         ),
-                        onClick = { showEditorBackgroundDialog = true }
+                        onClick = { showEditorBackgroundDialog = true },
+                        language = appLanguage
                     )
                     HorizontalDivider(
                         modifier = Modifier.padding(horizontal = 16.dp),
@@ -748,7 +818,8 @@ fun SettingsScreen(
                             appLanguage,
                             viewModel.n_editor_auto_close.description
                         ),
-                        onClick = { showAutoCloseDialog = true }
+                        onClick = { showAutoCloseDialog = true },
+                        language = appLanguage
                     )
                     HorizontalDivider(
                         modifier = Modifier.padding(horizontal = 16.dp),
@@ -989,7 +1060,7 @@ fun SettingsScreen(
                         OutlinedTextField(
                             value = viewModel.n_custom_flags,
                             onValueChange = { viewModel.updateCustomFlags(it) },
-                            placeholder = { Text("e.g. -C+ -O1 -w200 -w217") },
+                            placeholder = { Text(t("settings.option.customflags.placeholder", "e.g. -C+ -O1 -w200 -w217")) },
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = false,
                             maxLines = 3
@@ -1028,7 +1099,10 @@ fun SettingsScreen(
                     if (lastReleaseInfo != null) {
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = "Release: $lastReleaseInfo",
+                            text = formatLocalized(
+                                t("settings.updates.release", "Release: {url}"),
+                                mapOf("url" to lastReleaseInfo.orEmpty())
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 2,
@@ -1072,7 +1146,15 @@ fun SettingsScreen(
                                         installLauncher.launch(updateManager.buildInstallIntent(apkFile))
                                     }.onFailure { error ->
                                         if (error is kotlinx.coroutines.CancellationException) throw error
-                                        updateStatus = error.localizedMessage?.let { "Update failed: $it" } ?: "Unable to prepare update"
+                                        val detail = error.localizedMessage
+                                        if (detail != null) {
+                                            viewModel.setUpdateStatus(
+                                                "settings.updates.failed",
+                                                mapOf("error" to detail)
+                                            )
+                                        } else {
+                                            viewModel.setUpdateStatus("settings.updates.prepare_failed")
+                                        }
                                         updateReady = false
                                     }
                                 }
@@ -1086,7 +1168,13 @@ fun SettingsScreen(
                         enabled = !isCheckingUpdates,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(if (isCheckingUpdates) "Checking..." else updateButtonText)
+                        Text(
+                            if (isCheckingUpdates) {
+                                t("settings.updates.checking.short", "Checking...")
+                            } else {
+                                updateButtonText
+                            }
+                        )
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))
@@ -1129,7 +1217,15 @@ fun SettingsScreen(
                                         installLauncher.launch(updateManager.buildInstallIntent(apkFile))
                                     }.onFailure { error ->
                                         if (error is kotlinx.coroutines.CancellationException) throw error
-                                        updateStatus = error.localizedMessage?.let { "Reinstall failed: $it" } ?: "Unable to prepare reinstall"
+                                        val detail = error.localizedMessage
+                                        if (detail != null) {
+                                            viewModel.setUpdateStatus(
+                                                "settings.updates.reinstall_failed",
+                                                mapOf("error" to detail)
+                                            )
+                                        } else {
+                                            viewModel.setUpdateStatus("settings.updates.prepare_reinstall_failed")
+                                        }
                                         updateReady = false
                                     }
                                 }
@@ -1172,10 +1268,16 @@ fun SettingsScreen(
                     CompilerVersionRow(
                         title = localizer.get("settings.include.paths", appLanguage, "Include Paths"),
                         helpId = "settings.include.paths",
-                        version = if (viewModel.n_forced_include_path_auto) "Forced" else "Auto",
+                        version = if (viewModel.n_forced_include_path_auto) {
+                            t("settings.compiler.mode.forced", "Forced")
+                        } else {
+                            t("settings.compiler.mode.auto", "Auto")
+                        },
                         forced = viewModel.n_forced_include_path_auto,
                         onToggleForced = { viewModel.updateForcedIncludePathAuto(it) },
-                        onClick = { viewModel.updateForcedIncludePathAuto(!viewModel.n_forced_include_path_auto) }
+                        onClick = { viewModel.updateForcedIncludePathAuto(!viewModel.n_forced_include_path_auto) },
+                        language = appLanguage,
+                        localizer = localizer
                     )
 
                     HorizontalDivider(
@@ -1202,7 +1304,9 @@ fun SettingsScreen(
                                     infoIncludePath = path
                                     editingIncludePathIndex = index
                                 },
-                                onRemoveClick = { viewModel.removeIncludePathAt(index) }
+                                onRemoveClick = { viewModel.removeIncludePathAt(index) },
+                                language = appLanguage,
+                                localizer = localizer
                             )
                             if (index < viewModel.n_include_paths.size - 1) {
                                 HorizontalDivider(
@@ -1401,7 +1505,7 @@ fun SettingsScreen(
                         .padding(16.dp)
                 ) {
                     Text(
-                        text = "Indonesian | Notes",
+                        text = t("settings.thanks.indonesian", "Indonesian | Notes"),
                         style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -1416,7 +1520,7 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                     )
                     Text(
-                        text = "English | Notes",
+                        text = t("settings.thanks.english", "English | Notes"),
                         style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -1435,7 +1539,15 @@ fun SettingsScreen(
             onDismissRequest = { showReleaseNotesDialog = false },
             title = {
                 Column {
-                    Text("Update ${pendingReleaseVersion ?: "available"}")
+                    Text(
+                        formatLocalized(
+                            t("settings.updates.notes.title", "Update {version}"),
+                            mapOf(
+                                "version" to (pendingReleaseVersion
+                                    ?: t("settings.updates.notes.available", "available"))
+                            )
+                        )
+                    )
                     com.rvdjv.pawnmc.user_interface.common.SectionRule()
                 }
             },
@@ -1446,12 +1558,15 @@ fun SettingsScreen(
                         .heightIn(max = 420.dp)
                         .verticalScroll(rememberScrollState())
                 ) {
-                    MarkdownPreviewText(releaseNotesMarkdown)
+                    MarkdownPreviewText(releaseNotesMarkdown, emptyText = t("settings.updates.no_release_notes", "No release notes provided."))
                 }
             },
             confirmButton = {
                 TextButton(
-                    onClick = buttonInfoAction("settings.install_update", "Install update") {
+                    onClick = buttonInfoAction(
+                        "settings.install_update",
+                        t("settings.updates.install_action", "Install update")
+                    ) {
                         showReleaseNotesDialog = false
                         // The dialog only closes here; the actual install runs from the
                         // update card, so the permission and download handling lives in
@@ -1459,11 +1574,11 @@ fun SettingsScreen(
                         refreshUpdateStatus()
                     }
                 ) {
-                    Text("Install")
+                    Text(t("settings.updates.install", "Install"))
                 }
             },
             dismissButton = {
-                TextButton(onClick = buttonInfoAction("settings.update_notes.close", "Close update notes") { showReleaseNotesDialog = false }) {
+                TextButton(onClick = buttonInfoAction("settings.update_notes.close", t("settings.updates.notes_close_action", "Close update notes")) { showReleaseNotesDialog = false }) {
                     Text(localizer.get("settings.close", appLanguage, "Close"))
                 }
             }
@@ -1509,7 +1624,7 @@ fun SettingsScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = buttonInfoAction("settings.theme.close", "Close theme selection") { showThemeDialog = false }) {
+                TextButton(onClick = buttonInfoAction("settings.theme.close", t("settings.theme.close_action", "Close theme selection")) { showThemeDialog = false }) {
                     Text(localizer.get("settings.close", appLanguage, "Close"))
                 }
             }
@@ -1549,7 +1664,7 @@ fun SettingsScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = buttonInfoAction("settings.language.close", "Close language selection") { showLanguageDialog = false }) {
+                TextButton(onClick = buttonInfoAction("settings.language.close", t("settings.language.close_action", "Close language selection")) { showLanguageDialog = false }) {
                     Text(localizer.get("settings.close", appLanguage, "Close"))
                 }
             }
@@ -1604,7 +1719,7 @@ fun SettingsScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = buttonInfoAction("settings.autoclose.close", "Close auto-close settings") { showAutoCloseDialog = false }) {
+                TextButton(onClick = buttonInfoAction("settings.autoclose.close", t("settings.autoclose.close_action", "Close auto-close settings")) { showAutoCloseDialog = false }) {
                     Text(localizer.get("settings.close", appLanguage, "Close"))
                 }
             }
@@ -1622,30 +1737,59 @@ fun SettingsScreen(
             },
             title = {
                 Column {
-                    Text("Restart Required")
+                    Text(t("settings.restart.required", "Restart Required"))
                     com.rvdjv.pawnmc.user_interface.common.SectionRule()
                 }
             },
             text = {
                 if (pendingVersion != null) {
+                    val fromLabel = currentVersion?.let {
+                        localizer.get(
+                            "settings.compiler.version.${it.value.filter(Char::isDigit)}.label",
+                            appLanguage,
+                            it.label
+                        )
+                    } ?: t("settings.restart.unknown_version", "unknown")
+                    val toLabel = pendingVersion?.let {
+                        localizer.get(
+                            "settings.compiler.version.${it.value.filter(Char::isDigit)}.label",
+                            appLanguage,
+                            it.label
+                        )
+                    } ?: t("settings.restart.unknown_version", "unknown")
                     Text(
-                        "Compiler version has been changed from ${currentVersion?.label ?: "unknown"} " +
-                        "to ${pendingVersion?.label}.\n\n" +
-                        "Due to Android limitations, the change will take effect after restarting the app.\n\n" +
-                        "Would you like to restart now?"
+                        formatLocalized(
+                            t(
+                                "settings.restart.version_changed",
+                                "Compiler version has been changed from {from} to {to}.\n\n" +
+                                    "Due to Android limitations, the change will take effect after restarting the app.\n\n" +
+                                    "Would you like to restart now?"
+                            ),
+                            mapOf("from" to fromLabel, "to" to toLabel)
+                        )
                     )
                 } else {
-                    val modeLabel = if (pendingForcedMode == true) "Forced" else "Auto"
+                    val modeLabel = if (pendingForcedMode == true) {
+                        t("settings.compiler.mode.forced", "Forced")
+                    } else {
+                        t("settings.compiler.mode.auto", "Auto")
+                    }
                     Text(
-                        "Compiler mode has been changed to $modeLabel.\n\n" +
-                        "Due to Android limitations, the change will take effect after restarting the app.\n\n" +
-                        "Would you like to restart now?"
+                        formatLocalized(
+                            t(
+                                "settings.restart.mode_changed",
+                                "Compiler mode has been changed to {mode}.\n\n" +
+                                    "Due to Android limitations, the change will take effect after restarting the app.\n\n" +
+                                    "Would you like to restart now?"
+                            ),
+                            mapOf("mode" to modeLabel)
+                        )
                     )
                 }
             },
             confirmButton = {
                 TextButton(
-                    onClick = buttonInfoAction("settings.restart", "Restart now") {
+                    onClick = buttonInfoAction("settings.restart", t("settings.restart.now", "Restart Now")) {
                         showRestartDialog = false
                         // `onRestartRequested` writes the pending compiler
                         // switch (version + forced/auto) to a temporary file,
@@ -1655,16 +1799,16 @@ fun SettingsScreen(
                         onRestartRequested()
                     }
                 ) {
-                    Text("Restart Now")
+                    Text(t("settings.restart.now", "Restart Now"))
                 }
             },
             dismissButton = {
-                TextButton(onClick = buttonInfoAction("settings.restart.later", "Later") {
+                TextButton(onClick = buttonInfoAction("settings.restart.later", t("settings.restart.later", "Later")) {
                     showRestartDialog = false
                     pendingVersion = null
                     pendingForcedMode = null
                 }) {
-                    Text("Later")
+                    Text(t("settings.restart.later", "Later"))
                 }
             }
         )
@@ -1693,7 +1837,7 @@ fun SettingsScreen(
             },
             confirmButton = {
                 TextButton(
-                    onClick = buttonInfoAction("settings.restart", "Restart now") {
+                    onClick = buttonInfoAction("settings.restart", t("settings.restart.now", "Restart Now")) {
                         showManualRestartDialog = false
                         onRestartRequested()
                     }
@@ -1702,7 +1846,7 @@ fun SettingsScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = buttonInfoAction("settings.manual_restart.cancel", "Cancel") { showManualRestartDialog = false }) {
+                TextButton(onClick = buttonInfoAction("settings.manual_restart.cancel", t("settings.manual_restart.cancel_action", "Cancel")) { showManualRestartDialog = false }) {
                     Text(localizer.get("settings.cancel", appLanguage, "Cancel"))
                 }
             }
@@ -1716,7 +1860,7 @@ fun SettingsScreen(
             title = {
                 Column {
                     Text(
-                        text = "Select Compiler Version",
+                        text = t("settings.compiler.version.selector", "Select Compiler Version"),
                         style = MaterialTheme.typography.titleLarge
                     )
                     com.rvdjv.pawnmc.user_interface.common.SectionRule()
@@ -1754,8 +1898,8 @@ fun SettingsScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = buttonInfoAction("settings.compiler.cancel", "Cancel") { showVersionDialog = false }) {
-                    Text("Cancel")
+                TextButton(onClick = buttonInfoAction("settings.compiler.cancel", t("settings.compiler.cancel_action", "Cancel")) { showVersionDialog = false }) {
+                    Text(localizer.get("settings.cancel", appLanguage, "Cancel"))
                 }
             }
         )
@@ -1841,8 +1985,15 @@ fun SettingsScreen(
     }
 }
 
+private fun formatLocalized(template: String, args: Map<String, String>): String =
+    AppLocalization.format(template, args)
+
 @Composable
-fun MarkdownPreviewText(markdown: String, modifier: Modifier = Modifier) {
+fun MarkdownPreviewText(
+    markdown: String,
+    modifier: Modifier = Modifier,
+    emptyText: String = ""
+) {
     val rendered = remember(markdown) {
         markdown
             .replace("\r\n", "\n")
@@ -1864,7 +2015,7 @@ fun MarkdownPreviewText(markdown: String, modifier: Modifier = Modifier) {
     }
 
     Text(
-        text = rendered.ifBlank { "No release notes provided." },
+        text = rendered.ifBlank { emptyText.ifBlank { "No release notes provided." } },
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurface,
         modifier = modifier
@@ -1882,8 +2033,12 @@ fun CompilerVersionRow(
     forcedDescription: String? = null,
     /** Stable help id; the compiler row and the include-path row share this widget. */
     helpId: String = "settings.compiler_version",
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    language: ContentConfig.AppLanguage? = null,
+    localizer: AppLocalization? = null
 ) {
+    val resolvedLocalizer = localizer ?: AppLocalization.shared(androidx.compose.ui.platform.LocalContext.current)
+    val resolvedLanguage = language ?: ContentConfig.AppLanguage.EN
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -1920,12 +2075,21 @@ fun CompilerVersionRow(
         }
 
         TextButton(
-            onClick = buttonInfoAction("settings.toggle_compiler_mode", "Set compiler mode") {
+            onClick = buttonInfoAction(
+                "settings.toggle_compiler_mode",
+                resolvedLocalizer.get("settings.compiler.mode.toggle_action", resolvedLanguage, "Set compiler mode")
+            ) {
                 onToggleForced(!forced)
             },
             modifier = Modifier.padding(start = 8.dp)
         ) {
-            Text(if (forced) "Set Auto" else "Set Forced")
+            Text(
+                if (forced) {
+                    resolvedLocalizer.get("settings.compiler.mode.set_auto", resolvedLanguage, "Set Auto")
+                } else {
+                    resolvedLocalizer.get("settings.compiler.mode.set_forced", resolvedLanguage, "Set Forced")
+                }
+            )
         }
     }
 
@@ -2107,12 +2271,15 @@ fun PathRow(
     path: String,
     onClick: () -> Unit,
     onRemoveClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    language: ContentConfig.AppLanguage = ContentConfig.AppLanguage.EN,
+    localizer: AppLocalization? = null
 ) {
+    val resolvedLocalizer = localizer ?: AppLocalization.shared(androidx.compose.ui.platform.LocalContext.current)
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = buttonInfoAction("settings.include.path", "Open include path", onClick))
+            .clickable(onClick = buttonInfoAction("settings.include.path", resolvedLocalizer.get("settings.include.path.open_action", language, "Open include path"), onClick))
             .padding(horizontal = 16.dp, vertical = 1.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -2132,11 +2299,11 @@ fun PathRow(
             overflow = TextOverflow.Ellipsis
         )
         IconButton(
-            onClick = buttonInfoAction("settings.include.remove", "Remove include path", onRemoveClick)
+            onClick = buttonInfoAction("settings.include.remove", resolvedLocalizer.get("settings.include.remove_action", language, "Remove include path"), onRemoveClick)
         ) {
             Icon(
                 imageVector = Icons.Default.Close,
-                contentDescription = "Remove",
+                contentDescription = resolvedLocalizer.get("settings.include.remove", language, "Remove"),
                 tint = MaterialTheme.colorScheme.error
             )
         }
@@ -2151,8 +2318,11 @@ fun NavigationRow(
     modifier: Modifier = Modifier,
     description: String? = null,
     /** Stable help id; every caller passes its own, so a localized title still hits. */
-    helpId: String = "settings.navigation.$title"
+    helpId: String = "settings.navigation.$title",
+    language: ContentConfig.AppLanguage = ContentConfig.AppLanguage.EN,
+    localizer: AppLocalization? = null
 ) {
+    val resolvedLocalizer = localizer ?: AppLocalization.shared(androidx.compose.ui.platform.LocalContext.current)
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -2183,7 +2353,7 @@ fun NavigationRow(
         }
         Icon(
             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-            contentDescription = "Navigate",
+            contentDescription = resolvedLocalizer.get("settings.navigation.navigate", language, "Navigate"),
             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
         )
     }

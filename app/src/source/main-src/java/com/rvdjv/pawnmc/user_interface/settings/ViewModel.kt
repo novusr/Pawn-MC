@@ -60,6 +60,22 @@ class SettingsViewModel(private val config: ContentConfig) : ViewModel() {
     var n_editor_quote_close by mutableStateOf(config.n_editor_quote_close)
         private set
 
+    /**
+     * Last update-check message, kept as a localisation key plus its arguments so the
+     * screen re-renders it in the active language instead of freezing whatever text was
+     * current when the check ran.
+     */
+    var n_update_status_key by mutableStateOf("settings.updates.checking")
+        private set
+
+    var n_update_status_args by mutableStateOf<Map<String, String>>(emptyMap())
+        private set
+
+    fun setUpdateStatus(key: String, args: Map<String, String> = emptyMap()) {
+        n_update_status_key = key
+        n_update_status_args = args
+    }
+
     val n_include_paths = mutableStateListOf<String>().apply {
         addAll(ContentConfig.pruneMissingIncludePaths(config.n_include_paths))
     }
