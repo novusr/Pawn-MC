@@ -226,6 +226,12 @@ fun SettingsScreen(
     // Section offsets, filled during layout; the deep link runs afterwards.
     val sectionOffsets = remember { mutableMapOf<SettingsTarget, Int>() }
 
+    // Custom flags are debounced in the view model while typing; commit any pending value
+    // when the screen leaves composition or the app is paused so it is never lost.
+    DisposableEffect(Unit) {
+        onDispose { viewModel.flushCustomFlags() }
+    }
+
     LaunchedEffect(focusTarget, sectionOffsets.size) {
         val section = focusTarget?.sectionKey ?: return@LaunchedEffect
         val top = sectionOffsets[section] ?: return@LaunchedEffect
@@ -437,6 +443,9 @@ fun SettingsScreen(
             if (event == Lifecycle.Event.ON_RESUME && updateCheckOnResume) {
                 updateCheckOnResume = false
                 refreshUpdateStatus()
+            }
+            if (event == Lifecycle.Event.ON_STOP) {
+                viewModel.flushCustomFlags()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)

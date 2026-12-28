@@ -7,10 +7,25 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
 import com.rvdjv.pawnmc.apps_data.data_compiler.Compiler
 import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+private const val CUSTOM_FLAGS_PERSIST_DELAY_MS = 600L
 
 class SettingsViewModel(private val config: ContentConfig) : ViewModel() {
+
+    /** Last custom-flags text not yet written to prefs/mirror, or null when in sync. */
+    private var pendingCustomFlags: String? = null
+    private var customFlagsJob: Job? = null
+
+    override fun onCleared() {
+        flushCustomFlags()
+        super.onCleared()
+    }
 
     var n_compiler_version by mutableStateOf(config.n_compiler_version)
         private set
@@ -140,9 +155,34 @@ class SettingsViewModel(private val config: ContentConfig) : ViewModel() {
         config.n_mandatory_parentheses = enabled
     }
 
+    /**
+     * Updates the custom-flags text field.
+     *
+     * The Compose state is updated on every keystroke so typing stays responsive, but
+     * the preference write and the JSON mirror rewrite (both happen inside
+     * `ContentConfig.n_custom_flags`) are debounced: every keystroke used to rewrite the
+     * whole settings mirror to disk. [flushCustomFlags] commits any pending value, and
+     * the screen calls it when it leaves composition or the app goes to the background.
+     */
     fun updateCustomFlags(flags: String) {
         n_custom_flags = flags
-        config.n_custom_flags = flags
+        pendingCustomFlags = flags
+        customFlagsJob?.cancel()
+        customFlagsJob = viewModelScope.launch {
+            delay(CUSTOM_FLAGS_PERSIST_DELAY_MS)
+            flushCustomFlags()
+        }
+    }
+
+    /** Persists the pending custom-flags value immediately when it differs from the stored one. */
+    fun flushCustomFlags() {
+        customFlagsJob?.cancel()
+        customFlagsJob = null
+        val pending = pendingCustomFlags ?: return
+        pendingCustomFlags = null
+        if (config.n_custom_flags != pending) {
+            config.n_custom_flags = pending
+        }
     }
 
     fun updateForcedCompilerMode(enabled: Boolean) {
