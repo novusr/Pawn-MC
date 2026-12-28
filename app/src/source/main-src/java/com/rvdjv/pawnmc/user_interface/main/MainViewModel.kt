@@ -1160,6 +1160,11 @@ class MainViewModel(
     private fun warmUpCompilerDetection(sourcePath: String?) = bindCompilerAutoDetection(sourcePath)
 
     fun compileFile(path: String, isStoragePermissionGranted: Boolean, onPermissionRequired: () -> Unit) {
+        // Re-entrancy guard: a second call while a compile is already running (a
+        // re-triggered editor effect, a double tap) must not overwrite `compileJob` and
+        // leave two native compiles racing; the first one to finish would also clear
+        // `isCompiling` while the other is still running.
+        if (isCompiling) return
         // A path typed with a script extension (`.pawn`, `.pwn`, `.p`, `.inc`) is cleaned
         // up first. This never cancels the compilation: an existing source file keeps its
         // extension, only a path that does not exist gets the extension removed.
@@ -1195,6 +1200,8 @@ class MainViewModel(
         }
 
         isCompiling = true
+        compileJob?.cancel()
+        compileJob = null
         isShowingStartupBanner = false
         streamRevealText = null
         stopConsoleStreaming()
