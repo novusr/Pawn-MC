@@ -352,11 +352,20 @@ fun MainScreen(
                 Log.e("AmxToArchive", "Could not save the .amx archive.", savedFailure)
                 Toast.makeText(
                     context,
-                    "Failed to save .amx archive: ${savedFailure.message ?: "unknown error"}",
+                    localizer.format(
+                        "main.archive.save_failed",
+                        appLanguage,
+                        "Failed to save .amx archive: {error}",
+                        mapOf("error" to (savedFailure.message ?: localizer.get("main.error.unknown", appLanguage, "unknown error")))
+                    ),
                     Toast.LENGTH_LONG
                 ).show()
             } else {
-                Toast.makeText(context, ".amx archive saved successfully", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    context,
+                    localizer.get("main.archive.saved", appLanguage, ".amx archive saved successfully"),
+                    Toast.LENGTH_SHORT
+                ).show()
             }
             if (cleanupFailure != null) {
                 Log.e("AmxToArchive", "Could not remove the temporary .amx archive.", cleanupFailure)
@@ -396,7 +405,12 @@ fun MainScreen(
                 Log.e("AmxToArchive", "Could not create the .amx archive.", error)
                 Toast.makeText(
                     context,
-                    "Failed to create .amx archive: ${error.message ?: "unknown error"}",
+                    localizer.format(
+                        "main.archive.create_failed",
+                        appLanguage,
+                        "Failed to create .amx archive: {error}",
+                        mapOf("error" to (error.message ?: localizer.get("main.error.unknown", appLanguage, "unknown error")))
+                    ),
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -636,13 +650,21 @@ fun MainScreen(
             if (code == 0) {
                 Toast.makeText(
                     context,
-                    "Compilation successful | .amx generated",
+                    localizer.get(
+                        "main.compile.result.success",
+                        appLanguage,
+                        "Compilation successful | .amx generated"
+                    ),
                     Toast.LENGTH_SHORT
                 ).show()
             } else {
                 Toast.makeText(
                     context,
-                    "Compilation failed | check the output panel",
+                    localizer.get(
+                        "main.compile.result.failed",
+                        appLanguage,
+                        "Compilation failed | check the output panel"
+                    ),
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -710,10 +732,19 @@ fun MainScreen(
                  * detailed cancellation metadata to the output log.
                  */
                 val isCompiling = viewModel.isCompiling
+                val cancelCompileLabel = localizer.get(
+                    "main.compile.cancel",
+                    appLanguage,
+                    "Cancel compilation"
+                )
                 SmallFloatingActionButton(
-                    onClick = buttonInfoAction("main.cancel_compile", "Cancel compilation") {
+                    onClick = buttonInfoAction("main.cancel_compile", cancelCompileLabel) {
                         if (viewModel.cancelCompile()) {
-                            Toast.makeText(context, "Compilation cancelled", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(
+                                context,
+                                localizer.get("main.compile.cancelled", appLanguage, "Compilation cancelled"),
+                                Toast.LENGTH_SHORT
+                            ).show()
                         }
                     },
                     // Movable by press-and-hold, like the editor's floating buttons.
@@ -723,7 +754,7 @@ fun MainScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Filled.Close,
-                        contentDescription = "Cancel compilation",
+                        contentDescription = cancelCompileLabel,
                         tint = if (isCompiling) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(24.dp)
                     )
@@ -735,10 +766,15 @@ fun MainScreen(
                 val fabScope = rememberCoroutineScope()
                 val atBottom = listState.isScrollInProgress.not() &&
                     listState.canScrollForward.not()
+                val scrollFabLabel = if (atBottom) {
+                    localizer.get("main.fab.top", appLanguage, "Back to the top")
+                } else {
+                    localizer.get("main.fab.bottom", appLanguage, "Go to the bottom")
+                }
                 SmallFloatingActionButton(
                     onClick = buttonInfoAction(
                         "main.scroll_to_guide",
-                        if (atBottom) "Back to the top" else "Go to the bottom"
+                        scrollFabLabel
                     ) {
                         fabScope.launch {
                             if (atBottom) {
@@ -768,7 +804,11 @@ fun MainScreen(
                         } else {
                             Icons.Filled.ArrowDownward
                         },
-                        contentDescription = if (atBottom) "Scroll to top" else "Scroll to bottom",
+                        contentDescription = if (atBottom) {
+                            localizer.get("main.fab.scroll_top", appLanguage, "Scroll to top")
+                        } else {
+                            localizer.get("main.fab.scroll_bottom", appLanguage, "Scroll to bottom")
+                        },
                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.size(24.dp)
                     )
@@ -829,7 +869,8 @@ fun MainScreen(
                             } else {
                                 Toast.makeText(
                                     context,
-                                    viewModel.selectionError ?: "Could not open the blank Pawn template.",
+                                    viewModel.selectionError
+                                        ?: localizer.get("main.file.template_open_failed", appLanguage, "Could not open the blank Pawn template."),
                                     Toast.LENGTH_LONG
                                 ).show()
                             }
@@ -837,7 +878,11 @@ fun MainScreen(
                         !File(path.orEmpty()).isFile -> {
                             Toast.makeText(
                                 context,
-                                "The selected Pawn file no longer exists. Browse and select it again.",
+                                localizer.get(
+                                    "main.file.missing",
+                                    appLanguage,
+                                    "The selected Pawn file no longer exists. Browse and select it again."
+                                ),
                                 Toast.LENGTH_LONG
                             ).show()
                         }
@@ -1010,7 +1055,11 @@ fun MainScreen(
                 onCopyClick = {
                     val isEmpty = viewModel.outputText.isEmpty() || viewModel.isShowingStartupBanner
                     if (isEmpty) {
-                        Toast.makeText(context, "Output is empty", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(
+                            context,
+                            localizer.get("main.output.empty", appLanguage, "Output is empty"),
+                            Toast.LENGTH_SHORT
+                        ).show()
                     } else {
                         val info = com.rvdjv.pawnmc.apps_data.data_logging._log_export.HeaderInfo(
                             compilerVersion = viewModel.n_compiler_version.label,
@@ -1024,7 +1073,11 @@ fun MainScreen(
                             context,
                             com.rvdjv.pawnmc.apps_data.data_logging._log_export.buildHeader(info) + viewModel.outputText
                         )
-                        Toast.makeText(context, "Copied to clipboard", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(
+                            context,
+                            localizer.get("main.output.copied", appLanguage, "Copied to clipboard"),
+                            Toast.LENGTH_SHORT
+                        ).show()
                     }
                 },
                 localizer = localizer,
@@ -1095,22 +1148,30 @@ fun MainScreen(
             onDismissRequest = { showDownloadChoiceDialog = false },
             title = {
                 Column {
-                    Text("Download compile result")
+                    Text(localizer.get("main.download.result.title", appLanguage, "Download compile result"))
                     com.rvdjv.pawnmc.user_interface.common.SectionRule()
                 }
             },
-            text = { Text("The compile produced a .amx. Choose what you want to save.") },
+            text = {
+                Text(
+                    localizer.get(
+                        "main.download.result.message",
+                        appLanguage,
+                        "The compile produced a .amx. Choose what you want to save."
+                    )
+                )
+            },
             confirmButton = {
                 TextButton(onClick = {
                     showDownloadChoiceDialog = false
                     archiveCompiledAmx()
-                }) { Text("Compiled .amx") }
+                }) { Text(localizer.get("main.download.result.amx", appLanguage, "Compiled .amx")) }
             },
             dismissButton = {
                 TextButton(onClick = {
                     showDownloadChoiceDialog = false
                     startLogDownload()
-                }) { Text("Compile log (.log)") }
+                }) { Text(localizer.get("main.download.result.log", appLanguage, "Compile log (.log)")) }
             }
         )
     }
@@ -1399,7 +1460,7 @@ internal fun CompileActionCard(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = selectedFileSize ?: "Unknown size",
+                    text = selectedFileSize ?: (localizer?.get("main.file.unknown_size", appLanguage, "Unknown size") ?: "Unknown size"),
                     style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -1462,7 +1523,11 @@ internal fun CompileActionCard(
                         }
                         Spacer(modifier = Modifier.width(SpaceS))
                         Text(
-                            text = if (compiling) "Compiling.." else "Compile",
+                            text = if (compiling) {
+                                localizer?.get("main.compile.compiling", appLanguage, "Compiling..") ?: "Compiling.."
+                            } else {
+                                localizer?.get("main.compile.action", appLanguage, "Compile") ?: "Compile"
+                            },
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -1544,7 +1609,7 @@ internal fun CompilerLogsSection(
                 ) {
                     Icon(
                         imageVector = _Icons.CopySlash,
-                        contentDescription = "Copy output",
+                        contentDescription = localizer?.get("main.output.copy_action", appLanguage, "Copy output") ?: "Copy output",
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(16.dp)
                     )
