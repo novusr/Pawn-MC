@@ -1439,8 +1439,10 @@ internal fun CompileActionCard(
                     .height(ActionButtonHeight),
                 shape = PillShape,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
+                    containerColor = if (selectedFileName == null) Color(0xFFFF9800) else MaterialTheme.colorScheme.primary,
+                    contentColor = if (selectedFileName == null) Color(0xFF1B1B1B) else MaterialTheme.colorScheme.onPrimary,
+                    disabledContainerColor = if (selectedFileName == null) Color(0xFFFF9800) else MaterialTheme.colorScheme.primary.copy(alpha = 0.38f),
+                    disabledContentColor = if (selectedFileName == null) Color(0xFF1B1B1B) else MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.38f)
                 )
             ) {
                 AnimatedContent(targetState = isCompiling, label = "compile_button_state") { compiling ->
