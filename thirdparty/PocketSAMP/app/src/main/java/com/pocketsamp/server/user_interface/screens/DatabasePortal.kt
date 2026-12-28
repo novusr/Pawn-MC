@@ -6,6 +6,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -50,6 +52,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -933,6 +937,8 @@ private fun PortalScrollbar(scrollState: androidx.compose.foundation.ScrollState
     if (maxScroll <= 0 || viewport <= 0) return
     val visibleFraction = (viewport.toFloat() / (viewport + maxScroll)).coerceIn(0.08f, 1f)
     val progress = (scrollState.value.toFloat() / maxScroll).coerceIn(0f, 1f)
+    val scope = rememberCoroutineScope()
+    var trackHeightPx by remember { mutableStateOf(0) }
     Box(
         modifier = Modifier
             .width(18.dp)
@@ -940,6 +946,22 @@ private fun PortalScrollbar(scrollState: androidx.compose.foundation.ScrollState
             .padding(start = 6.dp, top = 12.dp, bottom = 12.dp)
             .clip(RoundedCornerShape(6.dp))
             .background(ServerThemeColors.card)
+            .onSizeChanged { trackHeightPx = it.height }
+            .pointerInput(maxScroll, trackHeightPx) {
+                detectTapGestures { offset ->
+                    if (trackHeightPx <= 0) return@detectTapGestures
+                    val fraction = (offset.y / trackHeightPx).coerceIn(0f, 1f)
+                    scope.launch { scrollState.scrollTo((fraction * maxScroll).toInt()) }
+                }
+            }
+            .pointerInput(maxScroll, trackHeightPx) {
+                detectDragGestures { change, dragAmount ->
+                    change.consume()
+                    if (trackHeightPx <= 0) return@detectDragGestures
+                    val delta = (dragAmount.y / trackHeightPx * maxScroll).toInt()
+                    scope.launch { scrollState.scrollTo((scrollState.value + delta).coerceIn(0, maxScroll)) }
+                }
+            }
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val thumbHeight = maxHeight * visibleFraction
