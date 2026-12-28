@@ -940,21 +940,24 @@ fun EditorScreen(
             onDismissRequest = { showSaveChoiceDialog = false },
             title = {
                 Column {
-                    Text(if (appLanguage == ContentConfig.AppLanguage.ID) "Simpan" else "Save")
+                    Text(localizer.get("editor.dialog.save.title", appLanguage, "Save"))
                     com.rvdjv.pawnmc.user_interface.common.SectionRule()
                 }
             },
             text = {
                 Text(
-                    if (appLanguage == ContentConfig.AppLanguage.ID) {
-                        "Simpan semua file yang berubah di workspace, atau simpan file ini dengan nama baru?"
-                    } else {
+                    localizer.get(
+                        "editor.dialog.save.message",
+                        appLanguage,
                         "Save every modified workspace file, or save this file under a new name?"
-                    }
+                    )
                 )
             },
             confirmButton = {
-                TextButton(onClick = buttonInfoAction("xed.save_all", "Save All") {
+                TextButton(onClick = buttonInfoAction(
+                    "xed.save_all",
+                    localizer.get("editor.dialog.save_all", appLanguage, "Save All")
+                ) {
                     showSaveChoiceDialog = false
                     syncActiveBufferFromEditor()
                     scope.launch {
@@ -965,13 +968,20 @@ fun EditorScreen(
                         }
                         workspace.refreshTree()
                         if (!allSaved) {
-                            Toast.makeText(context, "Some files could not be saved.", Toast.LENGTH_LONG).show()
+                            Toast.makeText(
+                                context,
+                                localizer.get("editor.dialog.save_failed", appLanguage, "Some files could not be saved."),
+                                Toast.LENGTH_LONG
+                            ).show()
                         }
                     }
-                }) { Text(if (appLanguage == ContentConfig.AppLanguage.ID) "Simpan Semua" else "Save All") }
+                }) { Text(localizer.get("editor.dialog.save_all", appLanguage, "Save All")) }
             },
             dismissButton = {
-                TextButton(onClick = buttonInfoAction("xed.save_as", "Save As") {
+                TextButton(onClick = buttonInfoAction(
+                    "xed.save_as",
+                    localizer.get("editor.dialog.save_as", appLanguage, "Save As")
+                ) {
                     showSaveChoiceDialog = false
                     val suggested = (workspace.activeDocument?.name
                         ?: viewModel.visibleFileName.takeIf { it.isNotBlank() }
@@ -979,7 +989,7 @@ fun EditorScreen(
                         .substringAfterLast('/')
                         .ifBlank { "untitled.pwn" }
                     saveAsLauncher.launch(suggested)
-                }) { Text(if (appLanguage == ContentConfig.AppLanguage.ID) "Simpan Sebagai" else "Save As") }
+                }) { Text(localizer.get("editor.dialog.save_as", appLanguage, "Save As")) }
             }
         )
     }
@@ -989,7 +999,7 @@ fun EditorScreen(
             onDismissRequest = { showNewFileDialog = false },
             title = {
                 Column {
-                    Text(if (appLanguage == ContentConfig.AppLanguage.ID) "File Kode Baru" else "New Code File")
+                    Text(localizer.get("editor.dialog.new_file.title", appLanguage, "New Code File"))
                     com.rvdjv.pawnmc.user_interface.common.SectionRule()
                 }
             },
@@ -998,7 +1008,7 @@ fun EditorScreen(
                     value = newFileName,
                     onValueChange = { newFileName = it },
                     label = {
-                        Text(if (appLanguage == ContentConfig.AppLanguage.ID) "Nama file" else "File name")
+                        Text(localizer.get("editor.dialog.new_file.name", appLanguage, "File name"))
                     },
                     placeholder = { Text("Server.pwn") },
                     singleLine = true,
@@ -1008,7 +1018,10 @@ fun EditorScreen(
             confirmButton = {
                 TextButton(
                     enabled = newFileName.isNotBlank(),
-                    onClick = buttonInfoAction("workspace.create_file", "Create Pawn file") {
+                    onClick = buttonInfoAction(
+                        "workspace.create_file",
+                        localizer.get("editor.dialog.new_file.action", appLanguage, "Create Pawn file")
+                    ) {
                         scope.launch {
                             if (workspace.createNewPawnFile(newFileName, newFileParent) != null) {
                                 showNewFileDialog = false
@@ -1016,12 +1029,15 @@ fun EditorScreen(
                         }
                     }
                 ) {
-                    Text("Create")
+                    Text(localizer.get("editor.dialog.create", appLanguage, "Create"))
                 }
             },
             dismissButton = {
-                TextButton(onClick = buttonInfoAction("workspace.create_file.cancel", "Cancel") { showNewFileDialog = false }) {
-                    Text("Cancel")
+                TextButton(onClick = buttonInfoAction(
+                    "workspace.create_file.cancel",
+                    localizer.get("editor.dialog.new_file.cancel_action", appLanguage, "Cancel")
+                ) { showNewFileDialog = false }) {
+                    Text(localizer.get("editor.dialog.new_file.cancel_action", appLanguage, "Cancel"))
                 }
             }
         )
@@ -1032,7 +1048,7 @@ fun EditorScreen(
             onDismissRequest = { showNewFolderDialog = false },
             title = {
                 Column {
-                    Text(if (appLanguage == ContentConfig.AppLanguage.ID) "Folder Baru" else "New Folder")
+                    Text(localizer.get("editor.dialog.new_folder.title", appLanguage, "New Folder"))
                     com.rvdjv.pawnmc.user_interface.common.SectionRule()
                 }
             },
@@ -1041,7 +1057,7 @@ fun EditorScreen(
                     value = newFolderName,
                     onValueChange = { newFolderName = it },
                     label = {
-                        Text(if (appLanguage == ContentConfig.AppLanguage.ID) "Nama folder" else "Folder name")
+                        Text(localizer.get("editor.dialog.new_folder.name", appLanguage, "Folder name"))
                     },
                     placeholder = { Text("gamemodes") },
                     singleLine = true,
@@ -1051,7 +1067,10 @@ fun EditorScreen(
             confirmButton = {
                 TextButton(
                     enabled = newFolderName.isNotBlank(),
-                    onClick = buttonInfoAction("workspace.create_folder", "Create folder") {
+                    onClick = buttonInfoAction(
+                        "workspace.create_folder",
+                        localizer.get("editor.dialog.new_folder.action", appLanguage, "Create folder")
+                    ) {
                         scope.launch {
                             if (workspace.createNewFolder(newFolderName, newFileParent) != null) {
                                 showNewFolderDialog = false
@@ -1059,12 +1078,15 @@ fun EditorScreen(
                         }
                     }
                 ) {
-                    Text("Create")
+                    Text(localizer.get("editor.dialog.create", appLanguage, "Create"))
                 }
             },
             dismissButton = {
-                TextButton(onClick = buttonInfoAction("workspace.create_folder.cancel", "Cancel") { showNewFolderDialog = false }) {
-                    Text("Cancel")
+                TextButton(onClick = buttonInfoAction(
+                    "workspace.create_folder.cancel",
+                    localizer.get("editor.dialog.new_folder.cancel_action", appLanguage, "Cancel")
+                ) { showNewFolderDialog = false }) {
+                    Text(localizer.get("editor.dialog.new_folder.cancel_action", appLanguage, "Cancel"))
                 }
             }
         )
@@ -1096,26 +1118,17 @@ fun EditorScreen(
             onDismissRequest = { noticeMessage = null },
             title = {
                 Column {
-                    Text(when (appLanguage) {
-                        ContentConfig.AppLanguage.ID -> "Informasi"
-                        ContentConfig.AppLanguage.ES -> "Informacion"
-                        ContentConfig.AppLanguage.RU -> "informatsiya"
-                        ContentConfig.AppLanguage.TL -> "Abiso"
-                        ContentConfig.AppLanguage.EN -> "Notice"
-                    })
+                    Text(localizer.get("editor.dialog.notice.title", appLanguage, "Notice"))
                     com.rvdjv.pawnmc.user_interface.common.SectionRule()
                 }
             },
             text = { Text(message) },
             confirmButton = {
-                TextButton(onClick = buttonInfoAction("xed.notice.dismiss", "Dismiss notice") { noticeMessage = null }) {
-                    Text(when (appLanguage) {
-                        ContentConfig.AppLanguage.ID -> "Tutup"
-                        ContentConfig.AppLanguage.ES -> "Cerrar"
-                        ContentConfig.AppLanguage.RU -> "Zakryt"
-                        ContentConfig.AppLanguage.TL -> "Isara"
-                        ContentConfig.AppLanguage.EN -> "Dismiss"
-                    })
+                TextButton(onClick = buttonInfoAction(
+                    "xed.notice.dismiss",
+                    localizer.get("editor.dialog.notice.dismiss_action", appLanguage, "Dismiss notice")
+                ) { noticeMessage = null }) {
+                    Text(localizer.get("editor.dialog.notice.dismiss", appLanguage, "Dismiss"))
                 }
             }
         )
@@ -1502,7 +1515,7 @@ fun EditorScreen(
             onDismissRequest = { showJumpDialog = false },
             title = {
                 Column {
-                    Text(if (appLanguage == ContentConfig.AppLanguage.ID) "Lompat ke Posisi" else "Jump to Position")
+                    Text(localizer.get("editor.dialog.jump.title", appLanguage, "Jump to Position"))
                     com.rvdjv.pawnmc.user_interface.common.SectionRule()
                 }
             },
@@ -1512,7 +1525,7 @@ fun EditorScreen(
                         value = lineInput,
                         onValueChange = { lineInput = it.filter { ch -> ch.isDigit() } },
                         label = {
-                            Text(if (appLanguage == ContentConfig.AppLanguage.ID) "Nomor baris" else "Line number")
+                            Text(localizer.get("editor.dialog.jump.line", appLanguage, "Line number"))
                         },
                         placeholder = {
                             Text(
@@ -1550,9 +1563,9 @@ fun EditorScreen(
                     ) {
                         Text(
                             if (showColumnInput) {
-                                if (appLanguage == ContentConfig.AppLanguage.ID) "Sembunyikan Kolom" else "Hide Column"
+                                localizer.get("editor.dialog.jump.hide_column", appLanguage, "Hide Column")
                             } else {
-                                if (appLanguage == ContentConfig.AppLanguage.ID) "Tampilkan Kolom" else "Show Column"
+                                localizer.get("editor.dialog.jump.show_column", appLanguage, "Show Column")
                             }
                         )
                     }
@@ -1562,7 +1575,7 @@ fun EditorScreen(
                             onValueChange = { columnInput = it.filter { ch -> ch.isDigit() } },
                             label = {
                                 Text(
-                                    if (appLanguage == ContentConfig.AppLanguage.ID) "Kolom (opsional)" else "Column (optional)"
+                                    localizer.get("editor.dialog.jump.column", appLanguage, "Column (optional)")
                                 )
                             },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -1573,7 +1586,10 @@ fun EditorScreen(
             },
             confirmButton = {
                 TextButton(
-                    onClick = buttonInfoAction("xed.jump_line", "Jump to Line") {
+                    onClick = buttonInfoAction(
+                        "xed.jump_line",
+                        localizer.get("editor.dialog.jump.action", appLanguage, "Jump to Line")
+                    ) {
                         val targetLine = lineInput.toIntOrNull()
                         if (targetLine != null && targetLine > 0) {
                             editorRef?.let { editor ->
@@ -1590,12 +1606,15 @@ fun EditorScreen(
                         showJumpDialog = false
                     }
                 ) {
-                    Text("Go")
+                    Text(localizer.get("editor.dialog.jump.go", appLanguage, "Go"))
                 }
             },
             dismissButton = {
-                TextButton(onClick = buttonInfoAction("xed.jump_line.cancel", "Cancel") { showJumpDialog = false }) {
-                    Text("Cancel")
+                TextButton(onClick = buttonInfoAction(
+                    "xed.jump_line.cancel",
+                    localizer.get("editor.dialog.jump.cancel_action", appLanguage, "Cancel")
+                ) { showJumpDialog = false }) {
+                    Text(localizer.get("editor.dialog.jump.cancel_action", appLanguage, "Cancel"))
                 }
             }
         )
@@ -1981,8 +2000,13 @@ fun EditorScreen(
                                     showHashDialog = true
                                 }
                             )
+                            val workspacePanelLabel = if (isExplorerVisible) {
+                                localizer.get("editor.menu.workspace.hide", appLanguage, "Hide Workspace Panel")
+                            } else {
+                                localizer.get("editor.menu.workspace.show", appLanguage, "Show Workspace Panel")
+                            }
                             DropdownMenuItem(
-                                text = { Text(if (isExplorerVisible) "Hide Workspace Panel" else "Show Workspace Panel") },
+                                text = { Text(workspacePanelLabel) },
                                 leadingIcon = {
                                     Icon(
                                         imageVector = if (isExplorerVisible) Icons.Filled.ChevronRight else Icons.Filled.Explore,
@@ -1990,22 +2014,19 @@ fun EditorScreen(
                                         tint = XED_MENU_ICON_TINT
                                     )
                                 },
-                                onClick = buttonInfoAction("xed.workspace", if (isExplorerVisible) "Hide Workspace Panel" else "Show Workspace Panel") {
+                                onClick = buttonInfoAction("xed.workspace", workspacePanelLabel) {
                                     dismissAutoCompletion()
                                     showMenu = false
                                     isExplorerVisible = !isExplorerVisible
                                 }
                             )
+                            val floatingButtonsLabel = if (floatingButtonsHidden) {
+                                localizer.get("editor.menu.floating.show", appLanguage, "Show floating buttons")
+                            } else {
+                                localizer.get("editor.menu.floating.hide", appLanguage, "Hide floating buttons")
+                            }
                             DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        if (floatingButtonsHidden) {
-                                            if (appLanguage == ContentConfig.AppLanguage.ID) "Tampilkan tombol mengambang" else "Show floating buttons"
-                                        } else {
-                                            if (appLanguage == ContentConfig.AppLanguage.ID) "Sembunyikan tombol mengambang" else "Hide floating buttons"
-                                        }
-                                    )
-                                },
+                                text = { Text(floatingButtonsLabel) },
                                 leadingIcon = {
                                     Icon(
                                         imageVector = if (floatingButtonsHidden) Icons.Filled.Visibility else Icons.Filled.VisibilityOff,
@@ -2013,7 +2034,7 @@ fun EditorScreen(
                                         tint = XED_MENU_ICON_TINT
                                     )
                                 },
-                                onClick = buttonInfoAction("xed.toggle_floating_buttons", if (floatingButtonsHidden) "Show floating buttons" else "Hide floating buttons") {
+                                onClick = buttonInfoAction("xed.toggle_floating_buttons", floatingButtonsLabel) {
                                     dismissAutoCompletion()
                                     showMenu = false
                                     floatingButtonsHidden = !floatingButtonsHidden
@@ -2079,16 +2100,13 @@ fun EditorScreen(
                                     gutterScrollbarVisible = !gutterScrollbarVisible
                                 }
                             )
+                            val autoCloseLabel = if (editorAutoCloseEnabled) {
+                                localizer.get("editor.menu.autoclose.disable", appLanguage, "Disable auto-close brackets")
+                            } else {
+                                localizer.get("editor.menu.autoclose.enable", appLanguage, "Enable auto-close brackets")
+                            }
                             DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        if (editorAutoCloseEnabled) {
-                                            if (appLanguage == ContentConfig.AppLanguage.ID) "Matikan tutup otomatis" else "Disable auto-close brackets"
-                                        } else {
-                                            if (appLanguage == ContentConfig.AppLanguage.ID) "Nyalakan tutup otomatis" else "Enable auto-close brackets"
-                                        }
-                                    )
-                                },
+                                text = { Text(autoCloseLabel) },
                                 leadingIcon = {
                                     Icon(
                                         imageVector = if (editorAutoCloseEnabled) Icons.Filled.Code else Icons.Filled.Block,
@@ -2096,7 +2114,7 @@ fun EditorScreen(
                                         tint = XED_MENU_ICON_TINT
                                     )
                                 },
-                                onClick = buttonInfoAction("xed.toggle_auto_close", if (editorAutoCloseEnabled) "Disable auto-close brackets" else "Enable auto-close brackets") {
+                                onClick = buttonInfoAction("xed.toggle_auto_close", autoCloseLabel) {
                                     dismissAutoCompletion()
                                     showMenu = false
                                     editorAutoCloseEnabled = !editorAutoCloseEnabled
@@ -2106,23 +2124,12 @@ fun EditorScreen(
                                         } else {
                                             ContentConfig.EditorAutoClose.SMART
                                         }
-                                    Toast.makeText(
-                                        context,
-                                        if (editorAutoCloseEnabled) {
-                                            if (appLanguage == ContentConfig.AppLanguage.ID) {
-                                                "Tutup otomatis dinyalakan"
-                                            } else {
-                                                "Auto-close brackets enabled"
-                                            }
-                                        } else {
-                                            if (appLanguage == ContentConfig.AppLanguage.ID) {
-                                                "Tutup otomatis dimatikan"
-                                            } else {
-                                                "Auto-close brackets disabled"
-                                            }
-                                        },
-                                        Toast.LENGTH_SHORT
-                                    ).show()
+                                    val toastText = if (editorAutoCloseEnabled) {
+                                        localizer.get("editor.toast.autoclose.enabled", appLanguage, "Auto-close brackets enabled")
+                                    } else {
+                                        localizer.get("editor.toast.autoclose.disabled", appLanguage, "Auto-close brackets disabled")
+                                    }
+                                    Toast.makeText(context, toastText, Toast.LENGTH_SHORT).show()
                                 }
                             )
                             DropdownMenuItem(
