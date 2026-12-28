@@ -1,6 +1,37 @@
 WHAT'S NEW
 ==========
 
+Unclosed-bracket explainer (cause2), explainer prefix, and console log streaming
+---------------------------------------------------------------------------------
+* The main console startup log is now printed as an ``o``-prefixed indented tree
+  (``o [LOGGING ...]``, fields one level deeper, device fields two levels deep)
+  and revealed one line per second while the main screen is visible. Leaving the
+  main screen cancels the reveal immediately and keeps the lines already printed.
+* Explainer comments now start with ``//// **{{COMPILER}}`` instead of the old
+  ``//// [cause]`` prefix, so a hint is recognisable at a glance.
+* After a compile with Explain Output enabled, workspace files (``.pwn``, ``.pawn``,
+  ``.p``) not yet checked are scanned for an unclosed ``(`` or ``[`` that turns the
+  following lines into one continuous orange colour run. When a run is found, a
+  second explainer (``[cause2] ...``) is added to ``injector_data.json`` for the
+  opening line and the next three lines, riding along with the main ``[cause]``
+  hint on lines that already have one (``//// ... [cause] ... [cause2] ...``).
+* The first such file is opened automatically in the editor, jumps to the run
+  line, and two toasts announce it: ``Opened: <name>`` followed by the localized
+  explanation of the unclosed-bracket problem.
+* Checked files are remembered in ``Documents/PawnMC/compiler/explainer_checked.json``
+  so the next compile checks the next batch of workspace files instead.
+
+Star minigame setting and console tweaks
+----------------------------------------
+* Settings now has a **Star Minigame** switch after the Compiler Options section.
+  The Star minigame is off by default and only appears after a compile when the
+  switch is turned on.
+* The main-screen Compile button turns orange when no file is selected.
+* The Database Portal scrollbar can now be clicked or dragged to move the
+  transcript, like the Console scrollbar.
+* The PocketSAMP floating rail box can be dragged when none of its circle buttons
+  remain inside it.
+
 __addressof handler, starter templates with default.inc
 --------------------------------------------------------
 The starter experience and the compiler recovery got clearer:
