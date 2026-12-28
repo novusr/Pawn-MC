@@ -393,6 +393,18 @@ class MainViewModel(
      */
     var diagnosticsRevision by mutableIntStateOf(0)
         private set
+
+    /** File auto-opened in the editor after the post-compile bracket scan, with the run line. */
+    data class AutoOpenRequest(val path: String, val line: Int)
+    var pendingAutoOpenLine by mutableStateOf<AutoOpenRequest?>(null)
+        private set
+
+    /** Consumes the pending auto-open request (called by the host activity once handled). */
+    fun consumePendingAutoOpen(): AutoOpenRequest? {
+        val request = pendingAutoOpenLine
+        pendingAutoOpenLine = null
+        return request
+    }
         
     var outputText by mutableStateOf(initialOutputDeviceInfo(context, config))
         private set
@@ -1252,6 +1264,25 @@ class MainViewModel(
             }
             outputText += "\nCompilation time: ${n_elapsedLabel}\n"
 
+            // Post-compile bracket scan: when Explain Output is on, workspace sources
+            // not checked yet are scanned for an unclosed-bracket colour run and get
+            // a `cause2` hint + auto-open in the editor.
+            runCatching {
+                val scanContext = context
+                val files = workspaceSourceFiles()
+                if (scanContext != null && files.isNotEmpty()) {
+                    val hit = withContext(Dispatchers.IO) {
+                        com.rvdjv.pawnmc.apps_data.data_compiler.PostCompileBracketScan.run(
+                            scanContext, files, config.n_app_language
+                        )
+                    }
+                    if (hit != null) {
+                        pendingAutoOpenLine = AutoOpenRequest(hit.path, hit.openLine)
+                        diagnosticsRevision++
+                    }
+                }
+            }
+
             lastExitCode = n_result.first
             isCompiling = false
             compileJob = null
@@ -1296,6 +1327,20 @@ class MainViewModel(
         // repeating it here would duplicate those lines.
         outputText += "\nCancelled by user" + (durationLabel?.let { " ($it)" } ?: "") + "\n"
         return true
+    }
+
+    /** Source files inside the workspace panel folders (.pwn, .pawn, .p). */
+    private fun workspaceSourceFiles(): List<File> {
+        val extensions = setOf("pwn", "pawn", "p")
+        return config.n_workspace_folders
+            .map { File(it) }
+            .filter { it.isDirectory }
+            .flatMap { folder ->
+                folder.walkTopDown().maxDepth(4)
+                    .filter { it.isFile && it.extension.lowercase() in extensions }
+                    .toList()
+            }
+            .distinctBy { it.absolutePath }
     }
 
     private fun clearActiveCompileInfo() {

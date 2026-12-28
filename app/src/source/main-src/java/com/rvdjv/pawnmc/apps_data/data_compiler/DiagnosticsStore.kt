@@ -159,6 +159,26 @@ object DiagnosticsStore {
         save(file, store)
     }
 
+    /**
+     * Appends extra explainer entries (the `cause2` bracket-run hints) to the record
+     * of [sourceFile] without dropping the main `[cause]` entries already stored.
+     * Duplicate entries (same line and kind) are skipped so a repeated pass never
+     * doubles a hint.
+     */
+    fun addEntries(context: Context?, sourceFile: String, entries: List<Entry>) {
+        if (entries.isEmpty()) return
+        val file = fileFor(context)
+        val store = load(file)
+        val key = store.keyFor(sourceFile) ?: keyOf(sourceFile)
+        val current = store[key] ?: mutableListOf()
+        for (entry in entries) {
+            val exists = current.any { it.line == entry.line && it.kind == entry.kind }
+            if (!exists) current.add(entry)
+        }
+        store[key] = current.sortedBy { it.line }.toMutableList()
+        save(file, store)
+    }
+
     /** Removes the entry of [sourceFile] at [line]. */
     fun dropLine(context: Context?, sourceFile: String, line: Int) {
         mutate(context, sourceFile) { entries -> entries.filterNot { it.line == line } }

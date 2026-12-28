@@ -286,6 +286,8 @@ class MainActivity : ComponentActivity() {
                 // same way the PocketSAMP shortcut skips the main screen; the main
                 // screen is only drawn once the external open is known to have failed.
                 var isEditorOpen by remember { mutableStateOf(launchedForXed) }
+                // 1-based line the editor should jump to when opened by the bracket scan.
+                var autoJumpLine by remember { mutableStateOf<Int?>(null) }
                 // Null until the PocketSAMP shortcut finishes; null means "not a shortcut".
                 // While it is false nothing is composed, which is what removes the main screen
                 // flash between the tap and the editor. An external document resolves the same
@@ -424,6 +426,35 @@ class MainActivity : ComponentActivity() {
                     )
                 }
 
+                // Post-compile bracket scan found an unclosed-bracket run: open the file
+                // in the editor, jump to the run line, and tell the user with two toasts.
+                LaunchedEffect(viewModel.pendingAutoOpenLine) {
+                    val request = viewModel.pendingAutoOpenLine ?: return@LaunchedEffect
+                    viewModel.consumePendingAutoOpen() ?: return@LaunchedEffect
+                    val file = File(request.path)
+                    if (!file.isFile) return@LaunchedEffect
+                    openExternalDocumentInEditor(request.path, file.name, true)
+                    viewModel.syncEditorSelection(request.path)
+                    autoJumpLine = request.line
+                    isEditorOpen = true
+                    val localizer = AppLocalization.shared(this@MainActivity)
+                    val language = config.n_app_language
+                    android.widget.Toast.makeText(
+                        this@MainActivity,
+                        "Opened: ${file.name}",
+                        android.widget.Toast.LENGTH_SHORT
+                    ).show()
+                    android.widget.Toast.makeText(
+                        this@MainActivity,
+                        localizer.get(
+                            "explainer.bracket.run.opened",
+                            language,
+                            "Possible unclosed bracket found; the hint was added to the opened file."
+                        ),
+                        android.widget.Toast.LENGTH_LONG
+                    ).show()
+                }
+
                 Box(modifier = Modifier.fillMaxSize()) {
                     // Every compile the app starts - the main screen button, a pending
                     // request, or the editor hand-off - flips viewModel.isCompiling; the
@@ -477,6 +508,7 @@ class MainActivity : ComponentActivity() {
                             viewModel = editorViewModel,
                             onNavigateBack = {
                                 isEditorOpen = false
+                                autoJumpLine = null
                                 if (returnToPocketSamp) {
                                     returnToPocketSamp = false
                                     navigateBackToPocketSamp()
@@ -523,7 +555,8 @@ class MainActivity : ComponentActivity() {
                                 viewModel.recordAmxCompilation(source, options, exitCode)
                             },
                             onDiagnosticsChanged = { viewModel.notifyDiagnosticsChanged() },
-                            onReturnToBlankPawn = { viewModel.ensureAndOpenBlankPawn() }
+                            onReturnToBlankPawn = { viewModel.ensureAndOpenBlankPawn() },
+                            autoJumpLine = autoJumpLine
                         )
                     }
                     // Star minigame floats above whichever screen started the compile;

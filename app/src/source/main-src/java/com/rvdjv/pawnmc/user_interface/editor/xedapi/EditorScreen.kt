@@ -213,7 +213,9 @@ fun EditorScreen(
      * no temporary overlay, no stale floating-control positions and no open
      * dialogs inherited from the previous interface.
      */
-    sessionKey: Int = 0
+    sessionKey: Int = 0,
+    /** 1-based line the editor should scroll to when opened by the post-compile bracket scan. */
+    autoJumpLine: Int? = null
 ) {
     val context = LocalContext.current
     // Clean layout state for the session: every piece of UI that should not leak
@@ -407,6 +409,14 @@ fun EditorScreen(
         scope.launch {
             ExplainInjector.inject(editor, path, context)
         }
+    }
+
+    // Post-compile bracket scan opens the file automatically and jumps to the run line.
+    LaunchedEffect(autoJumpLine) {
+        val line = autoJumpLine ?: return@LaunchedEffect
+        editorRef?.postDelayed({
+            editorRef?.jumpToLine((line - 1).coerceAtLeast(0))
+        }, 450)
     }
 
     // A finished compile that produced errors/warnings wrote the JSON: pull it now.

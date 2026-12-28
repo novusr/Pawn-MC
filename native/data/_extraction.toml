@@ -1674,3 +1674,10 @@ en = "Close"
 tl = "Isara"
 ru = "Zakryt"
 es = "Cerrar"
+
+[explainer.bracket.run.opened]
+id = "Kemungkinan ada kurung yang belum ditutup; petunjuk sudah ditambahkan ke file yang dibuka."
+en = "Possible unclosed bracket found; the hint was added to the opened file."
+tl = "Posibleng may hindi saradong bracket; naidagdag na ang hint sa binuksang file."
+ru = "Vozmozhno, ne zakryta skobka; podskazka dobavlena v otkrytyj fajl."
+es = "Posible corchete sin cerrar; la pista se agrego al archivo abierto."

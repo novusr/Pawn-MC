@@ -45,10 +45,13 @@ internal object ExplainInjector {
      * `<<fatal error>>`) instead of the old localised `[cause]`, and the older spelling
      * is still matched so a file saved by an earlier build loses its hint on Discard.
      */
-    private val HINT_TAIL = Regex("""\s*////?\s*(<<[^<>]*>>|\[[^\]]*])\s*:?.*$""")
+    /** Prefix of every injected explanation, so a hint is recognisable at a glance. */
+    const val HINT_PREFIX: String = "**{{COMPILER}}"
+
+    private val HINT_TAIL = Regex("""\s*////?\s*(?:\*\*\{\{COMPILER\}\}|<<[^<>]*>>|\[[^\]]*])\s*:?.*$""")
 
     /** Where an injected hint starts on a line. */
-    private val HINT_START = Regex("""////\s*(<<[^<>]*>>|\[[^\]]*])""")
+    private val HINT_START = Regex("""////\s*(?:\*\*\{\{COMPILER\}\}|<<[^<>]*>>|\[[^\]]*])""")
 
     /** A wrapped continuation line of a hint comment (`//// ...`, possibly indented). */
     private val HINT_CONTINUATION = Regex("""^\s*////""")
@@ -60,7 +63,7 @@ internal object ExplainInjector {
     internal fun stripHint(lineText: String): String =
         lineText.replace(HINT_TAIL, "").trimEnd()
 
-    private fun hintComment(explainer: String): String = "//// $explainer"
+    private fun hintComment(explainer: String): String = "//// $HINT_PREFIX $explainer"
 
     /**
      * One pass over the editor: reads the JSON off the IO dispatcher and appends
@@ -81,7 +84,18 @@ internal object ExplainInjector {
             for (entry in entries) {
                 val baseLine = anchorFor(document, entry) ?: continue
                 val original = document.getLine(baseLine).toString()
-                if (HINT_START.containsMatchIn(original)) continue
+                val hasHint = HINT_START.containsMatchIn(original)
+                if (hasHint) {
+                    // A cause2 hint rides along with an existing main hint on the same
+                    // line (`//// ... [cause2] ...`). Skip when it is already there.
+                    if (entry.kind == "cause2" && !original.contains(entry.explainer)) {
+                        val column = original.length.coerceAtMost(document.getColumnCount(baseLine))
+                        val needsSeparator = original.isNotEmpty() && !original.last().isWhitespace()
+                        document.insert(baseLine, column, (if (needsSeparator) " " else "") + entry.explainer)
+                        changed = true
+                    }
+                    continue
+                }
                 if (original.isBlank()) continue
                 // The column must never cross the line: sora's `Content.insert` past the text length when the line keeps a
                 // separator slot (CRLF), and landing there silently puts the hint
@@ -117,6 +131,13 @@ internal object ExplainInjector {
     ): Int? {
         val target = entry.line - 1
         if (target !in 0 until document.lineCount) return null
+        if (entry.kind == "cause2") {
+            // Cause2 uses the exact line the bracket run starts on; the main hint pass
+            // does not shift it, so the raw index is used directly.
+            val text = document.getLine(target).toString()
+            if (HINT_START.containsMatchIn(text) && text.contains(entry.explainer)) return null
+            return target
+        }
 
         var offset = 0
         var probe = 0
