@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.offset
 
 import androidx.compose.ui.input.pointer.pointerInput
@@ -610,7 +611,7 @@ class MainActivity : ComponentActivity() {
                         .then(
                             if (railEmptyOfCircleItems) {
                                 Modifier.pointerInput(railSize, railBounds) {
-                                    androidx.compose.foundation.gestures.detectDragGestures { change, dragAmount ->
+                                    detectDragGestures { change, dragAmount ->
                                         change.consume()
                                         val next = IntOffset(
                                             railOffset.x + dragAmount.x.roundToInt(),
