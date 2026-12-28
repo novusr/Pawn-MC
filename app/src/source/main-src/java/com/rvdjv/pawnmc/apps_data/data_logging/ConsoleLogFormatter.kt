@@ -10,7 +10,7 @@ package com.rvdjv.pawnmc.apps_data.data_logging
 internal object ConsoleLogFormatter {
 
     /** Leading spaces per indentation level in the raw source lines. */
-    private const val SPACES_PER_LEVEL = 2
+    private const val SPACES_PER_LEVEL = 4
 
     /** Maximum depth the formatter indents to. */
     private const val MAX_DEPTH = 3
@@ -21,7 +21,10 @@ internal object ConsoleLogFormatter {
         for (character in line) {
             if (character == ' ') count++ else break
         }
-        return (count / SPACES_PER_LEVEL).coerceIn(0, MAX_DEPTH)
+        // Any positive indent starts at depth 1 (2-space report lines and 4-space
+        // device children both belong to their parent list item).
+        if (count == 0) return 0
+        return ((count + SPACES_PER_LEVEL - 1) / SPACES_PER_LEVEL).coerceIn(0, MAX_DEPTH)
     }
 
     /** A line formatted with its `o` marker and indentation. */
