@@ -2,6 +2,7 @@ package com.rvdjv.pawnmc.apps_data.data_compiler
 
 import android.content.Context
 import java.io.File
+import java.io.IOException
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -76,10 +77,17 @@ object DiagnosticsStore {
     /** Reads the whole store: absolute file path -> line entries, ordered by line. */
     fun load(file: File): MutableMap<String, MutableList<Entry>> {
         val result = linkedMapOf<String, MutableList<Entry>>()
-        val json = runCatching {
+        val json = try {
             if (!file.isFile) return result
             JSONArray(file.readText())
-        }.getOrNull() ?: return result
+        } catch (error: java.io.IOException) {
+            // A read error is logged so it is distinguishable from "no diagnostics".
+            android.util.Log.e("DiagnosticsStore", "Could not read ${file.absolutePath}", error)
+            return result
+        } catch (error: org.json.JSONException) {
+            android.util.Log.e("DiagnosticsStore", "Malformed diagnostics JSON ${file.absolutePath}", error)
+            return result
+        }
         for (i in 0 until json.length()) {
             val fileEntry = json.optJSONObject(i) ?: continue
             val path = fileEntry.optString("file")
@@ -106,7 +114,15 @@ object DiagnosticsStore {
         return result
     }
 
-    /** Writes [store] back to [file], one object per file key. */
+    /**
+     * Writes [store] back to [file], one object per file key.
+     *
+     * The write goes through a sibling temp file that is renamed over the target, so a
+     * reader never observes a half-written JSON. When the rename is refused (some
+     * Android storage providers do not allow replacing a file in place) the temp file
+     * is copied over the target instead. Any failure is rethrown rather than swallowed:
+     * a caller that cannot persist the store must not be told the record was saved.
+     */
     fun save(file: File, store: Map<String, List<Entry>>) {
         val json = JSONArray()
         for ((path, entries) in store) {
@@ -129,10 +145,38 @@ object DiagnosticsStore {
             json.put(fileEntry)
         }
         synchronized(lock) {
-            file.parentFile?.let { parent ->
-                if (!parent.isDirectory && !parent.mkdirs()) return
+            try {
+                writeAtomically(file, json.toString(2))
+            } catch (error: IOException) {
+                android.util.Log.e("DiagnosticsStore", "Could not save ${file.absolutePath}", error)
+                throw error
             }
-            runCatching { file.writeText(json.toString(2)) }
+        }
+    }
+
+    /**
+     * Writes [text] to [target] through a temporary sibling and an atomic rename when the
+     * storage supports it, falling back to a stream copy when it does not.
+     */
+    private fun writeAtomically(target: File, text: String) {
+        val parent = target.parentFile
+        if (parent != null && !parent.isDirectory && !parent.mkdirs() && !parent.isDirectory) {
+            throw IOException("Could not create diagnostics folder ${parent.absolutePath}")
+        }
+        val temp = File(parent, "${target.name}.tmp")
+        try {
+            temp.writeText(text)
+            // Rename is atomic where the filesystem supports it; a provider that refuses
+            // to replace an existing file gets a copy over the target instead. Either way
+            // a failed write propagates instead of leaving the store silently stale.
+            if (!temp.renameTo(target)) {
+                temp.copyTo(target, overwrite = true)
+            }
+        } catch (error: IOException) {
+            runCatching { temp.delete() }
+            throw error
+        } finally {
+            if (temp.exists()) runCatching { temp.delete() }
         }
     }
 
@@ -143,6 +187,10 @@ object DiagnosticsStore {
      * *latest* run, and a clean run stores nothing. No tombstone is kept - once
      * the user discarded the hints, the next compile that flags lines again
      * writes a fresh record and the hints are printed once more.
+     *
+     * The whole load-modify-save cycle runs under [lock], so two writers racing on
+     * the same file cannot lose each other's updates: one waits for the other's read
+     * and write to finish before it reads again.
      */
     fun record(
         context: Context?,
@@ -150,13 +198,15 @@ object DiagnosticsStore {
         entries: List<Entry>
     ) {
         val file = fileFor(context)
-        val store = load(file)
-        val key = store.keyFor(sourceFile) ?: keyOf(sourceFile)
-        val fresh = entries
-            .sortedBy { it.line }
-            .take(MAX_ENTRIES_PER_FILE)
-        if (fresh.isEmpty()) store.remove(key) else store[key] = fresh.toMutableList()
-        save(file, store)
+        synchronized(lock) {
+            val store = load(file)
+            val key = store.keyFor(sourceFile) ?: keyOf(sourceFile)
+            val fresh = entries
+                .sortedBy { it.line }
+                .take(MAX_ENTRIES_PER_FILE)
+            if (fresh.isEmpty()) store.remove(key) else store[key] = fresh.toMutableList()
+            save(file, store)
+        }
     }
 
     /**
@@ -168,15 +218,17 @@ object DiagnosticsStore {
     fun addEntries(context: Context?, sourceFile: String, entries: List<Entry>) {
         if (entries.isEmpty()) return
         val file = fileFor(context)
-        val store = load(file)
-        val key = store.keyFor(sourceFile) ?: keyOf(sourceFile)
-        val current = store[key] ?: mutableListOf()
-        for (entry in entries) {
-            val exists = current.any { it.line == entry.line && it.kind == entry.kind }
-            if (!exists) current.add(entry)
+        synchronized(lock) {
+            val store = load(file)
+            val key = store.keyFor(sourceFile) ?: keyOf(sourceFile)
+            val current = store[key] ?: mutableListOf()
+            for (entry in entries) {
+                val exists = current.any { it.line == entry.line && it.kind == entry.kind }
+                if (!exists) current.add(entry)
+            }
+            store[key] = current.sortedBy { it.line }.toMutableList()
+            save(file, store)
         }
-        store[key] = current.sortedBy { it.line }.toMutableList()
-        save(file, store)
     }
 
     /** Removes the entry of [sourceFile] at [line]. */
@@ -187,9 +239,11 @@ object DiagnosticsStore {
     /** Drops every stored entry for [sourceFile]; this is the whole Discard action. */
     fun clear(context: Context?, sourceFile: String) {
         val file = fileFor(context)
-        val store = load(file)
-        val key = store.keyFor(sourceFile) ?: return
-        if (store.remove(key) != null) save(file, store)
+        synchronized(lock) {
+            val store = load(file)
+            val key = store.keyFor(sourceFile) ?: return
+            if (store.remove(key) != null) save(file, store)
+        }
     }
 
     /** Every record stored for [sourceFile], or an empty list when there are none. */
@@ -211,12 +265,14 @@ object DiagnosticsStore {
         transform: (List<Entry>) -> List<Entry>
     ) {
         val file = fileFor(context)
-        val store = load(file)
-        val key = store.keyFor(sourceFile) ?: keyOf(sourceFile)
-        val current = store[key] ?: return
-        val next = transform(current)
-        if (next.isEmpty()) store.remove(key) else store[key] = next.sortedBy { it.line }.toMutableList()
-        save(file, store)
+        synchronized(lock) {
+            val store = load(file)
+            val key = store.keyFor(sourceFile) ?: keyOf(sourceFile)
+            val current = store[key] ?: return
+            val next = transform(current)
+            if (next.isEmpty()) store.remove(key) else store[key] = next.sortedBy { it.line }.toMutableList()
+            save(file, store)
+        }
     }
 
     /** Stored key that belongs to [sourceFile], or null when the file has no record yet. */

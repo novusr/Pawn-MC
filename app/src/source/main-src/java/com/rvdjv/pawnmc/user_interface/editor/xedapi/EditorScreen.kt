@@ -788,7 +788,8 @@ fun EditorScreen(
                 // fresh hints instead of printing from a stale one.
                 val path = document.file.absolutePath
                 ExplainInjector.saveWithoutHints(path)
-                DiagnosticsStore.clear(context, path)
+                runCatching { DiagnosticsStore.clear(context, path) }
+                    .onFailure { android.util.Log.e("Xed", "Failed to clear diagnostics", it) }
             }
         } else if (viewModel.isTemporaryFile) {
             Toast.makeText(
@@ -803,7 +804,8 @@ fun EditorScreen(
             scope.launch {
                 val path = viewModel.filePath.takeIf { it.isNotBlank() } ?: return@launch
                 ExplainInjector.saveWithoutHints(path)
-                DiagnosticsStore.clear(context, path)
+                runCatching { DiagnosticsStore.clear(context, path) }
+                    .onFailure { android.util.Log.e("Xed", "Failed to clear diagnostics", it) }
             }
         }
     }

@@ -180,8 +180,10 @@ internal object ExplainInjector {
             // One Discard cleans the entire file record: keeping a tombstone per
             // line was the old contract and it is gone. Whatever the store still
             // holds for this file goes away, so no pass re-prints anything until
-            // the next compile writes a fresh JSON.
-            DiagnosticsStore.clear(context, filePath)
+            // the next compile writes a fresh JSON. A failed write is logged and
+            // still lets the on-disk hint strip run.
+            runCatching { DiagnosticsStore.clear(context, filePath) }
+                .onFailure { android.util.Log.e("ExplainInjector", "Failed to clear diagnostics", it) }
             // Discard also reaches the saved file: after a reopen the comment must
             // not be printed back from disk.
             stripHintsFromDisk(filePath)

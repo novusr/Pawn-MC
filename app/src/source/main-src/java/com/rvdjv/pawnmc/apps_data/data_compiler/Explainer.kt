@@ -491,10 +491,15 @@ object Explainer {
      */
     private fun recordDiagnostics(rawText: String, located: List<LocatedDiagnostic>) {
         val context = Runner.hostContext() ?: return
+        // A failed persist is logged by DiagnosticsStore and must not abort the
+        // explanation pass: the compiler output is still useful without the JSON.
         if (located.isEmpty()) {
             // Nothing located in this run: the file's record is dropped, so no
             // later pass prints a hint from an older run.
-            currentSourcePath()?.let { path -> DiagnosticsStore.record(context, path, emptyList()) }
+            currentSourcePath()?.let { path ->
+                runCatching { DiagnosticsStore.record(context, path, emptyList()) }
+                    .onFailure { android.util.Log.e("Compiler", "Failed to record diagnostics", it) }
+            }
             return
         }
         // Hints are printed into the file the user has open, so a diagnostic found
@@ -505,26 +510,28 @@ object Explainer {
         val grouped = located.groupBy { entry -> target ?: entry.file }
         for ((file, entries) in grouped) {
             val fromInclude = entries.any { it.file != file }
-            DiagnosticsStore.record(
-                context,
-                file,
-                entries.map { entry ->
-                    DiagnosticsStore.Entry(
-                        line = entry.line,
-                        code = entry.code,
-                        kind = entry.kind,
-                        // Keep the message readable when it came from another file: the
-                        // hint then still names where the compiler actually stopped.
-                        message = if (fromInclude && entry.file != file) {
-                            "${entry.message} [${entry.file.substringAfterLast('/').substringAfterLast('\\')}]"
-                        } else {
-                            entry.message
-                        },
-                        explainer = entry.explainer,
-                        at = System.currentTimeMillis()
-                    )
-                }
-            )
+            runCatching {
+                DiagnosticsStore.record(
+                    context,
+                    file,
+                    entries.map { entry ->
+                        DiagnosticsStore.Entry(
+                            line = entry.line,
+                            code = entry.code,
+                            kind = entry.kind,
+                            // Keep the message readable when it came from another file: the
+                            // hint then still names where the compiler actually stopped.
+                            message = if (fromInclude && entry.file != file) {
+                                "${entry.message} [${entry.file.substringAfterLast('/').substringAfterLast('\\')}]"
+                            } else {
+                                entry.message
+                            },
+                            explainer = entry.explainer,
+                            at = System.currentTimeMillis()
+                        )
+                    }
+                )
+            }.onFailure { android.util.Log.e("Compiler", "Failed to record diagnostics", it) }
         }
     }
 }

@@ -58,7 +58,8 @@ object PostCompileBracketScan {
                     )
                 }
             }
-            DiagnosticsStore.addEntries(context, file.absolutePath, entries)
+            runCatching { DiagnosticsStore.addEntries(context, file.absolutePath, entries) }
+                .onFailure { android.util.Log.e("BracketScan", "Failed to record cause2 hints", it) }
             if (firstHit == null) firstHit = Hit(file.absolutePath, runs.first().openLine, runs.first().endLine)
         }
         ExplainerCheckedStore.replace(context, newChecked)
