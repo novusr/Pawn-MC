@@ -211,7 +211,8 @@ private fun ScrollbarBody(
         val topLine = (progress * (safeUnits - 1)).roundToInt().coerceIn(0, safeUnits - 1)
         val bottomLine = (progress * (safeUnits - 1) + (thumbFraction * (safeUnits - 1)))
             .roundToInt()
-            .coerceIn(topLine, safeUnits - 1)
+            .coerceAtLeast(topLine)
+            .coerceAtMost(safeUnits - 1)
 
         // Jump helper shared by tap and drag: a pointer y inside the paddings maps to a
         // scroll fraction, with the thumb centred on the touched position so the content
