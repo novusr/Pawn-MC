@@ -513,7 +513,7 @@ class RuntimeService : Service() {
         // Track the warm-up so stopDatabase/onDestroy can still cancel it, then
         // await its result so the server only starts once MariaDB is ready.
         databaseInitializationJob?.cancel()
-        val job = CoroutineScope(coroutineContext).launch {
+        val job = serviceScope.launch {
             val result = initializeOptionalDatabase(
                 initialize = {
                     mariaDbEngine.stop()
@@ -545,6 +545,8 @@ class RuntimeService : Service() {
             }
         }
         databaseInitializationJob = job
+        // Wait for the database attempt before starting the server; join() is
+        // cancellable, so a stop/onDestroy still aborts the wait immediately.
         job.join()
     }
 

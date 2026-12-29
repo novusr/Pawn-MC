@@ -1170,12 +1170,14 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
                                     val safeRootCanonical = safeRoot.canonicalFile
                                     if (activeAction == FileAction.DELETE) {
                                         runtimeRequire(target != null && isWithin(safeRootCanonical, target.canonicalFile)) { t("files.outside.root") }
-                                        runtimeRequire(deleteEntry(target, safeRootCanonical)) { t("files.delete.failed") }
+                                        val deleteTarget = target ?: runtimeFault(t("files.operation.failed"))
+                                        runtimeRequire(deleteEntry(deleteTarget, safeRootCanonical)) { t("files.delete.failed") }
                                     } else {
                                         runtimeRequire(isSafeName(requestedName)) { t("files.invalid.name") }
                                         val parent = if (activeAction == FileAction.RENAME) {
                                             runtimeRequire(target != null && isWithin(safeRootCanonical, target.canonicalFile)) { t("files.outside.root") }
-                                            target.parentFile ?: runtimeFault(t("files.operation.failed"))
+                                            val renameTarget = target ?: runtimeFault(t("files.operation.failed"))
+                                            renameTarget.parentFile ?: runtimeFault(t("files.operation.failed"))
                                         } else {
                                             runtimeRequire(isWithin(safeRootCanonical, newParent.canonicalFile)) { t("files.outside.root") }
                                             runtimeRequire(newParent.isDirectory) { t("files.folder.failed") }
