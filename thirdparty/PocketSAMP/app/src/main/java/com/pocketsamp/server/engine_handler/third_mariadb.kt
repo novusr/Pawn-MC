@@ -13,6 +13,8 @@ class ThirdMariaDb(private val context: Context) {
 
     companion object {
         private const val TAG = "MariaDb"
+        /** Default database created once MariaDB is ready, before any user `create`. */
+        const val DEFAULT_DATABASE = "test2"
     }
 
     var onUnavailable: (() -> Unit)? = null
@@ -413,6 +415,34 @@ class ThirdMariaDb(private val context: Context) {
 
         _dbLogs.emit("\$System [SQL] Local database initialized.")
         true
+    }
+
+    /**
+     * Creates the built-in [DEFAULT_DATABASE] once the daemon is accepting
+     * connections, so the database exists before the user ever runs `create`.
+     *
+     * Failure is logged, never thrown: a missing default database only means the
+     * user starts from an empty list, not that the whole SQL service died.
+     */
+    suspend fun ensureDefaultDatabase() {
+        try {
+            java.lang.Class.forName("org.mariadb.jdbc.Driver")
+            java.sql.DriverManager.getConnection(
+                "jdbc:mariadb://127.0.0.1:3306",
+                "root",
+                ""
+            ).use { connection ->
+                connection.createStatement().use { statement ->
+                    statement.execute("CREATE DATABASE IF NOT EXISTS `$DEFAULT_DATABASE`")
+                }
+            }
+            _dbLogs.emit("\$System [SQL] Default database '$DEFAULT_DATABASE' ensured.")
+        } catch (error: Throwable) {
+            _dbLogs.emit(
+                "\$System [SQL] Could not ensure default database '$DEFAULT_DATABASE': " +
+                    (error.message ?: error.javaClass.simpleName)
+            )
+        }
     }
 
     fun start(scope: CoroutineScope): Boolean {

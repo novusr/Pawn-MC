@@ -499,44 +499,53 @@ class RuntimeService : Service() {
     }
 
     /**
-     * Initializes MariaDB independently of the SA-MP launch. A missing SQL
-     * service only closes SQL access; it does not hold up the game server.
+     * Initializes MariaDB and waits for it to become ready before the SA-MP
+     * server launches, so a gamemode that needs a database connection on start
+     * does not find the database still warming up.
+     *
+     * MariaDB stays optional: a failed or unavailable database only closes SQL
+     * access, it never blocks the game server from starting.
      */
-    private fun startDatabaseInitialization() {
+    private suspend fun startDatabaseInitialization() {
         val generation = databaseInitializationGeneration.incrementAndGet()
-        val previousJob = databaseInitializationJob
-        previousJob?.cancel()
         _isDbRunning.value = false
         appendLog("\$System [SQL] Warming MariaDB (MySQL)...")
-        databaseInitializationJob = launchOptionalDatabaseInitialization(
-            scope = serviceScope,
-            initialize = {
-                mariaDbEngine.stop()
-                mariaDbEngine.initializeIfNeeded(serviceScope)
-            },
-            start = { mariaDbEngine.start(serviceScope) },
-            awaitReady = { awaitDatabaseReady() },
-            stop = { withContext(Dispatchers.IO) { mariaDbEngine.stop() } },
-            onComplete = { result ->
-                if (databaseInitializationGeneration.get() != generation) return@launchOptionalDatabaseInitialization
-                _isDbRunning.value = result.available
-                if (result.available) {
-                    // Say so explicitly: the console previously stopped at "Firing up
-                    // mariadbd", which made it impossible to tell a ready database
-                    // from one that failed. The port is the one the daemon listens on.
-                    appendLog("\$System [SQL] MariaDB is ready on 127.0.0.1:3306.")
-                } else {
-                    val reason = result.failureReason
-                    appendLog(
-                        if (reason.isNullOrBlank()) {
-                            "\$System [SQL] Local database is down; SQL access closed."
-                        } else {
-                            "\$System [SQL] Local database is down; SQL access closed: $reason"
-                        }
-                    )
-                }
+        // Track the warm-up so stopDatabase/onDestroy can still cancel it, then
+        // await its result so the server only starts once MariaDB is ready.
+        databaseInitializationJob?.cancel()
+        val job = CoroutineScope(coroutineContext).launch {
+            val result = initializeOptionalDatabase(
+                initialize = {
+                    mariaDbEngine.stop()
+                    mariaDbEngine.initializeIfNeeded(serviceScope)
+                },
+                start = { mariaDbEngine.start(serviceScope) },
+                awaitReady = { awaitDatabaseReady() },
+                stop = { withContext(Dispatchers.IO) { mariaDbEngine.stop() } }
+            )
+            if (databaseInitializationGeneration.get() != generation) return@launch
+            _isDbRunning.value = result.available
+            if (result.available) {
+                // Create the built-in database only once the daemon accepts connections,
+                // so it exists before the user ever runs their own `create` command.
+                mariaDbEngine.ensureDefaultDatabase()
+                // Say so explicitly: the console previously stopped at "Firing up
+                // mariadbd", which made it impossible to tell a ready database
+                // from one that failed. The port is the one the daemon listens on.
+                appendLog("\$System [SQL] MariaDB is ready on 127.0.0.1:3306.")
+            } else {
+                val reason = result.failureReason
+                appendLog(
+                    if (reason.isNullOrBlank()) {
+                        "\$System [SQL] Local database is down; SQL access closed."
+                    } else {
+                        "\$System [SQL] Local database is down; SQL access closed: $reason"
+                    }
+                )
             }
-        )
+        }
+        databaseInitializationJob = job
+        job.join()
     }
 
     private suspend fun awaitDatabaseReady(): Boolean {
