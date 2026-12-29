@@ -1,4 +1,6 @@
 package com.rvdjv.pawnmc.apps_data.data_update
+import com.rvdjv.pawnmc.apps_data.data_logging.faultRequire
+import com.rvdjv.pawnmc.apps_data.data_logging.PawnMcFault
 
 import android.content.Context
 import android.content.Intent
@@ -299,26 +301,26 @@ class UpdateManager(private val context: Context) {
     /** Download the selected ZIP (or legacy APK backup) into Documents/Pawn-MC. */
     fun downloadLatestApk(release: GitHubRelease): File {
         val archiveUrl = selectedArchiveUrl(release)
-            ?: throw IllegalStateException("No update package is available for this PawnMC version.")
+            ?: throw PawnMcFault("No update package is available for this PawnMC version.")
         val updateDir = AppStorage.documentsRoot(context)
             ?: if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && !Environment.isExternalStorageManager()) {
-                throw IllegalStateException("Grant PawnMC All files access, then retry downloading to Documents/Pawn-MC.")
+                throw PawnMcFault("Grant PawnMC All files access, then retry downloading to Documents/Pawn-MC.")
             } else {
-                throw IllegalStateException("Cannot access Documents/Pawn-MC on shared storage.")
+                throw PawnMcFault("Cannot access Documents/Pawn-MC on shared storage.")
             }
         if (!updateDir.isDirectory && !updateDir.mkdirs()) {
-            throw IllegalStateException("Unable to create Documents/Pawn-MC.")
+            throw PawnMcFault("Unable to create Documents/Pawn-MC.")
         }
         val isZip = archiveUrl.substringBefore('?').endsWith(ZIP_FILE_EXTENSION, ignoreCase = true)
         val assetName = archiveUrl.substringBefore('?').substringAfterLast('/').takeIf { it.isNotBlank() }
             ?: if (isZip) "pawnmc-${release.version}-update.zip" else LATEST_APK_FILE_NAME
-        require(assetName.matches(Regex("[A-Za-z0-9._-]+"))) { "Invalid update package filename." }
+        faultRequire(assetName.matches(Regex("[A-Za-z0-9._-]+"))) { "Invalid update package filename." }
         val safeVersion = release.version.replace(Regex("[^A-Za-z0-9._-]"), "_")
         val nougatBuild = isNougatBuild()
         val packageLabel = if (nougatBuild) "android-7-8-nougat" else "android-8-15-newer"
         val releasePackageName = "app-$packageLabel.zip"
         val isNougatSharedPackage = nougatBuild && assetName.startsWith("pawnmc-")
-        require(!isZip || isNougatSharedPackage || assetName.equals(releasePackageName, ignoreCase = true) ||
+        faultRequire(!isZip || isNougatSharedPackage || assetName.equals(releasePackageName, ignoreCase = true) ||
             assetName == "app-android-7-8-debug.zip" || assetName == "app-android-8-15-debug.zip" ||
             (assetName.startsWith("app-android-") && assetName.endsWith(ZIP_FILE_EXTENSION))) {
             "Release archive does not match the installed PawnMC Android flavor."
@@ -332,13 +334,13 @@ class UpdateManager(private val context: Context) {
             .associate { it.canonicalPath to it.lastModified() }
         val targetFileExisted = targetFile.isFile
         val partialFile = File(updateDir, "${targetFile.name}.download")
-        require(!partialFile.exists() || partialFile.delete()) {
+        faultRequire(!partialFile.exists() || partialFile.delete()) {
             "Unable to discard the incomplete previous download."
         }
 
         val url = URL(archiveUrl)
         val allowedHosts = setOf("github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com")
-        require(url.protocol.equals("https", ignoreCase = true) && url.host.lowercase(Locale.US) in allowedHosts) {
+        faultRequire(url.protocol.equals("https", ignoreCase = true) && url.host.lowercase(Locale.US) in allowedHosts) {
             "Update packages must use a secure GitHub HTTPS URL."
         }
         val connection = url.openConnection() as HttpURLConnection
@@ -348,12 +350,12 @@ class UpdateManager(private val context: Context) {
 
         return try {
             if (connection.responseCode != HttpURLConnection.HTTP_OK) {
-                throw IllegalStateException("Download failed: HTTP ${connection.responseCode}")
+                throw PawnMcFault("Download failed: HTTP ${connection.responseCode}")
             }
 
             val contentLength = connection.contentLengthLong
             if (contentLength > MAX_UPDATE_DOWNLOAD_BYTES) {
-                throw IllegalStateException("Update package exceeds the download size limit.")
+                throw PawnMcFault("Update package exceeds the download size limit.")
             }
             connection.inputStream.use { input ->
                 partialFile.outputStream().use { output ->
@@ -364,21 +366,21 @@ class UpdateManager(private val context: Context) {
                         if (count < 0) break
                         downloadedBytes += count
                         if (downloadedBytes > MAX_UPDATE_DOWNLOAD_BYTES) {
-                            throw IllegalStateException("Update package exceeds the download size limit.")
+                            throw PawnMcFault("Update package exceeds the download size limit.")
                         }
                         output.write(buffer, 0, count)
                     }
                 }
             }
-            require(partialFile.isFile && partialFile.length() > 0L) {
+            faultRequire(partialFile.isFile && partialFile.length() > 0L) {
                 "The downloaded update package is empty."
             }
             if (targetFileExisted) {
                 val stagedUpdate = File(updateDir, "${targetFile.nameWithoutExtension}-new.apk")
-                require(!stagedUpdate.exists() && partialFile.renameTo(stagedUpdate)) {
+                faultRequire(!stagedUpdate.exists() && partialFile.renameTo(stagedUpdate)) {
                     "Unable to stage the replacement update package safely."
                 }
-                require(targetFile.delete()) {
+                faultRequire(targetFile.delete()) {
                     "Unable to safely replace the previous update package."
                 }
                 if (!stagedUpdate.renameTo(targetFile)) {
@@ -389,7 +391,7 @@ class UpdateManager(private val context: Context) {
                 partialFile.copyTo(targetFile, overwrite = false)
                 partialFile.delete()
             }
-            require(targetFile.isFile && targetFile.length() > 0L) {
+            faultRequire(targetFile.isFile && targetFile.length() > 0L) {
                 "The downloaded update package is empty."
             }
             val retainedApks = updateDir.walkTopDown()
@@ -398,7 +400,7 @@ class UpdateManager(private val context: Context) {
                 }
                 .associate { it.canonicalPath to it.lastModified() }
             if (originalApks.any { (path, modified) -> retainedApks[path] != modified }) {
-                throw IllegalStateException("Download attempted to modify an existing APK; it was rejected.")
+                throw PawnMcFault("Download attempted to modify an existing APK; it was rejected.")
             }
             targetFile
         } finally {
@@ -411,19 +413,19 @@ class UpdateManager(private val context: Context) {
     fun extractUpdateApk(archiveFile: File): File {
         if (archiveFile.extension.equals("apk", ignoreCase = true)) {
             val apkParent = archiveFile.canonicalFile.parentFile
-            require(apkParent == AppStorage.documentsRoot(context)?.canonicalFile) {
+            faultRequire(apkParent == AppStorage.documentsRoot(context)?.canonicalFile) {
                 "Update APK must be located directly inside Documents/Pawn-MC."
             }
             return validateUpdateApk(archiveFile)
         }
         if (!archiveFile.extension.equals("zip", ignoreCase = true)) {
-            throw IllegalArgumentException("Unsupported update package: ${archiveFile.name}")
+            throw PawnMcFault("Unsupported update package: ${archiveFile.name}")
         }
 
         val updateDir = archiveFile.parentFile
-            ?: throw IllegalStateException("Update package has no parent directory.")
+            ?: throw PawnMcFault("Update package has no parent directory.")
         val canonicalUpdateDir = updateDir.canonicalFile
-        require(
+        faultRequire(
             archiveFile.canonicalFile.parentFile == canonicalUpdateDir &&
                 canonicalUpdateDir == AppStorage.documentsRoot(context)?.canonicalFile
         ) {
@@ -434,7 +436,7 @@ class UpdateManager(private val context: Context) {
             "pawnmc-update-${archiveFile.nameWithoutExtension}-${System.currentTimeMillis()}"
         )
         if (!extractDir.mkdirs() && !extractDir.isDirectory) {
-            throw IllegalStateException("Unable to create update extraction directory.")
+            throw PawnMcFault("Unable to create update extraction directory.")
         }
 
         val root = extractDir.canonicalFile
@@ -454,16 +456,16 @@ class UpdateManager(private val context: Context) {
                 if (outputPath != rootPath &&
                     !outputPath.startsWith(rootPath + File.separator)
                 ) {
-                    throw IllegalArgumentException("Unsafe path in update archive.")
+                    throw PawnMcFault("Unsafe path in update archive.")
                 }
                 if (entry.isDirectory) {
                     if (!output.isDirectory && !output.mkdirs()) {
-                        throw IllegalStateException("Unable to extract update archive.")
+                        throw PawnMcFault("Unable to extract update archive.")
                     }
                 } else {
                     output.parentFile?.let { parent ->
                         if (!parent.isDirectory && !parent.mkdirs()) {
-                            throw IllegalStateException("Unable to extract update archive.")
+                            throw PawnMcFault("Unable to extract update archive.")
                         }
                     }
                     output.outputStream().use { destination ->
@@ -476,14 +478,14 @@ class UpdateManager(private val context: Context) {
                             extractedBytes += count
                             uncompressedSizes[output.canonicalPath] = totalForEntry
                             if (totalForEntry > MAX_UPDATE_ENTRY_BYTES || extractedBytes > MAX_UPDATE_ARCHIVE_BYTES) {
-                                throw IllegalArgumentException("Update archive exceeds the safe extraction size limit.")
+                                throw PawnMcFault("Update archive exceeds the safe extraction size limit.")
                             }
                             destination.write(buffer, 0, count)
                         }
                     }
                     if (output.extension.equals("apk", ignoreCase = true)) {
                         if (extractedApk != null) {
-                            throw IllegalArgumentException("Update archive contains multiple APK files.")
+                            throw PawnMcFault("Update archive contains multiple APK files.")
                         }
                         extractedApk = output
                     }
@@ -493,24 +495,24 @@ class UpdateManager(private val context: Context) {
             }
         }
         val apk = extractedApk?.takeIf { it.isFile && it.length() > 0L }
-            ?: throw IllegalArgumentException("Update archive does not contain a valid APK.")
+            ?: throw PawnMcFault("Update archive does not contain a valid APK.")
         validateUpdateApk(apk)
         val apkAfter = updateDir.walkTopDown()
             .filter { it.isFile && it.extension.equals("apk", ignoreCase = true) }
             .associate { it.canonicalPath to it.lastModified() }
         if (apkBefore.any { (path, modified) -> apkAfter[path] != modified }) {
-            throw IllegalArgumentException("Update archive modified an APK outside its extraction folder.")
+            throw PawnMcFault("Update archive modified an APK outside its extraction folder.")
         }
         val totalInstalledApkBytes = apkAfter.keys.sumOf { path -> uncompressedSizes[path] ?: File(path).length() }
         if (totalInstalledApkBytes > MAX_UPDATE_ARCHIVE_BYTES) {
-            throw IllegalArgumentException("Update APK files exceed the safe total size limit.")
+            throw PawnMcFault("Update APK files exceed the safe total size limit.")
         }
         return apk
     }
 
     /** Validate the exact package selected by the installed Android flavor. */
     private fun validateUpdateApk(apk: File): File {
-        require(apk.isFile && apk.length() > 0L && apk.extension.equals("apk", ignoreCase = true)) {
+        faultRequire(apk.isFile && apk.length() > 0L && apk.extension.equals("apk", ignoreCase = true)) {
             "Update APK is missing or invalid."
         }
         val packageInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -528,15 +530,15 @@ class UpdateManager(private val context: Context) {
             )
         }
         val isExpectedPackage = packageInfo?.packageName == context.packageName
-        require(isExpectedPackage) {
+        faultRequire(isExpectedPackage) {
             "Update APK does not match this PawnMC app package."
         }
         return apk
     }
 
     fun buildInstallIntent(apkFile: File): Intent {
-        require(apkFile.isFile && apkFile.length() > 0L) { "Update APK is missing or empty." }
-        require(apkFile.extension.equals("apk", ignoreCase = true)) { "Update file must be an APK." }
+        faultRequire(apkFile.isFile && apkFile.length() > 0L) { "Update APK is missing or empty." }
+        faultRequire(apkFile.extension.equals("apk", ignoreCase = true)) { "Update file must be an APK." }
         val apkUri = FileProvider.getUriForFile(
             context,
             "${context.packageName}.fileprovider",

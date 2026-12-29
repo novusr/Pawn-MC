@@ -1,4 +1,5 @@
 package com.rvdjv.pawnmc.apps_data.data_runtime
+import com.rvdjv.pawnmc.apps_data.data_logging.PawnMcFault
 
 import android.content.Context
 import android.util.Log
@@ -55,7 +56,7 @@ object PocketSampGateway {
                 Class.forName("com.pocketsamp.server.NougatPocketSampHook")
                     .getField("INSTANCE")
                     .get(null) as? PocketSampHook
-                    ?: throw IllegalStateException("Nougat hook instance missing")
+                    ?: throw PawnMcFault("Nougat hook instance missing")
             }.onFailure { Log.w(TAG, "Nougat hook not available: ${it.message}") }.getOrNull()
         }
         return runCatching {

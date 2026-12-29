@@ -96,7 +96,7 @@ internal object NativeBridge {
             LAST_PREPARATION_ERROR = e.message ?: "Could not copy the compiler into app-private code cache."
             android.util.Log.e(TAG, "Failed to stage ${source.absolutePath} for Android's linker", e)
             return false
-        } catch (e: IllegalArgumentException) {
+        } catch (e: com.rvdjv.pawnmc.apps_data.data_logging.PawnMcFault) {
             LAST_PREPARATION_ERROR = e.message ?: "Compiler ELF validation failed."
             android.util.Log.e(TAG, "Refusing to stage an invalid compiler library ${source.absolutePath}", e)
             return false

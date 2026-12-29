@@ -1,4 +1,6 @@
-﻿package com.rvdjv.pawnmc.user_interface.editor.portal
+package com.rvdjv.pawnmc.user_interface.editor.portal
+import com.rvdjv.pawnmc.apps_data.data_logging.fault
+import com.rvdjv.pawnmc.apps_data.data_logging.PawnMcFault
 
 import android.content.Context
 import android.widget.Toast
@@ -138,7 +140,7 @@ internal fun DeveloperPortal(
             val saved = runCatching {
                 context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { writer ->
                     writer.write(pendingLogText)
-                } ?: error("Could not open the selected destination")
+                } ?: fault("Could not open the selected destination")
             }.isSuccess
             Toast.makeText(
                 context,

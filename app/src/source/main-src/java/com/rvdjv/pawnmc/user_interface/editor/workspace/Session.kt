@@ -1,4 +1,6 @@
-﻿package com.rvdjv.pawnmc.user_interface.editor.workspace
+package com.rvdjv.pawnmc.user_interface.editor.workspace
+import com.rvdjv.pawnmc.apps_data.data_logging.faultCheck
+import com.rvdjv.pawnmc.apps_data.data_logging.PawnMcFault
 
 import android.content.Context
 import android.os.Build
@@ -272,7 +274,7 @@ class OpenDocument(val file: File, displayName: String? = null) {
                 }
             }
         }
-        throw lastError ?: IllegalStateException("Read failed without an exception")
+        throw lastError ?: PawnMcFault("Read failed without an exception")
     }
 }
 
@@ -1385,13 +1387,13 @@ class WorkspaceSession(
             }
             // Verify the staged copy before it replaces the target.
             val readBack = staged.readBytes()
-            check(readBack.contentEquals(bytes)) {
+            faultCheck(readBack.contentEquals(bytes)) {
                 "The staged save did not keep the text (wrote ${bytes.size} bytes, read ${readBack.size})"
             }
             if (!staged.renameTo(target) && !staged.isFile) {
                 // Some providers refuse a rename over an existing file; delete and retry once.
                 target.delete()
-                check(staged.renameTo(target)) { "Could not replace ${target.name} with the saved copy" }
+                faultCheck(staged.renameTo(target)) { "Could not replace ${target.name} with the saved copy" }
             }
             true
         }.getOrElse {
@@ -1406,7 +1408,7 @@ class WorkspaceSession(
             runCatching { stream.fd.sync() }
         }
         val readBack = target.readBytes()
-        check(readBack.contentEquals(bytes)) {
+        faultCheck(readBack.contentEquals(bytes)) {
             "Save did not reach disk (wrote ${bytes.size} bytes, read ${readBack.size})"
         }
     }

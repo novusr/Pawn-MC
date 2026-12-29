@@ -1,4 +1,7 @@
 package com.rvdjv.pawnmc.apps_data.data_config
+import com.rvdjv.pawnmc.apps_data.data_logging.faultCheck
+import com.rvdjv.pawnmc.apps_data.data_logging.fault
+import com.rvdjv.pawnmc.apps_data.data_logging.PawnMcFault
 
 import android.content.Context
 import android.os.Environment
@@ -105,11 +108,11 @@ internal object AppStorage {
                     (it.name.startsWith("_PAWN_MC") ||
                         (it.name.startsWith("_v") && it.name.endsWith("_"))) }
                 ?.forEach { oldMarker ->
-                    check(oldMarker.delete()) {
+                    faultCheck(oldMarker.delete()) {
                         "Could not remove stale PawnMC version marker: ${oldMarker.name}"
                     }
                 }
-                ?: error("Could not inspect Documents/PawnMC for stale version markers.")
+                ?: fault("Could not inspect Documents/PawnMC for stale version markers.")
         }
         return marker
     }

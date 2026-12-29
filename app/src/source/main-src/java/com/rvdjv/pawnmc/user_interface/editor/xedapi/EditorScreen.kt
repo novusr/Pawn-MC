@@ -1,4 +1,6 @@
-﻿package com.rvdjv.pawnmc.user_interface.editor.xedapi
+package com.rvdjv.pawnmc.user_interface.editor.xedapi
+import com.rvdjv.pawnmc.apps_data.data_logging.fault
+import com.rvdjv.pawnmc.apps_data.data_logging.PawnMcFault
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -1757,7 +1759,7 @@ fun EditorScreen(
                                 if (selectedUri != null) {
                                     withContext(Dispatchers.IO) {
                                         val input = context.contentResolver.openInputStream(selectedUri)
-                                            ?: error("Unable to open selected file")
+                                            ?: fault("Unable to open selected file")
                                         input.use { stream ->
                                             val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
                                             while (true) {
@@ -1769,7 +1771,7 @@ fun EditorScreen(
                                         digest.digest()
                                     }
                                 } else {
-                                    digest.digest(editorBytes ?: error("Open a file first"))
+                                    digest.digest(editorBytes ?: fault("Open a file first"))
                                 }.joinToString("") { byte -> "%02x".format(byte.toInt() and 0xff) }
                             }.onSuccess {
                                 hashResult = it

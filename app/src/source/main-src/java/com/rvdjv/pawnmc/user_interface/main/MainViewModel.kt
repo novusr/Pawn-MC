@@ -1,4 +1,5 @@
-﻿package com.rvdjv.pawnmc.user_interface.main
+package com.rvdjv.pawnmc.user_interface.main
+import com.rvdjv.pawnmc.apps_data.data_logging.PawnMcFault
 import android.content.Context
 import android.net.Uri
 import android.os.Build
@@ -1449,8 +1450,8 @@ class MainViewModelFactory(private val context: Context) : ViewModelProvider.Fac
             // mounted AppStorage falls back to the private root on its own.
             val workspaceRoot = com.rvdjv.pawnmc.apps_data.data_config.AppStorage.workspaceRoot(context)
             return modelClass.cast(MainViewModel(config, workspaceRoot, context))
-                ?: throw IllegalArgumentException("Unknown ViewModel class")
+                ?: throw PawnMcFault("Unknown ViewModel class")
         }
-        throw IllegalArgumentException("Unknown ViewModel class")
+        throw PawnMcFault("Unknown ViewModel class")
     }
 }

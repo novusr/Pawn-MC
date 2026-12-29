@@ -1,4 +1,5 @@
-﻿package com.rvdjv.pawnmc.user_interface.settings
+package com.rvdjv.pawnmc.user_interface.settings
+import com.rvdjv.pawnmc.apps_data.data_logging.PawnMcFault
 
 import android.app.Activity
 import android.content.Context
@@ -359,7 +360,7 @@ fun SettingsScreen(
                     } else null
 
                     if (release != null && downloaded == null) {
-                        throw IllegalStateException("No compatible Android package exists in the latest release.")
+                        throw PawnMcFault("No compatible Android package exists in the latest release.")
                     }
                     val hasValidApk = downloaded != null && downloaded.isFile && downloaded.length() > 0L
                     val packageKey = if (updateManager.isNougatBuild()) {

@@ -1,4 +1,6 @@
-﻿package com.rvdjv.pawnmc.user_interface.editor.xedapi
+package com.rvdjv.pawnmc.user_interface.editor.xedapi
+import com.rvdjv.pawnmc.apps_data.data_logging.fault
+import com.rvdjv.pawnmc.apps_data.data_logging.PawnMcFault
 
 import android.content.Context
 import android.net.Uri
@@ -251,9 +253,9 @@ class EditorViewModel(
                 }
                 val content = withContext(Dispatchers.IO) {
                     activeDocumentUri?.let { uri ->
-                        val context = appContext ?: error("File access is unavailable")
+                        val context = appContext ?: fault("File access is unavailable")
                         val input = context.contentResolver.openInputStream(uri)
-                            ?: error("Unable to open the saved destination")
+                            ?: fault("Unable to open the saved destination")
                         input.bufferedReader().use { it.readText() }.also { text ->
                             ensureParentDirectory(file)
                             file.writeText(text)
@@ -309,7 +311,7 @@ class EditorViewModel(
                 }
             }
         }
-        throw lastError ?: IllegalStateException("Read failed without an exception")
+        throw lastError ?: PawnMcFault("Read failed without an exception")
     }
 
     fun saveFile(contentToSave: String, onSaved: (Boolean) -> Unit = {}) {
@@ -465,7 +467,7 @@ class EditorViewModel(
 
     private fun writeContent(content: String) {
         activeDocumentUri?.let { uri ->
-            val context = appContext ?: error("File access is unavailable")
+            val context = appContext ?: fault("File access is unavailable")
             writeDocumentText(context, uri, content)
         }
         ensureParentDirectory(file)
@@ -490,7 +492,7 @@ class EditorViewModel(
             try {
                 val output = context.contentResolver.openOutputStream(uri, mode)
                 if (output == null) {
-                    lastError = IllegalStateException("Unable to open the saved destination")
+                    lastError = PawnMcFault("Unable to open the saved destination")
                     continue
                 }
                 output.use { stream ->
@@ -503,7 +505,7 @@ class EditorViewModel(
                     }
                 }.getOrNull()
                 if (written == null || written.contentEquals(bytes)) return
-                lastError = IllegalStateException(
+                lastError = PawnMcFault(
                     "The destination did not keep the saved text (" +
                         "wrote ${bytes.size} bytes, read back ${written.size})"
                 )
@@ -511,13 +513,13 @@ class EditorViewModel(
                 lastError = e
             }
         }
-        throw lastError ?: IllegalStateException("Unable to write the saved destination")
+        throw lastError ?: PawnMcFault("Unable to write the saved destination")
     }
 
     private fun ensureParentDirectory(target: File) {
         val parent = target.parentFile ?: return
         if (!parent.isDirectory && !parent.mkdirs()) {
-            error("Unable to create directory: ${parent.absolutePath}")
+            fault("Unable to create directory: ${parent.absolutePath}")
         }
     }
 
@@ -532,9 +534,9 @@ class EditorViewModelFactory(private val filePath: String) : ViewModelProvider.F
             // `Class.cast` is the checked form of `as T`, so a mismatched model class
             // fails at the factory instead of leaving an unchecked warning behind.
             return modelClass.cast(EditorViewModel(filePath))
-                ?: throw IllegalArgumentException("Unknown ViewModel class")
+                ?: throw PawnMcFault("Unknown ViewModel class")
         }
-        throw IllegalArgumentException("Unknown ViewModel class")
+        throw PawnMcFault("Unknown ViewModel class")
     }
 }
 /**
@@ -550,8 +552,8 @@ class EditorViewModelFactoryForActivity(context: Context) : ViewModelProvider.Fa
             val path = config.n_last_selected_file_path.orEmpty()
             val uri = config.n_last_selected_file_uri?.let { Uri.parse(it) }
             return modelClass.cast(EditorViewModel(path, appContext, uri))
-                ?: throw IllegalArgumentException("Unknown ViewModel class")
+                ?: throw PawnMcFault("Unknown ViewModel class")
         }
-        throw IllegalArgumentException("Unknown ViewModel class")
+        throw PawnMcFault("Unknown ViewModel class")
     }
 }

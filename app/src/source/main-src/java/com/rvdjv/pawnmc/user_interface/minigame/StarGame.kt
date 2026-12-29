@@ -1,4 +1,5 @@
 package com.rvdjv.pawnmc.user_interface.minigame
+import com.rvdjv.pawnmc.apps_data.data_logging.PawnMcFault
 
 import android.content.Context
 import androidx.activity.compose.BackHandler
@@ -218,10 +219,10 @@ internal class StarHostViewModel : ViewModel() {
     class Factory(private val context: Context) : ViewModelProvider.Factory {
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
             if (!modelClass.isAssignableFrom(StarHostViewModel::class.java)) {
-                throw IllegalArgumentException("Unknown ViewModel class")
+                throw PawnMcFault("Unknown ViewModel class")
             }
             return modelClass.cast(StarHostViewModel().also { it.attach(context) })
-                ?: throw IllegalArgumentException("Unknown ViewModel class")
+                ?: throw PawnMcFault("Unknown ViewModel class")
         }
     }
 

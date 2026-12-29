@@ -1,4 +1,5 @@
-﻿package com.rvdjv.pawnmc.user_interface.settings
+package com.rvdjv.pawnmc.user_interface.settings
+import com.rvdjv.pawnmc.apps_data.data_logging.PawnMcFault
 
 import android.content.Context
 import androidx.compose.runtime.getValue
@@ -315,8 +316,8 @@ class SettingsViewModelFactory(private val context: Context) : ViewModelProvider
             // `Class.cast` checks the type instead of an unchecked `as T`, so a wrong
             // model class fails at the factory rather than at the first use.
             return modelClass.cast(SettingsViewModel(config))
-                ?: throw IllegalArgumentException("Unknown ViewModel class")
+                ?: throw PawnMcFault("Unknown ViewModel class")
         }
-        throw IllegalArgumentException("Unknown ViewModel class")
+        throw PawnMcFault("Unknown ViewModel class")
     }
 }

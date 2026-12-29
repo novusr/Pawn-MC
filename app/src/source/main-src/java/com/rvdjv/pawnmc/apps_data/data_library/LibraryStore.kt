@@ -1,4 +1,6 @@
 package com.rvdjv.pawnmc.apps_data.data_library
+import com.rvdjv.pawnmc.apps_data.data_logging.faultRequire
+import com.rvdjv.pawnmc.apps_data.data_logging.PawnMcFault
 
 import android.util.Log
 import com.rvdjv.pawnmc.apps_data.data_config.AppStorage
@@ -220,7 +222,7 @@ object LibraryStore {
      * recreated from it whenever the bytes change or the cache is cleared.
      */
     internal fun stageLibraryForLoading(source: File, cacheRoot: File, abi: String): File {
-        require(hasExpectedElfAbi(source, abi)) {
+        faultRequire(hasExpectedElfAbi(source, abi)) {
             "Cannot stage ${source.absolutePath}: expected ${expectedElfDescription(abi)}."
         }
         if (!cacheRoot.isDirectory && !cacheRoot.mkdirs()) {
@@ -314,15 +316,15 @@ object LibraryStore {
                     FileOutputStream(staged).use { output -> zip.copyTo(output) }
                     if (!hasExpectedElfAbi(staged, target.name)) {
                         staged.delete()
-                        throw IllegalStateException("$name in ${archiveAssetName(target.name)} has the wrong ELF architecture.")
+                        throw PawnMcFault("$name in ${archiveAssetName(target.name)} has the wrong ELF architecture.")
                     }
                     if (destination.exists() && !destination.delete()) {
                         staged.delete()
-                        throw IllegalStateException("Could not replace ${destination.absolutePath}")
+                        throw PawnMcFault("Could not replace ${destination.absolutePath}")
                     }
                     if (!staged.renameTo(destination)) {
                         staged.delete()
-                        throw IllegalStateException("Could not install ${destination.absolutePath}")
+                        throw PawnMcFault("Could not install ${destination.absolutePath}")
                     }
                     // Owner-only: only PawnMC reads this copy (the loaded library is
                     // staged into app-private cache), so world-readable is unnecessary.

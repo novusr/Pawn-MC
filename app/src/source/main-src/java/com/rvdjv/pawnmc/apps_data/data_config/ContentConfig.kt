@@ -1,4 +1,5 @@
-﻿package com.rvdjv.pawnmc.apps_data.data_config
+package com.rvdjv.pawnmc.apps_data.data_config
+import com.rvdjv.pawnmc.apps_data.data_logging.PawnMcFault
 
 import android.content.Context
 import android.content.SharedPreferences
@@ -1083,7 +1084,7 @@ class ContentConfig private constructor(context: Context) {
         private var instance: ContentConfig? = null
 
         fun getInstance(): ContentConfig = instance
-            ?: throw IllegalStateException("ContentConfig is not initialized. Call getInstance(context) first.")
+            ?: throw PawnMcFault("ContentConfig is not initialized. Call getInstance(context) first.")
 
         fun getInstanceOrNull(): ContentConfig? = instance
 

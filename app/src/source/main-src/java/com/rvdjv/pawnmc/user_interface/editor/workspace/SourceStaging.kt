@@ -1,4 +1,6 @@
 package com.rvdjv.pawnmc.user_interface.editor.workspace
+import com.rvdjv.pawnmc.apps_data.data_logging.fault
+import com.rvdjv.pawnmc.apps_data.data_logging.PawnMcFault
 
 import android.content.ContentResolver
 import android.content.Context
@@ -373,7 +375,7 @@ object SourceStaging {
         return runCatching {
             val target = File(stagingRoot(context), safeName)
             target.parentFile?.mkdirs()
-            val input = resolver.openInputStream(uri) ?: error("Cannot open the selected document")
+            val input = resolver.openInputStream(uri) ?: fault("Cannot open the selected document")
             input.use { source -> target.outputStream().use { sink -> source.copyTo(sink) } }
             target
         }.getOrNull()

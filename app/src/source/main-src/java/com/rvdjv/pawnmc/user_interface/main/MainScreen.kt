@@ -1,4 +1,6 @@
-﻿package com.rvdjv.pawnmc.user_interface.main
+package com.rvdjv.pawnmc.user_interface.main
+import com.rvdjv.pawnmc.apps_data.data_logging.fault
+import com.rvdjv.pawnmc.apps_data.data_logging.PawnMcFault
 
 import android.Manifest
 import android.content.ClipData
@@ -483,7 +485,7 @@ fun MainScreen(
             val saved = runCatching {
                 context.contentResolver.openOutputStream(uri)?.bufferedWriter()?.use { writer ->
                     writer.write(pendingLogText)
-                } ?: error("Could not open the selected destination")
+                } ?: fault("Could not open the selected destination")
             }.isSuccess
             val message = if (saved) {
                 localizer.get("main.output.download.success", appLanguage, "Log downloaded successfully")
