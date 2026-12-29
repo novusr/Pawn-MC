@@ -1850,8 +1850,12 @@ internal fun explainHighlightedText(
 ): AnnotatedString {
     val markerColor = ExplainMarkerColor
     val gold = explainPlaceholderColor(darkCanvas)
+    // Display layer only: hide the `/storage/emulated/0` prefix so compiler
+    // paths read shorter (`/Download/...`). The raw output text the jump parser
+    // and log export read keeps the full path untouched.
+    val displayText = CompilerOutputDisplay.simplifyOutput(outputText)
     return buildAnnotatedString {
-        for ((chunk, isMarker) in splitExplainMarkers(outputText)) {
+        for ((chunk, isMarker) in splitExplainMarkers(displayText)) {
             if (isMarker) {
                 pushStyle(SpanStyle(color = markerColor, fontWeight = FontWeight.Bold))
                 append(chunk)

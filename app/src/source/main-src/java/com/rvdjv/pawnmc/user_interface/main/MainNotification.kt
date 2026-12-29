@@ -47,7 +47,7 @@ object MainNotification {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val lastLine = outputText
+        val lastLine = CompilerOutputDisplay.simplifyOutput(outputText)
             .lineSequence()
             .lastOrNull { it.isNotBlank() }
             ?.trim()
