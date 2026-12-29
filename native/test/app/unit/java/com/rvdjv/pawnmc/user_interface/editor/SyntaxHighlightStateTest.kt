@@ -30,9 +30,14 @@ class SyntaxHighlightStateTest {
 
     @After
     fun tearDown() {
+        // Reset the cached flag while the test override is still active; calling
+        // refresh() after the override is cleared would hit real Android storage
+        // APIs, which are not mocked in a plain JVM unit test.
+        val marker = File(File(documents, "PawnMC"), "_noSyntaxH")
+        if (marker.exists()) marker.delete()
+        SyntaxHighlightState.refresh(context)
         AppStorage.documentsRootOverride = null
         AppStorage.publicWriteAccessOverride = null
-        SyntaxHighlightState.refresh(context)
     }
 
     @Test
