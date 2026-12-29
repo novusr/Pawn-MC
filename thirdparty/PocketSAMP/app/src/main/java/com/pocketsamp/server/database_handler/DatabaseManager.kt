@@ -193,6 +193,33 @@ class DatabaseManager internal constructor(
         }
     }
 
+    /**
+     * Selects [name] as the active database, the server-side counterpart of the
+     * portal's `use <name>` command: verifies the database exists, then opens a
+     * connection bound to it with `USE \`name\``.
+     */
+    suspend fun useDatabase(name: String): Pair<Boolean, String> = withContext(Dispatchers.IO) {
+        val cleanName = name.trim()
+        if (cleanName.isEmpty()) return@withContext Pair(false, "Database name is empty")
+        if (!DatabasePortalParser.isValidDatabaseName(cleanName)) {
+            return@withContext Pair(false, "Database name can only contain letters, digits and underscores")
+        }
+        try {
+            val databases = listDatabases()
+            if (cleanName !in databases) {
+                return@withContext Pair(false, "Database '$cleanName' was not found")
+            }
+            getConnection(cleanName).use { conn ->
+                conn.createStatement().use { stmt ->
+                    stmt.execute("USE `$cleanName`")
+                }
+            }
+            Pair(true, "Active database: $cleanName")
+        } catch (e: Throwable) {
+            Pair(false, e.message ?: "Could not use database '$cleanName'")
+        }
+    }
+
     /** Drops [name] from MariaDB. The name is validated before quoting. */
     suspend fun dropDatabase(name: String): Pair<Boolean, String> = withContext(Dispatchers.IO) {
         val cleanName = name.trim()

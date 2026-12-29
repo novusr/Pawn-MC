@@ -419,28 +419,27 @@ class ThirdMariaDb(private val context: Context) {
 
     /**
      * Creates the built-in [DEFAULT_DATABASE] once the daemon is accepting
-     * connections, so the database exists before the user ever runs `create`.
+     * connections, using the same [DatabaseManager] path as the Database Portal's
+     * `create` command, then selects it with `USE` like the portal's `use` command.
      *
      * Failure is logged, never thrown: a missing default database only means the
      * user starts from an empty list, not that the whole SQL service died.
      */
     suspend fun ensureDefaultDatabase() {
-        try {
-            java.lang.Class.forName("org.mariadb.jdbc.Driver")
-            java.sql.DriverManager.getConnection(
-                "jdbc:mariadb://127.0.0.1:3306",
-                "root",
-                ""
-            ).use { connection ->
-                connection.createStatement().use { statement ->
-                    statement.execute("CREATE DATABASE IF NOT EXISTS `$DEFAULT_DATABASE`")
-                }
-            }
-            _dbLogs.emit("\$System [SQL] Default database '$DEFAULT_DATABASE' ensured.")
-        } catch (error: Throwable) {
+        val dbManager = com.pocketsamp.server.database_handler.DatabaseManager()
+        val (created, createMessage) = dbManager.createDatabase(DEFAULT_DATABASE)
+        if (!created) {
             _dbLogs.emit(
-                "\$System [SQL] Could not ensure default database '$DEFAULT_DATABASE': " +
-                    (error.message ?: error.javaClass.simpleName)
+                "\$System [SQL] Could not ensure default database '$DEFAULT_DATABASE': $createMessage"
+            )
+            return
+        }
+        val (used, useMessage) = dbManager.useDatabase(DEFAULT_DATABASE)
+        if (used) {
+            _dbLogs.emit("\$System [SQL] Default database '$DEFAULT_DATABASE' ensured and selected ($useMessage).")
+        } else {
+            _dbLogs.emit(
+                "\$System [SQL] Default database '$DEFAULT_DATABASE' created, but 'use' failed: $useMessage"
             )
         }
     }

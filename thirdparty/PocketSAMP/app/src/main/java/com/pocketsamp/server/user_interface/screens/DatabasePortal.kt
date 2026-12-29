@@ -146,7 +146,11 @@ fun DatabasePortal(
                 val dbs = dbManager.listDatabases()
                 // Never leave a stale active database after a drop or reset.
                 if (activeDb != null && activeDb !in dbs) activeDb = null
-                if (activeDb == null && dbs.isNotEmpty()) activeDb = dbs.first()
+                // Prefer the built-in `test2` database when it exists, matching
+                // the default database the server selects on startup.
+                if (activeDb == null && dbs.isNotEmpty()) {
+                    activeDb = dbs.firstOrNull { it == "test2" } ?: dbs.first()
+                }
                 activeDb?.let { db ->
                     tableCount = dbManager.listTables(db).size
                 } ?: run { tableCount = null }
