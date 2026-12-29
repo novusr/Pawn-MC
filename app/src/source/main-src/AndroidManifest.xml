@@ -91,6 +91,7 @@
                 <data android:pathPattern=".*\\.txt" />
                 <data android:pathPattern=".*\\.log" />
                 <data android:pathPattern=".*\\.html" />
+                <data android:pathPattern=".*\\.sql" />
                 <data android:pathPattern=".*\\.json" />
             </intent-filter>
         </activity>

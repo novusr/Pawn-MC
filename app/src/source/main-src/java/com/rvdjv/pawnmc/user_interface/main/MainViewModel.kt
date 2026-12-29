@@ -307,7 +307,7 @@ class MainViewModel(
 
     /**
      * True when the most recently opened file (via "Open With" / intent) is a
-     * non-compilable log-style file (`.txt`, `.log`, `.cfg`, `.html`). The main
+     * non-compilable log-style file (`.txt`, `.log`, `.cfg`, `.html`, `.sql`). The main
      * activity uses this to open Xed Editor directly instead of leaving the user
      * idling on the main screen.
      */
@@ -828,7 +828,7 @@ class MainViewModel(
                 // DISPLAY_NAME used to yield a bare number here and the open was refused.
                 val stagedCopy = isStagedCopy(File(path))
                 if (File(path).extension.lowercase() !in validExtensions && !stagedCopy) {
-                    selectionError = "Invalid file type! (only: .pawn .pwn .p .inc .txt .log .cfg .html .json)"
+                    selectionError = "Invalid file type! (only: .pawn .pwn .p .inc .txt .log .cfg .html .sql .json)"
                     return@let
                 }
                 // The document's own name, not the copy's name: without it the tab, the
@@ -877,7 +877,7 @@ class MainViewModel(
         val validExtensions = setOf("pawn", "pwn", "p", "inc", "txt", "log", "cfg", "html", "json")
         val n_source = File(path)
         if (n_source.extension.lowercase() !in validExtensions) {
-            selectionError = "Invalid file type! (only: .pawn .pwn .p .inc .txt .log .cfg .html .json)"
+            selectionError = "Invalid file type! (only: .pawn .pwn .p .inc .txt .log .cfg .html .sql .json)"
             return
         }
         if (config.n_last_selected_file_path != path) {

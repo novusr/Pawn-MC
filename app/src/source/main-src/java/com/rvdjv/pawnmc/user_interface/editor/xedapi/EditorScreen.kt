@@ -728,7 +728,7 @@ fun EditorScreen(
             when {
                 !isEditorOpenableExtension(displayName ?: file.name) -> Toast.makeText(
                     context,
-                    "Only .pawn, .pwn, .p, .inc, .txt, .log, .cfg, .html, .json and similar text files are supported",
+                    "Only .pawn, .pwn, .p, .inc, .txt, .log, .cfg, .html, .sql, .json and similar text files are supported",
                     Toast.LENGTH_LONG
                 ).show()
                 else -> {

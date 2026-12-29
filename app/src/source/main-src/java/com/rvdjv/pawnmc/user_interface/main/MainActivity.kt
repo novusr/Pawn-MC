@@ -403,7 +403,7 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                // Log-style files (.txt, .log, .cfg, .html, .json) are not meant to be
+                // Log-style files (.txt, .log, .cfg, .html, .sql, .json) are not meant to be
                 // compiled: open Xed Editor directly instead of idling on the main
                 // screen. Kept separate from the announce above so the editor opens even
                 // when the file was already attached earlier.
