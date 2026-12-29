@@ -24,6 +24,21 @@ class ThirdExtractor(private val context: Context) {
         fun getServerDirectory(context: Context): File {
             return _DirectoryManager.getServerDirectory(context)
         }
+
+        /**
+         * Files from `r_template.tar.gz` that the server cannot do without, in the
+         * order they matter most. Used to tell the user exactly what to restore
+         * when something was deleted from the extracted template.
+         */
+        private val CRITICAL_TEMPLATE_FILES = listOf(
+            "samp03svr" to "the SA-MP server executable",
+            "server.cfg" to "the server configuration",
+            "announce" to "the announce helper",
+            "gamemodes/blank.amx" to "the default gamemode",
+            "plugins/streamer.so" to "the streamer plugin",
+            "plugins/sscanf.so" to "the sscanf plugin",
+            "filterscripts/mapping.amx" to "the default filterscript"
+        )
     }
 
     suspend fun isExtracted(): Boolean = withContext(Dispatchers.IO) {
@@ -47,6 +62,49 @@ class ThirdExtractor(private val context: Context) {
             File(mariadbDir, "bin/mariadbd").let {
                 it.isFile && ThirdLauncher.kindOf(it) == ThirdLauncher.Kind.AARCH64
             }
+    }
+
+    /**
+     * Lists the essential `r_template.tar.gz` files that are missing from the
+     * extracted template folder, most important first.
+     *
+     * `samp03svr` is called out separately because a server without it cannot
+     * start at all, whereas `server.cfg`/gamemode/plugins only disable a feature
+     * until restored.
+     */
+    private fun missingCriticalTemplateFiles(): List<String> {
+        val templateDir = _DirectoryManager.templateDirectory()
+        return CRITICAL_TEMPLATE_FILES
+            .map { (relative, description) -> relative to description }
+            .filter { (relative, _) -> !File(templateDir, relative).isFile }
+            .map { (relative, description) -> "$relative ($description)" }
+    }
+
+    /**
+     * Emits an actionable list of the missing essential files, naming the file(s)
+     * the user must restore manually instead of a vague "archive is missing".
+     *
+     * @return true when something essential is missing.
+     */
+    fun reportMissingCriticalFiles(onProgress: (String) -> Unit): Boolean {
+        val missing = missingCriticalTemplateFiles()
+        if (missing.isEmpty()) return false
+        val templateDir = _DirectoryManager.templateDirectory()
+        onProgress(
+            "\$System [Prepare] Essential file(s) are missing from the template folder " +
+                "(${templateDir.absolutePath}): ${missing.joinToString(", ")}."
+        )
+        if (missing.any { it.startsWith("samp03svr") }) {
+            onProgress(
+                "\$System [Prepare] samp03svr is the SA-MP server executable — re-add it first " +
+                    "by re-extracting r_template.tar.gz or copying samp03svr from a backup/other server."
+            )
+        }
+        onProgress(
+            "\$System [Prepare] Re-extract r_template.tar.gz in File Manager (or re-download it) " +
+                "to restore the missing files."
+        )
+        return true
     }
 
     suspend fun extractAll(onProgress: (String) -> Unit) = withContext(Dispatchers.IO) {
@@ -156,6 +214,9 @@ class ThirdExtractor(private val context: Context) {
         } else {
             File(filesDir, "runtime.ready").delete()
             onProgress("\$System [Prepare] Runtime is incomplete; missing archives retry on next start.")
+            // Name the actual files the user deleted rather than only saying the
+            // runtime is incomplete: that line hid which essential file to restore.
+            reportMissingCriticalFiles(onProgress)
         }
     }
 
@@ -167,7 +228,7 @@ class ThirdExtractor(private val context: Context) {
     private fun extractRuntimeArchive(archiveName: String, outputDir: File) {
         val stored = ThirdRuntime.archiveFile(context, archiveName)
         if (!stored.isFile || stored.length() == 0L) {
-            throw IllegalStateException(
+            throw RuntimeFault(
                 "\$System [Prepare] Archive $archiveName was not downloaded; expected at ${stored.absolutePath}"
             )
         }

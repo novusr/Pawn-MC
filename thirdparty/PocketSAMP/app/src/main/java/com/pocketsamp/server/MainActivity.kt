@@ -275,6 +275,7 @@ class MainActivity : ComponentActivity() {
                 }
             } else {
                 RuntimeService.appendLog("\$System [Prepare] Runtime is incomplete; missing archives retry on next start.")
+                assetExtractor.reportMissingCriticalFiles { line -> RuntimeService.appendLog(line) }
                 downloadStarted = false
             }
         } catch (error: Exception) {

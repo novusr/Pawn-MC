@@ -698,6 +698,9 @@ class RuntimeService : Service() {
                  */
                 if (!assetExtractor.isExtracted()) {
                     appendLog("\$System [Prepare] Runtime is incomplete; missing archives retry on next start.")
+                    // Name the essential file(s) that disappeared so the user knows
+                    // exactly what to restore manually instead of only "incomplete".
+                    assetExtractor.reportMissingCriticalFiles { line -> appendLog(line) }
                     getSharedPreferences("pocketsamp_prefs", Context.MODE_PRIVATE)
                         .edit().putBoolean("server_running_state", false).apply()
                     _serverStatus.value = Status.STOPPED

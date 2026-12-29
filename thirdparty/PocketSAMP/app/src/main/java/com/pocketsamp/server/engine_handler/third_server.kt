@@ -197,6 +197,8 @@ class Server(private val context: Context) {
         if (!serverBinary.isFile) {
             scope.launch {
                 _serverLogs.emit("\$System [Runtime] samp03svr binary not found in ${serverBinary.parent.orEmpty()}")
+                _serverLogs.emit("\$System [Runtime] samp03svr is the SA-MP server executable — restore it first " +
+                    "(re-extract r_template.tar.gz, or copy samp03svr into ${sampDir.absolutePath}).")
             }
             return false
         }
