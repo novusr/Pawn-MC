@@ -10,11 +10,24 @@ package com.pocketsamp.server.database_handler
  */
 object DatabasePortalParser {
 
+    /** The database selected by default when no database was ever used. */
+    const val DEFAULT_DATABASE = "test2"
+
+    /**
+     * Picks the active database: the last one the user `use`d when it still
+     * exists, otherwise the built-in `test2`, otherwise the first database.
+     */
+    fun resolveActiveDatabase(databases: List<String>, persisted: String?): String? {
+        if (!persisted.isNullOrBlank() && persisted in databases) return persisted
+        if (DEFAULT_DATABASE in databases) return DEFAULT_DATABASE
+        return databases.firstOrNull()
+    }
+
     /** Every built-in command the portal dispatches. */
     val commandNames = listOf(
         "help", "docs", "clear", "status", "import", "export",
         "create", "drop", "use", "tables", "say",
-        "refresh", "download", "copy"
+        "refresh", "download", "copy", "wipe"
     )
 
     /** Common misspellings accepted as aliases of the real command. */
@@ -241,7 +254,7 @@ object DatabasePortalParser {
      */
     fun commandGrid(): List<String> = listOf(
         "docs", "help", "status", "tables", "use", "create", "import", "export", "refresh",
-        "clear", "download", "copy", "drop", "say"
+        "clear", "download", "copy", "drop", "say", "wipe"
     ).take(SUGGESTION_LIMIT)
 
     /** Commands close enough to [word] to be worth naming in the error output. */
@@ -269,6 +282,7 @@ object DatabasePortalParser {
           export          export databases to an SQL file
           create <name>   create a database
           drop <name>     drop a database
+          wipe [name]     clear every table in the database (asks first, backs up)
           use <name>      select the active database
           tables          list tables in the active database
           say "text"      append a message to the PocketSAMP Console feed

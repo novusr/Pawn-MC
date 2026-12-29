@@ -23,6 +23,7 @@ import com.pocketsamp.server.engine_handler.Server
 import com.pocketsamp.server.engine_handler.ThirdExtractor
 import com.pocketsamp.server.engine_handler.ThirdMariaDb
 import com.pocketsamp.server.engine_handler.ThirdRuntime
+import com.pocketsamp.server.database_handler.DatabaseBackupStore
 import com.pocketsamp.server.database_handler.DatabaseManager
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -529,6 +530,18 @@ class RuntimeService : Service() {
                 // Create the built-in database only once the daemon accepts connections,
                 // so it exists before the user ever runs their own `create` command.
                 mariaDbEngine.ensureDefaultDatabase()
+                // A rolling backup left in Documents/PawnMC/storage/database/ from the
+                // last imported database is re-applied on every startup, so the data
+                // survives an app restart without the user typing `import` again.
+                val documentsDir = _DirectoryManager.getDocumentsPawnMcDir()
+                val restored = DatabaseBackupStore.restoreOnStartup(documentsDir, databaseManager)
+                if (restored != null) {
+                    if (restored.first) {
+                        appendLog("\$System [SQL] Backup restored from Documents/PawnMC/storage/database/: ${restored.second}")
+                    } else {
+                        appendLog("\$System [SQL] Could not restore the database backup: ${restored.second}")
+                    }
+                }
                 // Say so explicitly: the console previously stopped at "Firing up
                 // mariadbd", which made it impossible to tell a ready database
                 // from one that failed. The port is the one the daemon listens on.

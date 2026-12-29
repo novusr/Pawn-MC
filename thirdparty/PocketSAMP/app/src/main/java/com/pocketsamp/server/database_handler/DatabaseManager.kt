@@ -239,6 +239,54 @@ class DatabaseManager internal constructor(
         }
     }
 
+    /**
+     * Empties [name] without dropping the database itself: every table and view
+     * is dropped (foreign-key checks disabled), leaving the database clean and
+     * still selected.
+     */
+    suspend fun wipeDatabase(name: String): Pair<Boolean, String> = withContext(Dispatchers.IO) {
+        val cleanName = name.trim()
+        if (cleanName.isEmpty()) return@withContext Pair(false, "Database name is empty")
+        if (!DatabasePortalParser.isValidDatabaseName(cleanName)) {
+            return@withContext Pair(false, "Database name can only contain letters, digits and underscores")
+        }
+        try {
+            val dropped = mutableListOf<String>()
+            getConnection(cleanName).use { conn ->
+                conn.createStatement().use { stmt ->
+                    stmt.execute("SET FOREIGN_KEY_CHECKS=0")
+                    val entries = mutableListOf<Pair<String, Boolean>>() // name to isView
+                    conn.metaData.getTables(null, null, "%", arrayOf("TABLE", "VIEW")).use { rs ->
+                        while (rs.next()) {
+                            val name = rs.getString("TABLE_NAME") ?: continue
+                            val type = (rs.getString("TABLE_TYPE") ?: "TABLE").uppercase()
+                            entries.add(name to type.contains("VIEW"))
+                        }
+                    }
+                    for ((table, isView) in entries) {
+                        if (isView) {
+                            stmt.execute("DROP VIEW IF EXISTS " + SqlExporter.quoteIdentifier(table))
+                        } else {
+                            stmt.execute("DROP TABLE IF EXISTS " + SqlExporter.quoteIdentifier(table))
+                        }
+                        dropped.add(table)
+                    }
+                    stmt.execute("SET FOREIGN_KEY_CHECKS=1")
+                }
+            }
+            Pair(
+                true,
+                if (dropped.isEmpty()) {
+                    "Database '$cleanName' is already clean"
+                } else {
+                    "Database '$cleanName' cleaned: ${dropped.size} object(s) removed"
+                }
+            )
+        } catch (e: Throwable) {
+            Pair(false, e.message ?: "Could not clean database '$cleanName'")
+        }
+    }
+
     suspend fun listTables(database: String): List<String> = withContext(Dispatchers.IO) {
         val tables = mutableListOf<String>()
         try {

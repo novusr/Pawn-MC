@@ -66,6 +66,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.pocketsamp.server.configuration._DirectoryManager
+import com.pocketsamp.server.database_handler.DatabaseBackupStore
 import com.pocketsamp.server.database_handler.DatabaseManager
 import com.pocketsamp.server.database_handler.DatabaseOperationEvent
 import com.pocketsamp.server.database_handler.DatabasePortalParser
@@ -91,6 +93,16 @@ private data class PortalEntry(
     val table: QueryResult? = null
 )
 
+/** Result of one portal `import` run, computed off the main thread. */
+private data class ImportOutcome(
+    val ok: Boolean,
+    val message: String,
+    val reachable: Boolean,
+    val activeDbChanged: String? = null,
+    val backupNote: String? = null,
+    val backupNoteIsError: Boolean = false
+)
+
 /**
  * Database Portal — PocketSAMP's terminal-style MariaDB control panel, opened
  * from the Dashboard's `MySQL/Control` section.
@@ -113,6 +125,13 @@ fun DatabasePortal(
     val scrollState = rememberScrollState()
     val dbManager = remember { DatabaseManager() }
     val entries = remember { mutableStateListOf<PortalEntry>() }
+    val prefs = remember {
+        context.getSharedPreferences("pocketsamp_prefs", android.content.Context.MODE_PRIVATE)
+    }
+    fun savedActiveDb(): String? = prefs.getString(KEY_ACTIVE_DB, null)
+    fun saveActiveDb(name: String?) {
+        prefs.edit().putString(KEY_ACTIVE_DB, name).apply()
+    }
 
     var input by remember { mutableStateOf("") }
     var isRunning by remember { mutableStateOf(false) }
@@ -120,6 +139,7 @@ fun DatabasePortal(
     var activeDb by remember { mutableStateOf<String?>(null) }
     var tableCount by remember { mutableStateOf<Int?>(null) }
     var pendingDrop by remember { mutableStateOf<String?>(null) }
+    var pendingWipe by remember { mutableStateOf<String?>(null) }
     var showExportDialog by remember { mutableStateOf(false) }
     var pendingExportOptions by remember { mutableStateOf(SqlExporter.Options.SCHEMA_AND_DATA) }
     var pendingExportDb by remember { mutableStateOf<String?>(null) }
@@ -146,10 +166,10 @@ fun DatabasePortal(
                 val dbs = dbManager.listDatabases()
                 // Never leave a stale active database after a drop or reset.
                 if (activeDb != null && activeDb !in dbs) activeDb = null
-                // Prefer the built-in `test2` database when it exists, matching
-                // the default database the server selects on startup.
+                // Persisted last-used database wins; when nothing was ever used,
+                // fall back to the built-in `test2` (then any other database).
                 if (activeDb == null && dbs.isNotEmpty()) {
-                    activeDb = dbs.firstOrNull { it == "test2" } ?: dbs.first()
+                    activeDb = DatabasePortalParser.resolveActiveDatabase(dbs, savedActiveDb())
                 }
                 activeDb?.let { db ->
                     tableCount = dbManager.listTables(db).size
@@ -187,37 +207,89 @@ fun DatabasePortal(
             val outcome = withContext(Dispatchers.IO) {
                 val stream = runCatching { context.contentResolver.openInputStream(uri) }.getOrNull()
                 if (stream == null) {
-                    Triple(false, "Could not open the selected file", true)
+                    ImportOutcome(false, "Could not open the selected file", true)
                 } else if (!dbManager.checkServerConnection().available) {
                     stream.close()
-                    Triple(false, OFFLINE_MESSAGE, false)
+                    ImportOutcome(false, OFFLINE_MESSAGE, false)
                 } else {
-                    stream.use { raw ->
-                        val (ok, message) = dbManager.importSql(
-                            targetDb,
-                            InputStreamReader(raw, Charsets.UTF_8)
-                        ) { event ->
-                            when (event) {
-                                is DatabaseOperationEvent.ImportStatement -> scope.launch(Dispatchers.Main) {
-                                    statusLine = "Statement ${event.index}..."
+                    val documentsDir = _DirectoryManager.getDocumentsPawnMcDir()
+                    // Snapshot the existing databases before this import replaces them,
+                    // so the previous state stays recoverable in storage/database/.
+                    val (backedUp, backupMessage) = DatabaseBackupStore.backup(
+                        documentsDir, dbManager, database = null
+                    )
+                    val staging = java.io.File(context.cacheDir, "import_${System.nanoTime()}.sql")
+                    val copyFailed = runCatching {
+                        stream.use { raw ->
+                            staging.outputStream().use { out -> raw.copyTo(out) }
+                        }
+                    }.isFailure
+                    if (copyFailed) {
+                        runCatching { stream.close() }
+                        ImportOutcome(false, "Could not read the selected file", true)
+                    } else {
+                        var contextChanged: String? = null
+                        val imported = staging.inputStream().use { input ->
+                            val (ok, message) = dbManager.importSql(
+                                targetDb,
+                                InputStreamReader(input, Charsets.UTF_8)
+                            ) { event ->
+                                when (event) {
+                                    is DatabaseOperationEvent.ImportStatement -> scope.launch(Dispatchers.Main) {
+                                        statusLine = "Statement ${event.index}..."
+                                    }
+                                    // A `USE`/`CREATE DATABASE` inside the dump changes the
+                                    // import context; keep the portal's active database in
+                                    // sync so the UI never points at a stale database.
+                                    is DatabaseOperationEvent.ImportContext -> contextChanged = event.database
+                                    else -> Unit
                                 }
-                                // A `USE`/`CREATE DATABASE` inside the dump changes the
-                                // import context; keep the portal's active database in
-                                // sync so the UI never points at a stale database.
-                                is DatabaseOperationEvent.ImportContext -> scope.launch(Dispatchers.Main) {
-                                    activeDb = event.database
-                                }
-                                else -> Unit
+                            }
+                            Triple(ok, message, true)
+                        }
+                        var backupNote: String? = null
+                        var backupNoteIsError = false
+                        if (imported.first) {
+                            // The last imported script replaces the previous rolling backup.
+                            val replaced = DatabaseBackupStore.replaceBackupFrom(documentsDir, staging)
+                            if (replaced) {
+                                backupNote = "Backup updated: ${DatabaseBackupStore.backupFile(documentsDir).absolutePath}"
+                            } else {
+                                backupNote = "Imported, but could not update the backup file."
+                                backupNoteIsError = true
                             }
                         }
-                        Triple(ok, message, true)
+                        runCatching { staging.delete() }
+                        val preImportNote = if (!backedUp) {
+                            "Pre-import backup skipped: $backupMessage"
+                        } else {
+                            null
+                        }
+                        ImportOutcome(
+                            ok = imported.first,
+                            message = imported.second,
+                            reachable = imported.third,
+                            activeDbChanged = if (imported.first) contextChanged else null,
+                            backupNote = listOfNotNull(preImportNote, backupNote).joinToString("\n")
+                                .ifBlank { null },
+                            backupNoteIsError = backupNoteIsError
+                        )
                     }
                 }
             }
-            updateStatus(outcome.third)
-            statusLine = if (outcome.third) STATUS_CONNECTED else STATUS_OFFLINE
-            appendOutput(PortalEntry("", outcome.second, isError = !outcome.first, showPrompt = false))
-            if (outcome.first) {
+            updateStatus(outcome.reachable)
+            statusLine = if (outcome.reachable) STATUS_CONNECTED else STATUS_OFFLINE
+            outcome.activeDbChanged?.let { changed ->
+                activeDb = changed
+                saveActiveDb(changed)
+            }
+            outcome.backupNote?.let { note ->
+                appendOutput(
+                    PortalEntry("", note, isError = outcome.backupNoteIsError, showPrompt = false)
+                )
+            }
+            appendOutput(PortalEntry("", outcome.message, isError = !outcome.ok, showPrompt = false))
+            if (outcome.ok) {
                 activeDb?.let { db -> tableCount = runCatching { dbManager.listTables(db).size }.getOrNull() }
             }
             isRunning = false
@@ -272,7 +344,43 @@ fun DatabasePortal(
     // Opening the portal fills the console with the docs page so it never
     // starts empty; the docs entry hides the `% docs` prompt.
     LaunchedEffect(Unit) {
-        refreshState()
+        // Check the rolling backup first so the portal can tell the user it is
+        // ready and reload the database automatically when the app returns.
+        val documentsDir = _DirectoryManager.getDocumentsPawnMcDir()
+        if (DatabaseBackupStore.hasBackup(documentsDir)) {
+            val backupFile = DatabaseBackupStore.backupFile(documentsDir)
+            appendOutput(
+                PortalEntry(
+                    command = "",
+                    output = "Backup ready to use again: ${backupFile.absolutePath}",
+                    showPrompt = false
+                )
+            )
+            isRunning = true
+            scope.launch {
+                if (dbManager.checkServerConnection().available) {
+                    val (ok, message) = DatabaseBackupStore.restore(
+                        documentsDir, dbManager, database = null
+                    )
+                    appendOutput(
+                        PortalEntry(
+                            command = "",
+                            output = if (ok) {
+                                "Database restored from backup automatically ($message)"
+                            } else {
+                                "Backup restore failed: $message"
+                            },
+                            isError = !ok,
+                            showPrompt = false
+                        )
+                    )
+                }
+                refreshState()
+                isRunning = false
+            }
+        } else {
+            refreshState()
+        }
         if (entries.isEmpty()) {
             appendOutput(
                 PortalEntry(
@@ -302,7 +410,9 @@ fun DatabasePortal(
             val dbs = if (connection.available) dbManager.listDatabases() else emptyList()
             if (connection.available) {
                 if (activeDb != null && activeDb !in dbs) activeDb = null
-                if (activeDb == null && dbs.isNotEmpty()) activeDb = dbs.first()
+                if (activeDb == null && dbs.isNotEmpty()) {
+                    activeDb = DatabasePortalParser.resolveActiveDatabase(dbs, savedActiveDb())
+                }
             }
             val lines = buildString {
                 appendLine(if (connection.available) STATUS_CONNECTED else STATUS_OFFLINE)
@@ -362,6 +472,7 @@ fun DatabasePortal(
                 return@launch
             }
             activeDb = name
+            saveActiveDb(name)
             tableCount = dbManager.listTables(name).size
             appendOutput(
                 PortalEntry(commandLine, "Active database: $name (${tableCount ?: 0} tables)")
@@ -392,6 +503,7 @@ fun DatabasePortal(
             val (ok, message) = dbManager.createDatabase(name)
             if (ok) {
                 activeDb = name
+                saveActiveDb(name)
                 tableCount = dbManager.listTables(name).size
             }
             appendOutput(PortalEntry(commandLine, message, isError = !ok))
@@ -411,6 +523,25 @@ fun DatabasePortal(
         }
         // Destructive command: confirm before doing anything.
         pendingDrop = name
+    }
+
+    fun runWipe(commandLine: String, tokens: List<String>) {
+        val requested = tokens.getOrNull(1)?.let { DatabasePortalParser.normalizeDatabaseName(it) }
+        if (tokens.size > 2) {
+            appendOutput(PortalEntry(commandLine, "Usage: wipe [name]", isError = true))
+            return
+        }
+        val name = requested ?: activeDb
+        if (name.isNullOrBlank()) {
+            appendOutput(PortalEntry(commandLine, NO_ACTIVE_MESSAGE, isError = true))
+            return
+        }
+        if (!DatabasePortalParser.isValidDatabaseName(name)) {
+            appendOutput(PortalEntry(commandLine, INVALID_NAME_MESSAGE, isError = true))
+            return
+        }
+        // Destructive: confirm first, then back up before emptying.
+        pendingWipe = name
     }
 
     fun runSay(commandLine: String, tokens: List<String>) {
@@ -498,7 +629,9 @@ fun DatabasePortal(
             if (online) {
                 val dbs = dbManager.listDatabases()
                 if (activeDb != null && activeDb !in dbs) activeDb = null
-                if (activeDb == null && dbs.isNotEmpty()) activeDb = dbs.first()
+                if (activeDb == null && dbs.isNotEmpty()) {
+                    activeDb = DatabasePortalParser.resolveActiveDatabase(dbs, savedActiveDb())
+                }
                 activeDb?.let { db ->
                     tableCount = dbManager.listTables(db).size
                 } ?: run { tableCount = null }
@@ -570,6 +703,19 @@ fun DatabasePortal(
                 return@launch
             }
             val duration = result.durationMs.takeIf { it > 0 } ?: ((System.nanoTime() - startedAt) / 1_000_000L)
+            // A raw `USE dbname` typed as SQL also remembers the active database,
+            // so the selection survives an app restart like the `use` built-in.
+            val trimmedSql = commandLine.trim()
+            if (trimmedSql.startsWith("USE ", ignoreCase = true)) {
+                val usedName = DatabasePortalParser.normalizeDatabaseName(
+                    trimmedSql.substringAfter(' ').trim()
+                )
+                if (DatabasePortalParser.isValidDatabaseName(usedName)) {
+                    activeDb = usedName
+                    saveActiveDb(usedName)
+                    tableCount = runCatching { dbManager.listTables(usedName).size }.getOrNull()
+                }
+            }
             if (result.isSelect) {
                 val summary = buildString {
                     append("${result.rows.size} rows")
@@ -614,6 +760,7 @@ fun DatabasePortal(
             "use" -> runUse(commandLine, tokens)
             "create" -> runCreate(commandLine, tokens)
             "drop" -> runDrop(commandLine, tokens)
+            "wipe" -> runWipe(commandLine, tokens)
             "say" -> runSay(commandLine, tokens)
             "import" -> launchImport(commandLine, tokens)
             "export" -> launchExport(commandLine, tokens)
@@ -850,6 +997,78 @@ fun DatabasePortal(
                 TextButton(
                     onClick = pocketButtonInfoAction("dbportal.drop.cancel", "Cancel") {
                         pendingDrop = null
+                    }
+                ) {
+                    Text("Cancel", color = ServerThemeColors.textSecondary)
+                }
+            }
+        )
+    }
+
+    // Destructive `wipe` confirmation dialog: backs up first, then empties the database.
+    pendingWipe?.let { name ->
+        AlertDialog(
+            onDismissRequest = { pendingWipe = null },
+            containerColor = ServerThemeColors.card,
+            titleContentColor = ServerThemeColors.textPrimary,
+            textContentColor = ServerThemeColors.textSecondary,
+            title = {
+                Text("Clean database?", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            },
+            text = {
+                Text(
+                    text = "Every table and view in '$name' will be removed. A backup is saved to Documents/PawnMC/storage/database/ first.",
+                    fontSize = 12.sp
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = pocketButtonInfoAction("dbportal.wipe.confirm", "Clean it") {
+                        val target = name
+                        pendingWipe = null
+                        isRunning = true
+                        scope.launch {
+                            val online = dbManager.checkServerConnection().available
+                            updateStatus(online)
+                            if (!online) {
+                                appendOutput(PortalEntry("wipe $target", OFFLINE_MESSAGE, isError = true))
+                                isRunning = false
+                                return@launch
+                            }
+                            val documentsDir = _DirectoryManager.getDocumentsPawnMcDir()
+                            val (backedUp, backupMessage) = DatabaseBackupStore.backup(
+                                documentsDir, dbManager, target
+                            )
+                            if (!backedUp) {
+                                appendOutput(
+                                    PortalEntry(
+                                        "wipe $target",
+                                        "Backup failed, database left untouched: $backupMessage",
+                                        isError = true
+                                    )
+                                )
+                                isRunning = false
+                                return@launch
+                            }
+                            appendOutput(
+                                PortalEntry("", "Backup saved before cleaning: $backupMessage", showPrompt = false)
+                            )
+                            val (ok, message) = dbManager.wipeDatabase(target)
+                            if (ok) {
+                                tableCount = if (activeDb == target) dbManager.listTables(target).size else tableCount
+                            }
+                            appendOutput(PortalEntry("wipe $target", message, isError = !ok))
+                            isRunning = false
+                        }
+                    }
+                ) {
+                    Text("Clean it", color = ServerThemeColors.danger)
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = pocketButtonInfoAction("dbportal.wipe.cancel", "Cancel") {
+                        pendingWipe = null
                     }
                 ) {
                     Text("Cancel", color = ServerThemeColors.textSecondary)
@@ -1346,6 +1565,9 @@ private fun highlightCommand(commandLine: String): AnnotatedString {
 
 private const val MAX_TRANSCRIPT_ENTRIES = 120
 
+/** SharedPreferences key holding the last database the user selected with `use`. */
+private const val KEY_ACTIVE_DB = "db_portal_active_database"
+
 private const val STATUS_CONNECTED = "Connected on 127.0.0.1:3306 (root)"
 private const val STATUS_OFFLINE = "MariaDB is not available — start the server to bring it up"
 private const val OFFLINE_MESSAGE = "MariaDB is not available. Start the PocketSAMP server and try again."
@@ -1366,6 +1588,7 @@ o `import [name]` — pick a `.sql` file; targets the active database or `name`.
 o `export [schema|data|all]` — dump schema, data, or every user database.
 o `create <name>` — create a database.
 o `drop <name>` — drop a database (asks first).
+o `wipe [name]` — clear every table in the database (asks first, backs up first).
 o `use <name>` — select the active database.
 o `tables` — list tables in the active database.
 o `say "text"` — append a message to the PocketSAMP Console feed.
@@ -1395,4 +1618,8 @@ Tables show column names, rows, row count and duration; more than 200 rows are r
 ## Import and Export
 
 Import uses SAF (`OpenDocument`) and runs in the background; it handles comments, `DELIMITER`, procedures, triggers, `CREATE DATABASE` and `USE`. Export uses `CreateDocument` and streams schema (tables in foreign-key order, views, triggers, events) and batched `INSERT`s. System databases are skipped. Stored routines, tablespaces, sequences and user grants are not exported.
+
+## Backup and Restore
+
+The last imported `.sql` is kept as a rolling backup in `Documents/PawnMC/storage/database/pocketsamp_backup.sql`, replaced on every new import. On restart or when the portal opens, the backup is reloaded automatically and the portal announces it is ready to use again. `wipe` empties the active (or named) database after saving a backup to the same folder.
 """

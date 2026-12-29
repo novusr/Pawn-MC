@@ -134,4 +134,25 @@ class DatabasePortalParserTest {
         assertFalse(DatabasePortalParser.looksLikeQuery("DROP TABLE t"))
         assertEquals("SELECT", DatabasePortalParser.firstSqlKeyword("  select 1"))
     }
+
+    @Test
+    fun `active database prefers the persisted use then test2 then the first database`() {
+        assertEquals(
+            "my_db",
+            DatabasePortalParser.resolveActiveDatabase(listOf("test2", "my_db"), "my_db")
+        )
+        assertEquals(
+            "test2",
+            DatabasePortalParser.resolveActiveDatabase(listOf("test2", "my_db"), null)
+        )
+        assertEquals(
+            "test2",
+            DatabasePortalParser.resolveActiveDatabase(listOf("test2", "my_db"), "deleted_db")
+        )
+        assertEquals(
+            "other",
+            DatabasePortalParser.resolveActiveDatabase(listOf("other"), null)
+        )
+        assertNull(DatabasePortalParser.resolveActiveDatabase(emptyList(), "my_db"))
+    }
 }
