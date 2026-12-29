@@ -2228,6 +2228,20 @@ tl = "Itago ang mga floating button"
 ru = "Skryt plavayushchie knopki"
 es = "Ocultar botones flotantes"
 
+[editor.menu.syntax.disable]
+id = "Nonaktifkan syntax highlighter"
+en = "Disable syntax highlighter"
+tl = "I-disable ang syntax highlighter"
+ru = "Otklyuchit syntax highlighter"
+es = "Desactivar el resaltado de sintaxis"
+
+[editor.menu.syntax.enable]
+id = "Aktifkan syntax highlighter"
+en = "Enable syntax highlighter"
+tl = "I-enable ang syntax highlighter"
+ru = "Vklyuchit syntax highlighter"
+es = "Activar el resaltado de sintaxis"
+
 [editor.menu.autoclose.disable]
 id = "Matikan tutup otomatis"
 en = "Disable auto-close brackets"

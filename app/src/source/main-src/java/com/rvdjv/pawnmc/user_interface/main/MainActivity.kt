@@ -215,6 +215,9 @@ class MainActivity : ComponentActivity() {
     // first, so nothing below has to know about the layout. Host context only:
     // listing a directory here would be IO on the first frame.
     Compiler.attachHost(applicationContext)
+    // Read the syntax-highlighter marker once at process start; the editor also
+    // re-reads it every time it opens, so a marker change never goes unnoticed.
+    com.rvdjv.pawnmc.user_interface.editor.syntax.SyntaxHighlightState.refresh(applicationContext)
     // The data layer posts its own notifications (e.g. the compiler auto-switch
     // restart heads-up); it needs a context that outlives any single activity.
     com.rvdjv.pawnmc.apps_data.data_config.SystemNotification.attachHost(applicationContext)

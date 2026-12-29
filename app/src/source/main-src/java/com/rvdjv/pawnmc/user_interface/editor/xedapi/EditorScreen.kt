@@ -165,6 +165,7 @@ import com.rvdjv.pawnmc.user_interface.editor.workspace.resolveTreeToFile
 import com.rvdjv.pawnmc.user_interface.editor.workspace.BuiltInFolderBrowser
 import com.rvdjv.pawnmc.user_interface.editor.workspace.FolderPickerSourceDialog
 import com.rvdjv.pawnmc.user_interface.editor.syntax.CodeLanguages
+import com.rvdjv.pawnmc.user_interface.editor.syntax.SyntaxHighlightState
 import com.rvdjv.pawnmc.user_interface.editor.workspace.WorkspacePanel
 import com.rvdjv.pawnmc.user_interface.editor.portal.DeveloperPortal
 import io.github.rosemoe.sora.event.ContentChangeEvent
@@ -493,6 +494,14 @@ fun EditorScreen(
      */
     var floatingButtonsHidden by remember(sessionEpoch) { mutableStateOf(false) }
 
+    /**
+     * Syntax-highlighter switch, re-read from the `Documents/PawnMC/_noSyntaxH`
+     * marker every time this editor session opens - never just a transient UI value.
+     */
+    var syntaxHighlightDisabled by remember(sessionEpoch) {
+        mutableStateOf(SyntaxHighlightState.refresh(context))
+    }
+
     var searchQuery by remember(sessionEpoch) { mutableStateOf("") }
     var replaceQuery by remember(sessionEpoch) { mutableStateOf("") }
     var showReplaceRow by remember(sessionEpoch) { mutableStateOf(false) }
@@ -607,7 +616,10 @@ fun EditorScreen(
         }
         onDispose { workspace.onWorkspaceObservationInvalidated = previous }
     }
-    val codeLanguage = remember(activeFilePath, appLanguage) {
+    val codeLanguage = remember(activeFilePath, appLanguage, syntaxHighlightDisabled) {
+        // The analyzer itself skips colouring while the `_noSyntaxH` marker exists;
+        // including the flag in the remember key makes toggling it re-install a fresh
+        // language object so the currently open file is re-analysed right away.
         CodeLanguages.forFile(activeFilePath?.let(::File), appLanguage)
     }
 
@@ -2042,6 +2054,30 @@ fun EditorScreen(
                                     dismissAutoCompletion()
                                     showMenu = false
                                     floatingButtonsHidden = !floatingButtonsHidden
+                                }
+                            )
+                            // Syntax highlighter switch: an X icon, state driven by the
+                            // `Documents/PawnMC/_noSyntaxH` marker (re-read every time the
+                            // editor opens). Toggling updates the marker and re-applies the
+                            // language so the change hits the currently open file too.
+                            val syntaxHighlightLabel = if (syntaxHighlightDisabled) {
+                                localizer.get("editor.menu.syntax.enable", appLanguage, "Enable syntax highlighter")
+                            } else {
+                                localizer.get("editor.menu.syntax.disable", appLanguage, "Disable syntax highlighter")
+                            }
+                            DropdownMenuItem(
+                                text = { Text(syntaxHighlightLabel) },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Filled.Close,
+                                        contentDescription = null,
+                                        tint = XED_MENU_ICON_TINT
+                                    )
+                                },
+                                onClick = buttonInfoAction("xed.toggle_syntax_highlight", syntaxHighlightLabel) {
+                                    dismissAutoCompletion()
+                                    showMenu = false
+                                    syntaxHighlightDisabled = SyntaxHighlightState.toggle(context)
                                 }
                             )
                             DropdownMenuItem(

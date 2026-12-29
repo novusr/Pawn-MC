@@ -1,6 +1,22 @@
 WHAT'S NEW
 ==========
 
+Syntax highlighter switch and shorter compiler paths
+---------------------------------------------------
+* The editor options menu now has a **Disable syntax highlighter** switch (an
+  ``X`` icon) right after *Hide floating buttons*. Its state comes from the
+  ``Documents/PawnMC/_noSyntaxH`` marker: the marker's presence turns syntax
+  colouring off (plain default text colour), and removing it turns colouring back
+  on. The marker is re-read whenever the editor opens, and the change applies to
+  the open file and any file opened afterwards without touching the document text.
+* The Explainer's syntax-colour integrity checks are skipped while the highlighter
+  is disabled, so the missing colour is never treated as damage. All other
+  Explainer checks keep running, including the unclosed-bracket ``cause2`` scan.
+* Compiler output on screen now drops the ``/storage/emulated/0`` prefix, so a
+  line reads ``/Download/gamemodes/ATRP.pwn(5492) : error 17: ...``. This applies
+  to the main output panel and the Workspace panel; the raw compiler output keeps
+  the full path for jumping and log export.
+
 Unclosed-bracket explainer (cause2), explainer prefix, and console log streaming
 ---------------------------------------------------------------------------------
 * The main console startup log is now printed as an ``o``-prefixed indented tree

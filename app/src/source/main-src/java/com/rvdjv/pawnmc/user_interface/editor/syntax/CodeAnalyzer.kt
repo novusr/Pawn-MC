@@ -38,10 +38,18 @@ internal class CodeAnalyzer(
     /** Highlights tokens and collects local function declarations. */
     override fun analyze(text: StringBuilder, delegate: SimpleAnalyzeManager<Any?>.Delegate<Any?>): Styles {
         val styles = Styles()
-        val builder = MappedSpans.Builder()
         val blockStack = ArrayDeque<Pair<Int, Int>>()
         val localFunctions = CodeSymbols.functions(text) { delegate.isCancelled() }.orEmpty()
         if (!delegate.isCancelled()) onLocalFunctionsChanged(localFunctions)
+        // Syntax highlighting switched off (`Documents/PawnMC/_noSyntaxH`): leave
+        // every token with the editor's default text colour. Local-function
+        // collection above still runs so completion is unaffected, and the
+        // document/token structure is never changed - only the colouring is skipped.
+        if (SyntaxHighlightState.isCachedDisabled()) {
+            styles.finishBuilding()
+            return styles
+        }
+        val builder = MappedSpans.Builder()
         val localFunctionNames = localFunctions.mapTo(hashSetOf()) { it.name }
 
         CodeLexer(text, delegate, localFunctionNames) { span ->

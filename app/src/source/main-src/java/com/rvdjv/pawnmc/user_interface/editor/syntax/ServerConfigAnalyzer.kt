@@ -18,6 +18,12 @@ internal class ServerConfigAnalyzer : SimpleAnalyzeManager<Any?>() {
 
     override fun analyze(text: StringBuilder, delegate: SimpleAnalyzeManager<Any?>.Delegate<Any?>): Styles {
         val styles = Styles()
+        // Syntax highlighting switched off (`Documents/PawnMC/_noSyntaxH`):
+        // keep the plain default text colour for every line.
+        if (SyntaxHighlightState.isCachedDisabled()) {
+            styles.finishBuilding()
+            return styles
+        }
         val builder = MappedSpans.Builder()
 
         var lineStart = 0
