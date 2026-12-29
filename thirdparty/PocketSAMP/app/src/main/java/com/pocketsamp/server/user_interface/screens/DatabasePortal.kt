@@ -771,7 +771,7 @@ fun DatabasePortal(
                 shape = CircleShape,
                 placeholder = {
                     Text(
-                        "Type a command or SQL...",
+                        "Type a command or SQL query...",
                         fontSize = 12.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
