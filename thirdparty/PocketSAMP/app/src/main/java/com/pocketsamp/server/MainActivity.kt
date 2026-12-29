@@ -158,7 +158,8 @@ class MainActivity : ComponentActivity() {
         itemOffsets: MutableMap<String, IntOffset>,
         itemBounds: MutableMap<String, FloatingRailItemBounds>,
         rootPosition: androidx.compose.runtime.State<Offset>,
-        viewport: androidx.compose.runtime.State<IntSize>
+        viewport: androidx.compose.runtime.State<IntSize>,
+        clampToViewport: Boolean = true
     ): Modifier {
         DisposableEffect(itemKey) {
             onDispose { itemBounds.remove(itemKey) }
@@ -169,6 +170,11 @@ class MainActivity : ComponentActivity() {
             .onGloballyPositioned { coordinates ->
                 val bounds = FloatingRailItemBounds(coordinates.positionInRoot(), coordinates.size)
                 if (itemBounds[itemKey] != bounds) itemBounds[itemKey] = bounds
+
+                // While the soft keyboard is open the viewport is shrunk to a
+                // sliver; clamping against it scrambled the buttons. Skip the
+                // correction until the keyboard is gone and the full bounds are back.
+                if (!clampToViewport) return@onGloballyPositioned
 
                 val viewportSize = viewport.value
                 if (viewportSize.width <= 0 || viewportSize.height <= 0) return@onGloballyPositioned
@@ -454,6 +460,31 @@ class MainActivity : ComponentActivity() {
             val imeVisible = WindowInsets.ime.getBottom(density) > 0
             val railMarginXPx = with(density) { 12.dp.toPx() }.roundToInt()
             val railMarginYPx = with(density) { 16.dp.toPx() }.roundToInt()
+
+            // Whenever the soft keyboard finishes and disappears, reset every
+            // floating button back to its default layout. Clamping while the IME
+            // was visible (or during its closing animation) left individual items
+            // stuck at scrambled offsets; clearing them restores the clean rail.
+            // `imeWasVisible` remembers that the keyboard had opened, so the reset
+            // only fires on a real hide transition rather than on first composition.
+            var imeWasVisible by remember { mutableStateOf(false) }
+            // Per-item clamping is only safe once the non-IME bounds have been
+            // observed again after the keyboard closed; during the closing
+            // transition the viewport is still shrunk and would scramble items.
+            var railClampEnabled by remember { mutableStateOf(true) }
+            LaunchedEffect(imeVisible) {
+                if (imeVisible) {
+                    imeWasVisible = true
+                    railClampEnabled = false
+                    return@LaunchedEffect
+                }
+                if (!imeWasVisible) return@LaunchedEffect
+                imeWasVisible = false
+                railItemOffsets.clear()
+                railCollapsed = false
+                railPlaced = false
+                railOffset = IntOffset.Zero
+            }
             val railItemClickHandler = rememberUpdatedState<(String) -> Unit> { key ->
                 when {
                     key == RAIL_BACK_KEY -> {
@@ -476,6 +507,9 @@ class MainActivity : ComponentActivity() {
                 ) {
                     return@LaunchedEffect
                 }
+                // The full (non-IME) bounds are back; per-item clamping can
+                // resume and the rail can be positioned again.
+                railClampEnabled = true
 
                 if (!railPlaced) {
                     railPlaced = true
@@ -649,7 +683,8 @@ class MainActivity : ComponentActivity() {
                         }
                         Box(
                             modifier = floatingRailItemModifier(
-                                RAIL_BACK_KEY, railItemOffsets, railItemBounds, rootPositionState, railBoundsState
+                                RAIL_BACK_KEY, railItemOffsets, railItemBounds, rootPositionState, railBoundsState,
+                                clampToViewport = railClampEnabled
                             )
                                 .size(36.dp)
                                 .clip(RoundedCornerShape(10.dp))
@@ -677,7 +712,8 @@ class MainActivity : ComponentActivity() {
                                 }
                                 Box(
                                     modifier = floatingRailItemModifier(
-                                        itemKey, railItemOffsets, railItemBounds, rootPositionState, railBoundsState
+                                        itemKey, railItemOffsets, railItemBounds, rootPositionState, railBoundsState,
+                                        clampToViewport = railClampEnabled
                                     )
                                         .size(36.dp)
                                         .clip(RoundedCornerShape(10.dp))
@@ -701,7 +737,8 @@ class MainActivity : ComponentActivity() {
                         }
                         Box(
                             modifier = floatingRailItemModifier(
-                                RAIL_COLLAPSE_KEY, railItemOffsets, railItemBounds, rootPositionState, railBoundsState
+                                RAIL_COLLAPSE_KEY, railItemOffsets, railItemBounds, rootPositionState, railBoundsState,
+                                clampToViewport = railClampEnabled
                             )
                                 .size(36.dp)
                                 .clip(RoundedCornerShape(10.dp))
