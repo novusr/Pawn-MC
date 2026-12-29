@@ -106,7 +106,7 @@ class OptionalDatabaseStartupTest {
         var stopped = false
 
         val result = initializeOptionalDatabase(
-            initialize = { throw IllegalStateException("invalid database configuration") },
+            initialize = { throw com.pocketsamp.server.engine_handler.RuntimeFault("invalid database configuration") },
             start = { true },
             awaitReady = { true },
             stop = { stopped = true }

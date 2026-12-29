@@ -49,7 +49,7 @@ internal object ThirdUnpacker {
             buffered.reset()
             val isGzip = b1 == 0x1f && b2 == 0x8b
             if (b1 == -1) {
-                throw IllegalArgumentException("\$System [Unpack] Archive file is empty (0 bytes).")
+                throw RuntimeFault("\$System [Unpack] Archive file is empty (0 bytes).")
             }
             if (!isGzip) {
                 // Reject non-tar payloads early: a plain-text stream would
@@ -66,7 +66,7 @@ internal object ThirdUnpacker {
                 val isTar = filled == TAR_HEADER_SIZE &&
                     String(header, TAR_MAGIC_OFFSET, TAR_MAGIC_LENGTH) in TAR_MAGICS
                 if (!isTar) {
-                    throw IllegalArgumentException("\$System [Unpack] Archive is corrupt: not a tar archive")
+                    throw RuntimeFault("\$System [Unpack] Archive is corrupt: not a tar archive")
                 }
             }
 
@@ -79,7 +79,9 @@ internal object ThirdUnpacker {
                         val name = entry.name.removePrefix("./")
                         if (name.isNotBlank()) {
                             val root = outputDir.canonicalFile
-                            if (!root.exists() && !root.mkdirs()) error("Unable to create extraction directory")
+                            if (!root.exists() && !root.mkdirs()) {
+                                throw RuntimeFault("\$System [Unpack] Unable to create extraction directory: ${root.absolutePath}")
+                            }
                             val target = File(root, name).canonicalFile
                             val inside = target.path.startsWith(root.path + File.separator) ||
                                 target.path == root.path
@@ -140,7 +142,7 @@ internal object ThirdUnpacker {
                                 // back to a plain copy so the file lands anyway.
                                 if (target.exists() && !target.delete()) {
                                     partial.delete()
-                                    throw IllegalStateException("Unable to finalize extracted file ${target.name}")
+                                    throw RuntimeFault("\$System [Unpack] Unable to finalize extracted file ${target.name}")
                                 }
                                 val renamed = partial.renameTo(target)
                                 val copied = !renamed && runCatching {
@@ -148,7 +150,7 @@ internal object ThirdUnpacker {
                                 }.isSuccess
                                 if (!renamed && !copied) {
                                     partial.delete()
-                                    throw IllegalStateException("Unable to finalize extracted file ${target.name}")
+                                    throw RuntimeFault("\$System [Unpack] Unable to finalize extracted file ${target.name}")
                                 }
                                 if (partial.exists()) partial.delete()
                                 if ((entry.mode and 0b001_001_001) != 0) {
@@ -194,7 +196,7 @@ internal object ThirdUnpacker {
                     }
                 }
             } catch (eof: java.io.EOFException) {
-                throw IllegalStateException(
+                throw RuntimeFault(
                     "\$System [Unpack] Archive incomplete: the transfer ended early (" +
                         (eof.message ?: "unexpected end of stream") + "). Grab the bundle again.",
                     eof
@@ -204,12 +206,12 @@ internal object ThirdUnpacker {
                 if (raw.contains("end of stream", ignoreCase = true) ||
                     raw.contains("truncated", ignoreCase = true)
                 ) {
-                    throw IllegalStateException(
+                    throw RuntimeFault(
                         "\$System [Unpack] Archive incomplete: the transfer ended early ($raw). Grab the bundle again.",
                         e
                     )
                 }
-                throw IllegalStateException("\$System [Unpack] Archive is corrupt: $raw", e)
+                throw RuntimeFault("\$System [Unpack] Archive is corrupt: $raw", e)
             }
         }
         return written

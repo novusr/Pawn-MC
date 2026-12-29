@@ -222,7 +222,7 @@ class ThirdRuntime(private val context: Context) {
             val code = connection.responseCode
             val resuming = code == HttpURLConnection.HTTP_PARTIAL && already > 0
             if (code != HttpURLConnection.HTTP_OK && !resuming) {
-                throw IllegalStateException("HTTP $code for $url")
+                throw RuntimeFault("\$System [Download] HTTP $code for $url")
             }
             val append = resuming
             if (already > 0 && !resuming) target.delete()

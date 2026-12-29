@@ -67,8 +67,12 @@ internal object ArchiveExtractor {
      * written; throws on the first failure, leaving whatever landed behind.
      */
     fun extract(archive: File, destination: File): Int {
-        require(archive.isFile && archive.canRead()) { "Archive is not readable: ${archive.name}" }
-        require(destination.isDirectory || destination.mkdirs()) { "Cannot create destination: $destination" }
+        if (!archive.isFile || !archive.canRead()) {
+            throw RuntimeFault("\$System [Unpack] Archive is not readable: ${archive.name}")
+        }
+        if (!destination.isDirectory && !destination.mkdirs()) {
+            throw RuntimeFault("\$System [Unpack] Cannot create destination: $destination")
+        }
         val destinationCanonical = destination.canonicalFile
         return when {
             archive.name.lowercase().endsWith(".zip") -> extractZip(archive, destinationCanonical)
@@ -78,7 +82,7 @@ internal object ArchiveExtractor {
             archive.name.lowercase().endsWith(".gz") -> extractGzSingle(archive, destinationCanonical)
             archive.name.lowercase().endsWith(".rar") -> extractRar(archive, destinationCanonical)
             archive.name.lowercase().endsWith(".7z") -> extractSevenZip(archive, destinationCanonical)
-            else -> error("Unsupported archive format: ${archive.name}")
+            else -> throw RuntimeFault("\$System [Unpack] Unsupported archive format: ${archive.name}")
         }
     }
 
@@ -100,15 +104,20 @@ internal object ArchiveExtractor {
     private fun ensureWithin(destination: File, relative: String): File {
         val target = File(destination, relative)
         val targetCanonical = runCatching { target.canonicalFile }.getOrNull() ?: target
-        require(targetCanonical.path.startsWith(destination.path + File.separator) ||
-            targetCanonical.path == destination.path) { "Entry escapes destination: $relative" }
+        if (!(targetCanonical.path.startsWith(destination.path + File.separator) ||
+                targetCanonical.path == destination.path)
+        ) {
+            throw RuntimeFault("\$System [Unpack] Entry escapes destination: $relative")
+        }
         return target
     }
 
     /** Makes sure a directory entry exists, and marks it executable-safe. */
     private fun ensureDirectory(destination: File, relativeDir: String) {
         val target = ensureWithin(destination, relativeDir.trimEnd('/'))
-        if (!target.isDirectory && !target.mkdirs()) error("Cannot create folder: ${target.name}")
+        if (!target.isDirectory && !target.mkdirs()) {
+            throw RuntimeFault("\$System [Unpack] Cannot create folder: ${target.name}")
+        }
     }
 
     /** Writes [input] into the sanitized target path. */
@@ -117,11 +126,19 @@ internal object ArchiveExtractor {
         if (parts.size > 1) ensureDirectory(destination, parts.dropLast(1).joinToString("/"))
         val target = ensureWithin(destination, relative)
         if (relative.endsWith("/")) {
-            if (!target.isDirectory && !target.mkdirs()) error("Cannot create folder: ${target.name}")
+            if (!target.isDirectory && !target.mkdirs()) {
+                throw RuntimeFault("\$System [Unpack] Cannot create folder: ${target.name}")
+            }
             return
         }
-        if (target.isDirectory) error("File conflicts with a folder: ${target.name}")
-        target.parentFile?.let { parent -> if (!parent.isDirectory && !parent.mkdirs()) error("Cannot create folder: $parent") }
+        if (target.isDirectory) {
+            throw RuntimeFault("\$System [Unpack] File conflicts with a folder: ${target.name}")
+        }
+        target.parentFile?.let { parent ->
+            if (!parent.isDirectory && !parent.mkdirs()) {
+                throw RuntimeFault("\$System [Unpack] Cannot create folder: $parent")
+            }
+        }
         FileOutputStream(target).use { output -> input.copyTo(output) }
     }
 
@@ -210,7 +227,11 @@ internal object ArchiveExtractor {
                 }
                 val relative = safeRelativePath(header.fileNameString) ?: continue
                 val target = ensureWithin(destination, relative)
-                target.parentFile?.let { parent -> if (!parent.isDirectory && !parent.mkdirs()) error("Cannot create folder: $parent") }
+                target.parentFile?.let { parent ->
+                    if (!parent.isDirectory && !parent.mkdirs()) {
+                        throw RuntimeFault("\$System [Unpack] Cannot create folder: $parent")
+                    }
+                }
                 FileOutputStream(target).use { output -> rar.extractFile(header, output) }
                 count++
             }
@@ -236,7 +257,7 @@ internal object ArchiveExtractor {
         RandomAccessFile(archive, "r").use { handle ->
             val inArchive = runCatching {
                 SevenZip.openInArchive(null, RandomAccessFileInStream(handle))
-            }.getOrElse { throw IllegalStateException("Cannot open archive: ${it.message}") }
+            }.getOrElse { throw RuntimeFault("\$System [Unpack] Cannot open archive: ${it.message}") }
             try {
                 val itemCount = inArchive.getNumberOfItems()
                 val indices = IntArray(itemCount) { it }
@@ -246,7 +267,7 @@ internal object ArchiveExtractor {
                 inArchive.extract(indices, false, callback)
                 return callback.written
             } catch (e: SevenZipException) {
-                throw IllegalStateException("7z error: ${e.message}", e)
+                throw RuntimeFault("\$System [Unpack] 7z error: ${e.message}", e)
             } finally {
                 runCatching { inArchive.close() }
             }
@@ -278,7 +299,11 @@ internal object ArchiveExtractor {
                 return null
             }
             val target = ensureWithin(destination, sanitized)
-            target.parentFile?.let { parent -> if (!parent.isDirectory && !parent.mkdirs()) error("Cannot create folder: $parent") }
+            target.parentFile?.let { parent ->
+                if (!parent.isDirectory && !parent.mkdirs()) {
+                    throw RuntimeFault("\$System [Unpack] Cannot create folder: $parent")
+                }
+            }
             // Start fresh: the stream replaces any earlier partial file.
             FileOutputStream(target, false).use { output -> output.flush() }
             return ISequentialOutStream { data ->

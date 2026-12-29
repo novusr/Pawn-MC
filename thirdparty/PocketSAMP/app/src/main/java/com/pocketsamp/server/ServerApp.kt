@@ -43,7 +43,12 @@ object ServerApp {
      */
     fun launch(context: Context) {
         val activity = context as? androidx.activity.ComponentActivity
-            ?: throw IllegalArgumentException("PocketSAMP must be launched from an Activity context")
+        if (activity == null) {
+            com.pocketsamp.server.service_handler.RuntimeService.appendLog(
+                "\$System [Runtime] PocketSAMP needs an Activity to open its screen; launch it from the main interface."
+            )
+            return
+        }
         activity.startActivity(Intent(activity, MainActivity::class.java))
     }
 }

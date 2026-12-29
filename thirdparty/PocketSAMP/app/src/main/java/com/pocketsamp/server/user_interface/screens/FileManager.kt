@@ -1,4 +1,6 @@
 package com.pocketsamp.server.user_interface.screens
+import com.pocketsamp.server.engine_handler.runtimeFault
+import com.pocketsamp.server.engine_handler.runtimeRequire
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -228,11 +230,11 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
             val uploaded = withContext(Dispatchers.IO) {
                 runCatching {
                     val destination = createDestinationFor(root, currentDirectory, selectedFolder)
-                    require(destination.isDirectory && destination.canWrite()) { t("files.read.denied") }
-                    require(isWithin(root.canonicalFile, destination.canonicalFile)) { t("files.outside.root") }
+                    runtimeRequire(destination.isDirectory && destination.canWrite()) { t("files.read.denied") }
+                    runtimeRequire(isWithin(root.canonicalFile, destination.canonicalFile)) { t("files.outside.root") }
                     val displayName = queryDisplayName(context, uri) ?: return@runCatching null
                     val target = File(destination, displayName)
-                    require(!target.exists()) { t("files.name.exists") }
+                    runtimeRequire(!target.exists()) { t("files.name.exists") }
                     context.contentResolver.openInputStream(uri)?.use { input ->
                         target.outputStream().use { output -> input.copyTo(output) }
                     } ?: return@runCatching null
@@ -297,8 +299,8 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
             runCatching {
                 val canonicalRoot = runCatching { root.canonicalFile }.getOrNull() ?: root
                 val canonicalCurrent = runCatching { currentDirectory.canonicalFile }.getOrNull() ?: currentDirectory
-                require(isWithin(canonicalRoot, canonicalCurrent)) { t("files.outside.root") }
-                require(canonicalCurrent.isDirectory && canonicalCurrent.canRead()) { t("files.read.denied") }
+                runtimeRequire(isWithin(canonicalRoot, canonicalCurrent)) { t("files.outside.root") }
+                runtimeRequire(canonicalCurrent.isDirectory && canonicalCurrent.canRead()) { t("files.read.denied") }
                 serverConfigExists = File(canonicalRoot, "server.cfg").isFile
                 canonicalCurrent.listFiles()
                     ?.filter { entry -> isWithin(canonicalRoot, runCatching { entry.canonicalFile }.getOrNull() ?: entry) }
@@ -310,7 +312,7 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
                         }.getOrNull()
                     }
                     ?.sortedWith(compareBy<ManagedFile> { !it.isDirectory }.thenBy { it.file.name.lowercase() })
-                    ?: error(t("files.read.denied"))
+                    ?: runtimeFault(t("files.read.denied"))
             }
         }
         result.onSuccess {
@@ -465,10 +467,10 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
             extractBusyName = archive.name
             val outcome = withContext(Dispatchers.IO) {
                 runCatching {
-                    require(isWithin(safeRoot, runCatching { destination.canonicalFile }.getOrNull() ?: destination)) {
+                    runtimeRequire(isWithin(safeRoot, runCatching { destination.canonicalFile }.getOrNull() ?: destination)) {
                         t("files.outside.root")
                     }
-                    require(ArchiveExtractor.isSupported(archive)) { t("files.extract.unsupported") }
+                    runtimeRequire(ArchiveExtractor.isSupported(archive)) { t("files.extract.unsupported") }
                     ArchiveExtractor.extract(archive, destination)
                 }
             }
@@ -1167,34 +1169,34 @@ fun _FileManager(status: Status, lang: Locales.Lang) {
                                 runCatching {
                                     val safeRootCanonical = safeRoot.canonicalFile
                                     if (activeAction == FileAction.DELETE) {
-                                        require(target != null && isWithin(safeRootCanonical, target.canonicalFile)) { t("files.outside.root") }
-                                        require(deleteEntry(target, safeRootCanonical)) { t("files.delete.failed") }
+                                        runtimeRequire(target != null && isWithin(safeRootCanonical, target.canonicalFile)) { t("files.outside.root") }
+                                        runtimeRequire(deleteEntry(target, safeRootCanonical)) { t("files.delete.failed") }
                                     } else {
-                                        require(isSafeName(requestedName)) { t("files.invalid.name") }
+                                        runtimeRequire(isSafeName(requestedName)) { t("files.invalid.name") }
                                         val parent = if (activeAction == FileAction.RENAME) {
-                                            require(target != null && isWithin(safeRootCanonical, target.canonicalFile)) { t("files.outside.root") }
-                                            target.parentFile ?: error(t("files.operation.failed"))
+                                            runtimeRequire(target != null && isWithin(safeRootCanonical, target.canonicalFile)) { t("files.outside.root") }
+                                            target.parentFile ?: runtimeFault(t("files.operation.failed"))
                                         } else {
-                                            require(isWithin(safeRootCanonical, newParent.canonicalFile)) { t("files.outside.root") }
-                                            require(newParent.isDirectory) { t("files.folder.failed") }
+                                            runtimeRequire(isWithin(safeRootCanonical, newParent.canonicalFile)) { t("files.outside.root") }
+                                            runtimeRequire(newParent.isDirectory) { t("files.folder.failed") }
                                             newParent
                                         }
                                         val destination = File(parent, requestedName)
-                                        require(isWithin(safeRootCanonical, destination.canonicalFile)) { t("files.outside.root") }
+                                        runtimeRequire(isWithin(safeRootCanonical, destination.canonicalFile)) { t("files.outside.root") }
                                         when (activeAction) {
                                             FileAction.CREATE_FILE -> {
-                                                require(!destination.exists()) { t("files.name.exists") }
-                                                require(destination.createNewFile()) { t("files.create.failed") }
+                                                runtimeRequire(!destination.exists()) { t("files.name.exists") }
+                                                runtimeRequire(destination.createNewFile()) { t("files.create.failed") }
                                             }
                                             FileAction.CREATE_FOLDER -> {
-                                                require(!destination.exists()) { t("files.name.exists") }
-                                                require(destination.mkdir()) { t("files.create.failed") }
+                                                runtimeRequire(!destination.exists()) { t("files.name.exists") }
+                                                runtimeRequire(destination.mkdir()) { t("files.create.failed") }
                                                 // Open the new folder so its content is directly visible.
                                                 expandedPaths = expandedPaths + parent.absolutePath
                                             }
                                             FileAction.RENAME -> {
-                                                require(!destination.exists()) { t("files.name.exists") }
-                                                require(target!!.renameTo(destination)) { t("files.rename.failed") }
+                                                runtimeRequire(!destination.exists()) { t("files.name.exists") }
+                                                runtimeRequire(target!!.renameTo(destination)) { t("files.rename.failed") }
                                             }
                                             FileAction.DELETE -> Unit
                                         }

@@ -152,7 +152,7 @@ class ServerConfigTest {
             try {
                 Reader.read(configFile)
                 throw AssertionError("Expected invalid port to be rejected")
-            } catch (error: IllegalArgumentException) {
+            } catch (error: ConfigFault) {
                 assertTrue(error.message.orEmpty().contains("Invalid port"))
             }
         } finally {

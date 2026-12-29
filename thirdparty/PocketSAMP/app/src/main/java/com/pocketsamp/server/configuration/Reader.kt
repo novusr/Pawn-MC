@@ -31,10 +31,10 @@ object Reader {
                 "hostname" -> configuration.hostname = value
                 "port" -> configuration.port = value.toIntOrNull()
                     ?.takeIf { it in 1..65535 }
-                    ?: throw IllegalArgumentException("Invalid port in server.cfg: $value")
+                    ?: throw ConfigFault("Invalid port in server.cfg: $value")
                 "maxplayers" -> configuration.maxPlayers = value.toIntOrNull()
                     ?.takeIf { it in 1..1000 }
-                    ?: throw IllegalArgumentException("Invalid maxplayers in server.cfg: $value")
+                    ?: throw ConfigFault("Invalid maxplayers in server.cfg: $value")
                 "rcon_password" -> configuration.rconPassword = value
                 "gamemode0" -> configuration.gamemode = value
                 "filterscripts" -> configuration.filterscripts = value
@@ -43,7 +43,7 @@ object Reader {
                 "query" -> configuration.query = value == "1"
                 "lanmode" -> configuration.lanmode = value == "1"
                 "sleep" -> configuration.sleep = value.toIntOrNull()
-                    ?: throw IllegalArgumentException("Invalid sleep value in server.cfg: $value")
+                    ?: throw ConfigFault("Invalid sleep value in server.cfg: $value")
             }
         }
         return configuration
