@@ -1,4 +1,4 @@
-package com.rvdjv.pawnmc.user_interface.main
+package com.rvdjv.pawnmc.apps_data.data_compiler
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

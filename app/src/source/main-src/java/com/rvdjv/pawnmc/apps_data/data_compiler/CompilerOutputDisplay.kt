@@ -1,15 +1,16 @@
-package com.rvdjv.pawnmc.user_interface.main
+package com.rvdjv.pawnmc.apps_data.data_compiler
 
 /**
- * Presentation-only simplification of compiler output paths.
+ * Rewrite of compiler output paths for display surfaces.
  *
  * The compiler prints absolute paths under shared storage, e.g.
  * `/storage/emulated/0/Download/gamemodes/ATRP.pwn(5492) : error 17: ...`.
  * On screen the `/storage/emulated/0` prefix is dropped so the line reads
  * `/Download/gamemodes/ATRP.pwn(5492) : error 17: ...`.
  *
- * Only the text handed to a display surface is rewritten; the raw compiler
- * output that the jump-to-error parser, log export and other internal
+ * This is display-path logic that belongs to the compiler layer, not to an UI
+ * screen. Only the text handed to a display surface is rewritten; the raw
+ * compiler output that the jump-to-error parser, log export and other internal
  * consumers read stays untouched (with the full `/storage/emulated/0` path).
  */
 object CompilerOutputDisplay {
