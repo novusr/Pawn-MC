@@ -403,7 +403,7 @@ class RuntimeService : Service() {
                 // Otherwise the restart would relaunch the engine only for it to quit
                 // again on the very same check.
                 runCatching {
-                    val guarded = com.pocketsamp.server.engine_handler.RconPasswordGuard
+                    val guarded = com.pocketsamp.server.engine_handler.safety.RconPasswordGuard
                         .guardOnUnexpectedShutdown(
                             _DirectoryManager.getServerDirectory(applicationContext)
                         )
