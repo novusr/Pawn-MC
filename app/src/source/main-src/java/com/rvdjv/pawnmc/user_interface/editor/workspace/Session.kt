@@ -1358,9 +1358,16 @@ class WorkspaceSession(
     suspend fun saveDocument(document: OpenDocument): Boolean {
         val contentToWrite = document.content
         return try {
-            withContext(Dispatchers.IO) {
-                writeDocumentAtomically(document.file, contentToWrite)
+            val written = withContext(Dispatchers.IO) {
+                // A document that is a leftover copy from the old cache-staging flow
+                // writes back to the folder recorded in its `.pawnmc-staged` marker, so
+                // the user's original file is the one that gets the bytes. A plain file
+                // is written where it already lives.
+                val target = SourceStaging.originalFileFor(document.file) ?: document.file
+                writeDocumentAtomically(target, contentToWrite)
+                target
             }
+            lastSavedPath = written.absolutePath
             document.markSaved(contentToWrite)
             true
         } catch (e: Exception) {
@@ -1368,6 +1375,15 @@ class WorkspaceSession(
             false
         }
     }
+
+    /**
+     * Absolute path the last [saveDocument] call really wrote.
+     *
+     * Exposed so the save feedback can name the location instead of only the file name:
+     * when a document lived in a copy the user could not tell the original was untouched.
+     */
+    var lastSavedPath: String? = null
+        private set
 
     /**
      * Writes [content] to [target] without ever leaving an empty/partial file behind.
@@ -1421,11 +1437,26 @@ class WorkspaceSession(
             statusMessage = "Nothing to save"
             return 0
         }
-        val saved = dirty.count { saveDocument(it) }
+        val writtenPaths = mutableListOf<String>()
+        var saved = 0
+        for (document in dirty) {
+            if (saveDocument(document)) {
+                saved++
+                lastSavedPath?.let { writtenPaths += it }
+            }
+        }
+        // Name the absolute path(s) actually written, so the user can verify where
+        // the bytes landed (an old cache copy used to hide the original stayed stale).
+        val locations = when {
+            writtenPaths.isEmpty() -> target.name
+            writtenPaths.size == 1 -> writtenPaths.first()
+            else -> writtenPaths.take(2).joinToString(", ") +
+                (if (writtenPaths.size > 2) ", +${writtenPaths.size - 2} more" else "")
+        }
         statusMessage = if (saved == dirty.size) {
-            "Saved $saved file(s) in ${target.name}"
+            "Saved $saved file(s): $locations"
         } else {
-            "Saved $saved of ${dirty.size} file(s) in ${target.name}"
+            "Saved $saved of ${dirty.size} file(s): $locations"
         }
         return saved
     }

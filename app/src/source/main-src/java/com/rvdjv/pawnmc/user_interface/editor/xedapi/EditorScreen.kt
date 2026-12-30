@@ -779,22 +779,33 @@ fun EditorScreen(
         }
     }
 
-    // "Nothing to save" is an informational no-op: show it as a compact toast
-    // widget instead of the large notice dialog used for save errors and real
-    // warnings. Everything else keeps the dialog.
+    // Informational save results ("Nothing to save", "Saved N file(s) ...") are shown
+    // as a compact toast widget right away instead of the large notice dialog - the
+    // dialog used to appear late (after returning to the editor a second time) and
+    // blocked the screen for a plain confirmation. Errors and real warnings keep the
+    // dialog.
     val showEditorStatusMessage: (String) -> Unit = { message ->
-        if (message.trim().equals("Nothing to save", ignoreCase = true)) {
+        val trimmed = message.trim()
+        val informational = trimmed.equals("Nothing to save", ignoreCase = true) ||
+            trimmed.startsWith("Saved ", ignoreCase = true) ||
+            trimmed.startsWith("Saved successfully", ignoreCase = true)
+        if (informational) {
             android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).show()
         } else {
             noticeMessage = message
         }
     }
 
-    LaunchedEffect(workspace.statusMessage) {
+    /** Shows the workspace's pending status message right now (toast/dialog) and clears it. */
+    fun consumeWorkspaceStatusNow() {
         workspace.statusMessage?.let { message ->
             showEditorStatusMessage(message)
             workspace.clearStatusMessage()
         }
+    }
+
+    LaunchedEffect(workspace.statusMessage) {
+        consumeWorkspaceStatusNow()
     }
 
     LaunchedEffect(compileOutput, isCompiling) {
@@ -834,12 +845,15 @@ fun EditorScreen(
                 // save reopens exactly what was stored.
                 workspace.persistOpenTabs()
                 if (saved) {
-                    Toast.makeText(context, "Saved ${document.name}", Toast.LENGTH_SHORT).show()
+                    // Name the absolute path actually written: when a document lived
+                    // in an old cache copy the user could not tell where the bytes went.
+                    val written = workspace.lastSavedPath ?: document.file.absolutePath
+                    Toast.makeText(context, "Saved: $written", Toast.LENGTH_LONG).show()
                 }
                 // A save resets the explainer record: whatever the last compile
                 // stored is gone, so the next compile writes a fresh JSON and
                 // fresh hints instead of printing from a stale one.
-                val path = document.file.absolutePath
+                val path = workspace.lastSavedPath ?: document.file.absolutePath
                 ExplainInjector.saveWithoutHints(path)
                 runCatching { DiagnosticsStore.clear(context, path) }
                     .onFailure { android.util.Log.e("Xed", "Failed to clear diagnostics", it) }
@@ -1021,6 +1035,10 @@ fun EditorScreen(
                             val dirtyCount = openWorkspace.documents.count { it.isDirty }
                             if (workspace.saveAll(openWorkspace) != dirtyCount) allSaved = false
                         }
+                        // Show the save result right away as a toast; the pending
+                        // workspace status message would otherwise surface late (the
+                        // "Notice: Saved N file(s)" appearing only on a second visit).
+                        consumeWorkspaceStatusNow()
                         workspace.refreshTree()
                         if (!allSaved) {
                             Toast.makeText(
@@ -1219,6 +1237,7 @@ fun EditorScreen(
                                     val dirtyCount = target.documents.count { it.isDirty }
                                     if (workspace.saveAll(target) != dirtyCount) allSaved = false
                                 }
+                                consumeWorkspaceStatusNow()
                                 showExitDialog = false
                                 if (allSaved) {
                                     workspace.openWorkspaces.forEach { openWorkspace ->
@@ -1344,6 +1363,7 @@ fun EditorScreen(
                                 val dirtyCount = target.documents.count { it.isDirty }
                                 if (workspace.saveAll(target) != dirtyCount) allSaved = false
                             }
+                            consumeWorkspaceStatusNow()
                             showCloseWorkspaceDialog = false
                             closeWorkspaceTargets = emptyList()
                             if (allSaved) {
@@ -1437,6 +1457,7 @@ fun EditorScreen(
                                 val dc = ws.documents.count { it.isDirty }
                                 if (workspace.saveAll(ws) != dc) allSaved = false
                             }
+                            consumeWorkspaceStatusNow()
                             showSaveBeforeWorkspaceDialog = false
                             val folder = pendingWorkspaceFolder
                             pendingWorkspaceFolder = null
@@ -3006,6 +3027,7 @@ fun EditorScreen(
                                     val dirtyCount = openWorkspace.documents.count { it.isDirty }
                                     if (workspace.saveAll(openWorkspace) != dirtyCount) allSaved = false
                                 }
+                                consumeWorkspaceStatusNow()
                                 workspace.refreshTree()
                                 if (!allSaved) {
                                     Toast.makeText(
