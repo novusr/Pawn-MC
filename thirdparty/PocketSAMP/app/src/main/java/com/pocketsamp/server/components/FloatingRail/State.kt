@@ -1,5 +1,6 @@
 package com.pocketsamp.server.components.FloatingRail
 
+import com.pocketsamp.server.AppTab
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
