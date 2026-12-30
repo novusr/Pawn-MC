@@ -1,4 +1,4 @@
-package com.pocketsamp.server.engine_handler
+package com.pocketsamp.server.engine_handler.safety
 
 import java.io.File
 import java.nio.file.Files

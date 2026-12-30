@@ -12,6 +12,9 @@ import android.os.PowerManager
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.pocketsamp.server.Locales
+import com.pocketsamp.server.service_handler.database.initializeOptionalDatabase
+import com.pocketsamp.server.service_handler.database.launchOptionalDatabaseInitialization
+import com.pocketsamp.server.service_handler.database.OptionalDatabaseStartupResult
 import com.pocketsamp.server.MainActivity
 import com.pocketsamp.server.R
 import com.pocketsamp.server.configuration.Reader
@@ -21,7 +24,7 @@ import com.pocketsamp.server.crash_handler.Manager
 import com.pocketsamp.server.crash_handler.Report
 import com.pocketsamp.server.engine_handler.Server
 import com.pocketsamp.server.engine_handler.ThirdExtractor
-import com.pocketsamp.server.engine_handler.ThirdMariaDb
+import com.pocketsamp.server.engine_handler.mariadb.ThirdMariaDb
 import com.pocketsamp.server.engine_handler.ThirdRuntime
 import com.pocketsamp.server.database_handler.DatabaseBackupStore
 import com.pocketsamp.server.database_handler.DatabaseManager
@@ -335,7 +338,7 @@ class RuntimeService : Service() {
         // Best-effort shield against the Android 12+ phantom process killer before
         // any child is ever spawned; silently a no-op where the shell refuses us.
         serviceScope.launch(Dispatchers.IO) {
-            com.pocketsamp.server.engine_handler.PhantomGuard.harden(applicationContext) { note ->
+            com.pocketsamp.server.engine_handler.safety.PhantomGuard.harden(applicationContext) { note ->
                 appendSystemLog("Runtime", note)
             }
         }

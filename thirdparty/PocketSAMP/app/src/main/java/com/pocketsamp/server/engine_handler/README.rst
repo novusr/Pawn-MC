@@ -29,8 +29,11 @@ Berkas
 ``third_launcher.kt``
     Titik masuk untuk memulai sesi server lengkap dari layar mana pun.
 
-``third_mariadb.kt``
+``mariadb/MariaDB.kt``
     Menginisialisasi dan menjalankan MariaDB untuk panel database.
+
+``mariadb/Bootstrap.kt``
+    Bootstrap MariaDB (``BootstrapRunResult``) sebelum engine dijalankan.
 
 ``third_extractor.kt``
     Mengekstrak arsip binary apa pun ke direktori kerja.
@@ -38,13 +41,13 @@ Berkas
 ``third_unpacker.kt``
     Membongkar paket runtime (PHP/web panel) ke folder yang dapat dieksekusi.
 
-``third_multi_archive.kt``
-    (dulu ``ArchiveExtractor.kt``) Ekstraksi multi-format - ZIP, TAR, TAR.GZ,
+``filemanager/MultiArchive.kt``
+    (dulu ``third_multi_archive.kt``) Ekstraksi multi-format - ZIP, TAR, TAR.GZ,
     7z/XZ bila library tersedia - dan pemilihan arsip yang cocok dengan isi
     folder kerja.
 
-``third_null_safety.kt``
-    (dulu ``third_phantom_guard.kt``) Penjaga proses "hantu" dan pengaman RCON:
+``safety/PhantomGuard.kt``
+    (dulu ``third_null_safety.kt``) Penjaga proses "hantu" dan pengaman RCON:
     memastikan tidak ada server/MariaDB lama yang masih hidup sebelum sesi baru
     dimulai, dan mengganti ``rcon_password changeme`` dengan hash CRC32 ketika
     log memperingatkan password bawaan sebelum restart otomatis.
@@ -52,6 +55,5 @@ Berkas
 Catatan
 -------
 
-Nama berkas ``third_multi_archive.kt`` dan ``third_null_safety.kt`` sengaja
-dipilih supaya daftar folder langsung terbaca urutannya tanpa membuka isinya;
-nama kelas di dalamnya tidak berubah.
+Subfolder ``mariadb/``, ``filemanager/`` dan ``safety/`` mengelompokkan berkas
+sesuai domainnya; nama kelas di dalamnya tidak berubah.

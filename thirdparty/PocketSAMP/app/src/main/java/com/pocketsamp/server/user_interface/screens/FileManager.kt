@@ -71,7 +71,7 @@ import com.pocketsamp.server.Locales
 import com.pocketsamp.server.user_interface.pocketButtonInfoAction
 import com.pocketsamp.server.configuration.Reader
 import com.pocketsamp.server.configuration._DirectoryManager
-import com.pocketsamp.server.engine_handler.ArchiveExtractor
+import com.pocketsamp.server.engine_handler.filemanager.ArchiveExtractor
 import com.pocketsamp.server.service_handler.Status
 import com.pocketsamp.server.user_interface.theme.ServerThemeColors
 import kotlinx.coroutines.Dispatchers

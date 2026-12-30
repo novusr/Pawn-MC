@@ -1,4 +1,4 @@
-package com.pocketsamp.server.service_handler
+package com.pocketsamp.server.service_handler.database
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.cancelAndJoin

@@ -31,6 +31,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.shape.RoundedCornerShape
+import com.pocketsamp.server.floatingrail.isRailTabVisible
+import com.pocketsamp.server.floatingrail.FloatingRailDragUpdate
+import com.pocketsamp.server.floatingrail.FloatingRailItemBounds
+import com.pocketsamp.server.floatingrail.clampFloatingRailOffset
+import com.pocketsamp.server.floatingrail.dragFloatingRailItem
+import com.pocketsamp.server.floatingrail.isFloatingRailItemTouch
 import com.pocketsamp.server.user_interface._Icons
 import com.pocketsamp.server.user_interface.PocketButtonInfoHost
 import com.pocketsamp.server.user_interface.pocketButtonInfoAction

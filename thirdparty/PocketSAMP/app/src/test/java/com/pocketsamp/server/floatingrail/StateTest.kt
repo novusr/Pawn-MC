@@ -1,4 +1,4 @@
-package com.pocketsamp.server
+package com.pocketsamp.server.floatingrail
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntOffset

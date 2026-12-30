@@ -149,7 +149,7 @@ class Server(private val context: Context) {
                 // Only re-mirror the loader tree when the source actually changed;
                 // copying thousands of sysroot files on every start used to churn
                 // the disk exactly when the OOM killer was likeliest to strike.
-                val restage = com.pocketsamp.server.engine_handler.PhantomGuard.needsRestage(rootfsDir, privateRoot)
+                val restage = com.pocketsamp.server.engine_handler.safety.PhantomGuard.needsRestage(rootfsDir, privateRoot)
                 if (restage) {
                     listOf("lib", "usr/lib").forEach { relative ->
                         val source = File(rootfsDir, relative)

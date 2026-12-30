@@ -1,7 +1,7 @@
 package com.pocketsamp.server.user_interface
 
 import android.widget.Toast
-import com.pocketsamp.server.DisnotifyBridge
+import com.pocketsamp.server.disnotify.DisnotifyBridge
 import com.pocketsamp.server.Locales
 
 import androidx.compose.runtime.Composable

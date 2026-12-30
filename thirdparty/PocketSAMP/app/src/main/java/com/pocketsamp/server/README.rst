@@ -15,8 +15,10 @@ Peta paket
 
 ``engine_handler/``
     Proses native: server, MariaDB, PHP, ekstraksi arsip, dan penjaga proses.
-    Semua berkas yang berawalan ``third_`` adalah lapisan binary pihak ketiga
-    (termasuk ``third_multi_archive.kt`` dan ``third_phantom_guard.kt``).
+    Semua berkas yang berawalan ``third_`` adalah lapisan binary pihak ketiga;
+    ``mariadb/``, ``filemanager/`` dan ``safety/`` mengelompokkan sisanya
+    (``mariadb/MariaDB.kt``, ``filemanager/MultiArchive.kt``,
+    ``safety/PhantomGuard.kt``).
 
 ``user_interface/``
     Layar Compose (file manager, server, database, pengaturan).

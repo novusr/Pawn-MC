@@ -1,4 +1,4 @@
-package com.pocketsamp.server.engine_handler
+package com.pocketsamp.server.engine_handler.mariadb
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible
