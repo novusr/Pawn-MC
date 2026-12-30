@@ -72,6 +72,14 @@ class ThirdRuntime(private val context: Context) {
         fun archiveFile(context: Context, fileName: String): File =
             File(storageDir(context), fileName)
 
+        /** Every runtime archive's target file, present or not, in archive order. */
+        fun combineArchiveFiles(context: Context): List<File> =
+            ARCHIVES.map { archive -> archiveFile(context, archive.fileName) }
+
+        /** The subset of [combineArchiveFiles] that is actually present on disk. */
+        fun presentArchiveFiles(context: Context): List<File> =
+            combineArchiveFiles(context).filter { it.isFile }
+
         /** True when at least one thirdparty archive is present in the storage folder. */
         fun hasAnyArchive(context: Context): Boolean =
             ARCHIVES.any { archive -> archiveFile(context, archive.fileName).isFile }

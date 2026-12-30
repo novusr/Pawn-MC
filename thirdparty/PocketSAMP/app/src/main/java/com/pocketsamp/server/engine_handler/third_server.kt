@@ -470,19 +470,23 @@ class Server(private val context: Context) {
          * Relay stdout logs (one collector per Server instance, restarted only when
          * the previous one is no longer alive).
          */
-        if (logRelayJob?.isActive != true) {
-            logRelayJob = scope.launch(Dispatchers.IO) {
-                processRunner.logs.collect { line ->
-                    _serverLogs.tryEmit(line)
-                }
-            }
-        }
+        holdLogRelay(scope)
 
         /*
          * Tail server_log.txt for detailed SA-MP Pawn logs
          */
         startLogTailer(File(sampDir, "server_log.txt"), scope)
         return true
+    }
+
+    /** Keeps the single stdout relay collector alive for [scope] (one per instance). */
+    private fun holdLogRelay(scope: CoroutineScope) {
+        if (logRelayJob?.isActive == true) return
+        logRelayJob = scope.launch(Dispatchers.IO) {
+            processRunner.logs.collect { line ->
+                _serverLogs.tryEmit(line)
+            }
+        }
     }
 
     /**

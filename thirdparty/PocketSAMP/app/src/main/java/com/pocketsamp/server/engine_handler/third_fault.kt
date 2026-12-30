@@ -21,3 +21,18 @@ inline fun runtimeRequire(condition: Boolean, message: () -> String) {
 
 /** `error` replacement: throws [RuntimeFault] instead of `IllegalStateException`. */
 fun runtimeFault(message: String): Nothing = throw RuntimeFault(message)
+
+/**
+ * Runs [block] and converts any unexpected exception into a [RuntimeFault], keeping
+ * the original as its cause. A [RuntimeFault] thrown by the block passes through
+ * untouched, so nested guards keep their own operator-facing message.
+ */
+inline fun <T> tryRuntime(block: () -> T): T {
+    return try {
+        block()
+    } catch (fault: RuntimeFault) {
+        throw fault
+    } catch (error: Throwable) {
+        throw RuntimeFault(error.message ?: error.javaClass.simpleName, error)
+    }
+}

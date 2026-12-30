@@ -156,6 +156,14 @@ class ThirdProcess(
         process = null
     }
 
+    /**
+     * Best-effort [stop]: never throws, for callers that are already cleaning up
+     * after a failure and must not be interrupted by a second exception.
+     */
+    fun tryStop(gracePeriodMillis: Long = 300L) {
+        runCatching { stop(gracePeriodMillis) }
+    }
+
     private fun forceStop(process: Process) {
         if (!process.isAlive) return
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
