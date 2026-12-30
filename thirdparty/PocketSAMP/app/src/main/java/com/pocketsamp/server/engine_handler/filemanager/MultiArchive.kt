@@ -1,5 +1,6 @@
 package com.pocketsamp.server.engine_handler.filemanager
 
+import com.pocketsamp.server.engine_handler.RuntimeFault
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
 import org.apache.commons.compress.archivers.zip.ZipArchiveEntry
