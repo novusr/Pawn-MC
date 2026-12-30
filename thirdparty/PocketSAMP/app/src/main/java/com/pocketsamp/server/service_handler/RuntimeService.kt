@@ -358,10 +358,13 @@ class RuntimeService : Service() {
             // surfacing as a faulted exit — both carry the recovery advice.
             if (exitCode == 137 || exitCode == 139) {
                 appendLog("\$System [Warning] Android's Phantom Process Killer / OOM has terminated the server process (exit 137).")
-                appendLog("[Fix 1] Lock PocketSAMP in Recents so it does not get frozen.")
-                appendLog("[Fix 2] Turn on \"Disable child process restrictions\" in Developer options.")
-                appendLog("[Fix 3] In the SA-MP launcher, connect to 127.0.0.1:7777 (localhost).")
-                if (exitCode == 139) appendLog("\$System [Note] Code 139 (segfault) under QEMU usually traces to the same: the system killed it, not your gamemode.")
+                appendLog("** What can I do?")
+                appendLog(" * Lock PocketSAMP in Recents so it does not get frozen.")
+                appendLog(" * Turn on \"Disable child process restrictions\" in Developer options.")
+                appendLog(" * In the SA-MP launcher, connect to 127.0.0.1:7777 (localhost).")
+                if (exitCode == 139) {
+                    appendLog(" * Code 139 (segfault) under QEMU usually traces to the same: the system killed it, not your gamemode.")
+                }
                 updateNotification(t("notify.exit137"))
             } else {
                 appendLog("\$System [Exit] SA-MP server left, code $exitCode")

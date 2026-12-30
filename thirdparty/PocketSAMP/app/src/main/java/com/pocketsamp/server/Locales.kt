@@ -1045,11 +1045,7 @@ object Locales {
         Lang.RU to "Podgotovka: {progress}",
         ),
         "notify.exit137.log" to mapOf(
-        Lang.ID to "\$System [Peringatan] Android Phantom Process Killer / OOM ngeganggu proses Server (Exit 137).",
-        Lang.EN to "\$System [Warning] Android's Phantom Process Killer / OOM has terminated the server process (exit 137).",
-        Lang.TL to "\$System [Babala] Pinatigil ng Android Phantom Process Killer / OOM ang proseso ng server (exit 137).",
-        Lang.ES to "\$System [Advertencia] El Phantom Process Killer / OOM de Android terminó el proceso del servidor (salida 137).",
-        Lang.RU to "\$System [Preduprezhdenie] Phantom Process Killer / OOM Android zavershil rabotu protsessa servera (kod vykhoda 137).",
+        Lang.EN to " .. Android's OOM has terminated the server process (exit code: 137).",
         ),
         "log.launching" to mapOf(
         Lang.ID to "\$System [Server] Memuat server SA-MP...",
