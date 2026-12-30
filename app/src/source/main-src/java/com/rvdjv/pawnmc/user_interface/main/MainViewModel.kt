@@ -84,8 +84,6 @@ class MainViewModel(
         const val TEMPORARY_FILE_NAME = "normal.pwn"
         /** Former name of the starter template; kept so existing installs migrate. */
         const val LEGACY_TEMPORARY_FILE_NAME = "blank.pwn"
-        /** Prefix of the cache copy made for a `content://` document opened from outside. */
-        const val EXTERNAL_STAGING_PREFIX = "pawnmc-open-"
         /** English default text; the localized wording comes from `notice.temporary`. */
         const val TEMPORARY_FILE_NOTICE_KEY = "notice.temporary"
         const val TEMPORARY_FILE_NOTICE =
@@ -220,31 +218,7 @@ class MainViewModel(
         /** Where the starter script used to live, `files/TMP`. */
         const val LEGACY_TEMP_DIR_NAME = "TMP"
 
-        /**
-         * Extension for the cache copy of an outside document.
-         *
-         * A provider that reports no DISPLAY_NAME leaves only the raw document id
-         * (`content://provider/document/1234`); `lastPathSegment` is then `1234`, with no
-         * dot at all. Using it as the extension produced an extension-less copy that the
-         * editor then showed as a bare number (`249`). Anything that is not a plausible
-         * extension falls back to `pwn`.
-         */
-        internal fun stagedCopyExtension(nameOrSegment: String?): String {
-            // Only a real file name has an extension. A document id (`249`, `1234`) or a
-            // path segment with no dot is *not* one - filtering its characters would turn
-            // `249` into the extension `249`, which is the bug this avoids.
-            val raw = nameOrSegment?.trim().orEmpty()
-            val dot = raw.lastIndexOf('.')
-            if (dot < 0 || dot == raw.length - 1) return "pwn"
-            val candidate = raw.substring(dot + 1)
-                .lowercase()
-                .filter { it.isLetterOrDigit() }
-            // A suffix that lost every character to the filter (`mode.$$$`) is not an
-            // extension either; neither is a number-only one (`249`, `2024`).
-            if (candidate.isBlank() || candidate.length > 8) return "pwn"
-            if (candidate.all { it.isDigit() }) return "pwn"
-            return candidate
-        }
+
 
         /**
          * Display name from the provider's DISPLAY_NAME value and the URI's last segment.
@@ -306,32 +280,11 @@ class MainViewModel(
         private set
 
     /**
-     * True when the most recently opened file (via "Open With" / intent) is a
-     * non-compilable log-style file (`.txt`, `.log`, `.cfg`, `.html`, `.sql`). The main
-     * activity uses this to open Xed Editor directly instead of leaving the user
-     * idling on the main screen.
-     */
-    var lastOpenedNonCompileFile by mutableStateOf(false)
-        internal set
-
-    /**
-     * Name of the file the user actually picked, when [selectedFilePath] points at a
-     * cache copy. A `content://` open is staged as `pawnmc-open-<nano>.<ext>` so the
-     * editor has a real path to edit; without this the tab and the title bar showed
-     * that staging name instead of the document the user tapped.
+     * Name of the file the user actually picked when it differs from the path tail
+     * (a provider-reported name carries the real document name).
      */
     var selectedFileDisplayName by mutableStateOf<String?>(null)
         private set
-
-    /**
-     * Original document behind [selectedFilePath] when it is a cache copy. Kept so the
-     * Xed editor can show/register the tab under the real name and mirror saves back.
-     */
-    var selectedSourceFilePath by mutableStateOf<String?>(null)
-        private set
-
-    /** `content://` string of the last document opened from outside. */
-    private var lastOpenedContentUri: String? = null
 
     var selectionError by mutableStateOf<String?>(null)
         private set
@@ -745,11 +698,11 @@ class MainViewModel(
     }
 
     /**
-     * Remembers [path] as the host's current file and tells the editor about it.
+     * Remembers [path] as the host's current file, for the main screen's compile flow.
      *
-     * The display name is kept for any document that reaches the editor - an outside
-     * "Open with" document is usually a staged cache copy, but a PocketSAMP hand-off is a
-     * real shared-storage path - because both are shown under the name the user opened.
+     * A document handed over from another application is no longer sent to the editor:
+     * it is selected like a file picked with the main screen's Browse button, so the
+     * compile button is one tap away. The editor keeps owning its own workspace tabs.
      */
     fun attachExternalFile(path: String, displayName: String?, overrideUri: Boolean) {
         if (overrideUri) config.n_last_selected_file_uri = null
@@ -757,7 +710,6 @@ class MainViewModel(
         config.n_last_selected_file_path = path
         selectedFileDisplayName = displayName?.takeIf { it.isNotBlank() }
         config.n_last_selected_file_display_name = selectedFileDisplayName
-        lastOpenedNonCompileFile = true
         // Same bookkeeping `selectFile` does, minus its extension re-check: this path has
         // already been validated by the caller.
         selectionError = null
@@ -766,19 +718,15 @@ class MainViewModel(
             if (AppStorage.isBlankPawnTemplateFile(path)) TEMPORARY_FILE_NOTICE else null
         lastExitCode = null
         bindCompilerAutoDetection(path)
-        // Ask the editor to open this path even when it is already the announced one: a
-        // document the user closed must come back when they open it again from outside.
-        externalAnnouncementId++
     }
 
     /**
      * Bumped every time an outside document is opened; the host re-announces the current
      * file on a change.
      *
-     * A counter instead of a one-shot flag on purpose: re-opening the very same document
-     * must announce it again, and a flag that stayed set until the next path change made
-     * the editor open a file the user had already closed (the "back always returns to
-     * Xed" report).
+     * Kept for the PocketSAMP hand-off (`OPEN_XED_PATH`), which still opens the editor.
+     * A document picked from another app does not bump it any more: it lands on the main
+     * screen instead.
      */
     var externalAnnouncementId by mutableIntStateOf(0)
         private set
@@ -788,7 +736,6 @@ class MainViewModel(
 
     fun handleInitialUri(uri: Uri?) {
         uri?.let { u ->
-            val appContext = context ?: return@let
             // The same intent is delivered again by `onNewIntent`, after a recreate
             // (theme/language swaps), and - most importantly - every time the main screen is
             // composed again after the editor closes. Re-applying it re-announced the
@@ -796,51 +743,42 @@ class MainViewModel(
             // into Xed" report. One URI is handled once per process.
             if (lastHandledIntentUri == u.toString()) return@let
             lastHandledIntentUri = u.toString()
-            // The provider knows the document's real name; a copy cannot. The document is
-            // never turned into `cache/open/pawnmc-open-<nano>` on its own anymore: its
-            // project folder is copied instead, so `pawno/include` and the sibling `.pwn`
-            // files travel with it (see [SourceStaging]). A pick that maps to a real path
-            // is opened in place, with nothing copied at all.
+            // The provider knows the document's real name; the path tail cannot. The
+            // document is resolved in place on shared storage: nothing is copied into
+            // `cache/open` any more (see [SourceStaging]).
             val displayName = displayNameOf(u)
-            // The name the staged copy was given, when the provider reported none; a copy
-            // in `cache/open` is named after the document, not after a `pawnmc-open-<nano>`
-            // placeholder anymore.
-            var displayNameOverride: String? = null
+            // A document opened from another application must live on a path the
+            // compiler can actually read: a provider id that maps back to shared
+            // storage is used in place, and anything else (zip entry, cloud provider)
+            // is refused instead of copied into `cache/open`. The cache copy was what
+            // silently left the user's real file untouched on save and compile.
             val path = when (u.scheme) {
-                "content" -> {
-                    val staged = runCatching {
-                        SourceStaging.stageDocumentForUri(appContext, u)
-                    }.getOrNull()
-                    if (staged == null) {
-                        selectionError = "That document could not be read"
-                        return@let
-                    }
-                    staged.second?.let { name -> displayNameOverride = name }
-                    staged.first.absolutePath
-                }
+                "content" -> runCatching { SourceStaging.resolveRealFile(u) }.getOrNull()?.absolutePath
                 else -> u.path
             }
-            if (u.scheme == "content") lastOpenedContentUri = u.toString()
-
-            if (path != null) {
-                val validExtensions = setOf("pawn", "pwn", "p", "inc", "txt", "log", "cfg", "html", "json")
-                // A staged copy carries the real extension; a provider without a
-                // DISPLAY_NAME used to yield a bare number here and the open was refused.
-                val stagedCopy = isStagedCopy(File(path))
-                if (File(path).extension.lowercase() !in validExtensions && !stagedCopy) {
-                    selectionError = "Invalid file type! (only: .pawn .pwn .p .inc .txt .log .cfg .html .sql .json)"
-                    return@let
-                }
-                // The document's own name, not the copy's name: without it the tab, the
-                // title bar and the workspace list showed the staging name.
-                val name = displayName
-                    ?.substringAfterLast('/')
-                    ?.substringAfterLast('\\')
-                    ?.takeIf { it.isNotBlank() }
-                    ?: displayNameOverride
-                    ?: File(path).name.takeUnless { stagedCopy }
-                attachExternalFile(path, name, overrideUri = true)
+            if (path == null) {
+                selectionError = "That document is not on local storage; only .pawn, .pwn and .p files can be opened"
+                return@let
             }
+
+            // Only Pawn sources are accepted from another application; they land on
+            // the main screen as a browsed file to compile rather than in the editor.
+            val validExtensions = setOf("pawn", "pwn", "p")
+            if (File(path).extension.lowercase() !in validExtensions) {
+                selectionError = "Invalid file type! (only: .pawn .pwn .p)"
+                return@let
+            }
+            // The document's own name, not the path tail: the main screen shows it next
+            // to the compile button so the user sees which file was handed over.
+            val name = displayName
+                ?.substringAfterLast('/')
+                ?.substringAfterLast('\\')
+                ?.takeIf { it.isNotBlank() }
+                ?: File(path).name
+            // Same path the file browser uses: select the file for compiling on the
+            // main screen. The editor is not opened any more for an outside document.
+            openStagedFile(path, name)
+            selectionError = null
         }
     }
 
@@ -858,38 +796,25 @@ class MainViewModel(
         documentDisplayName(providerName, uri.lastPathSegment)
     }.getOrNull()
 
-    /**
-     * True when [file] is a copy made for a document that has no local path.
-     *
-     * Both shapes count: a project copy (`cache/open/<project>-<nano>/...`, marked by
-     * [SourceStaging.STAGED_MARKER]) and the older single-file copy
-     * (`cache/open/pawnmc-open-<nano>.<ext>`).
-     */
-    private fun isStagedCopy(file: File): Boolean =
-        file.name.startsWith(EXTERNAL_STAGING_PREFIX) ||
-            SourceStaging.isStagedProject(file.parentFile)
-
     fun selectFile(
         path: String,
         isStartupLoad: Boolean = false,
         openedFromIntent: Boolean = false
     ) {
-        val validExtensions = setOf("pawn", "pwn", "p", "inc", "txt", "log", "cfg", "html", "json")
+        // The main screen's browse target is compiled as-is, so only Pawn sources count.
+        val validExtensions = setOf("pawn", "pwn", "p")
         val n_source = File(path)
         if (n_source.extension.lowercase() !in validExtensions) {
-            selectionError = "Invalid file type! (only: .pawn .pwn .p .inc .txt .log .cfg .html .sql .json)"
+            selectionError = "Invalid file type! (only: .pawn .pwn .p)"
             return
         }
         if (config.n_last_selected_file_path != path) {
             config.n_last_selected_file_uri = null
         }
-        // Only a staged content copy carries a display name; any other pick clears it so
-        // a later selection never inherits the previous document's name.
-        if (!isStagedCopy(n_source)) {
-            selectedFileDisplayName = null
-            selectedSourceFilePath = null
-            config.n_last_selected_file_display_name = null
-        }
+        // A pick clears any previous display name so a later selection never inherits
+        // the previous document's name.
+        selectedFileDisplayName = null
+        config.n_last_selected_file_display_name = null
 
         if (!config.n_ignore_case) {
             selectionError = null
@@ -959,21 +884,20 @@ class MainViewModel(
     }
 
     /**
-     * Selects a file picked through a system picker and asks the editor to show it.
+     * Selects a file picked through a system picker for the main screen's compile flow.
      *
-     * [stagedName] is the document's own name when the path is a cache copy of a
-     * `content://` document (`pawnmc-open-<nano>.<ext>`). `selectFile` clears any previous
-     * display name, so this wrapper is what keeps the name attached to the selection.
-     * The editor is opened for the pick straight away: the user came from a file, not
-     * from the main screen's compile flow.
+     * [stagedName] is the document's own name when the path is a copy of a `content://`
+     * document. `selectFile` clears any previous display name, so this wrapper is what
+     * keeps the name attached to the selection. Picking a file now leaves it on the main
+     * screen - browse file to compile - instead of opening the editor.
      */
     fun openStagedFile(path: String, stagedName: String?) {
         val pickedName = stagedName?.takeIf { it.isNotBlank() }
         selectFile(path)
         if (selectedFilePath != path) return
         // `selectFile` clears the name for a non-staged pick, so it is re-applied here:
-        // a file that lives on shared storage (PocketSAMP's hand-off) is still shown under
-        // the name the user opened, exactly like a staged cache copy.
+        // a file that lives on shared storage is still shown under the name the user
+        // opened, exactly like a copied document.
         attachExternalFile(path, pickedName, overrideUri = false)
     }
 

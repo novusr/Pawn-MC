@@ -159,8 +159,8 @@ import com.rvdjv.pawnmc.user_interface.editor.workspace.WorkspaceSession
 import com.rvdjv.pawnmc.user_interface.editor.workspace.WorkspaceSearchHit
 import com.rvdjv.pawnmc.user_interface.editor.workspace.buildFolderPickerIntent
 import com.rvdjv.pawnmc.user_interface.editor.workspace.buildFilePickerIntent
+import com.rvdjv.pawnmc.user_interface.editor.workspace.SourceStaging
 import com.rvdjv.pawnmc.user_interface.editor.workspace.isEditorOpenableExtension
-import com.rvdjv.pawnmc.user_interface.editor.workspace.resolveOpenableDocument
 import com.rvdjv.pawnmc.user_interface.editor.workspace.resolveTreeToFile
 import com.rvdjv.pawnmc.user_interface.editor.workspace.BuiltInFolderBrowser
 import com.rvdjv.pawnmc.user_interface.editor.workspace.FolderPickerSourceDialog
@@ -714,23 +714,26 @@ fun EditorScreen(
     ) { result ->
         val pickedUri = result.data?.data ?: return@rememberLauncherForActivityResult
         scope.launch {
-            // Any provider works now: a real path is used when the document maps back to
-            // shared storage, otherwise the content is staged in the cache. Rejecting
-            // everything that was not `primary:` is what produced the false
-            // "Choose a Pawn file on local primary storage" for ordinary Downloads files.
-            val resolved = resolveOpenableDocument(context, pickedUri)
-            val (file, displayName) = resolved ?: run {
+            // The document is opened in place on shared storage; a provider whose id
+            // does not map to a real path (zip entry, cloud provider) is refused rather
+            // than copied into the cache - a staged copy left the user's own file
+            // untouched on save and compile. Only Pawn sources are accepted.
+            val file = runCatching { SourceStaging.resolveRealFile(pickedUri) }.getOrNull()
+            if (file == null) {
                 Toast.makeText(
                     context, "That document could not be read", Toast.LENGTH_LONG
                 ).show()
                 return@launch
             }
+            val displayName = runCatching { SourceStaging.documentDisplayName(context, pickedUri) }
+                .getOrNull() ?: file.name
             when {
-                !isEditorOpenableExtension(displayName ?: file.name) -> Toast.makeText(
-                    context,
-                    "Only .pawn, .pwn, .p, .inc, .txt, .log, .cfg, .html, .sql, .json and similar text files are supported",
-                    Toast.LENGTH_LONG
-                ).show()
+                !isEditorOpenableExtension(displayName) || file.extension.lowercase() !in PAWN_SOURCE_EXTENSIONS ->
+                    Toast.makeText(
+                        context,
+                        "Only .pawn, .pwn and .p files are supported",
+                        Toast.LENGTH_LONG
+                    ).show()
                 else -> {
                     workspace.openExternalFile(file, displayName)
                     if (workspace.activeDocument?.file == file) isExplorerVisible = true
@@ -3349,6 +3352,9 @@ private val FLOAT_MARGIN = 16.dp
  * compile request against them is rejected by the main view model.
  */
 internal val EDITOR_OPENABLE_EXTENSIONS = setOf("pawn", "pwn", "p", "inc", "txt", "log", "cfg", "html", "json")
+
+/** Pawn source extensions opened from another app, compiled on the main screen. */
+internal val PAWN_SOURCE_EXTENSIONS = setOf("pawn", "pwn", "p")
 
 /** Vertical gap between the stacked floating controls. */
 private val FLOAT_GAP = 10.dp

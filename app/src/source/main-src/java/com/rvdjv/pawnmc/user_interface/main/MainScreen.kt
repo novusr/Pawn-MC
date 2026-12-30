@@ -113,8 +113,8 @@ import com.rvdjv.pawnmc.BuildConfig
 import com.rvdjv.pawnmc.user_interface._Icons
 import com.rvdjv.pawnmc.user_interface.filebrowser.FileBrowserDialog
 import com.rvdjv.pawnmc.user_interface.filebrowser.FileBrowserMode
+import com.rvdjv.pawnmc.user_interface.editor.workspace.SourceStaging
 import com.rvdjv.pawnmc.user_interface.editor.workspace.buildFilePickerIntent
-import com.rvdjv.pawnmc.user_interface.editor.workspace.resolveOpenableDocument
 import com.rvdjv.pawnmc.user_interface.theme.PawnMCTheme
 import com.rvdjv.pawnmc.user_interface.theme.DarkSectionContainer
 import com.rvdjv.pawnmc.user_interface.common.OverlayScrollbar
@@ -280,22 +280,20 @@ fun MainScreen(
     ) { result ->
         val pickedUri = result.data?.data ?: return@rememberLauncherForActivityResult
         filePickerScope.launch {
-            // Credentials-free resolution: a document that maps to shared storage is used
-            // in place, anything else (zip entry, cloud provider) is staged in the cache.
-            // The previous "primary:" only rule rejected normal Downloads picks.
-            val resolved = resolveOpenableDocument(context, pickedUri)
-            if (resolved == null) {
+            // The file is compiled in place, so only a document that maps back to a real
+            // path on shared storage is accepted. Nothing is copied into a cache folder:
+            // a staged copy used to leave the user's own file untouched on compile and
+            // save. Only Pawn sources are valid compile targets.
+            val file = runCatching { SourceStaging.resolveRealFile(pickedUri) }.getOrNull()
+            if (file == null) {
                 viewModel.reportSelectionError(
                     localizer?.get("main.file.browse.unresolved", appLanguage, "That document could not be read")
                         ?: "That document could not be read"
                 )
                 return@launch
             }
-            val (file, displayName) = resolved
-            // Always pass the document's own name, staged copy or real path: the editor
-            // shows it in the tab and title bar, and without it a file whose real name the
-            // provider reports was labelled with the path tail (or, for a numbered
-            // document id, with that number alone - the `249` tab).
+            val displayName = runCatching { SourceStaging.documentDisplayName(context, pickedUri) }
+                .getOrNull() ?: file.name
             viewModel.openStagedFile(file.absolutePath, displayName)
         }
     }

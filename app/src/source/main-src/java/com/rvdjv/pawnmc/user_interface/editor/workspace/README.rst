@@ -24,9 +24,8 @@ Berkas
 ``FolderPicker.kt``
     Intent folder picker (``buildFolderPickerIntent`` /
     ``buildFolderPickerIntentAt``), konversi URI tree/documen <-> ``File`` untuk
-    semua volume (``primary:``, ``emulated:``, ``home:``, volume eksternal), serta
-    ``resolveOpenableDocument`` yang menyalin dokumen tanpa path lokal ke
-    ``cache/open/`` supaya tetap bisa dibuka di editor.
+    semua volume (``primary:``, ``emulated:``, ``home:``, volume eksternal).
+    Dokumen tanpa path lokal ditolak (tidak lagi disalin ke ``cache/open/``).
 
 ``FolderSourceDialog.kt``
     ``IncludePathInfoDialog`` (path lengkap + folder induk + isi folder),

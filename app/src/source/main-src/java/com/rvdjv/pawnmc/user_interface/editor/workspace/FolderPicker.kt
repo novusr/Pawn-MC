@@ -205,22 +205,6 @@ internal fun isEditorOpenableExtension(path: String): Boolean =
     path.substringAfterLast('.', "").lowercase() in
         setOf("pawn", "pwn", "p", "inc", "txt", "log", "cfg", "conf", "ini", "html", "htm", "json", "md", "xml", "yml", "yaml", "sql")
 
-/**
- * Resolves a picked document to something the editor can open.
- *
- * Returns the real [File] when the provider id maps back to shared storage (so edits land
- * where the user expects) and otherwise a staged copy of the project folder around it.
- * `null` only when the document cannot be read at all. The display name always travels
- * with the result because a staged copy is named after the document, not after the
- * user's file.
- */
-suspend fun resolveOpenableDocument(
-    context: Context,
-    uri: Uri
-): Pair<File, String?>? = withContext(Dispatchers.IO) {
-    SourceStaging.stageDocumentForUri(context, uri)
-}
-
 /** Name the provider reports for [uri], falling back to its last path segment. */
 fun documentDisplayName(context: Context, uri: Uri): String? = runCatching {
     context.contentResolver

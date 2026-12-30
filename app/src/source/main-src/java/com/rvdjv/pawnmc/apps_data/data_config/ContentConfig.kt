@@ -280,8 +280,8 @@ class ContentConfig private constructor(context: Context) {
         }
 
     /**
-     * Name to show for [n_last_selected_file_path] when it is a cache copy of a document
-     * opened from outside (see `MainViewModel.EXTERNAL_STAGING_PREFIX`).
+     * Name to show for [n_last_selected_file_path] when the provider reported a name
+     * that differs from the path tail.
      */
     var n_last_selected_file_display_name: String?
         get() = prefs.getString(KEY_LAST_FILE_DISPLAY_NAME, null)

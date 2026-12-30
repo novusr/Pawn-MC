@@ -83,16 +83,11 @@
 
                 <data android:scheme="content" />
                 <data android:mimeType="*/*" />
+                <!-- Only Pawn sources open from another app, and they land on the
+                     main screen as a browsed file to compile, not in the editor. -->
                 <data android:pathPattern=".*\\.pawn" />
                 <data android:pathPattern=".*\\.pwn" />
                 <data android:pathPattern=".*\\.p" />
-                <data android:pathPattern=".*\\.inc" />
-                <data android:pathPattern=".*\\.cfg" />
-                <data android:pathPattern=".*\\.txt" />
-                <data android:pathPattern=".*\\.log" />
-                <data android:pathPattern=".*\\.html" />
-                <data android:pathPattern=".*\\.sql" />
-                <data android:pathPattern=".*\\.json" />
             </intent-filter>
         </activity>
 
