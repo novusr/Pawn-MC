@@ -1169,11 +1169,11 @@ object Locales {
         Lang.RU to "Prilozhenie upalo (priostanovleno)",
         ),
         "crash.desc" to mapOf(
-        Lang.ID to "Riwayat crash aplikasi tersimpan di sini — laporan crash PawnMC dan PocketSAMP dimuat dari file database app_crash_logging.db di folder logs.",
-        Lang.EN to "App crash history lives here — PawnMC and PocketSAMP reports load from the app_crash_logging.db database file in the logs folder.",
-        Lang.TL to "Nakaimbak dito ang kasaysayan ng pag-crash ng app — mula sa app_crash_logging.db database file sa logs folder ang mga report ng PawnMC at PocketSAMP.",
-        Lang.ES to "Aquí se guarda el historial de fallos de la app: los informes de PawnMC y PocketSAMP se cargan desde el archivo de base de datos app_crash_logging.db en la carpeta logs.",
-        Lang.RU to "Istorija sboev prilozhenija khranitsya zdes — otchety PawnMC i PocketSAMP zagruzhayutsya iz fajla bazy dannykh app_crash_logging.db v papke logs.",
+        Lang.ID to "Riwayat crash aplikasi tersimpan di sini — laporan crash PawnMC dan PocketSAMP dimuat dari file database _data_crash.db di folder logs.",
+        Lang.EN to "App crash history lives here — PawnMC and PocketSAMP reports load from the _data_crash.db database file in the logs folder.",
+        Lang.TL to "Nakaimbak dito ang kasaysayan ng pag-crash ng app — mula sa _data_crash.db database file sa logs folder ang mga report ng PawnMC at PocketSAMP.",
+        Lang.ES to "Aquí se guarda el historial de fallos de la app: los informes de PawnMC y PocketSAMP se cargan desde el archivo de base de datos _data_crash.db en la carpeta logs.",
+        Lang.RU to "Istorija sboev prilozhenija khranitsya zdes — otchety PawnMC i PocketSAMP zagruzhayutsya iz fajla bazy dannykh _data_crash.db v papke logs.",
         ),
         "crash.tab.detail" to mapOf(
         Lang.ID to "Detail crash",

@@ -8,7 +8,7 @@ English
 database holding every uncaught exception the app intercepted, one row per
 crash.
 
-The database lives in ``Documents/PawnMC/logs/app_crash_logging.db`` (the same
+The database lives in ``Documents/PawnMC/logs/_data_crash.db`` (the same
 public root the compile log uses) so PocketSAMP - running inside the same
 process but with its own crash file format - can read it back for the Crash
 Info page without any private-storage barrier. At most 200 rows are kept; each

@@ -35,7 +35,10 @@ object _app_crash_store {
     // reference the same names and can never drift apart.
 
     /** Database file name, placed under [AppStorage.logsRoot]. */
-    private const val DB_NAME = "app_crash_logging.db"
+    private const val DB_NAME = "_data_crash.db"
+
+    /** Database name used by older builds; renamed once to [DB_NAME] (see [migrateLegacyDbFile]). */
+    private const val LEGACY_DB_NAME = "app_crash_logging.db"
 
     /** The single table of this store. */
     private const val TABLE = "_app_crash_logging_"
@@ -108,7 +111,9 @@ object _app_crash_store {
             // Documents/PawnMC/logs when public storage is granted, private backup
             // otherwise; the store degrades to "no data" instead of crashing either way.
             return runCatching {
-                Helper(context.applicationContext, AppStorage.logsRoot(context))
+                val root = AppStorage.logsRoot(context)
+                migrateLegacyDbFile(root, LEGACY_DB_NAME, DB_NAME)
+                Helper(context.applicationContext, root)
             }.getOrNull().also { helper = it }
         }
     }

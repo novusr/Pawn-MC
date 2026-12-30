@@ -106,7 +106,7 @@ class Handler private constructor(private val application: Application) : Thread
              */
             Manager.saveCrash(application, report)
             // Mirror the same crash into PawnMC's shared app-crash store
-            // (`Documents/PawnMC/logs/app_crash_logging.db`), so the Crash Info
+            // (`Documents/PawnMC/logs/_data_crash.db`), so the Crash Info
             // page can load it from the public logs folder even after the
             // PocketSAMP-side .txt history has been cleared.
             try {

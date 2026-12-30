@@ -7,7 +7,7 @@ English
 ``_compiler_store`` - one unified SQLite compile log for the whole app, one row
 per compile.
 
-The database lives in ``Documents/PawnMC/logs/compiler_logging.db`` (the public
+The database lives in ``Documents/PawnMC/logs/_data_compiler.db`` (the public
 ``PawnMC`` root) and keeps at most 500 rows: every write prunes anything older.
 
 Sides of the file:

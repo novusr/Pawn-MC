@@ -35,7 +35,7 @@ internal object NewerPocketSampHook : PocketSampGateway.PocketSampHook {
             }
         }
         // Every crash PocketSAMP intercepts is mirrored into PawnMC's shared
-        // app-crash database (`Documents/PawnMC/logs/app_crash_logging.db`), so
+        // app-crash database (`Documents/PawnMC/logs/_data_crash.db`), so
         // the Crash Info page reads one public store instead of private files.
         com.pocketsamp.server.crash_handler.Manager.appCrashSink = { report ->
             com.rvdjv.pawnmc.apps_data.data_logging._app_crash_store.record(

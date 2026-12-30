@@ -8,7 +8,7 @@ English
 separate from compiler output.
 
 Every console line is classified into ``error`` / ``warning`` / ``info`` and
-stored in ``console_logging.db``; at most 2000 lines are kept, with older rows
+stored in ``_data_console.db``; at most 2000 lines are kept, with older rows
 pruned after each write.
 
 Sides of the file:

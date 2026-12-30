@@ -34,7 +34,10 @@ object _pocket_store {
     /** Every name this store uses, in one nested object so imports stay obvious. */
     private object Schema {
         /** Database file name, inside the public `PawnMC/logs` mirror folder. */
-        const val DATABASE_NAME = "console_logging.db"
+        const val DATABASE_NAME = "_data_console.db"
+
+        /** Database name used by older builds; renamed once to [DATABASE_NAME]. */
+        const val LEGACY_DATABASE_NAME = "console_logging.db"
 
         /** The single table of this store. */
         const val TABLE_NAME = "_console_"
@@ -61,6 +64,7 @@ object _pocket_store {
     // Local aliases: the rest of the file reads the Schema names directly, so a
     // rename inside Schema is a single edit that every statement follows.
     private const val DATABASE_NAME = Schema.DATABASE_NAME
+    private const val LEGACY_DATABASE_NAME = Schema.LEGACY_DATABASE_NAME
     private const val TABLE_NAME = Schema.TABLE_NAME
     private const val MAX_LINES = Schema.MAX_LINES
     private const val KEY_ID = Schema.KEY_ID
@@ -105,6 +109,7 @@ object _pocket_store {
                 val root = externalRoot?.let { File(it, "PawnMC/logs") }
                     ?: File(context.applicationContext.filesDir, "PawnMC/logs")
                 root.mkdirs()
+                migrateLegacyDbFile(root, LEGACY_DATABASE_NAME, DATABASE_NAME)
                 Helper(context.applicationContext, File(root, DATABASE_NAME))
             }.getOrNull().also { helper = it }
         }

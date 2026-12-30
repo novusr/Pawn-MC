@@ -22,7 +22,7 @@ Files
 
 ``app/Store.kt``
     ``_app_crash_store`` - app crash reports (uncaught exceptions), stored in
-    ``app_crash_logging.db`` inside ``Documents/PawnMC/logs`` and loaded back
+    ``_data_crash.db`` inside ``Documents/PawnMC/logs`` and loaded back
     by PocketSAMP's Crash Info page.
 
 ``LogExport.kt``

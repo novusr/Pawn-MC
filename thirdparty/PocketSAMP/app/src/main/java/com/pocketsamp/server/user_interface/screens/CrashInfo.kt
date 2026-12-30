@@ -36,12 +36,12 @@ import com.pocketsamp.server.user_interface.theme.*
 //
 // The :pocketsamp module cannot reference the host's Kotlin classes, so the
 // rows are read straight from the SQLite file with the platform API instead:
-// `Documents/PawnMC/logs/app_crash_logging.db` - the same file
+// `Documents/PawnMC/logs/_data_crash.db` - the same file
 // `com.rvdjv...data_logging._app_crash_store` writes. Both sides share only
 // the file, which is exactly the coupling a host + embedded module can afford.
 
 private const val APP_CRASH_DB_DIR = "PawnMC/logs"
-private const val APP_CRASH_DB_FILE = "app_crash_logging.db"
+private const val APP_CRASH_DB_FILE = "_data_crash.db"
 private const val APP_CRASH_TABLE = "_app_crash_logging_"
 
 /**
@@ -112,7 +112,7 @@ fun _CrashInfo(
     fun refresh() {
         // Two sources, one list: PocketSAMP's own .txt reports plus PawnMC's
         // shared app-crash SQLite store (`Documents/PawnMC/logs/
-        // app_crash_logging.db`). The db is loaded best-effort — when it cannot
+        // _data_crash.db`). The db is loaded best-effort — when it cannot
         // be opened (storage revoked, mid-write) the page still shows the .txt
         // reports instead of crashing.
         val own = Manager.getAllCrashes(context)

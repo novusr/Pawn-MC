@@ -19,7 +19,7 @@ object Manager {
 
     /*
      * Sink into PawnMC's own app-crash store (`Documents/PawnMC/logs/
-     * app_crash_logging.db`). The host registers it through ServerApp.install,
+     * _data_crash.db`). The host registers it through ServerApp.install,
      * so every intercepted crash is *also* written to PawnMC's shared SQLite
      * database and shows up on the Crash Info page even after the PocketSAMP
      * side's own .txt reports are cleared.

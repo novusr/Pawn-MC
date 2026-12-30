@@ -45,7 +45,10 @@ object _compiler_store {
     // is what keeps the schema and every reader/writer locked to one source.
 
     /** Database file name, placed inside [AppStorage.logsRoot]. */
-    private const val DB_NAME = "compiler_logging.db"
+    private const val DB_NAME = "_data_compiler.db"
+
+    /** Database name used by older builds; renamed once to [DB_NAME]. */
+    private const val LEGACY_DB_NAME = "compiler_logging.db"
 
     /** The single table of this store. */
     private const val TABLE = "_compiler_logging_"
@@ -129,7 +132,9 @@ object _compiler_store {
             // a null is cached-in-place meaning "unavailable" - callers then see
             // empty data instead of an exception.
             return runCatching {
-                Helper(context.applicationContext, AppStorage.logsRoot(context))
+                val root = AppStorage.logsRoot(context)
+                migrateLegacyDbFile(root, LEGACY_DB_NAME, DB_NAME)
+                Helper(context.applicationContext, root)
             }.getOrNull().also { helper = it }
         }
     }

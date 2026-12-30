@@ -188,7 +188,7 @@ internal object HelpContent {
                 "crashes",
                 "Crash Logs",
                 "Lihat dan salin laporan crash aplikasi — baik crash PawnMC maupun PocketSAMP.\n\n" +
-                    "- laporan dimuat dari file database app_crash_logging.db di folder Documents/PawnMC/logs\n" +
+                    "- laporan dimuat dari file database _data_crash.db di folder Documents/PawnMC/logs\n" +
                     "- salin laporan untuk dilampirkan ke laporan bug\n" +
                     "- hapus laporan lama untuk merapikan daftar"
             ),
@@ -225,7 +225,7 @@ internal object HelpContent {
                 "crashes",
                 "Crash logs",
                 "View and copy app crash reports — both PawnMC's and PocketSAMP's.\n\n" +
-                    "- reports load from the app_crash_logging.db database file in Documents/PawnMC/logs\n" +
+                    "- reports load from the _data_crash.db database file in Documents/PawnMC/logs\n" +
                     "- copy a report to attach it to a bug report\n" +
                     "- delete old reports to keep the list tidy"
             ),
@@ -265,7 +265,7 @@ internal object HelpContent {
                 "crashes",
                 "Crash Logs",
                 "Tingnan at kopyahin ang mga crash report ng app — PawnMC at PocketSAMP.\n\n" +
-                    "- ang mga report ay mula sa app_crash_logging.db database file sa Documents/PawnMC/logs\n" +
+                    "- ang mga report ay mula sa _data_crash.db database file sa Documents/PawnMC/logs\n" +
                     "- kopyahin ang report para ikabit sa bug report\n" +
                     "- burahin ang mga lumang report para maayos ang listahan"
             ),
@@ -305,7 +305,7 @@ internal object HelpContent {
                 "crashes",
                 "Crash Logs",
                 "Ve y copia los informes de fallos de la app: los de PawnMC y los de PocketSAMP.\n\n" +
-                    "- los informes se cargan desde el archivo de base de datos app_crash_logging.db en Documents/PawnMC/logs\n" +
+                    "- los informes se cargan desde el archivo de base de datos _data_crash.db en Documents/PawnMC/logs\n" +
                     "- copia un informe para adjuntarlo a un reporte de error\n" +
                     "- borra los informes antiguos para ordenar la lista"
             ),
@@ -345,7 +345,7 @@ internal object HelpContent {
                 "crashes",
                 "Crash Logs",
                 "Smotrite i kopirujte otchyoty o sboyakh prilozheniya — i PawnMC, i PocketSAMP.\n\n" +
-                    "- otchety zagruzhayutsya iz fajla bazy dannykh app_crash_logging.db v Documents/PawnMC/logs\n" +
+                    "- otchety zagruzhayutsya iz fajla bazy dannykh _data_crash.db v Documents/PawnMC/logs\n" +
                     "- skopirujte otchyot, chtoby prilozhit k soobshcheniyu ob oshibke\n" +
                     "- udalyajte starye otchyoty, chtoby spisok ostavalsya poryadochnym"
             ),
