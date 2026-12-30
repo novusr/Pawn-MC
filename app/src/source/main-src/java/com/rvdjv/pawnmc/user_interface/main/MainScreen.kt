@@ -18,6 +18,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
@@ -1644,9 +1645,18 @@ internal fun StatusChip(
         CompileStatus.SUCCESS -> status_success
         CompileStatus.ERROR -> status_error
     }
+    val context = LocalContext.current
 
+    // The dot is 8dp; wrap it in a 40dp clickable target so the tap is comfortable
+    // and it carries a content description for screen readers. Tapping it shows
+    // the compile status as a compact toast.
     Box(
-        modifier = modifier,
+        modifier = modifier
+            .size(40.dp)
+            .clickable(onClick = buttonInfoAction("main.status_chip", "Show compile status") {
+                Toast.makeText(context, status.label, Toast.LENGTH_SHORT).show()
+            })
+            .semantics { contentDescription = status.label },
         contentAlignment = Alignment.Center
     ) {
         Box(
