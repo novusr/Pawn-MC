@@ -19,7 +19,7 @@ Isi folder
     Pipeline kompilasi Pawn - ``Runner`` (memuat library native, menyusun argumen),
     ``NativeBridge`` (satu permukaan JNI), ``Compiler`` (fasad), ``Detection``
     (deteksi versi kompiler), ``CaseConversion`` (mode ignore case),
-    ``Explainer`` + ``Explanations`` (pesan ``[cause]``), dan ``DiagnosticsStore``
+    ``Explainer`` + ``Explanations`` (pesan ``**{{COMPILER}}``), dan ``DiagnosticsStore``
     (``compiler/injector_data.json`` yang dibaca Xed), tanpa kolom state:
     satu kali discard menghapus seluruh record file itu.
 

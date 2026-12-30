@@ -371,7 +371,7 @@ fun WorkspacePanel(
                                 softWrap = false,
                             )
                         }
-                        // Where errors, warnings and the `[cause]` lines are printed the
+                        // Where errors, warnings and the explainer lines are printed the
                         // panel gets its own scrollbar, with the first and last visible
                         // log line framed above and below the thumb.
                         OverlayScrollbar(

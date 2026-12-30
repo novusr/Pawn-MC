@@ -343,7 +343,7 @@ class MainViewModel(
     /**
      * Bumped after every compile that wrote located errors/warnings to the diagnostics
      * JSON. Xed observes it and re-applies the hints on the open file immediately, so the
-     * `[cause]` comment appears while the user is still looking at the broken line.
+     * `//// **{{COMPILER}} <<error>> ...` comment appears while the user is still looking at the broken line.
      */
     var diagnosticsRevision by mutableIntStateOf(0)
         private set

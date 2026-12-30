@@ -17,7 +17,8 @@ import org.json.JSONObject
  *  - `code`     : the message number ("150"), zero-padded form kept too
  *  - `marker`   : which record type ("error" / "warning" / "fatal")
  *  - `message`  : the raw compiler text of that line
- *  - `explainer`: the localized `[cause]` text rendered for that message,
+ *  - `explainer`: the localized `<<error>>` / `<<warning>>` / `<<fatal error>>` text
+ *                 rendered for that message,
  *                 including the `%s` fill from the quoted symbol
  *  - `at`       : wall-clock stamp of the last compile that produced it
  *
@@ -211,7 +212,7 @@ object DiagnosticsStore {
 
     /**
      * Appends extra explainer entries (the `cause2` bracket-run hints) to the record
-     * of [sourceFile] without dropping the main `[cause]` entries already stored.
+     * of [sourceFile] without dropping the main `<<error>>`/`<<warning>>` entries already stored.
      * Duplicate entries (same line and kind) are skipped so a repeated pass never
      * doubles a hint.
      */

@@ -494,7 +494,7 @@ fun EditorScreen(
         editorWasCompiling = isCompiling
     }
     // Inject explainer hints whenever the active workspace document (or the standalone
-    // file) changes, so include files that had errors get their [cause] comments as soon
+    // file) changes, so include files that had errors get their explainer comments as soon
     // as they are opened - not just the main compiled file.
     LaunchedEffect(workspace.activeDocument?.file?.absolutePath, viewModel.filePath) {
         refreshExplainHints()
@@ -502,7 +502,7 @@ fun EditorScreen(
 
     /**
      * Explainer sync loop: every six minutes - and once right after the screen opens -
-     * the compiled diagnostics JSON is read and the pending `[cause]` comments are applied.
+     * the compiled diagnostics JSON is read and the pending explainer comments are applied.
      * The compile path does not wait for this timer: [diagnosticsRevision] and the falling
      * edge of [isCompiling] trigger a refresh immediately, so the comment is printed on the
      * broken line the moment the run ends.

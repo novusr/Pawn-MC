@@ -11,13 +11,13 @@ import kotlinx.coroutines.withContext
  * Injects the explainer hints recorded by the compiler run into the open editor.
  *
  * The compiler layer writes `Documents/PawnMC/compiler/injector_data.json` with the
- * file, the damaged line and the localized `[cause]` text; this reader walks that
+ * file, the damaged line and the localized explainer text; this reader walks that
  * JSON and:
  *
- *  1. Appends a trailing `//// [cause]: ...` highlight comment to every line the last
- *     compile flagged, when the line is still present in the editor buffer. A line that
- *     already carries a hint is skipped, never overwritten - that keeps repeated
- *     passes and reload cycles free of doubled comments.
+ *  1. Appends a trailing `//// **{{COMPILER}} <<error>> ...` highlight comment to every
+ *     line the last compile flagged, when the line is still present in the editor
+ *     buffer. A line that already carries a hint is skipped, never overwritten - that
+ *     keeps repeated passes and reload cycles free of doubled comments.
  *  2. Leaves a comment that carries no record alone. A clean compile, a new log or
  *     a JSON that no longer lists the line never removes it: the comment belongs to
  *     the user now, and only [discard] (the Discard action) or a manual save takes
@@ -41,9 +41,10 @@ internal object ExplainInjector {
     /**
      * Matches a previously injected hint at the end of a line, `//` or `////` style.
      *
-     * The hint itself now starts with a severity marker (`<<error>>`, `<<warning>>`,
-     * `<<fatal error>>`) instead of the old localised `[cause]`, and the older spelling
-     * is still matched so a file saved by an earlier build loses its hint on Discard.
+     * The hint starts with the `**{{COMPILER}}` prefix followed by a severity marker
+     * (`<<error>>`, `<<warning>>`, `<<fatal error>>`). The older `[cause]` spelling is
+     * still matched by the regexes so a file saved by an earlier build loses its hint on
+     * Discard.
      */
     /** Prefix of every injected explanation, so a hint is recognisable at a glance. */
     const val HINT_PREFIX: String = "**{{COMPILER}}"

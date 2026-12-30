@@ -11,7 +11,7 @@ import java.io.File
  * workspace panel (`.pwn`, `.pawn`, `.p`) that were not checked by the previous
  * compile, scans each for a [BracketRunScanner.Run], and for every run adds an
  * explainer entry covering the run's lines (the opening line plus the following
- * lines) to `injector_data.json` (same store as the main `[cause]` hints, keyed
+ * lines) to `injector_data.json` (same store as the main `**{{COMPILER}}` hints, keyed
  * `kind = "cause2"`). The checked list is written to `explainer_checked.json` so
  * the next compile checks the next batch of files instead.
  *
