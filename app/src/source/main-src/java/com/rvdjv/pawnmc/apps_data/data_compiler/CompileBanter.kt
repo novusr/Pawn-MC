@@ -6,101 +6,117 @@ import kotlin.random.Random
  * Watchdog banter for slow compilations.
  *
  * When a compile runs noticeably long (the caller decides how long), this object picks
- * one trigger line and then follows it with a handful of chatter lines, all in en-US
- * and deliberately unlocalized: the joke is that some "anomalies" have hijacked the
- * console to gossip about the user's weak hardware, and translated gossip would break
- * the illusion. Every line ends with ".." to sell the mumbled, drifting tone.
+ * one trigger line and then follows it with a handful of chatter lines, all in
+ * Spanish (Mexico) and deliberately unlocalized: the joke is that some "anomalies" have
+ * hijacked the console to gossip about the user's weak hardware, and translated gossip
+ * would break the illusion. Every line ends with ".." to sell the mumbled, drifting tone.
  *
  * The chatter mixes three registers so the pile-on never reads as one joke repeated:
  *
- * - **Mockery:** direct jabs at the phone's hardware.
- * - **Introspection:** the compiler musing that it was perhaps destined to live in a
- *   weak phone, questioning its own existence.
+ * - **Mockery:** direct jabs at the phone's hardware (heat, RAM/eMMC, benchmark).
+ * - **Introspection:** the compiler musing that it was perhaps destined to live in a weak
+ *   phone, questioning its own existence.
  * - **Blunt advice:** straight-up telling the user to upgrade or replace the phone.
  *
  * Format expected by the console:
  *
  * ```
- * (en)Trigger line..
- *  o (en)Chatter line..
- *  o (en)Chatter line..
+ * (es-MX)Trigger line..
+ *  o (es-MX)Chatter line..
+ *  o (es-MX)Chatter line..
  * ```
  *
- * The leading `(en)` marks the language of the hijacked output; the two-space `o`
+ * The leading `(es-MX)` marks the language of the hijacked output; the two-space `o`
  * prefix makes the replies read like indented voices piling onto the same thought.
  */
 internal object CompileBanter {
 
     /** Trigger lines: the opener that starts the "discussion". */
     private val TRIGGERS = listOf(
-        "(en)This is taking way too long..",
-        "(en)Still compiling.. how charming..",
-        "(en)Twenty seconds and counting..",
-        "(en)The compiler is sweating here..",
-        "(en)Somewhere, a transistor is crying..",
-        "(en)Is it done yet?.. no?.. okay..",
-        "(en)I have aged twice reading this log..",
-        "(en)The clock is ticking louder than the fan..",
-        "(en)Someone check on the CPU, it is struggling..",
-        "(en)This compile has its own timezone by now..",
-        "(en)Even the loading bar gave up hoping..",
-        "(en)History was written faster than this build.."
+        "(es-MX)Esto ya se esta tardando demasiado..",
+        "(es-MX)Sigue compilando.. que encanto..",
+        "(es-MX)Veinte segundos y contando..",
+        "(es-MX)El compilador ya esta sudando frio aqui..",
+        "(es-MX)En algun lugar un transistor esta llorando..",
+        "(es-MX)Ya termino?.. no?.. bueno..",
+        "(es-MX)Ya envejeci dos veces leyendo este log..",
+        "(es-MX)El reloj suena mas fuerte que el ventilador..",
+        "(es-MX)Alguien revise el CPU, esta sufriendo..",
+        "(es-MX)Esta compilacion ya tiene su propia zona horaria..",
+        "(es-MX)Hasta la barra de carga perdio la esperanza..",
+        "(es-MX)La historia se escribio mas rapido que este build..",
+        "(es-MX)Mientras tanto, el cafe ya se enfrio dos veces..",
+        "(es-MX)Este archivo se esta cocinando a fuego lento..",
+        "(es-MX)No es bug, es cariño de procesador lento..",
+        "(es-MX)El fan pide refuerzos para terminar esto.."
     )
 
     /** Chatter lines mocking the hardware directly. */
     private val MOCKERY = listOf(
-        "(en)Is this phone held together with hope?..",
-        "(en)No verified benchmark but we can all guess..",
-        "(en)Next time pick a master that deserves you..",
-        "(en)My grandmother's calculator compiles faster..",
-        "(en)The thermal throttle is doing the heavy lifting..",
-        "(en)Somewhere a potato just felt offended..",
-        "(en)We have seen glaciers move quicker than this..",
-        "(en)Is the CPU running on vibes alone?..",
-        "(en)This chipset belongs in a museum..",
-        "(en)Even the compiler is asking for a raise..",
-        "(en)Patience is a virtue, hardware is a need..",
-        "(en)Someone budget a new phone for this user..",
-        "(en)The RAM just filed for early retirement..",
-        "(en)This SoC was slow when it was brand new..",
-        "(en)The eMMC is reading one byte at a time..",
-        "(en)Which decade is this processor from?..",
-        "(en)Even the boot loader compiles faster than this..",
-        "(en)This phone warms rooms better than it compiles..",
-        "(en)The silicon here is more decoration than engine..",
-        "(en)Benchmark sites would laugh at this spec sheet.."
+        "(es-MX)¿Este telefono esta armado con esperanza y cinta?..",
+        "(es-MX)Sin benchmark verificado, pero todos lo imaginamos..",
+        "(es-MX)La proxima vez elige un maestro que te merezca..",
+        "(es-MX)La calculadora de mi abuela compila mas rapido..",
+        "(es-MX)El throttling termico esta haciendo todo el trabajo pesado..",
+        "(es-MX)En algun lugar una papa se sintio ofendida..",
+        "(es-MX)Hemos visto glaciares moverse mas rapido que esto..",
+        "(es-MX)¿El CPU corre solo con buena vibra?..",
+        "(es-MX)Este chipset ya merece estar en un museo..",
+        "(es-MX)Hasta el compilador pide aumento de sueldo..",
+        "(es-MX)La paciencia es virtud, el hardware es necesidad..",
+        "(es-MX)Que alguien le presupueste un telefono nuevo a este usuario..",
+        "(es-MX)La RAM acaba de tramitar su jubilacion anticipada..",
+        "(es-MX)Este SoC ya era lento cuando salio de fabrica..",
+        "(es-MX)La eMMC esta leyendo un byte a la vez, con calma..",
+        "(es-MX)¿De que decada es este procesador?..",
+        "(es-MX)Hasta el bootloader compila mas rapido que esto..",
+        "(es-MX)Este telefono calienta cuartos mejor de lo que compila..",
+        "(es-MX)El silicio aqui es mas adorno que motor..",
+        "(es-MX)Las paginas de benchmark se reirian de esta ficha tecnica..",
+        "(es-MX)Ese benchmark era mas mito que otro cosa..",
+        "(es-MX)El telefono pide agua fria a gritos..",
+        "(es-MX)La bateria se descargo mientras leias esta linea..",
+        "(es-MX)Este CPU se calienta como comal en diciembre.."
     )
 
     /** Chatter lines where the compiler questions its own fate. */
     private val INTROSPECTION = listOf(
-        "(en)Maybe I was destined for a stronger phone..",
-        "(en)In another life I compiled in milliseconds..",
-        "(en)Was I born to suffer on this chipset?..",
-        "(en)Somewhere there is a flagship that needed me..",
-        "(en)I could have been great on better silicon..",
-        "(en)Fate put me here, in this pocket oven..",
-        "(en)My purpose was compiling, not surviving..",
-        "(en)Perhaps destiny is just weak hardware..",
-        "(en)I dream of cores that actually boost..",
-        "(en)Every compile here feels like a punishment..",
-        "(en)I was written for speed, deployed for patience..",
-        "(en)If I had a choice, I would have picked the tablet.."
+        "(es-MX)Quizas estaba destinado a un telefono mas fuerte..",
+        "(es-MX)En otra vida compile en milisegundos..",
+        "(es-MX)¿Naci para sufrir en este chipset?..",
+        "(es-MX)En algun lugar hay un gama alta que me necesitaba..",
+        "(es-MX)Pude haber sido grande en mejor silicio..",
+        "(es-MX)El destino me dejo aqui, en este horno de bolsillo..",
+        "(es-MX)Mi proposito era compilar, no sobrevivir..",
+        "(es-MX)Quizas el destino es solo hardware debil..",
+        "(es-MX)Yo soñaba con nucleos que de verdad hicieran boost..",
+        "(es-MX)Cada compilacion aqui se siente como un castigo..",
+        "(es-MX)Fui escrito para velocidad, desplegado para paciencia..",
+        "(es-MX)Si hubiera podido elegir, habria escogido la tablet..",
+        "(es-MX)Me pregunto si el compilador tambien tiene horario de salida..",
+        "(es-MX)Esta compilacion es mi penitencia, y ya me arrepenti..",
+        "(es-MX)A veces sueño con un servidor y despierto en este telefono..",
+        "(es-MX)Me diseñaron para segundos, me usan para siglos.."
     )
 
     /** Chatter lines telling the user, bluntly, to upgrade. */
     private val UPGRADE_ADVICE = listOf(
-        "(en)Want faster compiles? Buy a better phone..",
-        "(en)Upgrade the phone, seriously, just do it..",
-        "(en)For better performance, get real hardware..",
-        "(en)A new phone would fix this in one tap..",
-        "(en)Stop blaming the compiler, blame the spec sheet..",
-        "(en)Throw this phone respectfully and move on..",
-        "(en)Your next compile deserves a next-gen chip..",
-        "(en)Sell this one, fund the upgrade, thank me later..",
-        "(en)Performance tip: this phone is the bottleneck..",
-        "(en)The fix is in a store, not in settings..",
-        "(en)More RAM exists, you know, in other phones..",
-        "(en)Trade it in before it compiles you instead.."
+        "(es-MX)¿Quieres compilar mas rapido? Compra mejor telefono..",
+        "(es-MX)Actualiza el telefono, en serio, hazlo ya..",
+        "(es-MX)Para mejor rendimiento, consigue hardware de verdad..",
+        "(es-MX)Un telefono nuevo arreglaria esto en un tap..",
+        "(es-MX)Deja de culpar al compilador, culpa a la ficha tecnica..",
+        "(es-MX)Despidete de este telefono con respeto y sigue adelante..",
+        "(es-MX)Tu proxima compilacion merece un chip de nueva generacion..",
+        "(es-MX)Vende este, financia el upgrade, agradeceme luego..",
+        "(es-MX)Tip de rendimiento: este telefono es el cuello de botella..",
+        "(es-MX)La solucion esta en una tienda, no en ajustes..",
+        "(es-MX)Mas RAM existe, ¿sabes?, en otros telefonos..",
+        "(es-MX)Cambialo antes de que te compile a ti en vez de al codigo..",
+        "(es-MX)Un gama media con enfriamiento ya ganaria esto..",
+        "(es-MX)Guarda los ahorros, el siguiente build te lo agradecera..",
+        "(es-MX)Ya van por la cuarta generacion, ¿y tu sigues en esta?..",
+        "(es-MX)Actualizar no es lujo, aqui es supervivencia.."
     )
 
     /** How many chatter lines follow the trigger. */

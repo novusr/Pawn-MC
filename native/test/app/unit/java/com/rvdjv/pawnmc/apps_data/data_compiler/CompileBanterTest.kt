@@ -55,12 +55,12 @@ class CompileBanterTest {
     }
 
     @Test
-    fun `every line carries the en marker`() {
+    fun `every line carries the es-MX marker`() {
         CompileBanter.nextBlock().lineSequence()
             .filter { it.isNotBlank() }
             .forEach { line ->
                 val text = line.removePrefix(" o ")
-                assertTrue("no (en) marker on: $line", text.startsWith("(en)"))
+                assertTrue("no (es-MX) marker on: $line", text.startsWith("(es-MX)"))
             }
     }
 
@@ -89,12 +89,12 @@ class CompileBanterTest {
     @Test
     fun `the vocabulary covers mockery of weak hardware`() {
         val mockery = listOf(
-            "Is this phone held together with hope?..",
-            "This chipset belongs in a museum..",
-            "Somewhere a potato just felt offended..",
-            "Is the CPU running on vibes alone?..",
-            "The RAM just filed for early retirement..",
-            "Benchmark sites would laugh at this spec sheet.."
+            "(es-MX)¿Este telefono esta armado con esperanza y cinta?..",
+            "(es-MX)Este chipset ya merece estar en un museo..",
+            "(es-MX)En algun lugar una papa se sintio ofendida..",
+            "(es-MX)¿El CPU corre solo con buena vibra?..",
+            "(es-MX)La RAM acaba de tramitar su jubilacion anticipada..",
+            "(es-MX)Las paginas de benchmark se reirian de esta ficha tecnica.."
         )
         assertTrue(mockery.all { it in rawChatter })
     }
@@ -102,12 +102,12 @@ class CompileBanterTest {
     @Test
     fun `the vocabulary covers introspection about being destined for weak phones`() {
         val introspection = listOf(
-            "Maybe I was destined for a stronger phone..",
-            "Was I born to suffer on this chipset?..",
-            "Fate put me here, in this pocket oven..",
-            "Perhaps destiny is just weak hardware..",
-            "I was written for speed, deployed for patience..",
-            "Every compile here feels like a punishment.."
+            "(es-MX)Quizas estaba destinado a un telefono mas fuerte..",
+            "(es-MX)¿Naci para sufrir en este chipset?..",
+            "(es-MX)El destino me dejo aqui, en este horno de bolsillo..",
+            "(es-MX)Quizas el destino es solo hardware debil..",
+            "(es-MX)Fui escrito para velocidad, desplegado para paciencia..",
+            "(es-MX)Cada compilacion aqui se siente como un castigo.."
         )
         assertTrue(introspection.all { it in rawChatter })
     }
@@ -115,11 +115,11 @@ class CompileBanterTest {
     @Test
     fun `the vocabulary covers blunt upgrade advice`() {
         val advice = listOf(
-            "Want faster compiles? Buy a better phone..",
-            "Upgrade the phone, seriously, just do it..",
-            "For better performance, get real hardware..",
-            "The fix is in a store, not in settings..",
-            "Sell this one, fund the upgrade, thank me later.."
+            "(es-MX)¿Quieres compilar mas rapido? Compra mejor telefono..",
+            "(es-MX)Actualiza el telefono, en serio, hazlo ya..",
+            "(es-MX)Para mejor rendimiento, consigue hardware de verdad..",
+            "(es-MX)La solucion esta en una tienda, no en ajustes..",
+            "(es-MX)Vende este, financia el upgrade, agradeceme luego.."
         )
         assertTrue(advice.all { it in rawChatter })
     }
@@ -173,76 +173,92 @@ class CompileBanterTest {
 
     /** Reassembles trigger lines exactly as the console renders them. */
     private val triggersAssembled: Set<String>
-        get() = rawTriggers.map { "(en)$it" }.toSet()
+        get() = rawTriggers.map { "(es-MX)$it" }.toSet()
 
     /** Reassembles chatter lines exactly as the console renders them. */
     private val chatterAssembled: Set<String>
-        get() = rawChatter.map { " o (en)$it" }.toSet()
+        get() = rawChatter.map { " o (es-MX)$it" }.toSet()
 
     /** The trigger bodies, pinned to the pool in `CompileBanter`. */
     private val rawTriggers = listOf(
-        "This is taking way too long..",
-        "Still compiling.. how charming..",
-        "Twenty seconds and counting..",
-        "The compiler is sweating here..",
-        "Somewhere, a transistor is crying..",
-        "Is it done yet?.. no?.. okay..",
-        "I have aged twice reading this log..",
-        "The clock is ticking louder than the fan..",
-        "Someone check on the CPU, it is struggling..",
-        "This compile has its own timezone by now..",
-        "Even the loading bar gave up hoping..",
-        "History was written faster than this build.."
+        "Esto ya se esta tardando demasiado..",
+        "Sigue compilando.. que encanto..",
+        "Veinte segundos y contando..",
+        "El compilador ya esta sudando frio aqui..",
+        "En algun lugar un transistor esta llorando..",
+        "Ya termino?.. no?.. bueno..",
+        "Ya envejeci dos veces leyendo este log..",
+        "El reloj suena mas fuerte que el ventilador..",
+        "Alguien revise el CPU, esta sufriendo..",
+        "Esta compilacion ya tiene su propia zona horaria..",
+        "Hasta la barra de carga perdio la esperanza..",
+        "La historia se escribio mas rapido que este build..",
+        "Mientras tanto, el cafe ya se enfrio dos veces..",
+        "Este archivo se esta cocinando a fuego lento..",
+        "No es bug, es cariño de procesador lento..",
+        "El fan pide refuerzos para terminar esto.."
     )
 
     /** The chatter bodies, pinned to the pool in `CompileBanter`. */
     private val rawChatter = listOf(
         // Mockery of the weak hardware.
-        "Is this phone held together with hope?..",
-        "No verified benchmark but we can all guess..",
-        "Next time pick a master that deserves you..",
-        "My grandmother's calculator compiles faster..",
-        "The thermal throttle is doing the heavy lifting..",
-        "Somewhere a potato just felt offended..",
-        "We have seen glaciers move quicker than this..",
-        "Is the CPU running on vibes alone?..",
-        "This chipset belongs in a museum..",
-        "Even the compiler is asking for a raise..",
-        "Patience is a virtue, hardware is a need..",
-        "Someone budget a new phone for this user..",
-        "The RAM just filed for early retirement..",
-        "This SoC was slow when it was brand new..",
-        "The eMMC is reading one byte at a time..",
-        "Which decade is this processor from?..",
-        "Even the boot loader compiles faster than this..",
-        "This phone warms rooms better than it compiles..",
-        "The silicon here is more decoration than engine..",
-        "Benchmark sites would laugh at this spec sheet..",
+        "¿Este telefono esta armado con esperanza y cinta?..",
+        "Sin benchmark verificado, pero todos lo imaginamos..",
+        "La proxima vez elige un maestro que te merezca..",
+        "La calculadora de mi abuela compila mas rapido..",
+        "El throttling termico esta haciendo todo el trabajo pesado..",
+        "En algun lugar una papa se sintio ofendida..",
+        "Hemos visto glaciares moverse mas rapido que esto..",
+        "¿El CPU corre solo con buena vibra?..",
+        "Este chipset ya merece estar en un museo..",
+        "Hasta el compilador pide aumento de sueldo..",
+        "La paciencia es virtud, el hardware es necesidad..",
+        "Que alguien le presupueste un telefono nuevo a este usuario..",
+        "La RAM acaba de tramitar su jubilacion anticipada..",
+        "Este SoC ya era lento cuando salio de fabrica..",
+        "La eMMC esta leyendo un byte a la vez, con calma..",
+        "¿De que decada es este procesador?..",
+        "Hasta el bootloader compila mas rapido que esto..",
+        "Este telefono calienta cuartos mejor de lo que compila..",
+        "El silicio aqui es mas adorno que motor..",
+        "Las paginas de benchmark se reirian de esta ficha tecnica..",
+        "Ese benchmark era mas mito que otro cosa..",
+        "El telefono pide agua fria a gritos..",
+        "La bateria se descargo mientras leias esta linea..",
+        "Este CPU se calienta como comal en diciembre..",
         // Introspection: destined for a weak phone.
-        "Maybe I was destined for a stronger phone..",
-        "In another life I compiled in milliseconds..",
-        "Was I born to suffer on this chipset?..",
-        "Somewhere there is a flagship that needed me..",
-        "I could have been great on better silicon..",
-        "Fate put me here, in this pocket oven..",
-        "My purpose was compiling, not surviving..",
-        "Perhaps destiny is just weak hardware..",
-        "I dream of cores that actually boost..",
-        "Every compile here feels like a punishment..",
-        "I was written for speed, deployed for patience..",
-        "If I had a choice, I would have picked the tablet..",
+        "Quizas estaba destinado a un telefono mas fuerte..",
+        "En otra vida compile en milisegundos..",
+        "¿Naci para sufrir en este chipset?..",
+        "En algun lugar hay un gama alta que me necesitaba..",
+        "Pude haber sido grande en mejor silicio..",
+        "El destino me dejo aqui, en este horno de bolsillo..",
+        "Mi proposito era compilar, no sobrevivir..",
+        "Quizas el destino es solo hardware debil..",
+        "Yo soñaba con nucleos que de verdad hicieran boost..",
+        "Cada compilacion aqui se siente como un castigo..",
+        "Fui escrito para velocidad, desplegado para paciencia..",
+        "Si hubiera podido elegir, habria escogido la tablet..",
+        "Me pregunto si el compilador tambien tiene horario de salida..",
+        "Esta compilacion es mi penitencia, y ya me arrepenti..",
+        "A veces sueño con un servidor y despierto en este telefono..",
+        "Me diseñaron para segundos, me usan para siglos..",
         // Blunt upgrade advice.
-        "Want faster compiles? Buy a better phone..",
-        "Upgrade the phone, seriously, just do it..",
-        "For better performance, get real hardware..",
-        "A new phone would fix this in one tap..",
-        "Stop blaming the compiler, blame the spec sheet..",
-        "Throw this phone respectfully and move on..",
-        "Your next compile deserves a next-gen chip..",
-        "Sell this one, fund the upgrade, thank me later..",
-        "Performance tip: this phone is the bottleneck..",
-        "The fix is in a store, not in settings..",
-        "More RAM exists, you know, in other phones..",
-        "Trade it in before it compiles you instead.."
+        "¿Quieres compilar mas rapido? Compra mejor telefono..",
+        "Actualiza el telefono, en serio, hazlo ya..",
+        "Para mejor rendimiento, consigue hardware de verdad..",
+        "Un telefono nuevo arreglaria esto en un tap..",
+        "Deja de culpar al compilador, culpa a la ficha tecnica..",
+        "Despidete de este telefono con respeto y sigue adelante..",
+        "Tu proxima compilacion merece un chip de nueva generacion..",
+        "Vende este, financia el upgrade, agradeceme luego..",
+        "Tip de rendimiento: este telefono es el cuello de botella..",
+        "La solucion esta en una tienda, no en ajustes..",
+        "Mas RAM existe, ¿sabes?, en otros telefonos..",
+        "Cambialo antes de que te compile a ti en vez de al codigo..",
+        "Un gama media con enfriamiento ya ganaria esto..",
+        "Guarda los ahorros, el siguiente build te lo agradecera..",
+        "Ya van por la cuarta generacion, ¿y tu sigues en esta?..",
+        "Actualizar no es lujo, aqui es supervivencia.."
     )
 }
