@@ -81,11 +81,30 @@ fun _Dashboard(
     var configReloadToken by remember { mutableIntStateOf(0) }
     var showControlPanel by remember { mutableStateOf(false) }
     var dbNames by remember { mutableStateOf<List<String>>(emptyList()) }
+    // Total tables (structures) across the databases, or null while MariaDB is not
+    // running / the info has not been read yet - shown as "unknown", never as
+    // "none", so "not checked" never reads as "checked and empty".
+    var dbTableCount by remember { mutableStateOf<Int?>(null) }
     val lifecycleOwner = context as? LifecycleOwner
     val dbManager = remember { DatabaseManager() }
 
     LaunchedEffect(isDbRunning, configReloadToken) {
-        dbNames = if (isDbRunning) dbManager.listDatabases() else emptyList()
+        if (!isDbRunning) {
+            dbNames = emptyList()
+            dbTableCount = null
+            return@LaunchedEffect
+        }
+        val databases = runCatching { dbManager.listDatabases() }.getOrDefault(emptyList())
+        dbNames = databases
+        dbTableCount = if (databases.isEmpty()) {
+            0
+        } else {
+            runCatching {
+                var total = 0
+                databases.forEach { name -> total += dbManager.listTables(name).size }
+                total
+            }.getOrNull()
+        }
     }
 
     if (lifecycleOwner != null) {
@@ -120,7 +139,10 @@ fun _Dashboard(
         // empty card, and the Start button below stays enabled.
         runCatching { Reader.readOrDefault(currentServerDir) }
     }
-    val serverPort = serverConfig.getOrNull()?.port?.toString() ?: "—"
+    // Live from `server.cfg`; the runner default port is the fallback when the config
+    // cannot be read, so the connection cards never show a placeholder dash.
+    val serverPort = serverConfig.getOrNull()?.port?.toString()
+        ?: com.pocketsamp.server.configuration.Configuration.DEFAULT_PORT.toString()
 
     Column(
         modifier = Modifier
@@ -213,7 +235,12 @@ fun _Dashboard(
                         color = ServerThemeColors.textSecondary
                     )
                     Text(
-                        text = "Database: ${if (dbNames.isEmpty()) "none" else dbNames.joinToString(", ")}",
+                        text = "Database: ${if (!isDbRunning) "unknown" else if (dbNames.isEmpty()) "none" else dbNames.joinToString(", ")}",
+                        style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                        color = ServerThemeColors.textSecondary
+                    )
+                    Text(
+                        text = "Tables: ${dbTableCount?.toString() ?: "unknown"}",
                         style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                         color = ServerThemeColors.textSecondary
                     )
