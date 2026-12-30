@@ -220,6 +220,14 @@ class EditorViewModel(
         if (wasStandalone || closedStandalonePath == closedPath) {
             closedStandalonePath = closedPath
         }
+        // Closing the last document must leave nothing editable behind: with no active
+        // document left, the standalone path is suppressed too (closed marker), so a
+        // stale `filePath` from an earlier selection can never reappear on the canvas as
+        // an editable buffer after the tabs were all closed. The marker keeps the old
+        // "name-only re-announcement does not reopen a closed tab" rule intact.
+        if (workspace.activeDocument == null && filePath.isNotBlank()) {
+            closedStandalonePath = filePath
+        }
         // Forget the host's selection when it was this file: a closed document must
         // not be re-announced as "the current file" on the next launch or resume.
         if (config?.n_last_selected_file_path == closedPath) {
@@ -230,6 +238,32 @@ class EditorViewModel(
         // the file from the remembered tab list - otherwise a closed file came back on
         // the next restart.
         workspace.persistOpenTabs()
+        invalidateWorkspaceObservation()
+    }
+
+    /**
+     * Drops the standalone buffer state so the editor shows "No file open".
+     *
+     * Clearing [filePath] makes [showsStandaloneFile] false, which also stops the
+     * canvas from editing a closed file (the "closed file still editable" report).
+     */
+    fun clearStandaloneBuffer() {
+        filePath = ""
+        displayName = null
+        activeDocumentUri = null
+        closedStandalonePath = null
+        fileContent = null
+        lastSavedContent = null
+        latestEditorContent = ""
+        hasUnsavedChanges = false
+        isTemporaryFile = false
+        isLoading = false
+        loadError = null
+        if (config?.n_last_selected_file_path != null) {
+            config.n_last_selected_file_path = null
+            config.n_last_selected_file_uri = null
+            config.n_last_selected_file_display_name = null
+        }
         invalidateWorkspaceObservation()
     }
 

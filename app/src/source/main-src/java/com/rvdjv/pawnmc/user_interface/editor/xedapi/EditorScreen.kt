@@ -637,7 +637,9 @@ fun EditorScreen(
         standaloneFileVisible = standaloneFile,
         workspaceOpen = workspace.isWorkspaceOpen
     )
-    val editorEditable = !isReadOnly
+    // With no file open (no workspace document, no standalone buffer) the canvas must
+    // not accept edits: an empty workspace used to stay editable on a stale buffer.
+    val editorEditable = !isReadOnly && (activeDocument != null || standaloneFile)
 
     // The workspace lists are plain scans, so a document being registered or a folder
     // being opened never invalidated this screen by itself: the tab strip followed the
@@ -665,15 +667,20 @@ fun EditorScreen(
         } else {
             !viewModel.isTemporaryFile && viewModel.hasUnsavedChanges
         }
-    val displayFileName = if (!standaloneFile && workspace.isWorkspaceOpen) {
-        activeDocument?.name ?: "No file open"
-    } else {
-        viewModel.visibleFileName + if (viewModel.isTemporaryFile) " (internal temporary)" else ""
+    // A file is shown only when a workspace document is active or the standalone buffer
+    // is really rendered. When the user closes every file, nothing must linger from the
+    // previous document - no title, no path, and no editable buffer.
+    val hasOpenFile = activeDocument != null || standaloneFile
+    val displayFileName = when {
+        activeDocument != null -> activeDocument.name
+        standaloneFile -> viewModel.visibleFileName +
+            if (viewModel.isTemporaryFile) " (internal temporary)" else ""
+        else -> "No file open"
     }
-    val displayFilePath = if (!standaloneFile && workspace.isWorkspaceOpen) {
-        activeDocument?.file?.path ?: workspace.activeWorkspace?.root?.path.orEmpty()
-    } else {
-        viewModel.filePath
+    val displayFilePath = when {
+        activeDocument != null -> activeDocument.file.path
+        standaloneFile -> viewModel.filePath
+        else -> ""
     }
     val workspaceHasNoActiveFile = workspace.isWorkspaceOpen && activeDocument == null
 
@@ -1326,10 +1333,18 @@ fun EditorScreen(
         )
     }
 
-    /** Returns the editor to the normal.pwn starter when no workspace remains open. */
+    /**
+     * Clears the editor surface when the last workspace closes.
+     *
+     * The user asked for "no file open" to be total: no leftover title, no leftover
+     * path, no editable buffer from a previously opened file. The standalone buffer
+     * state is dropped and the canvas shows the empty state instead of reopening a
+     * starter file behind the user's back.
+     */
     fun openBlankPawnIfNoWorkspace() {
         if (!workspace.isWorkspaceOpen) {
-            onReturnToBlankPawn()
+            viewModel.clearStandaloneBuffer()
+            isExplorerVisible = false
         }
     }
 
@@ -2558,9 +2573,10 @@ fun EditorScreen(
                         }
                     }
                     else -> {
-                        // An empty workspace must not fall through to a stale single-file
-                        // buffer such as TMP/normal.pwn; offer workspace navigation instead.
-                        if (workspaceHasNoActiveFile && !standaloneFile) {
+                        // An empty workspace, or no open file at all, must not fall through
+                        // to a stale single-file buffer such as TMP/normal.pwn; offer
+                        // navigation instead and show "No file open".
+                        if (!hasOpenFile) {
                             EmptyWorkspaceView(
                                 onBrowseExplorer = { isExplorerVisible = !isExplorerVisible },
                                 onOpenFolder = { requestWorkspaceFolder() }
