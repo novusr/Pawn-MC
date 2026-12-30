@@ -1332,9 +1332,9 @@ private fun DocsText(markdown: String) {
                         )
                         DocsRule()
                     }
-                    trimmed.startsWith("o ") -> {
+                    trimmed.startsWith("o ") || trimmed.startsWith("- ") -> {
                         trimmed.lines().filter { it.isNotBlank() }.forEach { line ->
-                            val content = line.trimStart().removePrefix("o ")
+                            val content = line.trimStart().removePrefix("o ").removePrefix("- ")
                             Row(modifier = Modifier.fillMaxWidth()) {
                                 Text(
                                     text = "o",
@@ -1580,46 +1580,60 @@ PocketSAMP's MariaDB control panel. Manage databases, run SQL, import/export `.s
 
 ## Commands
 
-o `help` — print this list.
-o `docs` — show this documentation.
-o `clear` — clear the console output.
-o `status` — MariaDB status, active database and database list.
-o `import [name]` — pick a `.sql` file; targets the active database or `name`.
-o `export [schema|data|all]` — dump schema, data, or every user database.
-o `create <name>` — create a database.
-o `drop <name>` — drop a database (asks first).
-o `wipe [name]` — clear every table in the database (asks first, backs up first).
-o `use <name>` — select the active database.
-o `tables` — list tables in the active database.
-o `say "text"` — append a message to the PocketSAMP Console feed.
-o `refresh` — re-check the MariaDB connection and databases.
-o `download` — export the active database to an SQL file.
-o `copy` — copy the transcript to the clipboard.
+- `help` — print this list.
+- `docs` — show this documentation.
+- `clear` — clear the console output.
+- `status` — MariaDB status, active database and database list.
+- `import [name]` — pick a `.sql` file; targets the active database or `name`.
+- `export [schema|data|all]` — dump schema, data, or every user database.
+- `create <name>` — create a database.
+- `drop <name>` — drop a database (asks first).
+- `wipe [name]` — clear every table in the database (asks first, backs up first).
+- `use <name>` — select the active database.
+- `tables` — list tables in the active database.
+- `say "text"` — append a message to the PocketSAMP Console feed.
+- `refresh` — re-check the MariaDB connection and databases.
+- `download` — export the active database to an SQL file.
+- `copy` — copy the transcript to the clipboard.
 
 ## SQL Passthrough
 
-Anything that is not a built-in command is sent verbatim as SQL to MariaDB using the active database (`root`, no password). `DROP`, `TRUNCATE`, `DELETE`, `GRANT`, `REVOKE`, `KILL` and `RESET` apply immediately — no sandbox, no rollback.
+- Anything that is not a built-in command is sent verbatim as SQL to MariaDB.
+- It runs against the active database as `root` with no password.
+- `DROP`, `TRUNCATE`, `DELETE`, `GRANT`, `REVOKE`, `KILL` and `RESET` apply immediately.
+- There is no sandbox and no rollback.
 
 ## Examples
 
-o Create a database: `create database_1`
-o Select the database: `use database_1`
-o List tables: `tables`
-o Create a table: `CREATE TABLE users (id INT PRIMARY KEY, name VARCHAR(50))`
-o Query data: `SELECT * FROM users`
-o Write to Console: `say "Database ready"`
-o Import SQL: `import database_1`
-o Export data: `export data`
+- Create a database: `create database_1`
+- Select the database: `use database_1`
+- List tables: `tables`
+- Create a table: `CREATE TABLE users (id INT PRIMARY KEY, name VARCHAR(50))`
+- Query data: `SELECT * FROM users`
+- Write to Console: `say "Database ready"`
+- Import SQL: `import database_1`
+- Export data: `export data`
 
 ## Query Results
 
-Tables show column names, rows, row count and duration; more than 200 rows are reported as `... N rows omitted`.
+- Tables show column names, rows, row count and duration.
+- More than 200 rows are reported as `... N rows omitted`.
 
 ## Import and Export
 
-Import uses SAF (`OpenDocument`) and runs in the background; it handles comments, `DELIMITER`, procedures, triggers, `CREATE DATABASE` and `USE`. Export uses `CreateDocument` and streams schema (tables in foreign-key order, views, triggers, events) and batched `INSERT`s. System databases are skipped. Stored routines, tablespaces, sequences and user grants are not exported.
+- Import uses SAF (`OpenDocument`) and runs in the background.
+- It handles comments, `DELIMITER`, procedures, triggers, `CREATE DATABASE` and `USE`.
+- Export uses `CreateDocument` and streams schema in foreign-key order.
+- It also streams views, triggers and events, plus batched `INSERT`s.
+- System databases are skipped.
+- Stored routines, tablespaces, sequences and user grants are not exported.
 
 ## Backup and Restore
 
-The last imported `.sql` is kept as a rolling backup in `Documents/PawnMC/storage/database/pocketsamp_backup.sql`, replaced on every new import. On restart or when the portal opens, the backup is reloaded automatically and the portal announces it is ready to use again. `wipe` empties the active (or named) database after saving a backup to the same folder.
+- The last imported `.sql` is kept as a rolling backup.
+- Its path is `Documents/PawnMC/storage/database/pocketsamp_backup.sql`.
+- The backup is replaced on every new import.
+- It is reloaded automatically on restart or when the portal opens.
+- The portal then announces it is ready to use again.
+- `wipe` saves a backup to the same folder, then empties the target database.
 """
