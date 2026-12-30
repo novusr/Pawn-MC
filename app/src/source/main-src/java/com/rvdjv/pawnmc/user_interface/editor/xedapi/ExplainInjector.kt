@@ -72,13 +72,37 @@ internal object ExplainInjector {
      * Nothing is ever deleted here. A line that already carries its hint is
      * skipped rather than overwritten, so running the pass twice - or after the
      * user saved the file with the comments in - never duplicates anything.
+     *
+     * [isTargetStillCurrent] is asked again at the top of the Main-dispatcher
+     * block, after the disk read: the editor widget is shared and its buffer is
+     * swapped per tab, so a job that waited in IO while the user switched tabs
+     * must never write one file's hints into another file's buffer. When it
+     * answers false the entries are simply dropped; the record stays in the store
+     * and the next pass for that file prints them.
      */
-    suspend fun inject(editor: CodeEditor, filePath: String, context: Context) {
-        val entries = withContext(Dispatchers.IO) {
+    suspend fun inject(
+        editor: CodeEditor,
+        filePath: String,
+        context: Context,
+        isTargetStillCurrent: () -> Boolean = { true }
+    ) {
+        val stored = withContext(Dispatchers.IO) {
             DiagnosticsStore.entriesFor(context, filePath)
         }
+        if (stored.isEmpty()) return
+        // The colour-run (cause2) check reads the highlighter's bracket-depth colouring.
+        // With `_noSyntaxH` active no syntax colour is painted, so those entries must
+        // not print at all - the check is skipped while the highlighter is off.
+        val colorRunAllowed =
+            com.rvdjv.pawnmc.user_interface.editor.syntax.SyntaxHighlightState
+                .shouldRunColorIntegrityChecks(context)
+        val entries = if (colorRunAllowed) stored else stored.filter { it.kind != "cause2" }
         if (entries.isEmpty()) return
         withContext(Dispatchers.Main) {
+            // The buffer identity was snapshotted at request time; re-verify now that
+            // the widget is about to be written. A different file on screen (tab
+            // switched while this job was in IO) means these hints are not for it.
+            if (!isTargetStillCurrent()) return@withContext
             val document = editor.text
             var changed = false
             for (entry in entries) {

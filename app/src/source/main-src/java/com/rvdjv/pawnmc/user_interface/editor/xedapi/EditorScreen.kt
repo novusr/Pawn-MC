@@ -395,22 +395,68 @@ fun EditorScreen(
     /** Bumped whenever a new cycle should start right away (open, or compile done). */
     var explainCycleTick by remember { mutableIntStateOf(0) }
 
+    // Tracks which buffer the native editor is showing, so switching workspace
+    // files pushes new text only when the file really changed. Declared here because
+    // the explainer pass below binds its target identity to it.
+    val loadedBuffer = remember { LoadedBufferHolder() }
+
+    /**
+     * The one in-flight explainer job.
+     *
+     * The editor widget is shared and its buffer is swapped per tab, so two passes
+     * must never run at once, and an old pass must not keep going after the user
+     * moved to another file. Every new request cancels the previous job and the
+     * result is guarded by the buffer identity snapshot below - the "c.pwn gets
+     * b.pwn's hints" report.
+     */
+    var explainInjectJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+
+    /** The buffer identity the next inject pass is bound to (path + widget buffer). */
+    val currentExplainTarget: () -> String? = {
+        if (workspace.isWorkspaceOpen) {
+            workspace.activeDocument?.file?.absolutePath
+        } else {
+            viewModel.filePath.takeIf { it.isNotBlank() }
+        }
+    }
+
     /**
      * Applies the explain hints for the file now shown in the editor, without waiting
      * for the next periodic cycle.
      *
      * Lines that already carry a hint are skipped, not overwritten; a record the user
      * discarded was cleared from the store, so there is nothing left to print either.
+     * The pass carries the file's identity from the moment it is requested and only
+     * writes while that identity is still the one on screen.
      */
     fun refreshExplainHints() {
         val editor = editorRef ?: return
-        val path = if (workspace.isWorkspaceOpen) {
-            workspace.activeDocument?.file?.absolutePath
-        } else {
-            viewModel.filePath.takeIf { it.isNotBlank() }
-        } ?: return
-        scope.launch {
-            ExplainInjector.inject(editor, path, context)
+        val path = currentExplainTarget() ?: return
+        // Snapshot the target's identity: the document object it points at and the
+        // buffer the widget is showing for it. The pass may only write while the
+        // widget still shows THIS path's buffer - a tab switch while the job was in
+        // IO makes the check false and the result is dropped.
+        val targetDocument = if (workspace.isWorkspaceOpen) workspace.activeDocument else null
+        val isStillTarget: () -> Boolean = {
+            val sameTarget = currentExplainTarget() == path
+            val sameDocument = if (workspace.isWorkspaceOpen) {
+                workspace.activeDocument === targetDocument
+            } else {
+                true
+            }
+            sameTarget && sameDocument && loadedBuffer.path == path
+        }
+        explainInjectJob?.cancel()
+        explainInjectJob = scope.launch {
+            // The tab switch is rendered by the AndroidView `update` block on a later
+            // frame: wait briefly for the widget to actually hold this path's buffer,
+            // otherwise the identity check below would see the previous file's text.
+            var waited = 0
+            while (loadedBuffer.path != path && waited < 30) {
+                delay(16)
+                waited++
+            }
+            ExplainInjector.inject(editor, path, context, isStillTarget)
         }
     }
 
@@ -447,10 +493,10 @@ fun EditorScreen(
         if (isCompiling) editorCompileResultShown = false
         editorWasCompiling = isCompiling
     }
-    // Inject explainer hints whenever the active workspace document changes, so
-    // include files that had errors get their [cause] comments as soon as they are
-    // opened - not just the main compiled file.
-    LaunchedEffect(workspace.activeDocument?.file?.absolutePath) {
+    // Inject explainer hints whenever the active workspace document (or the standalone
+    // file) changes, so include files that had errors get their [cause] comments as soon
+    // as they are opened - not just the main compiled file.
+    LaunchedEffect(workspace.activeDocument?.file?.absolutePath, viewModel.filePath) {
         refreshExplainHints()
     }
 
@@ -467,16 +513,9 @@ fun EditorScreen(
         }
         while (true) {
             delay(explainCycleMs)
-            editorRef?.let { editor ->
-                val path = if (workspace.isWorkspaceOpen) {
-                    workspace.activeDocument?.file?.absolutePath
-                } else {
-                    viewModel.filePath.takeIf { it.isNotBlank() }
-                }
-                if (path != null) {
-                    ExplainInjector.inject(editor, path, context)
-                }
-            }
+            // Same identity-bound path as every other trigger: the periodic pass
+            // must not bypass the buffer check or leave a stale job running.
+            refreshExplainHints()
         }
     }
 
@@ -578,9 +617,6 @@ fun EditorScreen(
     // Bumped when a tool rewrote the file behind the editor, so the widget is
     // reloaded even though the document instance itself did not change.
     var editorReloadToken by remember { mutableIntStateOf(0) }
-    // Tracks which buffer the native editor is showing, so switching workspace
-    // files pushes new text only when the file really changed.
-    val loadedBuffer = remember { LoadedBufferHolder() }
 
     // The active file decides the language: Pawn scripts keep the Pawn highlighter,
     // while an SA-MP `server.cfg` switches to the config highlighter and completion.

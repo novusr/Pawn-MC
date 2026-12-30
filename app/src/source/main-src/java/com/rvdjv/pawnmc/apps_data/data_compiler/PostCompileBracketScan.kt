@@ -32,6 +32,13 @@ object PostCompileBracketScan {
         val config = context?.let { ContentConfig.getInstanceOrNull() }
         val explainOn = config?.let { it.n_explain_output || it.n_explain_auto } ?: false
         if (!explainOn) return null
+        // The colour-run scan relies on the syntax highlighter's bracket-depth colouring:
+        // with `_noSyntaxH` active no span is painted, so the check is skipped instead of
+        // treating plain text as a damaged colour run.
+        if (context != null &&
+            !com.rvdjv.pawnmc.user_interface.editor.syntax.SyntaxHighlightState
+                .shouldRunColorIntegrityChecks(context)
+        ) return null
         val checked = ExplainerCheckedStore.checkedPaths(context)
         val fresh = files.filter { file ->
             file.isFile && file.extension.lowercase() in SOURCE_EXTENSIONS &&
