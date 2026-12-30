@@ -1,4 +1,4 @@
-package com.pocketsamp.server.disnotify
+package com.pocketsamp.server.components.Disnotify
 
 import com.pocketsamp.server.configuration._DirectoryManager
 import java.io.File

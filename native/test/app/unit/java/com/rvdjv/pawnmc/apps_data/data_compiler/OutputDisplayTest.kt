@@ -3,14 +3,14 @@ package com.rvdjv.pawnmc.apps_data.data_compiler
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class CompilerOutputDisplayTest {
+class OutputDisplayTest {
 
     @Test
     fun `compiler lines drop the shared storage prefix`() {
         val input = "/storage/emulated/0/Download/gamemodes/ATRP.pwn(5492) : warning 217: loose indentation"
         assertEquals(
             "/Download/gamemodes/ATRP.pwn(5492) : warning 217: loose indentation",
-            CompilerOutputDisplay.simplifyLine(input)
+            OutputDisplay.simplifyLine(input)
         )
     }
 
@@ -23,15 +23,15 @@ class CompilerOutputDisplayTest {
             "/storage/emulated/0/Download/pawno/include/file.inc: info line"
         ).joinToString("\n")
 
-        val simplified = CompilerOutputDisplay.simplifyOutput(output)
+        val simplified = OutputDisplay.simplifyOutput(output)
         assertEquals(output.replace("/storage/emulated/0", ""), simplified)
     }
 
     @Test
     fun `text without the prefix is left untouched`() {
         val line = "Pawn compiler 3.10.11"
-        assertEquals(line, CompilerOutputDisplay.simplifyLine(line))
-        assertEquals(line, CompilerOutputDisplay.simplifyOutput(line))
+        assertEquals(line, OutputDisplay.simplifyLine(line))
+        assertEquals(line, OutputDisplay.simplifyOutput(line))
     }
 
     @Test
@@ -39,7 +39,7 @@ class CompilerOutputDisplayTest {
         // The helper is presentation-only: the raw compiler line with the full path
         // is not mutated by simplifyLine (strings are immutable).
         val raw = "/storage/emulated/0/Download/gamemodes/ATRP.pwn(5492) : error 17: undefined symbol \"x2\""
-        CompilerOutputDisplay.simplifyOutput(raw)
+        OutputDisplay.simplifyOutput(raw)
         assertEquals(raw.startsWith("/storage/emulated/0/"), true)
         assertEquals(
             "/storage/emulated/0/Download/gamemodes/ATRP.pwn(5492) : error 17: undefined symbol \"x2\"",

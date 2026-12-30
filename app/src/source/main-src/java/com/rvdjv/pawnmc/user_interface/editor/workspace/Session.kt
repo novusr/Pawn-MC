@@ -202,9 +202,9 @@ class Workspace(
 /**
  * A file opened in an editor, with its buffer and save state.
  *
- * [displayName] is set when the buffer edits a staged copy of a document opened from
- * outside PawnMC: the tab then reads like the document the user tapped instead of the
- * `pawnmc-open-<nano>.<ext>` staging file in the cache.
+ * [displayName] is set when the document was opened under a name that differs from
+ * its path tail (a provider-reported name): the tab then reads like the document the
+ * user tapped.
  */
 class OpenDocument(val file: File, displayName: String? = null) {
     var content by mutableStateOf("")
@@ -1150,22 +1150,22 @@ class WorkspaceSession(
      * A plain single-file buffer never showed up under "Opened Editors", so opening a
      * `.json`/`.txt` from another app left the panel looking empty. The file is therefore
      * always given a workspace - its own folder when no workspace owns it yet - and the
-     * tab carries [displayName] when the buffer edits a staged copy.
+     * tab carries [displayName] when the document was opened under its provider name.
      *
      * Idempotent on purpose: the host announces its current file again whenever the main
      * screen comes back, so the same file must be brought to the front, never opened a
-     * second time (that is what piled up `pawnmc-open-<nano>` tabs).
+     * second time.
      *
-     * A staged project copy is shown under the folder it was copied from, when that
-     * folder is readable: the panel then lists `gamemodes/`, `pawno/include/` and the
+     * A copied project from an older build is shown under the folder it was copied from,
+     * when that folder is readable: the panel then lists `gamemodes/`, `pawno/include/` and the
      * `utils.pwn` next to the entry point, instead of an empty cache folder holding one
      * file. See [SourceStaging.originalRootOf].
      */
     fun openExternalFile(file: File, displayName: String? = null): Boolean {
         if (!file.isFile) return false
         // Any extension the user picked is mappable: a file with an unfamiliar extension
-        // still opens (never rejected with "failed choose file format"), and a staged copy
-        // keeps the display name of the document it came from.
+        // still opens (never rejected with "failed choose file format"), and the provider's
+        // display name is kept for the tab.
         val originalRoot = SourceStaging.originalRootOf(file.parentFile)
         val visibleFile = originalRoot?.let { root ->
             val relative = runCatching {

@@ -213,9 +213,8 @@ fun documentDisplayName(context: Context, uri: Uri): String? = runCatching {
             val index = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
             if (index >= 0 && cursor.moveToFirst()) cursor.getString(index) else null
         }
-        // A single path component only: the name is used as a file name (staged copy) and
-        // shown in the editor tab, so a provider that reports a whole path must not leak
-        // that path into either.
+        // A single path component only: the name is shown in the editor tab, so a
+        // provider that reports a whole path must not leak that path.
         ?.substringAfterLast('/')
         ?.substringAfterLast('\\')
         ?.takeIf { it.isNotBlank() }

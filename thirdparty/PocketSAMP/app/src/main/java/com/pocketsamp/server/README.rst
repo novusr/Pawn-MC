@@ -37,6 +37,10 @@ Peta paket
     Penangkap crash (termasuk crash proses native), penyusun laporan, dan dialog
     pemulihan.
 
+``components/``
+    Komponen mandiri: ``FloatingRail/State.kt`` (posisi dan drag rail mengapung)
+    dan ``Disnotify/Bridge.kt`` (marker ``._DISABLE_BUTTON_INFO`` yang\ndipakai bersama PawnMC).
+
 Catatan penting
 ---------------
 

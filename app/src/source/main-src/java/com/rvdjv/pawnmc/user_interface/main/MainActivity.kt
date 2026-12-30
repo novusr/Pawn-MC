@@ -97,8 +97,8 @@ class MainActivity : ComponentActivity() {
         return XedRequest(
             path = path,
             workspace = intent.getBooleanExtra(EXTRA_XED_WORKSPACE, false),
-            // The sender's own file name, used instead of the tail of [path] (a staged
-            // copy or a numbered hand-off name is not what the user opened).
+            // The sender's own file name, used instead of the tail of [path] (a
+            // numbered hand-off name is not what the user opened).
             displayName = intent.getStringExtra(EXTRA_XED_NAME)?.takeIf { it.isNotBlank() },
             requestId = System.nanoTime()
         )
@@ -303,7 +303,7 @@ class MainActivity : ComponentActivity() {
                         val opened = target.isFile && target.canRead() &&
                             editorViewModel.workspace.openExternalFile(target, request.displayName)
                         // A file behind an `ACTION_OPEN_XED_PATH` shortcut may live outside
-                        // any workspace (PawnMC's own data folder, a cache copy); the
+                        // any workspace (PawnMC's own data folder, an arbitrary folder); the
                         // editor still has to show it, so the buffer is attached either way.
                         if (target.isFile && target.canRead()) {
                             editorViewModel.attachFile(target.path, request.displayName, reopen = true)

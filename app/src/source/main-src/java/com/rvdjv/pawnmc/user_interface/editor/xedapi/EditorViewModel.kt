@@ -58,9 +58,9 @@ class EditorViewModel(
      * Name shown for the open file when it differs from the path on disk.
      *
      * A document opened from outside PawnMC ("Open with" / PocketSAMP File Manager)
-     * is copied into the cache as `pawnmc-open-<nano>.<ext>` so the editor has a real
-     * path to edit. Without this the tab, the title bar and the workspace list showed
-     * that staging name instead of the file the user actually opened.
+     * is shown under the name the provider reported, so the tab, the title bar and
+     * the workspace list read like the file the user actually opened instead of the
+     * path tail.
      */
     var displayName by mutableStateOf<String?>(null)
         private set
@@ -122,8 +122,8 @@ class EditorViewModel(
         private set
 
     init {
-        // A restored session repoints the single file at its cache copy; the document's
-        // own name is remembered next to the path so the tab keeps reading naturally.
+        // A restored session keeps the remembered display name beside the path so the
+        // tab keeps reading naturally.
         displayName = config?.n_last_selected_file_display_name
         // `workspace.isWorkspaceOpen` is already settled here: WorkspaceSession fills its
         // list synchronously in its own init and only hands the folder scans to the IO

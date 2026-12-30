@@ -12,7 +12,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import com.rvdjv.pawnmc.apps_data.data_compiler.CompilerOutputDisplay
+import com.rvdjv.pawnmc.apps_data.data_compiler.OutputDisplay
 
 /**
  * The single ongoing notification that keeps the current PawnMC session alive.
@@ -48,7 +48,7 @@ object MainNotification {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val lastLine = CompilerOutputDisplay.simplifyOutput(outputText)
+        val lastLine = OutputDisplay.simplifyOutput(outputText)
             .lineSequence()
             .lastOrNull { it.isNotBlank() }
             ?.trim()

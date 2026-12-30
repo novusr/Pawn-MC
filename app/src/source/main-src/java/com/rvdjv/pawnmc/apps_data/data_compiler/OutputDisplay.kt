@@ -13,7 +13,7 @@ package com.rvdjv.pawnmc.apps_data.data_compiler
  * compiler output that the jump-to-error parser, log export and other internal
  * consumers read stays untouched (with the full `/storage/emulated/0` path).
  */
-object CompilerOutputDisplay {
+object OutputDisplay {
 
     /** The shared-storage prefix hidden from the on-screen view. */
     const val STORAGE_PREFIX = "/storage/emulated/0"

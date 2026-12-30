@@ -107,7 +107,7 @@ import com.rvdjv.pawnmc.apps_data.data_config.AppStorage
 import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
 import com.rvdjv.pawnmc.user_interface.common.Button.buttonInfoAction
 import com.rvdjv.pawnmc.apps_data.data_compiler.AmxToArchive
-import com.rvdjv.pawnmc.apps_data.data_compiler.CompilerOutputDisplay
+import com.rvdjv.pawnmc.apps_data.data_compiler.OutputDisplay
 import com.rvdjv.pawnmc.apps_data.data_compiler.Explainer
 import com.rvdjv.pawnmc.apps_data.data_runtime.PocketSampGateway
 import com.rvdjv.pawnmc.BuildConfig
@@ -1862,7 +1862,7 @@ internal fun explainHighlightedText(
     // Display layer only: hide the `/storage/emulated/0` prefix so compiler
     // paths read shorter (`/Download/...`). The raw output text the jump parser
     // and log export read keeps the full path untouched.
-    val displayText = CompilerOutputDisplay.simplifyOutput(outputText)
+    val displayText = OutputDisplay.simplifyOutput(outputText)
     return buildAnnotatedString {
         for ((chunk, isMarker) in splitExplainMarkers(displayText)) {
             if (isMarker) {

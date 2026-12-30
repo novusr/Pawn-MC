@@ -234,8 +234,7 @@ class MainViewModel(
         ): String? = providerName
             ?.let { name ->
                 // A provider may report a whole path as the display name. Only its last
-                // component is a file name; keeping the path would create nested folders
-                // in the staging cache (`cache/open/gamemodes/main.pwn`).
+                // component is a file name; the path must not leak into the tab title.
                 val trimmed = name.trim().trimEnd('/', '\\')
                 val slash = trimmed.lastIndexOf('/')
                 val backslash = trimmed.lastIndexOf('\\')
