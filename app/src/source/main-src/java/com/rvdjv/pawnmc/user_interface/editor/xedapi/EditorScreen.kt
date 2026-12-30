@@ -760,7 +760,8 @@ fun EditorScreen(
             // The document is opened in place on shared storage; a provider whose id
             // does not map to a real path (zip entry, cloud provider) is refused rather
             // than copied into the cache - a staged copy left the user's own file
-            // untouched on save and compile. Only Pawn sources are accepted.
+            // untouched on save and compile. The editor accepts every text-like format
+            // (Pawn sources, includes, cfg, txt, log, html, sql, json, ini, xml ...).
             val file = runCatching { SourceStaging.resolveRealFile(pickedUri) }.getOrNull()
             if (file == null) {
                 Toast.makeText(
@@ -771,10 +772,10 @@ fun EditorScreen(
             val displayName = runCatching { SourceStaging.documentDisplayName(context, pickedUri) }
                 .getOrNull() ?: file.name
             when {
-                !isEditorOpenableExtension(displayName) || file.extension.lowercase() !in PAWN_SOURCE_EXTENSIONS ->
+                !isEditorOpenableExtension(displayName) ->
                     Toast.makeText(
                         context,
-                        "Only .pawn, .pwn and .p files are supported",
+                        "Only .pawn, .pwn, .p, .inc, .cfg, .txt, .log, .html, .sql, .json, .ini, .xml and similar text files are supported",
                         Toast.LENGTH_LONG
                     ).show()
                 else -> {
@@ -3426,9 +3427,6 @@ private val FLOAT_MARGIN = 16.dp
  * compile request against them is rejected by the main view model.
  */
 internal val EDITOR_OPENABLE_EXTENSIONS = setOf("pawn", "pwn", "p", "inc", "txt", "log", "cfg", "html", "json")
-
-/** Pawn source extensions opened from another app, compiled on the main screen. */
-internal val PAWN_SOURCE_EXTENSIONS = setOf("pawn", "pwn", "p")
 
 /** Vertical gap between the stacked floating controls. */
 private val FLOAT_GAP = 10.dp
