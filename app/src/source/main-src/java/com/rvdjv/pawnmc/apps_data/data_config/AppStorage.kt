@@ -160,13 +160,13 @@ internal object AppStorage {
         }
     }
 
-    /** Shared template used by Xed when the user has no other file open. */
-    fun blankPawnTemplateFile(): File =
-        blankPawnTemplateFile(
+    /** Shared starter template (`normal.pwn`) used by Xed when the user has no other file open. */
+    fun pawnTemplateFile(): File =
+        pawnTemplateFile(
             sharedStorageRootOverride?.invoke() ?: Environment.getExternalStorageDirectory()
         )
 
-    internal fun blankPawnTemplateFile(sharedStorageRoot: File): File =
+    internal fun pawnTemplateFile(sharedStorageRoot: File): File =
         File(sharedStorageRoot, "$DOWNLOAD_DIRECTORY_NAME/.Pawn-MC/template/normal.pwn")
 
     /**
@@ -177,7 +177,7 @@ internal object AppStorage {
      * `print()` / `printf()` without an `#include <console>` of its own.
      */
     fun templateDefaultIncludeFile(): File =
-        File(blankPawnTemplateFile().parentFile, "default.inc")
+        File(pawnTemplateFile().parentFile, "default.inc")
 
     /** Name of `default.inc`, the implicit prefix file `pawncc` parses before a source. */
     const val DEFAULT_INCLUDE_FILE_NAME: String = "default.inc"
@@ -290,9 +290,9 @@ internal object AppStorage {
         file
     }.getOrNull()
 
-    /** True only when [path] resolves to PawnMC's default blank Pawn template. */
-    fun isBlankPawnTemplateFile(path: String): Boolean =
-        canonicalPath(File(path)) == canonicalPath(blankPawnTemplateFile())
+    /** True only when [path] resolves to PawnMC's default starter template. */
+    fun isPawnTemplateFile(path: String): Boolean =
+        canonicalPath(File(path)) == canonicalPath(pawnTemplateFile())
 
     /** One-time migration of the user tree from the old app-scoped location. */
     fun migrateLegacyDataRoot(context: Context) {

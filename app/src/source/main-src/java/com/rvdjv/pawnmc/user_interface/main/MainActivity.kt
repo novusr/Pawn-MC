@@ -343,7 +343,7 @@ class MainActivity : ComponentActivity() {
                     // opened file cannot stay editable behind the starter tabs.
                     val starter = viewModel.demoTemplatePaths().map(::File)
                     val normal = File(
-                        com.rvdjv.pawnmc.apps_data.data_config.AppStorage.blankPawnTemplateFile().absolutePath
+                        com.rvdjv.pawnmc.apps_data.data_config.AppStorage.pawnTemplateFile().absolutePath
                     )
                     editorViewModel.workspace.openStarterTemplates(listOf(normal) + starter)
                 }
@@ -522,7 +522,7 @@ class MainActivity : ComponentActivity() {
                                 viewModel.recordAmxCompilation(source, options, exitCode)
                             },
                             onDiagnosticsChanged = { viewModel.notifyDiagnosticsChanged() },
-                            onReturnToBlankPawn = { viewModel.ensureAndOpenBlankPawn() },
+                            onReturnToStarterTemplate = { viewModel.ensureAndOpenStarterTemplate() },
                             autoJumpLine = autoJumpLine
                         )
                     }

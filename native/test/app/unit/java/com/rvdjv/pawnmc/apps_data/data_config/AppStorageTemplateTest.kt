@@ -9,7 +9,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
-class AppStorageBlankPawnTemplateTest {
+class AppStorageTemplateTest {
 
     @get:Rule
     val temporaryFolder = TemporaryFolder()
@@ -21,21 +21,21 @@ class AppStorageBlankPawnTemplateTest {
     }
 
     @Test
-    fun `default blank pawn template uses the shared Download template directory`() {
+    fun `default pawn template uses the shared Download template directory`() {
         val sharedStorage = temporaryFolder.newFolder("shared")
         val template = File(
             sharedStorage,
             "Download/.Pawn-MC/template/normal.pwn"
         )
 
-        assertEquals(template.canonicalFile, AppStorage.blankPawnTemplateFile(sharedStorage).canonicalFile)
+        assertEquals(template.canonicalFile, AppStorage.pawnTemplateFile(sharedStorage).canonicalFile)
 
         AppStorage.sharedStorageRootOverride = { sharedStorage }
-        assertEquals(template.canonicalFile, AppStorage.blankPawnTemplateFile().canonicalFile)
-        assertTrue(AppStorage.isBlankPawnTemplateFile(template.path))
+        assertEquals(template.canonicalFile, AppStorage.pawnTemplateFile().canonicalFile)
+        assertTrue(AppStorage.isPawnTemplateFile(template.path))
         assertFalse(
-            AppStorage.isBlankPawnTemplateFile(
-                File(sharedStorage, "PawnMC/workspace/blank.pwn").path
+            AppStorage.isPawnTemplateFile(
+                File(sharedStorage, "PawnMC/workspace/other.pwn").path
             )
         )
     }

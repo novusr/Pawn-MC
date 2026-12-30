@@ -855,7 +855,7 @@ fun MainScreen(
                     when {
                         workspaceAvailable -> performHeaderAction(onEditorClick)
                         path.isNullOrBlank() || viewModel.isInternalTemporaryStarter(path.orEmpty()) -> {
-                            if (viewModel.ensureAndOpenBlankPawn()) {
+                            if (viewModel.ensureAndOpenStarterTemplate()) {
                                 Toast.makeText(
                                     context,
                                     localizer?.get(

@@ -378,7 +378,7 @@ object Runner {
      */
     internal fun templateDefaultIncludeArguments(sourceFile: String): List<String> {
         val n_source = runCatching { File(sourceFile).canonicalFile }.getOrNull() ?: return emptyList()
-        val n_template = runCatching { AppStorage.blankPawnTemplateFile().canonicalFile }.getOrNull()
+        val n_template = runCatching { AppStorage.pawnTemplateFile().canonicalFile }.getOrNull()
             ?: return emptyList()
         val n_templateDir = n_template.parentFile ?: return emptyList()
         if (n_source.parentFile != n_templateDir) return emptyList()

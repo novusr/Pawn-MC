@@ -87,7 +87,7 @@ class MainViewModel(
         /** English default text; the localized wording comes from `notice.temporary`. */
         const val TEMPORARY_FILE_NOTICE_KEY = "notice.temporary"
         const val TEMPORARY_FILE_NOTICE =
-            "normal.pwn is a built-in template in PawnMC storage. You can edit it and try compiling it."
+            "normal.pwn, error.pwn and warning.pwn are built-in templates in PawnMC storage. You can edit them and try compiling."
         /** Demo source that deliberately fails to compile, for trying the error flow. */
         const val ERROR_DEMO_FILE_NAME = "error.pwn"
         val ERROR_DEMO_FILE_CONTENT = """
@@ -589,18 +589,18 @@ class MainViewModel(
      * the first time so the compile-error and compile-warning flows can be tried
      * without any project of the user's own.
      */
-    fun ensureAndOpenBlankPawn(): Boolean {
-        val blank = AppStorage.blankPawnTemplateFile()
-        val templateDirectory = blank.parentFile
+    fun ensureAndOpenStarterTemplate(): Boolean {
+        val starter = AppStorage.pawnTemplateFile()
+        val templateDirectory = starter.parentFile
         if (templateDirectory == null) {
-            selectionError = "Could not determine the blank Pawn template directory."
+            selectionError = "Could not determine the starter template directory."
             return false
         }
         val stagedFile = File(templateDirectory, ".${TEMPORARY_FILE_NAME}.tmp")
         try {
             if (!templateDirectory.isDirectory && !templateDirectory.mkdirs() && !templateDirectory.isDirectory) {
                 throw IOException(
-                    "Could not create the blank Pawn template directory: ${templateDirectory.absolutePath}"
+                    "Could not create the starter template directory: ${templateDirectory.absolutePath}"
                 )
             }
             writeDemoTemplateOnce(File(templateDirectory, ERROR_DEMO_FILE_NAME), ERROR_DEMO_FILE_CONTENT)
@@ -609,42 +609,42 @@ class MainViewModel(
                 File(templateDirectory, DEFAULT_INCLUDE_FILE_NAME),
                 AppStorage.DEFAULT_INCLUDE_CONTENT
             )
-            // The blank starter is staged then renamed; give the rename the same
+            // The starter template is staged then renamed; give the rename the same
             // settling beat the demo templates get, so the selectFile read below
             // never races a name that the directory entry has not published yet.
             Thread.sleep(TEMPLATE_SETTLE_MS)
-            val isLegacyDefault = blank.isFile && run {
+            val isLegacyDefault = starter.isFile && run {
                 val digest = java.security.MessageDigest.getInstance("SHA-256")
-                    .digest(blank.readBytes())
+                    .digest(starter.readBytes())
                 digest.joinToString("") { byte -> "%02x".format(byte.toInt() and 0xff) } ==
                     LEGACY_BLANK_TEMPLATE_SHA256
             }
-            if (!blank.exists() || isLegacyDefault) {
+            if (!starter.exists() || isLegacyDefault) {
                 FileOutputStream(stagedFile).bufferedWriter().use {
                     it.write(TEMPORARY_FILE_CONTENT.trimIndent())
                 }
                 if (isLegacyDefault) {
-                    stagedFile.copyTo(blank, overwrite = true)
-                } else if (!stagedFile.renameTo(blank) && !blank.isFile) {
-                    throw IOException("Could not create blank Pawn template: ${blank.absolutePath}")
+                    stagedFile.copyTo(starter, overwrite = true)
+                } else if (!stagedFile.renameTo(starter) && !starter.isFile) {
+                    throw IOException("Could not create starter template: ${starter.absolutePath}")
                 }
             }
         } catch (error: IOException) {
-            selectionError = error.message ?: "Could not create the blank Pawn template."
+            selectionError = error.message ?: "Could not create the starter template."
             return false
         } catch (error: SecurityException) {
-            selectionError = error.message ?: "Could not access the blank Pawn template directory."
+            selectionError = error.message ?: "Could not access the starter template directory."
             return false
         } finally {
             if (stagedFile.exists()) stagedFile.delete()
         }
-        selectFile(blank.absolutePath, openedFromIntent = false)
+        selectFile(starter.absolutePath, openedFromIntent = false)
         workspaceAvailable = false
         temporaryFileNotice = TEMPORARY_FILE_NOTICE
         // Open the two demo sources beside the starter, so the compile-error and
         // compile-warning flows are one tab away the same way normal.pwn is.
         demoAnnouncementIds++
-        return selectedFilePath == blank.absolutePath
+        return selectedFilePath == starter.absolutePath
     }
 
     /**
@@ -656,7 +656,7 @@ class MainViewModel(
 
     /** Paths of the demo templates that belong beside the starter. */
     fun demoTemplatePaths(): List<String> {
-        val dir = AppStorage.blankPawnTemplateFile().parentFile ?: return emptyList()
+        val dir = AppStorage.pawnTemplateFile().parentFile ?: return emptyList()
         return listOf(ERROR_DEMO_FILE_NAME, WARNING_DEMO_FILE_NAME)
             .map { File(dir, it).absolutePath }
             .filter { File(it).isFile }
@@ -715,7 +715,7 @@ class MainViewModel(
         selectionError = null
         filesystemNotice = null
         temporaryFileNotice =
-            if (AppStorage.isBlankPawnTemplateFile(path)) TEMPORARY_FILE_NOTICE else null
+            if (AppStorage.isPawnTemplateFile(path)) TEMPORARY_FILE_NOTICE else null
         lastExitCode = null
         bindCompilerAutoDetection(path)
     }
@@ -819,7 +819,7 @@ class MainViewModel(
         if (!config.n_ignore_case) {
             selectionError = null
             temporaryFileNotice =
-                if (AppStorage.isBlankPawnTemplateFile(path)) TEMPORARY_FILE_NOTICE else null
+                if (AppStorage.isPawnTemplateFile(path)) TEMPORARY_FILE_NOTICE else null
             filesystemNotice = null
             lastExitCode = null
             selectedFilePath = path
@@ -833,7 +833,7 @@ class MainViewModel(
         // so the compile action stays disabled until the folder is consistent.
         selectionError = null
         temporaryFileNotice =
-            if (AppStorage.isBlankPawnTemplateFile(path)) TEMPORARY_FILE_NOTICE else null
+            if (AppStorage.isPawnTemplateFile(path)) TEMPORARY_FILE_NOTICE else null
         lastExitCode = null
         selectedFilePath = path
         config.n_last_selected_file_path = path
@@ -926,7 +926,7 @@ class MainViewModel(
         selectionError = null
         filesystemNotice = null
         temporaryFileNotice =
-            if (AppStorage.isBlankPawnTemplateFile(path)) TEMPORARY_FILE_NOTICE else null
+            if (AppStorage.isPawnTemplateFile(path)) TEMPORARY_FILE_NOTICE else null
         lastExitCode = null
         bindCompilerAutoDetection(path)
     }
@@ -1163,7 +1163,7 @@ class MainViewModel(
             }
             val n_duration = System.currentTimeMillis() - n_startTime
             // The diagnostics JSON is refreshed on every run, independent of the
-            // "Explain output" toggle: the hints it holds drive the `[cause]` comments
+            // "Explain output" toggle: the hints it holds drive the `**{{COMPILER}}` comments
             // in Xed, and the toggle only decides whether the explanation lines are
             // also printed here in the console.
             val compilerOutput = if (config.n_explain_output || config.n_explain_auto) {

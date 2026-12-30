@@ -274,8 +274,8 @@ class EditorTest {
     }
 
     @Test
-    fun `shared blank pawn template can be edited and saved`() {
-        val templateFile = AppStorage.blankPawnTemplateFile(tempFolder.root)
+    fun `shared starter pawn template can be edited and saved`() {
+        val templateFile = AppStorage.pawnTemplateFile(tempFolder.root)
         templateFile.parentFile?.mkdirs()
         templateFile.writeText("main() { print(\"starter\"); }")
 
@@ -291,8 +291,8 @@ class EditorTest {
     }
 
     @Test
-    fun `workspace blank pawn template can be edited and saved`() {
-        val templateFile = AppStorage.blankPawnTemplateFile(tempFolder.root)
+    fun `workspace starter pawn template can be edited and saved`() {
+        val templateFile = AppStorage.pawnTemplateFile(tempFolder.root)
         templateFile.parentFile?.mkdirs()
         templateFile.writeText("main() { print(\"starter\"); }")
         val document = OpenDocument(templateFile)
@@ -310,7 +310,7 @@ class EditorTest {
 
     @Test
     fun `visible standalone template remains the active compile source with a workspace open`() {
-        val templatePath = AppStorage.blankPawnTemplateFile(tempFolder.root).absolutePath
+        val templatePath = AppStorage.pawnTemplateFile(tempFolder.root).absolutePath
         val workspaceFilePath = File(tempFolder.root, "workspace/main.pwn").absolutePath
 
         assertEquals(

@@ -109,7 +109,7 @@ object StartupReport {
                 }
             }
             // Template folder: the starter pawn files and default.inc.
-            val templateDir = AppStorage.blankPawnTemplateFile().parentFile
+            val templateDir = AppStorage.pawnTemplateFile().parentFile
             if (templateDir != null && templateDir.isDirectory) {
                 val templates = templateDir.listFiles()?.sortedBy { it.name }.orEmpty()
                 add("  template: ${templateDir.absolutePath} (${templates.size} file(s))")

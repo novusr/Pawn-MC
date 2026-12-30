@@ -206,7 +206,7 @@ fun EditorScreen(
     /** Lets Discard tell the host the JSON changed, so other screens re-read it. */
     onDiagnosticsChanged: () -> Unit = {},
     /** Called when the last workspace closes and the editor should return to normal.pwn. */
-    onReturnToBlankPawn: () -> Unit = {},
+    onReturnToStarterTemplate: () -> Unit = {},
     /**
      * Identifies the editor session the host wants rendered.
      *
@@ -822,7 +822,7 @@ fun EditorScreen(
 
     LaunchedEffect(activeFilePath, standaloneFile, viewModel.isTemporaryFile) {
         if (standaloneFile && viewModel.isTemporaryFile) {
-            onReturnToBlankPawn()
+            onReturnToStarterTemplate()
         }
     }
 
@@ -1342,7 +1342,7 @@ fun EditorScreen(
      * state is dropped and the canvas shows the empty state instead of reopening a
      * starter file behind the user's back.
      */
-    fun openBlankPawnIfNoWorkspace() {
+    fun clearEditorIfNoWorkspace() {
         if (!workspace.isWorkspaceOpen) {
             viewModel.clearStandaloneBuffer()
             isExplorerVisible = false
@@ -1387,7 +1387,7 @@ fun EditorScreen(
                                     workspace.closeWorkspace(target, saveDirty = false)
                                 }
                                 isExplorerVisible = workspace.isWorkspaceOpen
-                                openBlankPawnIfNoWorkspace()
+                                clearEditorIfNoWorkspace()
                             } else {
                                 Toast.makeText(
                                     context,
@@ -1422,7 +1422,7 @@ fun EditorScreen(
                                     workspace.closeWorkspace(target, saveDirty = false)
                                 }
                                 isExplorerVisible = workspace.isWorkspaceOpen
-                                openBlankPawnIfNoWorkspace()
+                                clearEditorIfNoWorkspace()
                             }
                         },
                         modifier = Modifier.testTag("dialog_close_discard_button")
@@ -2018,7 +2018,7 @@ fun EditorScreen(
                                             } else {
                                                 workspace.closeWorkspace(closing)
                                                 isExplorerVisible = workspace.isWorkspaceOpen
-                                                openBlankPawnIfNoWorkspace()
+                                                clearEditorIfNoWorkspace()
                                             }
                                         }
                                     }
@@ -2039,7 +2039,7 @@ fun EditorScreen(
                                         } else {
                                             workspace.closeAllWorkspaces()
                                             isExplorerVisible = false
-                                            openBlankPawnIfNoWorkspace()
+                                            clearEditorIfNoWorkspace()
                                         }
                                     }
                                 )
