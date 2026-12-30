@@ -25,7 +25,7 @@ data class Configuration(
         const val DEFAULT_MAX_PLAYERS = 20
         const val DEFAULT_RCON_PASSWORD = "rcon234"
         // SA-MP names the gamemode and the filterscripts without a file extension:
-        // `blank.pwn` on disk is `gamemode0 blank` here.
+        // the disk file `blank.pwn` is referenced as `gamemode0 blank` here.
         const val DEFAULT_GAMEMODE = "blank"
         const val DEFAULT_FILTERSCRIPTS = "mapping"
         const val DEFAULT_PLUGINS = "sscanf.so streamer.so"
