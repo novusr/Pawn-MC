@@ -257,6 +257,13 @@ object Locales {
         Lang.ES to "Reiniciar",
         Lang.RU to "Perezapustit",
         ),
+        "button.info.title.dashboard.start" to mapOf(
+        Lang.ID to "MEMULAI",
+        Lang.EN to "STARTING",
+        Lang.TL to "SINIMULAN",
+        Lang.ES to "INICIANDO",
+        Lang.RU to "ZAPUSK",
+        ),
         "button.info.title.dashboard.stop" to mapOf(
         Lang.ID to "Hentikan",
         Lang.EN to "Stop",

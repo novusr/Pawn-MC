@@ -269,7 +269,9 @@ fun _Dashboard(
         }
         Button(
             onClick = pocketButtonInfoAction(
-                "dashboard.server_toggle",
+                // The toast names the transition (MEMULAI / STARTING ...) rather than
+                // repeating the button caption, so tapping Start reads as "starting".
+                if (isRunning) "dashboard.stop" else "dashboard.start",
                 if (isRunning) t("action.stop") else t("action.start")
             ) {
                 if (isRunning) onStopServer() else onStartServer()
