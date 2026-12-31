@@ -1865,40 +1865,59 @@ internal fun explainHighlightedText(
     // and log export read keeps the full path untouched.
     val displayText = OutputDisplay.simplifyOutput(outputText)
     return buildAnnotatedString {
-        for ((chunk, isMarker) in splitExplainMarkers(displayText)) {
-            if (isMarker) {
-                pushStyle(SpanStyle(color = markerColor, fontWeight = FontWeight.Bold))
-                append(chunk)
+        // The Inspector's `@error:` / `@path:` / `@suggestion:` lines are painted orange so
+        // their findings read apart from the raw compiler output around them.
+        val lines = displayText.split('\n')
+        lines.forEachIndexed { index, line ->
+            if (line.trimStart().startsWith("@error:") ||
+                line.trimStart().startsWith("@path:") ||
+                line.trimStart().startsWith("@suggestion:")
+            ) {
+                pushStyle(SpanStyle(color = INSPECTOR_MARKER_COLOR, fontWeight = FontWeight.Bold))
+                append(line)
                 pop()
-                continue
+                if (index < lines.lastIndex) append('\n')
+                return@forEachIndexed
             }
-            for ((text, isValue) in splitPlaceholderValues(chunk)) {
-                if (isValue) {
-                    // The brackets are re-inserted on purpose: while the value is bold and
-                    // the sentence around it is not, the brackets land in the regular font
-                    // and are drawn grey from the base colour. Those two thin grey tips are
-                    // enough for the eye to find a gold value, and the text stays a plain
-                    // `String` in every state - copy, download and the editor buffer included.
-                    pushStyle(SpanStyle(color = gold, fontWeight = FontWeight.Bold))
-                    append(Explainer.PLACEHOLDER_OPEN_TEXT)
-                    append(text)
-                    append(Explainer.PLACEHOLDER_CLOSE_TEXT)
+            for ((chunk, isMarker) in splitExplainMarkers(line)) {
+                if (isMarker) {
+                    pushStyle(SpanStyle(color = markerColor, fontWeight = FontWeight.Bold))
+                    append(chunk)
                     pop()
-                } else {
-                    for ((piece, isLineNumber) in splitLineNumber(text)) {
-                        if (isLineNumber) {
-                            pushStyle(SpanStyle(color = gold, fontWeight = FontWeight.Bold))
-                            append(piece)
-                            pop()
-                        } else {
-                            append(piece)
+                    continue
+                }
+                for ((text, isValue) in splitPlaceholderValues(chunk)) {
+                    if (isValue) {
+                        // The brackets are re-inserted on purpose: while the value is bold and
+                        // the sentence around it is not, the brackets land in the regular font
+                        // and are drawn grey from the base colour. Those two thin grey tips are
+                        // enough for the eye to find a gold value, and the text stays a plain
+                        // `String` in every state - copy, download and the editor buffer included.
+                        pushStyle(SpanStyle(color = gold, fontWeight = FontWeight.Bold))
+                        append(Explainer.PLACEHOLDER_OPEN_TEXT)
+                        append(text)
+                        append(Explainer.PLACEHOLDER_CLOSE_TEXT)
+                        pop()
+                    } else {
+                        for ((piece, isLineNumber) in splitLineNumber(text)) {
+                            if (isLineNumber) {
+                                pushStyle(SpanStyle(color = gold, fontWeight = FontWeight.Bold))
+                                append(piece)
+                                pop()
+                            } else {
+                                append(piece)
+                            }
                         }
                     }
                 }
             }
+            if (index < lines.lastIndex) append('\n')
         }
     }
 }
+
+/** Orange used for the Inspector's `@error:` / `@path:` / `@suggestion:` lines. */
+private val INSPECTOR_MARKER_COLOR = Color(0xFFFB923C)
 
 /** True when the current app surface is dark enough for the bright gold. */
 @Composable
