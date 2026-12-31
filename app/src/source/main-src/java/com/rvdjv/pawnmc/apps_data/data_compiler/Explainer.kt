@@ -184,8 +184,7 @@ object Explainer {
         return when {
             n_kind.startsWith("fatal") -> "<<fatal error>>"
             n_kind == "warning" || n_kind == "user warning" -> "<<warning>>"
-            n_kind == "error" || n_kind == "user error" -> "<<error>>"
-            else -> "<<cause>>"
+            else -> "<<error>>"
         }
     }
 

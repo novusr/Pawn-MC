@@ -2,6 +2,7 @@ package com.rvdjv.pawnmc.user_interface.editor.xedapi
 
 import android.content.Context
 import com.rvdjv.pawnmc.apps_data.data_compiler.DiagnosticsStore
+import com.rvdjv.pawnmc.apps_data.data_compiler.ExplainHints
 import io.github.rosemoe.sora.widget.CodeEditor
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -16,8 +17,9 @@ import kotlinx.coroutines.withContext
  *
  *  1. Appends a trailing `//// **{{COMPILER}} <<error>> ...` highlight comment to every
  *     line the last compile flagged, when the line is still present in the editor
- *     buffer. A line that already carries a hint is skipped, never overwritten - that
- *     keeps repeated passes and reload cycles free of doubled comments.
+ *     buffer. A line that already carries a hint or any comment (a user's `//` or
+ *     `/*`) is skipped, never replaced or added to - that keeps repeated passes and
+ *     reload cycles free of doubled comments.
  *  2. Leaves a comment that carries no record alone. A clean compile, a new log or
  *     a JSON that no longer lists the line never removes it: the comment belongs to
  *     the user now, and only [discard] (the Discard action) or a manual save takes
@@ -38,33 +40,19 @@ internal object ExplainInjector {
     /** How often one cycle waits before re-reading the JSON, in milliseconds. */
     const val CYCLE_INTERVAL_MS: Long = 6L * 60L * 1000L
 
-    /**
-     * Matches a previously injected hint at the end of a line, `//` or `////` style.
-     *
-     * The hint starts with the `**{{COMPILER}}` prefix followed by a severity marker
-     * (`<<error>>`, `<<warning>>`, `<<fatal error>>`). The older `[cause]` spelling is
-     * still matched by the regexes so a file saved by an earlier build loses its hint on
-     * Discard.
-     */
     /** Prefix of every injected explanation, so a hint is recognisable at a glance. */
-    const val HINT_PREFIX: String = "**{{COMPILER}}"
-
-    private val HINT_TAIL = Regex("""\s*////?\s*(?:\*\*\{\{COMPILER\}\}|<<[^<>]*>>|\[[^\]]*])\s*:?.*$""")
-
-    /** Where an injected hint starts on a line. */
-    private val HINT_START = Regex("""////\s*(?:\*\*\{\{COMPILER\}\}|<<[^<>]*>>|\[[^\]]*])""")
+    const val HINT_PREFIX: String = ExplainHints.HINT_PREFIX
 
     /** A wrapped continuation line of a hint comment (`//// ...`, possibly indented). */
     private val HINT_CONTINUATION = Regex("""^\s*////""")
 
     /** True when the line already carries an injected hint. */
-    internal fun hasHint(lineText: String): Boolean = HINT_START.containsMatchIn(lineText)
+    internal fun hasHint(lineText: String): Boolean = ExplainHints.hasHint(lineText)
 
     /** Strips any injected hint from [lineText]. */
-    internal fun stripHint(lineText: String): String =
-        lineText.replace(HINT_TAIL, "").trimEnd()
+    internal fun stripHint(lineText: String): String = ExplainHints.stripHint(lineText)
 
-    private fun hintComment(explainer: String): String = "//// $HINT_PREFIX $explainer"
+    private fun hintComment(explainer: String): String = ExplainHints.hintComment(explainer)
 
     /**
      * One pass over the editor: reads the JSON off the IO dispatcher and appends
@@ -109,24 +97,10 @@ internal object ExplainInjector {
             for (entry in entries) {
                 val baseLine = anchorFor(document, entry) ?: continue
                 val original = document.getLine(baseLine).toString()
-                val hasHint = HINT_START.containsMatchIn(original)
-                if (hasHint) {
-                    // A cause2 hint rides along with an existing main hint on the same
-                    // line (`//// ... [cause2] ...`). Skip when it is already there.
-                    if (entry.kind == "cause2" && !original.contains(entry.explainer)) {
-                        val column = original.length.coerceAtMost(document.getColumnCount(baseLine))
-                        val needsSeparator = original.isNotEmpty() && !original.last().isWhitespace()
-                        document.insert(baseLine, column, (if (needsSeparator) " " else "") + entry.explainer)
-                        changed = true
-                    }
-                    continue
-                }
-                if (original.isBlank()) continue
-                // The column must never cross the line: sora's `Content.insert` past the text length when the line keeps a
-                // separator slot (CRLF), and landing there silently puts the hint
-                // outside the visible row - the hint then looks missing on lines
-                // that end in `}` and friends. Clamping to the plain text length
-                // keeps the comment glued to the code line it explains.
+                // A line that already has a comment (an earlier hint, or a comment the
+                // user wrote) is never replaced or added to again: the explainer only
+                // decorates untouched code lines.
+                if (ExplainHints.hasComment(original)) continue
                 val column = original.length
                     .coerceAtMost(document.getColumnCount(baseLine))
                 // The comment must not look glued to the code it explains: when the
@@ -156,20 +130,12 @@ internal object ExplainInjector {
     ): Int? {
         val target = entry.line - 1
         if (target !in 0 until document.lineCount) return null
-        if (entry.kind == "cause2") {
-            // Cause2 uses the exact line the bracket run starts on; the main hint pass
-            // does not shift it, so the raw index is used directly.
-            val text = document.getLine(target).toString()
-            if (HINT_START.containsMatchIn(text) && text.contains(entry.explainer)) return null
-            return target
-        }
-
         var offset = 0
         var probe = 0
         val limit = target.coerceAtMost(document.lineCount) - 1
         while (probe <= limit) {
             val text = document.getLine(probe).toString()
-            if (HINT_START.containsMatchIn(text)) {
+            if (ExplainHints.hasHint(text)) {
                 when {
                     // A hint printed on its own line: it pushes the code below it down.
                     stripHint(text).isBlank() -> offset++
@@ -181,7 +147,8 @@ internal object ExplainInjector {
         }
         val resolved = (target + offset).coerceAtMost(document.lineCount - 1)
         val text = document.getLine(resolved).toString()
-        if (HINT_START.containsMatchIn(text)) return null
+        // A line that already has a comment is never given a hint (never replaced).
+        if (ExplainHints.hasComment(text)) return null
         return resolved
     }
 
@@ -230,11 +197,11 @@ internal object ExplainInjector {
         // The cursor may sit on the code line, on the hint itself or on a wrapped
         // continuation of it: walk up to the line that starts the hint.
         var anchor = lineIndex
-        while (anchor > 0 && !HINT_START.containsMatchIn(document.getLine(anchor).toString())) {
+        while (anchor > 0 && !ExplainHints.hasHint(document.getLine(anchor).toString())) {
             anchor--
         }
         val lineText = document.getLine(anchor).toString()
-        val match = HINT_START.find(lineText) ?: return false
+        val match = ExplainHints.HINT_START.find(lineText) ?: return false
         document.delete(
             anchor,
             match.range.first.coerceAtMost(lineText.trimEnd().length),
