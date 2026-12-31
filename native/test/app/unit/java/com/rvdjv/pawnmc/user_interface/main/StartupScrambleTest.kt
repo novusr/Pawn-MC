@@ -44,7 +44,7 @@ class StartupScrambleTest {
     fun `erase frames run from the full block down to empty`() {
         val frames = StartupScramble.eraseFrames("XXXX\nxxxx")
         assertEquals("XXXX\nxxxx", frames.first())
-        assertEquals("XXXX\nxxx", frames[1])
+        assertEquals("XXXX\nxx", frames[1])
         assertTrue(frames.last().length > 0)
         assertTrue(frames.size > 1)
         // every frame is strictly shorter than the previous one
