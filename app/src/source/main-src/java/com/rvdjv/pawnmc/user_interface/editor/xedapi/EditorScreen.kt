@@ -843,6 +843,34 @@ fun EditorScreen(
         if (document.content != live) workspace.updateContent(document.file, live)
     }
 
+    /**
+     * Saves only the file that is about to be compiled, leaving every other editor
+     * buffer untouched.
+     *
+     * Compiling a single script must not flush unrelated modified tabs (the old
+     * save-everything pass wrote every dirty file of every open workspace). The
+     * active document is synced from the live buffer and saved when it is dirty; a
+     * standalone buffer goes through the host's single-file save.
+     */
+    suspend fun saveOnlyCompiledFile(target: String): Boolean {
+        syncActiveBufferFromEditor()
+        val normalized = File(target).absolutePath
+        val active = workspace.activeDocument
+        if (active != null) {
+            if (active.file.absolutePath != normalized) return true
+            return if (active.isDirty) workspace.saveDocument(active) else true
+        }
+        // Standalone buffer: only save when the compiled path is the open file itself.
+        if (viewModel.filePath.isNotBlank() && File(viewModel.filePath).absolutePath != normalized) {
+            return true
+        }
+        return if (viewModel.hasUnsavedChanges) {
+            viewModel.saveFileSync(editorRef?.text?.toString() ?: "")
+        } else {
+            true
+        }
+    }
+
     /** Saves the file shown in the editor, in whichever mode is active. */
     val saveActiveFile: () -> Unit = {
         syncActiveBufferFromEditor()
@@ -3108,15 +3136,9 @@ fun EditorScreen(
                              */
                             syncActiveBufferFromEditor()
                             scope.launch {
-                                var allSaved = true
-                                if (activeDocument == null && viewModel.hasUnsavedChanges) {
-                                    allSaved = viewModel.saveFileSync(editorRef?.text?.toString() ?: "")
-                                }
-                                workspace.openWorkspaces.forEach { openWorkspace ->
-                                    val dirty = openWorkspace.documents.count { it.isDirty }
-                                    if (workspace.saveAll(openWorkspace) != dirty) allSaved = false
-                                }
+                                val allSaved = saveOnlyCompiledFile(target)
                                 if (allSaved) {
+                                    workspace.refreshTree()
                                     onCompileRequest(target)
                                     compileFocusToken++
                                     isExplorerVisible = true
@@ -3152,16 +3174,18 @@ fun EditorScreen(
                         onCompile = { source, manualOptions, version ->
                             syncActiveBufferFromEditor()
                             var allSaved = true
-                            if (workspace.isWorkspaceOpen) {
-                                workspace.openWorkspaces.forEach { openWorkspace ->
-                                    val dirtyCount = openWorkspace.documents.count { it.isDirty }
-                                    if (workspace.saveAll(openWorkspace) != dirtyCount) allSaved = false
+                            val normalizedSource = source.absolutePath
+                            val active = workspace.activeDocument
+                            if (active != null) {
+                                if (active.file.absolutePath == normalizedSource && active.isDirty) {
+                                    allSaved = workspace.saveDocument(active)
                                 }
-                            }
-                            if (activeDocument == null && viewModel.hasUnsavedChanges) {
-                                val standaloneSaved =
-                                    viewModel.saveFileSync(editorRef?.text?.toString() ?: "")
-                                allSaved = allSaved && standaloneSaved
+                            } else if (activeDocument == null) {
+                                val sameAsOpen = viewModel.filePath.isBlank() ||
+                                    runCatching { File(viewModel.filePath).absolutePath }.getOrNull() == normalizedSource
+                                if (sameAsOpen && viewModel.hasUnsavedChanges) {
+                                    allSaved = viewModel.saveFileSync(editorRef?.text?.toString() ?: "")
+                                }
                             }
 
                             if (!allSaved) {
