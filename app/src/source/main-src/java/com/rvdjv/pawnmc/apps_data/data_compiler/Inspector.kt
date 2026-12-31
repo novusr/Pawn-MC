@@ -172,6 +172,17 @@ object Inspector {
             return if (extras.isBlank()) raw else "$raw. $extras"
         }
 
+        private data class Localized(val id: String, val en: String, val tl: String, val es: String, val ru: String)
+
+        private fun pick(language: ContentConfig.AppLanguage, text: Localized): String =
+            when (language) {
+                ContentConfig.AppLanguage.ID -> text.id
+                ContentConfig.AppLanguage.TL -> text.tl
+                ContentConfig.AppLanguage.ES -> text.es
+                ContentConfig.AppLanguage.RU -> text.ru
+                else -> text.en
+            }
+
         private fun suggestion(
             name: String,
             exact: File?,
@@ -179,28 +190,34 @@ object Inspector {
             extensionDiffers: File?,
             language: ContentConfig.AppLanguage
         ): String = when {
-            exact != null -> select(language,
+            exact != null -> pick(language, Localized(
                 id = "berkas ada dan bisa ditemukan — penyebabnya bukan keberadaan berkas; periksa kembali baris #include dan izin baca berkasnya.",
-                en = "the file exists and was found — the cause is not the file's existence; re-check the #include line and the file's read permission."
-            )
-            caseDiffers != null -> select(language,
+                en = "the file exists and was found — the cause is not the file's existence; re-check the #include line and the file's read permission.",
+                tl = "nahanap ang file at umiral — hindi ang pag-iral nito ang sanhi; suriin muli ang #include at ang read permission ng file.",
+                es = "el archivo existe y se encontró — la causa no es su existencia; revise la línea #include y el permiso de lectura del archivo.",
+                ru = "fajl sushchestvuet i najden — prichina ne v ego nalichii; prover'te stroku #include i prava chteniya fajla."
+            ))
+            caseDiffers != null -> pick(language, Localized(
                 id = "berkas ditemukan dengan penulisan kapital berbeda (`${caseDiffers.name}`) — samakan penulisan di #include dengan nama berkas sebenarnya.",
-                en = "the file was found with different capitalization (`${caseDiffers.name}`) — match the #include spelling to the actual file name."
-            )
-            extensionDiffers != null -> select(language,
+                en = "the file was found with different capitalization (`${caseDiffers.name}`) — match the #include spelling to the actual file name.",
+                tl = "nahanap ang file na may ibang pagpapakapitolyo (`${caseDiffers.name}`) — itugma ang #include sa aktwal na pangalan ng file.",
+                es = "el archivo se encontró con mayúsculas diferentes (`${caseDiffers.name}`) — ajuste el #include al nombre real del archivo.",
+                ru = "fajl najden s drugim registro (${caseDiffers.name}) — privedite #include v sootvetstvie s real'nym imenem fajla."
+            ))
+            extensionDiffers != null -> pick(language, Localized(
                 id = "berkas ditemukan sebagai `${extensionDiffers.name}` — sesuaikan #include atau ganti ekstensi berkasnya.",
-                en = "the file was found as `${extensionDiffers.name}` — adjust the #include or rename the file's extension."
-            )
-            else -> select(language,
+                en = "the file was found as `${extensionDiffers.name}` — adjust the #include or rename the file's extension.",
+                tl = "nahanap ang file bilang `${extensionDiffers.name}` — itugma ang #include o palitan ang extension ng file.",
+                es = "el archivo se encontró como `${extensionDiffers.name}` — ajuste el #include o cambie la extensión del archivo.",
+                ru = "fajl najden kak ${extensionDiffers.name} — skorrektirujte #include ili izmenite rasshirenie fajla."
+            ))
+            else -> pick(language, Localized(
                 id = "berkas benar-benar tidak ada di folder gamemode maupun include path yang dikonfigurasi — buat berkasnya, pindahkan include ke folder include, atau perbaiki include path di pengaturan.",
-                en = "the file is truly missing from the gamemode folder and the configured include paths — create it, move the include into the include folder, or fix the include paths in settings."
-            )
+                en = "the file is truly missing from the gamemode folder and the configured include paths — create it, move the include into the include folder, or fix the include paths in settings.",
+                tl = "talagang wala ang file sa gamemode folder o sa mga naka-configure na include path — gawin ito, ilipat ang include sa include folder, o ayusin ang include paths sa settings.",
+                es = "el archivo no está en la carpeta gamemode ni en las rutas include configuradas — créelo, mueva el include a la carpeta include o corrija las rutas include en ajustes.",
+                ru = "fajl otsutstvuet v papke gamemode i v nastroennykh putyakh include — sozdajte ego, perenesite include v papku include ili isprav'te puti include v nastroykakh."
+            ))
         }
-
-        private fun select(language: ContentConfig.AppLanguage, id: String, en: String): String =
-            when (language) {
-                ContentConfig.AppLanguage.ID -> id
-                else -> en
-            }
     }
 }
