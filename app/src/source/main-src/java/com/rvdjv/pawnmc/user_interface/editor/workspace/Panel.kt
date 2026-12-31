@@ -248,6 +248,12 @@ fun WorkspacePanel(
         // that canvas decides the gold of a value and of a `(12)` line number.
         val darkCanvas = MaterialTheme.colorScheme.surfaceContainerLow.luminance() < 0.5f
 
+        // Compile result marks for the file list: the offending file turns reddish on
+        // an error and green on a warning; a clean compile resets every mark.
+        val compileMarks = remember(outputText) {
+            com.rvdjv.pawnmc.apps_data.data_compiler.CompileFileMarks.classify(outputText)
+        }
+
         LazyColumn(
             state = explorerListState,
             modifier = Modifier
@@ -307,6 +313,8 @@ fun WorkspacePanel(
                         depth = entry.depth,
                         isActive = node.file.absolutePath == current2?.activePath,
                         isDirty = current2?.documentFor(node.file)?.isDirty == true,
+                        compileMark = com.rvdjv.pawnmc.apps_data.data_compiler.CompileFileMarks
+                            .markFor(compileMarks, node.file.absolutePath),
                         onOpen = { onOpenFile(node.file) }
                     )
                 }
@@ -1060,8 +1068,16 @@ private fun FileRow(
     depth: Int,
     isActive: Boolean,
     isDirty: Boolean,
+    compileMark: com.rvdjv.pawnmc.apps_data.data_compiler.CompileFileMarks.Mark? = null,
     onOpen: () -> Unit
 ) {
+    val nameColor = when (compileMark) {
+        com.rvdjv.pawnmc.apps_data.data_compiler.CompileFileMarks.Mark.ERROR ->
+            Color(0xFFEF4444)
+        com.rvdjv.pawnmc.apps_data.data_compiler.CompileFileMarks.Mark.WARNING ->
+            Color(0xFF22C55E)
+        null -> if (isDirty) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+    }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -1079,7 +1095,7 @@ private fun FileRow(
             text = node.file.name,
             style = MaterialTheme.typography.bodySmall,
             fontFamily = FontFamily.Monospace,
-            color = if (isDirty) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            color = nameColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
