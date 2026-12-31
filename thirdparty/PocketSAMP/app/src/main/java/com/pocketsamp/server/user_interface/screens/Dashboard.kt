@@ -235,12 +235,7 @@ fun _Dashboard(
                         color = ServerThemeColors.textSecondary
                     )
                     Text(
-                        text = "Database: ${if (!isDbRunning) "unknown" else if (dbNames.isEmpty()) "none" else dbNames.joinToString(", ")}",
-                        style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
-                        color = ServerThemeColors.textSecondary
-                    )
-                    Text(
-                        text = "Tables: ${dbTableCount?.toString() ?: "unknown"}",
+                        text = "Database: ${if (!isDbRunning) "unknown" else if (dbNames.isEmpty()) "none" else dbNames.joinToString(", ")} · Tables: ${dbTableCount?.toString() ?: "unknown"}",
                         style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                         color = ServerThemeColors.textSecondary
                     )

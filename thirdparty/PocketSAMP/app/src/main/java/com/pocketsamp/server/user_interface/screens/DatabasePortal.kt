@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -935,22 +934,26 @@ fun DatabasePortal(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.Bottom
         ) {
             Text(
                 text = "%",
                 color = ServerThemeColors.accent,
                 fontSize = 16.sp,
                 fontFamily = FontFamily.Monospace,
-                modifier = Modifier.padding(end = 8.dp)
+                modifier = Modifier.padding(end = 8.dp, bottom = 10.dp)
             )
             OutlinedTextField(
                 value = input,
                 onValueChange = { input = it.take(4000) },
                 modifier = Modifier.weight(1f),
-                singleLine = true,
+                // Pressing Enter inserts a newline (like a PC text area) instead of
+                // sending the command: the Send button stays the only way to run it,
+                // so multi-line SQL can be typed without being submitted early.
+                singleLine = false,
+                maxLines = 6,
                 enabled = !isRunning,
-                shape = CircleShape,
+                shape = RoundedCornerShape(12.dp),
                 placeholder = {
                     Text(
                         "Type a command or SQL query...",
@@ -959,8 +962,8 @@ fun DatabasePortal(
                         overflow = TextOverflow.Ellipsis
                     )
                 },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                keyboardActions = KeyboardActions(onSend = { submit() }),
+                // Default IME action: Enter inserts a newline instead of submitting.
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Default),
                 textStyle = MaterialTheme.typography.bodySmall.copy(
                     fontFamily = FontFamily.Monospace,
                     color = ServerThemeColors.textPrimary

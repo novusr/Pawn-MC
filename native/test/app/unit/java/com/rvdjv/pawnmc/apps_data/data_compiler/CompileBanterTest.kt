@@ -89,12 +89,12 @@ class CompileBanterTest {
     @Test
     fun `the vocabulary covers mockery of weak hardware`() {
         val mockery = listOf(
-            "(es-MX)¿Este telefono esta armado con esperanza y cinta?..",
-            "(es-MX)Este chipset ya merece estar en un museo..",
-            "(es-MX)En algun lugar una papa se sintio ofendida..",
-            "(es-MX)¿El CPU corre solo con buena vibra?..",
-            "(es-MX)La RAM acaba de tramitar su jubilacion anticipada..",
-            "(es-MX)Las paginas de benchmark se reirian de esta ficha tecnica.."
+            "¿Este telefono esta armado con esperanza y cinta?..",
+            "Este chipset ya merece estar en un museo..",
+            "En algun lugar una papa se sintio ofendida..",
+            "¿El CPU corre solo con buena vibra?..",
+            "La RAM acaba de tramitar su jubilacion anticipada..",
+            "Las paginas de benchmark se reirian de esta ficha tecnica.."
         )
         assertTrue(mockery.all { it in rawChatter })
     }
@@ -102,12 +102,12 @@ class CompileBanterTest {
     @Test
     fun `the vocabulary covers introspection about being destined for weak phones`() {
         val introspection = listOf(
-            "(es-MX)Quizas estaba destinado a un telefono mas fuerte..",
-            "(es-MX)¿Naci para sufrir en este chipset?..",
-            "(es-MX)El destino me dejo aqui, en este horno de bolsillo..",
-            "(es-MX)Quizas el destino es solo hardware debil..",
-            "(es-MX)Fui escrito para velocidad, desplegado para paciencia..",
-            "(es-MX)Cada compilacion aqui se siente como un castigo.."
+            "Quizas estaba destinado a un telefono mas fuerte..",
+            "¿Naci para sufrir en este chipset?..",
+            "El destino me dejo aqui, en este horno de bolsillo..",
+            "Quizas el destino es solo hardware debil..",
+            "Fui escrito para velocidad, desplegado para paciencia..",
+            "Cada compilacion aqui se siente como un castigo.."
         )
         assertTrue(introspection.all { it in rawChatter })
     }
@@ -115,11 +115,11 @@ class CompileBanterTest {
     @Test
     fun `the vocabulary covers blunt upgrade advice`() {
         val advice = listOf(
-            "(es-MX)¿Quieres compilar mas rapido? Compra mejor telefono..",
-            "(es-MX)Actualiza el telefono, en serio, hazlo ya..",
-            "(es-MX)Para mejor rendimiento, consigue hardware de verdad..",
-            "(es-MX)La solucion esta en una tienda, no en ajustes..",
-            "(es-MX)Vende este, financia el upgrade, agradeceme luego.."
+            "¿Quieres compilar mas rapido? Compra mejor telefono..",
+            "Actualiza el telefono, en serio, hazlo ya..",
+            "Para mejor rendimiento, consigue hardware de verdad..",
+            "La solucion esta en una tienda, no en ajustes..",
+            "Vende este, financia el upgrade, agradeceme luego.."
         )
         assertTrue(advice.all { it in rawChatter })
     }

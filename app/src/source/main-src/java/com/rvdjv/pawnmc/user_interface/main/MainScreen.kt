@@ -1616,8 +1616,9 @@ internal fun CompilerLogsSection(
                         modifier = Modifier.size(16.dp)
                     )
                 }
-                // The compile status dot moved next to the output panel's Copy output
-                // action (Panel.kt) so status and output share one row.
+                // Compile status dot right next to the Copy output action, so status
+                // and output share one row in the main interface.
+                StatusChip(status = status, modifier = Modifier.align(Alignment.CenterVertically).padding(start = SpaceM))
             }
         }
 
@@ -1866,14 +1867,13 @@ internal fun explainHighlightedText(
     val displayText = OutputDisplay.simplifyOutput(outputText)
     return buildAnnotatedString {
         // The Inspector's `@error:` / `@path:` / `@suggestion:` lines are painted orange so
-        // their findings read apart from the raw compiler output around them.
+        // their findings read apart from the raw compiler output around them. Every
+        // output surface (main panel, Developer Portal, Workspace panel) goes through
+        // this function, so the three panels agree on the colour.
         val lines = displayText.split('\n')
         lines.forEachIndexed { index, line ->
-            if (line.trimStart().startsWith("@error:") ||
-                line.trimStart().startsWith("@path:") ||
-                line.trimStart().startsWith("@suggestion:")
-            ) {
-                pushStyle(SpanStyle(color = INSPECTOR_MARKER_COLOR, fontWeight = FontWeight.Bold))
+            if (isInspectorMarkerLine(line)) {
+                pushStyle(SpanStyle(color = InspectorMarkerColor, fontWeight = FontWeight.Bold))
                 append(line)
                 pop()
                 if (index < lines.lastIndex) append('\n')
@@ -1917,7 +1917,21 @@ internal fun explainHighlightedText(
 }
 
 /** Orange used for the Inspector's `@error:` / `@path:` / `@suggestion:` lines. */
-private val INSPECTOR_MARKER_COLOR = Color(0xFFFB923C)
+internal val InspectorMarkerColor = Color(0xFFFB923C)
+
+/**
+ * True when [line] is one of the Inspector's findings (see `Inspector.kt`).
+ *
+ * The prefix is matched after leading whitespace so an indented line still counts.
+ * Pure text check, kept out of the composable so a unit test can pin it for every
+ * surface that renders compiler output.
+ */
+internal fun isInspectorMarkerLine(line: String): Boolean {
+    val trimmed = line.trimStart()
+    return trimmed.startsWith("@error:") ||
+        trimmed.startsWith("@path:") ||
+        trimmed.startsWith("@suggestion:")
+}
 
 /** True when the current app surface is dark enough for the bright gold. */
 @Composable

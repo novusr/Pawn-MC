@@ -31,9 +31,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -489,23 +487,27 @@ internal fun DeveloperPortal(
                                 }
                             )
                         }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(verticalAlignment = Alignment.Bottom) {
                             Text(
                                 text = "%",
                                 color = MaterialTheme.colorScheme.primary,
                                 style = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Monospace),
-                                modifier = Modifier.padding(end = 8.dp)
+                                modifier = Modifier.padding(end = 8.dp, bottom = 10.dp)
                             )
                             OutlinedTextField(
                                 value = input,
                                 onValueChange = { input = it.take(500) },
                                 modifier = Modifier.weight(1f).testTag("developer_portal_input"),
-                                singleLine = true,
+                                // Enter inserts a newline (like a PC text area) instead of
+                                // sending the command; the Send button remains the only way to
+                                // run it, so a multi-line command is never submitted early.
+                                singleLine = false,
+                                maxLines = 6,
                                 enabled = !isRunning,
-                                shape = CircleShape,
+                                shape = RoundedCornerShape(12.dp),
                                 placeholder = { Text(text("terminal.input.placeholder"), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                                keyboardActions = KeyboardActions(onSend = { submit() })
+                                // Default IME action: Enter inserts a newline instead of sending.
+                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Default)
                             )
                             IconButton(
                                 onClick = buttonInfoAction("portal.run", text("terminal.run")) { submit() },
