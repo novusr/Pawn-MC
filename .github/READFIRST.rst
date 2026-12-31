@@ -2,7 +2,7 @@
 PawnMC CI Workflows Guide
 =========================
 
-:Date: 2026-11-20
+:Date: 2027-11-20
 :Version: 1.0
 :Status: Draft
 :Language: en-US

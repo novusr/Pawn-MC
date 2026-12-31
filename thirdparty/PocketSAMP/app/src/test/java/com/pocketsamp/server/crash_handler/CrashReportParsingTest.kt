@@ -122,7 +122,7 @@ class CrashReportParsingTest {
             buildString {
                 append(id).append("\n").append(DELIMITER).append("\n")
                 append(timestamp).append("\n").append(DELIMITER).append("\n")
-                append("2026-11-29 10:00:00").append("\n").append(DELIMITER).append("\n")
+                append("2027-11-29 10:00:00").append("\n").append(DELIMITER).append("\n")
                 append("java.lang.IllegalStateException").append("\n").append(DELIMITER).append("\n")
                 append(message ?: "No message provided").append("\n").append(DELIMITER).append("\n")
                 append("main").append("\n").append(DELIMITER).append("\n")

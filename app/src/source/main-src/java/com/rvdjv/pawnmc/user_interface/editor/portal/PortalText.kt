@@ -5,7 +5,7 @@ import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
 import com.rvdjv.pawnmc.apps_data.data_config.TomlData
 
 /**
- * Terminal strings and the `docs` markdown, read from the 2026 TOML asset.
+ * Terminal strings and the `docs` markdown, read from the 2027 TOML asset.
  */
 internal object PortalText {
 

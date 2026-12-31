@@ -3,7 +3,7 @@ package com.rvdjv.pawnmc.apps_data.data_config
 /**
  * Minimal TOML reader for the files in `data/`.
  *
- * The 2026 data files are real TOML: tables are declared with `[a.b]`, string
+ * The 2027 data files are real TOML: tables are declared with `[a.b]`, string
  * leaves use `key = "value"` and inline tables use `key = { local_en = "...", local_id = "..." }`.
  * Only the subset those files use is supported, which keeps the parser small and
  * predictable:

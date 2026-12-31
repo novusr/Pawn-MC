@@ -25,7 +25,7 @@ All four files follow the same conventions:
   passes the key around.
 * **One language leaf per key.** A table holds the message variants; the reader
   picks the leaf that matches the current interface language.
-* **2026 format.** Each file starts with a header comment describing its
+* **2027 format.** Each file starts with a header comment describing its
   naming and format; keep those headers in sync when the format changes.
 
 The four files are also bundled as assets by ``app/build.gradle.kts``
