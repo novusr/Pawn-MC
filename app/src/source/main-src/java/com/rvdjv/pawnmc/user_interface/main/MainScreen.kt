@@ -1616,7 +1616,8 @@ internal fun CompilerLogsSection(
                         modifier = Modifier.size(16.dp)
                     )
                 }
-                StatusChip(status = status, modifier = Modifier.align(Alignment.CenterVertically).padding(start = SpaceM))
+                // The compile status dot moved next to the output panel's Copy output
+                // action (Panel.kt) so status and output share one row.
             }
         }
 

@@ -456,6 +456,15 @@ private fun OutputHeaderRow(
     ) {
         SectionLabelInline("Output")
         Spacer(modifier = Modifier.weight(1f))
+        // Compile status dot sits next to the output actions (Copy output), where the
+        // status is most relevant while reading the compiler output.
+        val panelStatus = when {
+            isCompiling -> com.rvdjv.pawnmc.user_interface.main.CompileStatus.COMPILING
+            !hasCompiled -> com.rvdjv.pawnmc.user_interface.main.CompileStatus.IDLE
+            amxAvailable -> com.rvdjv.pawnmc.user_interface.main.CompileStatus.SUCCESS
+            else -> com.rvdjv.pawnmc.user_interface.main.CompileStatus.ERROR
+        }
+        com.rvdjv.pawnmc.user_interface.main.StatusChip(status = panelStatus)
         WorkspaceActionIconButton(
             onClick = buttonInfoAction("main.cancel_compile", "Cancel compilation") {
                 onBeforeAction()
