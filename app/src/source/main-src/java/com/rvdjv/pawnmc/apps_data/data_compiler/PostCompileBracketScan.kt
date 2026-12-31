@@ -59,11 +59,9 @@ object PostCompileBracketScan {
             val entries = mutableListOf<DiagnosticsStore.Entry>()
             for (run in runs) {
                 val explainer = cause2Text(language, run.bracket, run.openLine)
-                // The run (or its hint line) was already edited by the explainer system:
-                // the cause2 hint is already on that line (printed in the file or recorded
-                // in the store). Do not add it again and do not force-open the file.
-                val alreadyExplained = runAlreadyExplained(run, fileLines, existing, explainer)
-                if (alreadyExplained) continue
+                // A run whose line already carries a comment (an explainer hint or a user's
+                // own comment) is left alone: no hint is added and the file is not opened.
+                if (runAlreadyExplained(run, fileLines, existing)) continue
                 for (line in run.openLine..run.endLine) {
                     entries += DiagnosticsStore.Entry(
                         line = line,
@@ -80,8 +78,7 @@ object PostCompileBracketScan {
                     .onFailure { android.util.Log.e("BracketScan", "Failed to record cause2 hints", it) }
             }
             val firstNew = runs.firstOrNull { run ->
-                val explainer = cause2Text(language, run.bracket, run.openLine)
-                !runAlreadyExplained(run, fileLines, existing, explainer)
+                !runAlreadyExplained(run, fileLines, existing)
             }
             if (firstHit == null && firstNew != null) {
                 firstHit = Hit(file.absolutePath, firstNew.openLine, firstNew.endLine)
@@ -92,39 +89,36 @@ object PostCompileBracketScan {
     }
 
     /**
-     * True when [run] already carries its cause2 explainer: a line of the run in the
-     * file text contains the explainer comment (the `//// ...` hint the editor prints)
-     * or the diagnostics store already holds a cause2 entry on one of the run's lines.
+     * True when [run] must be left alone: one of its lines already has a comment (the
+     * explainer hint the editor prints, or any comment the user wrote), or the
+     * diagnostics store already holds a cause2 entry on one of the run's lines.
      *
-     * Such a run was already edited by the explainer system, so the scan neither adds
-     * the hint again nor opens the file automatically.
+     * Such a run needs neither the hint again nor the file forced open.
      */
     internal fun runAlreadyExplained(
         run: BracketRunScanner.Run,
         fileLines: List<String>,
-        existing: List<DiagnosticsStore.Entry>,
-        explainer: String
+        existing: List<DiagnosticsStore.Entry>
     ): Boolean {
-        val hasExplainerText = (run.openLine..run.endLine).any { line ->
+        val commented = (run.openLine..run.endLine).any { line ->
             val text = fileLines.getOrNull(line - 1) ?: return@any false
-            text.contains(explainer) || text.contains("[cause2]") ||
-                text.contains("**{{COMPILER}}")
+            ExplainHints.hasComment(text)
         }
-        if (hasExplainerText) return true
+        if (commented) return true
         return existing.any { it.kind == "cause2" && it.line in run.openLine..run.endLine }
     }
 
-    /** Localized cause2 text: `[cause2] ...`. */
+    /** Localized unclosed-bracket hint, carrying the standard `<<error>>` marker. */
     fun cause2Text(language: ContentConfig.AppLanguage, bracket: Char, openLine: Int): String = when (language) {
         ContentConfig.AppLanguage.ID ->
-            "[cause2] Kurung '${bracket}' di baris $openLine belum ditutup; tambahkan penutupnya."
+            "<<error>> Kurung '${bracket}' di baris $openLine belum ditutup; tambahkan penutupnya."
         ContentConfig.AppLanguage.ES ->
-            "[cause2] El '${bracket}' de la linea $openLine no se cerro; agrega su cierre."
+            "<<error>> El '${bracket}' de la linea $openLine no se cerro; agrega su cierre."
         ContentConfig.AppLanguage.RU ->
-            "[cause2] Skobka '${bracket}' v stroke $openLine ne zakryta; dobavte zakryvayushchuyu."
+            "<<error>> Skobka '${bracket}' v stroke $openLine ne zakryta; dobavte zakryvayushchuyu."
         ContentConfig.AppLanguage.TL ->
-            "[cause2] Hindi sarado ang '${bracket}' sa linya $openLine; idagdag ang pang-sara."
+            "<<error>> Hindi sarado ang '${bracket}' sa linya $openLine; idagdag ang pang-sara."
         ContentConfig.AppLanguage.EN ->
-            "[cause2] The '${bracket}' on line $openLine is never closed; add the closing bracket."
+            "<<error>> The '${bracket}' on line $openLine is never closed; add the closing bracket."
     }
 }
