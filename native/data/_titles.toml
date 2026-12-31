@@ -21,11 +21,11 @@ ru = "Otmenit kompilyatsiyu"
 es = "Cancelar compilacion"
 
 [button.info.title.main.archive_amx]
-id = "Arsip .amx"
-en = "Archive .amx"
-tl = "I-archive ang .amx"
-ru = "Arkhiv .amx"
-es = "Archivar .amx"
+id = "Amx to Archive"
+en = "Amx to Archive"
+tl = "Amx to Archive"
+ru = "Amx to Archive"
+es = "Amx to Archive"
 
 [button.info.title.main.select_file]
 id = "Pilih file"
