@@ -1648,14 +1648,13 @@ internal fun CompilerLogsSection(
                 }
                 // Compile status dot right next to the Copy output action, so status
                 // and output share one row in the main interface. The chip is a 40dp
-                // touch target with the 8dp dot centred, so the negative offset pulls
-                // the dot itself up against the Copy icon instead of leaving the
-                // target's leading padding between them.
+                // touch target with the 8dp dot centred; the negative offset tunes the
+                // icon-to-dot gap to ~42-43 px (about 16dp at the 420 dpi emulator).
                 StatusChip(
                     status = status,
                     modifier = Modifier
                         .align(Alignment.CenterVertically)
-                        .offset(x = (-12).dp)
+                        .offset(x = (-8).dp)
                 )
             }
         }
