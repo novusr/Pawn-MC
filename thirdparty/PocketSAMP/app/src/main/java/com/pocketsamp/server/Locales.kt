@@ -418,6 +418,13 @@ object Locales {
         Lang.ES to "Upravlenie: Control Panel.",
         Lang.RU to "Upravlenie: Control Panel.",
         ),
+        "db.portal.missing_database" to mapOf(
+        Lang.ID to "database `{name}` belum ada — buat dulu dengan `create {name}`",
+        Lang.EN to "database `{name}` does not exist yet — create it first with `create {name}`",
+        Lang.TL to "wala pang database na `{name}` — gawin muna ito gamit ang `create {name}`",
+        Lang.ES to "la base de datos `{name}` aún no existe — créala primero con `create {name}`",
+        Lang.RU to "bazy dannykh `{name}` poka net — sozdajte ee snachala cherez `create {name}`",
+        ),
         "crash.details" to mapOf(
         Lang.ID to "Apa yang rusak",
         Lang.EN to "What broke",

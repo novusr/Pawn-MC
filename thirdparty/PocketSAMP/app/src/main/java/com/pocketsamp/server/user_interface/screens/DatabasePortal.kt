@@ -449,7 +449,7 @@ fun DatabasePortal(
                 appendOutput(
                     PortalEntry(
                         commandLine,
-                        "database `$db` belum ada — buat dulu dengan `create $db`",
+                        missingDatabaseMessage(db),
                         isError = true
                     )
                 )
@@ -483,7 +483,7 @@ fun DatabasePortal(
                 appendOutput(
                     PortalEntry(
                         commandLine,
-                        "database `$name` belum ada — buat dulu dengan `create $name`",
+                        missingDatabaseMessage(name),
                         isError = true
                     )
                 )
@@ -711,7 +711,7 @@ fun DatabasePortal(
                         appendOutput(
                             PortalEntry(
                                 commandLine,
-                                "database `$active` belum ada — buat dulu dengan `create $active`",
+                                missingDatabaseMessage(active),
                                 isError = true
                             )
                         )
@@ -1607,6 +1607,11 @@ private const val STATUS_CONNECTED = "Connected on 127.0.0.1:3306 (root)"
 private const val STATUS_OFFLINE = "MariaDB is not available — start the server to bring it up"
 private const val OFFLINE_MESSAGE = "MariaDB is not available. Start the PocketSAMP server and try again."
 private const val NO_ACTIVE_MESSAGE = "No active database. Choose one with use <name>."
+
+/** Localized "database does not exist yet" message with the database name filled in. */
+private fun missingDatabaseMessage(name: String): String =
+    com.pocketsamp.server.Locales.text(com.pocketsamp.server.Locales.current, "db.portal.missing_database")
+        .replace("{name}", name)
 private const val INVALID_NAME_MESSAGE = "Database names may only contain letters, digits and underscores"
 
 private const val DOCS_CONTENT = """# Database Portal
