@@ -105,6 +105,59 @@ object SourceStaging {
     }
 
     /**
+     * Resolves a picked document to its real file, with a fallback for providers whose
+     * document id is not a plain path.
+     *
+     * The system picker hands back ids like `msf:123` (DownloadsProvider), `image:456`
+     * (MediaStore) or `content://com.zarchiver/...` for a file the user picked from
+     * another manager. Those ids carry no path, so [resolveRealFile] cannot map them;
+     * the document is then looked up by the name the provider reports under primary
+     * storage (the same way the files used to be found when they were staged).
+     */
+    fun resolveRealFile(context: Context, uri: Uri): File? {
+        resolveRealFile(uri)?.let { return it }
+        if (uri.scheme == "file") {
+            val path = uri.path ?: return null
+            val file = File(path)
+            if (runCatching { file.isFile && file.canRead() }.getOrDefault(false)) return file
+        }
+        val name = documentDisplayName(context, uri)?.takeIf { it.isNotBlank() } ?: return null
+        return findByNameOnPrimaryStorage(name)
+    }
+
+    /**
+     * Finds a file named [name] under primary storage, Download and Documents first.
+     *
+     * Bounded breadth-first walk so a single bad pick can never scan a whole large
+     * volume; hidden folders are skipped.
+     */
+    private fun findByNameOnPrimaryStorage(name: String): File? {
+        val wanted = File(name).name
+        if (wanted.isBlank()) return null
+        val root = primaryStorageRoot()
+        val queue = ArrayDeque<File>()
+        listOf(
+            File(root, android.os.Environment.DIRECTORY_DOWNLOADS),
+            File(root, android.os.Environment.DIRECTORY_DOCUMENTS)
+        ).forEach { if (it.isDirectory) queue += it }
+        if (!root.isDirectory) return null
+        queue += root
+        var visited = 0
+        while (queue.isNotEmpty() && visited < MAX_LOOKUP_ENTRIES) {
+            val current = queue.removeFirst()
+            val children = runCatching { current.listFiles()?.toList() }.getOrNull().orEmpty()
+            visited += children.size
+            val hit = children.firstOrNull { it.isFile && it.name.equals(wanted, ignoreCase = true) }
+            if (hit != null && runCatching { hit.isFile && hit.canRead() }.getOrDefault(false)) return hit
+            children.filter { it.isDirectory && !it.name.startsWith(".") }.forEach { queue += it }
+        }
+        return null
+    }
+
+    /** Upper bound on entries inspected while resolving a provider document by name. */
+    private const val MAX_LOOKUP_ENTRIES = 20_000
+
+    /**
      * Name the provider reports for [uri], cut to a single path component.
      */
     fun documentDisplayName(context: Context, uri: Uri): String? = runCatching {
@@ -129,6 +182,12 @@ object SourceStaging {
     private fun plainPathForDocumentId(documentId: String): File? {
         val prefix = documentId.substringBefore(':', "").lowercase()
         val relative = documentId.substringAfter(':', "")
+        // `raw:` ids are an absolute path (DownloadProvider hands these out for files
+        // it cannot express as a numeric row).
+        if (prefix == "raw" && relative.startsWith("/")) {
+            val raw = runCatching { File(relative).canonicalFile }.getOrNull() ?: return null
+            return raw
+        }
         val segments = relative.split('/').filter { it.isNotEmpty() }
         if (segments.any { it == ".." || it == "." }) return null
         val root = when (prefix) {

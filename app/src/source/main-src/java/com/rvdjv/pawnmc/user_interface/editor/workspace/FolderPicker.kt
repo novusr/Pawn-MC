@@ -141,7 +141,7 @@ suspend fun resolveTreeToFile(context: Context, treeUri: Uri): File? =
  * with "Choose a Pawn file on local primary storage".
  */
 suspend fun resolveDocumentToFile(context: Context, uri: Uri): File? =
-    withContext(Dispatchers.IO) { SourceStaging.resolveRealFile(uri) }
+    withContext(Dispatchers.IO) { SourceStaging.resolveRealFile(context, uri) }
 
 private fun resolveTree(resolver: ContentResolver, treeUri: Uri): File? {
     val documentId = runCatching { DocumentsContract.getTreeDocumentId(treeUri) }.getOrNull()

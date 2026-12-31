@@ -808,7 +808,13 @@ class MainViewModel(
             // is refused instead of copied into `cache/open`. The cache copy was what
             // silently left the user's real file untouched on save and compile.
             val path = when (u.scheme) {
-                "content" -> runCatching { SourceStaging.resolveRealFile(u) }.getOrNull()?.absolutePath
+                "content" -> {
+                    val ctx = context ?: com.rvdjv.pawnmc.apps_data.data_config.ContentConfig.getInstanceOrNull()
+                        ?.applicationContextHolder()
+                    runCatching {
+                        if (ctx != null) SourceStaging.resolveRealFile(ctx, u) else SourceStaging.resolveRealFile(u)
+                    }.getOrNull()?.absolutePath
+                }
                 else -> u.path
             }
             if (path == null) {

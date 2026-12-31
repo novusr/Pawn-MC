@@ -762,7 +762,9 @@ fun EditorScreen(
             // than copied into the cache - a staged copy left the user's own file
             // untouched on save and compile. The editor accepts every text-like format
             // (Pawn sources, includes, cfg, txt, log, html, sql, json, ini, xml ...).
-            val file = runCatching { SourceStaging.resolveRealFile(pickedUri) }.getOrNull()
+            val file = runCatching {
+                withContext(Dispatchers.IO) { SourceStaging.resolveRealFile(context, pickedUri) }
+            }.getOrNull()
             if (file == null) {
                 Toast.makeText(
                     context, "That document could not be read", Toast.LENGTH_LONG

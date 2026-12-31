@@ -290,7 +290,11 @@ fun MainScreen(
             // path on shared storage is accepted. Nothing is copied into a cache folder:
             // a staged copy used to leave the user's own file untouched on compile and
             // save. Only Pawn sources are valid compile targets.
-            val file = runCatching { SourceStaging.resolveRealFile(pickedUri) }.getOrNull()
+            val file = runCatching {
+                kotlinx.coroutines.withContext(Dispatchers.IO) {
+                    SourceStaging.resolveRealFile(context, pickedUri)
+                }
+            }.getOrNull()
             if (file == null) {
                 viewModel.reportSelectionError(
                     localizer?.get("main.file.browse.unresolved", appLanguage, "That document could not be read")
