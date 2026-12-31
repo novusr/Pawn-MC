@@ -478,6 +478,13 @@ object Explainer {
 
         outputCache.delete()
         recordDiagnostics(rawText, located)
+        // File-level checks that look the named file up on disk (Fatal error 100 and
+        // friends). Only runs while the explainer is enabled; the task is part of the
+        // data layer so the UI only displays what it returns.
+        val inspected = Inspector.inspect(rawText, sourcePath, n_language)
+        if (inspected.isNotEmpty()) {
+            inspected.forEach { builder.appendLine(it) }
+        }
         return builder.toString()
     }
 
