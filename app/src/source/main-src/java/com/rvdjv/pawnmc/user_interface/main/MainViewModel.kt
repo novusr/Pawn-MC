@@ -24,6 +24,8 @@ import com.rvdjv.pawnmc.apps_data.data_logging._log_export
 import com.rvdjv.pawnmc.user_interface.editor.workspace.SourceStaging
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -80,6 +82,12 @@ class MainViewModel(
 ) : ViewModel() {
 
     companion object {
+        /** One flicker-frame cadence of the startup `X`/`x` scramble. */
+        private const val STARTUP_SCRAMBLE_FLICKER_MS = 80L
+
+        /** One bottom-up erase tick (two characters) cadence of the startup scramble. */
+        private const val STARTUP_SCRAMBLE_ERASE_MS = 20L
+
         /** Name of the starter template written for a fresh editor session. */
         const val TEMPORARY_FILE_NAME = "normal.pwn"
         /** Former name of the starter template; kept so existing installs migrate. */
@@ -371,6 +379,13 @@ class MainViewModel(
     private var startupStreamIndex = 0
     private var consoleStreamJob: Job? = null
 
+    /** True once the startup `X`/`x` scramble finished or was cancelled. */
+    private var startupScrambleDone = false
+
+    /** Set by a tap/scroll/leave so the running scramble loop breaks at its next tick. */
+    @Volatile
+    private var startupScrambleSkipRequested = false
+
     /** Bumped each time a fresh startup log starts streaming, so the visible screen can start it. */
     var consoleStreamRevision by mutableIntStateOf(0)
         private set
@@ -438,27 +453,68 @@ class MainViewModel(
             (if (startupReportLines.isEmpty()) emptyList() else startupReportLines)
         startupConsoleLines = ConsoleLogFormatter.format(raw)
         startupStreamIndex = 0
+        startupScrambleDone = false
+        startupScrambleSkipRequested = false
         outputText = startupConsoleLines.joinToString("\n")
         streamRevealText = ""
         consoleStreamRevision++
     }
 
     /**
-     * Reveals the startup console log one line per second. Called while the main
-     * screen is visible; a second call while a reveal is already running is a no-op.
+     * Reveals the startup console log: first the `X`/`x` scramble flicker and its
+     * bottom-up erase ([StartupScramble]), then the real info lines one per second.
+     * Called while the main screen is visible; a second call while a reveal is already
+     * running is a no-op.
      */
     fun startConsoleStreaming() {
         if (streamRevealText == null) return
         if (consoleStreamJob?.isActive == true) return
         consoleStreamJob = viewModelScope.launch {
+            // The scramble plays once, before any real line has been printed.
+            if (!startupScrambleDone && startupStreamIndex == 0) {
+                startupScrambleSkipRequested = false
+                val random = kotlin.random.Random.Default
+                var block = StartupScramble.scrambleBlock(random)
+                for (tick in 0 until StartupScramble.SCRAMBLE_TICKS) {
+                    if (startupScrambleSkipRequested) break
+                    if (!isActive) return@launch
+                    streamRevealText = block
+                    delay(STARTUP_SCRAMBLE_FLICKER_MS)
+                    block = StartupScramble.scrambleBlock(random)
+                }
+                // Bottom-up erase: two characters per tick until the block is gone.
+                if (!startupScrambleSkipRequested) {
+                    for (frame in StartupScramble.eraseFrames(block)) {
+                        if (startupScrambleSkipRequested) break
+                        if (!isActive) return@launch
+                        streamRevealText = frame
+                        delay(STARTUP_SCRAMBLE_ERASE_MS)
+                    }
+                }
+                streamRevealText = ""
+                startupScrambleDone = true
+            }
             while (startupStreamIndex < startupConsoleLines.size) {
-                kotlinx.coroutines.delay(1_000)
+                delay(1_000)
                 startupStreamIndex++
                 streamRevealText = startupConsoleLines.take(startupStreamIndex).joinToString("\n")
             }
             streamRevealText = null
             consoleStreamJob = null
         }
+    }
+
+    /**
+     * Cancels the startup `X`/`x` scramble at once: the running loop breaks on its next
+     * tick, the scramble frames are cleared and the real startup lines are then revealed
+     * as usual. Called the moment the user taps anywhere, scrolls or leaves the screen.
+     */
+    fun cancelStartupScramble() {
+        if (startupScrambleDone) return
+        startupScrambleSkipRequested = true
+        // Also mark it done so the scramble is never replayed when the user comes back
+        // to the main screen.
+        startupScrambleDone = true
     }
 
     /**

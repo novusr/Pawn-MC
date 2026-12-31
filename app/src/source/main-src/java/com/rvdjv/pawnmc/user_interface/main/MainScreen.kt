@@ -84,6 +84,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
@@ -525,10 +529,15 @@ fun MainScreen(
 
     // The startup console log is revealed one line per second while the main
     // screen is visible; leaving the screen cancels the reveal immediately and
-    // keeps the lines already printed on screen.
+    // keeps the lines already printed on screen. The `X`/`x` scramble that runs
+    // before the real lines is cancelled the moment the user taps anywhere or
+    // leaves the screen: the real info is printed at once instead.
     DisposableEffect(Unit) {
         viewModel.startConsoleStreaming()
-        onDispose { viewModel.stopConsoleStreaming() }
+        onDispose {
+            viewModel.cancelStartupScramble()
+            viewModel.stopConsoleStreaming()
+        }
     }
 
     LaunchedEffect(viewModel.consoleStreamRevision) {
@@ -682,6 +691,11 @@ fun MainScreen(
     }
 
     val listState = rememberLazyListState()
+    // "batalkan proses XXX tersebut seketika" while the user moves or clicks
+    // anything: scrolling the page.
+    LaunchedEffect(listState.isScrollInProgress) {
+        if (listState.isScrollInProgress) viewModel.cancelStartupScramble()
+    }
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         /*
@@ -822,7 +836,18 @@ fun MainScreen(
         // height instead of stopping at the content padding. Positioned inside the padded
         // Box it ended at `innerPadding.bottom`, which read as "the thumb stops halfway
         // down the page".
-        Box(modifier = Modifier.fillMaxSize()) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                // Any tap anywhere on the main interface cancels the startup `X`/`x`
+                // scramble at once (Initial pass so the observer never steals the tap).
+                .pointerInput(Unit) {
+                    awaitEachGesture {
+                        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                        viewModel.cancelStartupScramble()
+                    }
+                }
+        ) {
         Box(
             modifier = Modifier
                 .padding(innerPadding)
