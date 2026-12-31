@@ -199,7 +199,7 @@ object Explainer {
         }.toMutableList()
         // A bare path after `cannot read/write to file:` counts as one more quoted
         // value for the `%s` slots, so an extended clause that repeats the file name
-        // (`the #include "%s" spelling is wrong`) still names the same file.
+        // (`File "%s" from the #include "%s" line`) still names the same file.
         if (quotedValues.isEmpty()) {
             UNQUOTED_FILE_PATH_REGEX.find(line)?.groupValues?.get(1)?.let { quotedValues.add(it.trim('.', ',', ';')) }
         }
@@ -219,7 +219,7 @@ object Explainer {
                     val index = quotedValueIndex++
                     quotedValues.getOrNull(index)
                         // Extended clauses repeat the values: `A A` (`the #include
-                        // "%s" spelling is wrong`), `A B A` (`%d characters of
+                        // "%s" line`), `A B A` (`%d characters of
                         // "%s"`) and even `A B B A` (warning 230, `state "%s" in
                         // function "%s" ... function "%s" for state "%s"`). Once
                         // the sequential run is used up, cycle back in reverse so

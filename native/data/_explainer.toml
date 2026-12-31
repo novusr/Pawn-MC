@@ -672,11 +672,11 @@ en = "Error 093: \"__addressof\" operator is invalid in preprocessor expressions
 id = "Error 093: \"__addressof\" operator is invalid in preprocessor expressions. Pakai '#pragma option -d0' atau hapus '__addressof'."
 
 [explain."100"]
-en = "Fatal error 100: cannot read from file: \"%s\". The path or the #include \"%s\" spelling is wrong, or the file is not readable."
-id = "Fatal error 100: cannot read from file: \"%s\". Path atau ejaan #include \"%s\" salah, atau berkasnya gak bisa dibaca."
-tl = "Fatal error 100: cannot read from file: \"%s\". Mali ang path o spelling ng #include \"%s\", o hindi mabasa ang file."
-es = "Fatal error 100: cannot read from file: \"%s\". La ruta o el #include \"%s\" está mal escrito, o el archivo no se puede leer."
-ru = "Fatal error 100: cannot read from file: \"%s\". Put ili #include \"%s\" napisany neverno, ili fajl nevozmozhno prochitat."
+en = "Fatal error 100: cannot read from file: \"%s\". File \"%s\" from the #include \"%s\" line could not be read, or the file's existence needs checking."
+id = "Fatal error 100: cannot read from file: \"%s\". File \"%s\" dari #include \"%s\" salah dibaca, atau berkasnya harus di cek eksistensinya."
+tl = "Fatal error 100: cannot read from file: \"%s\". Hindi mabasa ang file na \"%s\" mula sa #include \"%s\", o kailangan suriin kung umiiral ang file."
+es = "Fatal error 100: cannot read from file: \"%s\". No se pudo leer el archivo \"%s\" del #include \"%s\", o hay que revisar si el archivo existe."
+ru = "Fatal error 100: cannot read from file: \"%s\". Fajl \"%s\" iz #include \"%s\" ne chitaetsya, ili nuzhno proverit, sushchestvuet li on."
 
 [explain."101"]
 en = "Fatal error 101: cannot write to file: \"%s\". The folder of \"%s\" does not exist or the app cannot write into \"%s\"."
