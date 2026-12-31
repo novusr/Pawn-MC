@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -1646,8 +1647,16 @@ internal fun CompilerLogsSection(
                     )
                 }
                 // Compile status dot right next to the Copy output action, so status
-                // and output share one row in the main interface.
-                StatusChip(status = status, modifier = Modifier.align(Alignment.CenterVertically).padding(start = SpaceM))
+                // and output share one row in the main interface. The chip is a 40dp
+                // touch target with the 8dp dot centred, so the negative offset pulls
+                // the dot itself up against the Copy icon instead of leaving the
+                // target's leading padding between them.
+                StatusChip(
+                    status = status,
+                    modifier = Modifier
+                        .align(Alignment.CenterVertically)
+                        .offset(x = (-12).dp)
+                )
             }
         }
 
@@ -1681,11 +1690,13 @@ internal fun StatusChip(
 
     // The dot is 8dp; wrap it in a 40dp clickable target so the tap is comfortable
     // and it carries a content description for screen readers. Tapping it shows
-    // the compile status as a compact toast.
+    // the compile status as a compact toast. The button-info title is the status
+    // label itself, so the toast reads IDLE / SUCCESS / FAILED instead of the old
+    // generic "Show compile status" (the info toast replaced the status toast).
     Box(
         modifier = modifier
             .size(40.dp)
-            .clickable(onClick = buttonInfoAction("main.status_chip", "Show compile status") {
+            .clickable(onClick = buttonInfoAction("main.status_chip", status.label) {
                 Toast.makeText(context, status.label, Toast.LENGTH_SHORT).show()
             })
             .semantics { contentDescription = status.label },
