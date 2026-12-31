@@ -14,6 +14,37 @@ import java.util.zip.ZipOutputStream
  * Turns a compiled .amx output into a ZIP archive (".amx → .zip") and saves it.
  */
 internal object AmxToArchive {
+    /**
+     * Minimum size an acceptable `.amx` must have to be offered for the archive
+     * flow. A tiny file is a failed or bogus output, never a real script.
+     */
+    const val MIN_ARCHIVE_BYTES = 4L * 1024L * 1024L
+
+    /**
+     * Largest `.amx` that a failed compile leaves behind and that is still deleted:
+     * a failed compile must not leave a usable-looking output, and a 0-byte or small
+     * remnant (under 2 KB) written before the error is forced away.
+     */
+    const val FAILED_OUTPUT_REMNANT_BYTES = 2L * 1024L
+
+    /**
+     * Deletes a `.amx` left behind by a failed compile when it is smaller than
+     * [FAILED_OUTPUT_REMNANT_BYTES]. Returns true when a file was removed.
+     */
+    fun discardFailedOutput(sourcePath: String, options: List<String>): Boolean {
+        val output = outputFileFor(sourcePath, options)
+        if (!output.isFile) return false
+        if (output.length() >= FAILED_OUTPUT_REMNANT_BYTES) return false
+        return runCatching { output.delete() }.getOrDefault(false)
+    }
+
+    /**
+     * True when [file] is a valid `.amx` and large enough to be offered for the
+     * archive flow (at least [MIN_ARCHIVE_BYTES]).
+     */
+    fun isArchiveableOutput(file: File): Boolean =
+        isValidOutput(file) && file.length() >= MIN_ARCHIVE_BYTES
+
     fun outputFileFor(sourcePath: String, options: List<String>): File {
         val source = File(sourcePath).absoluteFile
         val outputPath = explicitOutputPath(options)

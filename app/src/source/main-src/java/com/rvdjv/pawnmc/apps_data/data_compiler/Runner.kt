@@ -478,6 +478,14 @@ object Runner {
         val n_duration = System.currentTimeMillis() - n_startTime
         val n_parsedResult = parseCompilerOutput(n_output)
 
+        // A failed compile must not leave a usable-looking .amx: the compiler can still
+        // write a 0-byte (or tiny) output before reporting errors. Force it away when
+        // it is smaller than the remnant threshold.
+        if (n_parsedResult.first != 0) {
+            runCatching { AmxToArchive.discardFailedOutput(sourceFile, options) }
+                .onFailure { Log.e("Compiler", "Failed to discard failed .amx output", it) }
+        }
+
         runCatching {
             val n_source = File(sourceFile)
             _compiler_store.record(
