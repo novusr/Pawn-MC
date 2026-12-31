@@ -460,10 +460,12 @@ fun EditorScreen(
     }
 
     // Post-compile bracket scan opens the file automatically and jumps to the run line.
+    // The buffer may still be the empty one-line placeholder when the delayed jump
+    // fires, so the index is clamped to the document and the widget call is guarded.
     LaunchedEffect(autoJumpLine) {
         val line = autoJumpLine ?: return@LaunchedEffect
         editorRef?.postDelayed({
-            editorRef?.jumpToLine((line - 1).coerceAtLeast(0))
+            EditorJump.jumpToLine(editorRef, line)
         }, 450)
     }
 
@@ -2906,7 +2908,7 @@ fun EditorScreen(
                                     // The buffer is filled asynchronously, so the jump has
                                     // to wait for the reload to land in the widget.
                                     editorRef?.postDelayed({
-                                        editorRef?.jumpToLine((hit.line - 1).coerceAtLeast(0))
+                                        EditorJump.jumpToLine(editorRef, hit.line)
                                     }, 250)
                                 },
                                 // Closing the panel must also clear the focus-mode flag:
