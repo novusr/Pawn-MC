@@ -32,8 +32,9 @@ internal object ExplainHints {
     fun stripHint(lineText: String): String = lineText.replace(HINT_TAIL, "").trimEnd()
 
     /**
-     * True when [lineText] already has a comment: an injected hint or any `//` / `/*`
-     * written by the user. A hint is never installed on (or forced over) such a line.
+     * True when [lineText] already has a comment: an injected hint or any line or block
+     * comment written by the user. A hint is never installed on (or forced over) such
+     * a line.
      */
     fun hasComment(lineText: String): Boolean {
         if (hasHint(lineText)) return true

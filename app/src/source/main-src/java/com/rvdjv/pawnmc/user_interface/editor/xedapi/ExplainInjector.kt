@@ -17,9 +17,9 @@ import kotlinx.coroutines.withContext
  *
  *  1. Appends a trailing `//// **{{COMPILER}} <<error>> ...` highlight comment to every
  *     line the last compile flagged, when the line is still present in the editor
- *     buffer. A line that already carries a hint or any comment (a user's `//` or
- *     `/*`) is skipped, never replaced or added to - that keeps repeated passes and
- *     reload cycles free of doubled comments.
+ *     buffer. A line that already carries a hint or any comment (a user's line or
+ *     block comment) is skipped, never replaced or added to - that keeps repeated
+ *     passes and reload cycles free of doubled comments.
  *  2. Leaves a comment that carries no record alone. A clean compile, a new log or
  *     a JSON that no longer lists the line never removes it: the comment belongs to
  *     the user now, and only [discard] (the Discard action) or a manual save takes
@@ -97,10 +97,10 @@ internal object ExplainInjector {
             for (entry in entries) {
                 val baseLine = anchorFor(document, entry) ?: continue
                 val original = document.getLine(baseLine).toString()
-                // A line that already has a comment (an earlier hint, or a comment the
-                // user wrote) is never replaced or added to again: the explainer only
+                // A blank line or a line that already has a comment (an earlier hint, or
+                // a comment the user wrote) is never given a hint: the explainer only
                 // decorates untouched code lines.
-                if (ExplainHints.hasComment(original)) continue
+                if (!ExplainHints.canAttachHint(original)) continue
                 val column = original.length
                     .coerceAtMost(document.getColumnCount(baseLine))
                 // The comment must not look glued to the code it explains: when the
