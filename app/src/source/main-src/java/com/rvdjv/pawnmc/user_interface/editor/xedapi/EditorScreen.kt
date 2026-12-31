@@ -172,7 +172,6 @@ import io.github.rosemoe.sora.event.ContentChangeEvent
 import io.github.rosemoe.sora.event.SelectionChangeEvent
 import io.github.rosemoe.sora.widget.CodeEditor
 import io.github.rosemoe.sora.widget.component.EditorAutoCompletion
-import io.github.rosemoe.sora.widget.EditorSearcher
 import io.github.rosemoe.sora.widget.schemes.EditorColorScheme
 import io.github.rosemoe.sora.widget.schemes.SchemeDarcula
 import io.github.rosemoe.sora.widget.schemes.SchemeEclipse
@@ -542,6 +541,7 @@ fun EditorScreen(
     }
 
     var searchQuery by remember(sessionEpoch) { mutableStateOf("") }
+    var searchActive by remember(sessionEpoch) { mutableStateOf(false) }
     var replaceQuery by remember(sessionEpoch) { mutableStateOf("") }
     var showReplaceRow by remember(sessionEpoch) { mutableStateOf(false) }
 
@@ -907,9 +907,10 @@ fun EditorScreen(
             val document = workspace.activeDocument
             if (document == null) {
                 editor?.searcher?.apply {
-                    search(toolFind, EditorSearcher.SearchOptions(false, false))
-                    if (allOccurrences) replaceAll(toolReplace) else replaceThis(toolReplace)
-                    stopSearch()
+                    EditorSearch.start(this, toolFind)
+                    if (allOccurrences) EditorSearch.replaceAll(this, toolFind, toolReplace)
+                    else EditorSearch.replaceThis(this, toolFind, toolReplace)
+                    EditorSearch.stop(this)
                 }
             } else {
                 isToolBusy = true
@@ -2380,40 +2381,47 @@ fun EditorScreen(
                                 value = searchQuery,
                                 onValueChange = { q ->
                                     searchQuery = q
-                                    if (q.isNotEmpty()) {
-                                        editorRef?.searcher?.search(
-                                            q,
-                                            EditorSearcher.SearchOptions(false, false)
-                                        )
-                                    } else {
-                                        editorRef?.searcher?.stopSearch()
-                                    }
+                                    // Sora throws `pattern not set` on a move with no
+                                    // search started, so every search call goes through
+                                    // EditorSearch and the active flag tracks whether a
+                                    // pattern for this query is really set.
+                                    searchActive = EditorSearch.start(editorRef?.searcher, q)
                                 },
                                 label = { Text("Find in code") },
                                 singleLine = true,
                                 modifier = Modifier.weight(1f),
                                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                                 keyboardActions = KeyboardActions(onSearch = {
-                                    editorRef?.searcher?.gotoNext()
+                                    searchActive = EditorSearch.move(
+                                        editorRef?.searcher, searchQuery, forward = true,
+                                        searchActiveForQuery = searchActive
+                                    )
                                 })
                             )
                             IconButton(
                                 onClick = buttonInfoAction("xed.previous_match", "Previous match") {
-                                    editorRef?.searcher?.gotoPrevious()
+                                    searchActive = EditorSearch.move(
+                                        editorRef?.searcher, searchQuery, forward = false,
+                                        searchActiveForQuery = searchActive
+                                    )
                                 }
                             ) {
                                 Icon(Icons.Filled.KeyboardArrowUp, contentDescription = "Previous match")
                             }
                             IconButton(
                                 onClick = buttonInfoAction("xed.next_match", "Next match") {
-                                    editorRef?.searcher?.gotoNext()
+                                    searchActive = EditorSearch.move(
+                                        editorRef?.searcher, searchQuery, forward = true,
+                                        searchActiveForQuery = searchActive
+                                    )
                                 }
                             ) {
                                 Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Next match")
                             }
                             IconButton(onClick = buttonInfoAction("xed.search.close", "Close search") {
                                 showSearchBar = false
-                                editorRef?.searcher?.stopSearch()
+                                searchActive = false
+                                EditorSearch.stop(editorRef?.searcher)
                             }) {
                                 Icon(Icons.Filled.Close, contentDescription = "Close search")
                             }
@@ -2444,13 +2452,19 @@ fun EditorScreen(
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Button(onClick = buttonInfoAction("xed.replace", "Replace this match") {
-                                    editorRef?.searcher?.replaceThis(replaceQuery)
+                                    if (searchQuery.isNotEmpty()) {
+                                        if (!searchActive) searchActive = EditorSearch.start(editorRef?.searcher, searchQuery)
+                                        EditorSearch.replaceThis(editorRef?.searcher, searchQuery, replaceQuery)
+                                    }
                                 }) {
                                     Text("Replace")
                                 }
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Button(onClick = buttonInfoAction("xed.replace_all", "Replace all matches") {
-                                    editorRef?.searcher?.replaceAll(replaceQuery)
+                                    if (searchQuery.isNotEmpty()) {
+                                        if (!searchActive) searchActive = EditorSearch.start(editorRef?.searcher, searchQuery)
+                                        EditorSearch.replaceAll(editorRef?.searcher, searchQuery, replaceQuery)
+                                    }
                                 }) {
                                     Text("All")
                                 }
@@ -3018,7 +3032,10 @@ fun EditorScreen(
                     onBeforeAction = ::dismissAutoCompletion,
                     onSearchClick = {
                         showSearchBar = !showSearchBar
-                        if (!showSearchBar) editorRef?.searcher?.stopSearch()
+                        if (!showSearchBar) {
+                            searchActive = false
+                            EditorSearch.stop(editorRef?.searcher)
+                        }
                     },
                     onOpenWorkspaceClick = { requestWorkspaceFolder() },
                     onSaveClick = { saveActiveFile() },
