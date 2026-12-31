@@ -821,17 +821,28 @@ class MainActivity : ComponentActivity() {
         startService(intent)
     }
 
-    /** Restarts PocketSAMP from the main interface: clears crash state, relaunches MainActivity, kills the process. */
+    /**
+     * Restarts the whole app: clears crash state, relaunches the host's main interface
+     * (PawnMC MainActivity), kills the process. The restart always lands on the main
+     * interface, never on the editor or on PocketSAMP's own screen.
+     */
     private fun restartAppFromMain() {
         try {
             com.pocketsamp.server.crash_handler.Manager.clearAllCrashes(this)
         } catch (ignored: Exception) {
             // Best effort: the relaunch still proceeds even if the cache cannot be cleared.
         }
-        val intent = Intent(this, MainActivity::class.java).apply {
+        val mainIntent = Intent().apply {
+            setClassName(packageName, "com.rvdjv.pawnmc.user_interface.main.MainActivity")
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         }
-        startActivity(intent)
+        val launched = runCatching { startActivity(mainIntent) }.isSuccess
+        if (!launched) {
+            val fallback = Intent(this, MainActivity::class.java).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            }
+            startActivity(fallback)
+        }
         finish()
         Process.killProcess(Process.myPid())
     }
