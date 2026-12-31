@@ -336,7 +336,7 @@ class MainViewModel(
     val archiveableAmxOutput: File?
         get() {
             amxAvailabilityRevision
-            return compiledAmxOutput?.takeIf(AmxToArchive::isValidOutput)
+            return compiledAmxOutput?.takeIf(AmxToArchive::isArchiveableOutput)
         }
 
     /**
@@ -531,7 +531,7 @@ class MainViewModel(
     }
 
     fun refreshAmxToArchiveAvailability() {
-        val n_isValid = compiledAmxOutput?.let(AmxToArchive::isValidOutput) == true
+        val n_isValid = compiledAmxOutput?.let(AmxToArchive::isArchiveableOutput) == true
         if (cachedAmxOutputValidity != n_isValid) {
             cachedAmxOutputValidity = n_isValid
             amxAvailabilityRevision++
@@ -555,7 +555,7 @@ class MainViewModel(
         viewModelScope.launch {
             val n_output = withContext(Dispatchers.IO) {
                 AmxToArchive.outputFileFor(sourcePath, options)
-                    .takeIf(AmxToArchive::isValidOutput)
+                    .takeIf(AmxToArchive::isArchiveableOutput)
             }
             if (n_generation == amxOutputGeneration) {
                 compiledAmxOutput = n_output

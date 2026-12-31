@@ -3191,7 +3191,7 @@ fun EditorScreen(
                                 // freshly written .amx itself instead of asking the host.
                                 compiledAmxFile = com.rvdjv.pawnmc.apps_data.data_compiler.AmxToArchive
                                     .outputFileFor(source.absolutePath, manualOptions)
-                                    .takeIf(com.rvdjv.pawnmc.apps_data.data_compiler.AmxToArchive::isValidOutput)
+                                    .takeIf(com.rvdjv.pawnmc.apps_data.data_compiler.AmxToArchive::isArchiveableOutput)
                                 // The compile above refreshed the diagnostics
                                 // JSON; apply the hints right away so the
                                 // comments show up while the user is still
