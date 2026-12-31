@@ -100,21 +100,39 @@ class DatabaseManager internal constructor(
             append("?connectTimeout=10000&socketTimeout=10000")
             if (multiQueries) append("&allowMultiQueries=true")
         }
-        val url = if (database.isNullOrBlank()) {
-            "$DB_URL_BASE$options"
-        } else {
-            "$DB_URL_BASE/${quoteIdentifier(database)}$options"
+        if (database.isNullOrBlank()) {
+            return connectionProvider.connect("$DB_URL_BASE$options", DB_USER, DB_PASS)
         }
-        return connectionProvider.connect(url, DB_USER, DB_PASS)
+        // A plain name goes in the JDBC path as-is: backticks are SQL identifier syntax,
+        // not part of a URL path, and the server took the backticked string literally
+        // (`Unknown database '`test2`'`).
+        if (isPlainDatabaseName(database)) {
+            return connectionProvider.connect("$DB_URL_BASE/$database$options", DB_USER, DB_PASS)
+        }
+        // A name with special characters cannot be expressed safely in the URL path:
+        // connect without a database, then select it with a proper quoted identifier.
+        val connection = connectionProvider.connect("$DB_URL_BASE$options", DB_USER, DB_PASS)
+        try {
+            connection.createStatement().use { statement ->
+                statement.execute("USE ${quoteIdentifier(database)}")
+            }
+        } catch (error: Throwable) {
+            runCatching { connection.close() }
+            throw error
+        }
+        return connection
     }
 
+    /** True when [name] is a plain `[A-Za-z0-9_]` database name safe in a JDBC URL path. */
+    private fun isPlainDatabaseName(name: String): Boolean =
+        name.isNotEmpty() && name.all { it.isLetterOrDigit() || it == '_' }
+
     /**
-     * Backtick-quotes [name] for use as a database identifier.
+     * Backtick-quotes [name] for use as a SQL database identifier (`USE \`name\``).
      *
-     * The name reaches here from `information_schema` (a database a user created
-     * on the server side) as well as from the in-app dialog, so it is not always a
-     * plain `[A-Za-z0-9_]` word; an unquoted name with a dash or a space made the
-     * connection URL invalid instead of opening that database.
+     * Not for a JDBC URL path: backticks there are sent to the server as part of the
+     * database name. Names with a dash or a space are selected with a `USE` statement
+     * on an unqualified connection instead.
      */
     private fun quoteIdentifier(name: String): String = "`" + name.replace("`", "``") + "`"
 

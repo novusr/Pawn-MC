@@ -129,8 +129,10 @@ fun DatabasePortal(
         context.getSharedPreferences("pocketsamp_prefs", android.content.Context.MODE_PRIVATE)
     }
     fun savedActiveDb(): String? = prefs.getString(KEY_ACTIVE_DB, null)
+        ?.let { DatabasePortalParser.normalizeDatabaseName(it) }
+        ?.takeIf { it.isNotBlank() }
     fun saveActiveDb(name: String?) {
-        prefs.edit().putString(KEY_ACTIVE_DB, name).apply()
+        prefs.edit().putString(KEY_ACTIVE_DB, name?.let { DatabasePortalParser.normalizeDatabaseName(it) }).apply()
     }
 
     var input by remember { mutableStateOf("") }
@@ -443,6 +445,17 @@ fun DatabasePortal(
                 return@launch
             }
             val tables = dbManager.listTables(db)
+            if (tables.isEmpty() && runCatching { dbManager.listDatabases() }.getOrDefault(emptyList()).none { it == db }) {
+                appendOutput(
+                    PortalEntry(
+                        commandLine,
+                        "database `$db` belum ada — buat dulu dengan `create $db`",
+                        isError = true
+                    )
+                )
+                isRunning = false
+                return@launch
+            }
             tableCount = tables.size
             val output = if (tables.isEmpty()) "This database has no tables yet." else tables.joinToString("\n")
             appendOutput(PortalEntry(commandLine, output))
@@ -467,7 +480,13 @@ fun DatabasePortal(
             }
             val dbs = dbManager.listDatabases()
             if (name !in dbs) {
-                appendOutput(PortalEntry(commandLine, "Database '$name' was not found", isError = true))
+                appendOutput(
+                    PortalEntry(
+                        commandLine,
+                        "database `$name` belum ada — buat dulu dengan `create $name`",
+                        isError = true
+                    )
+                )
                 isRunning = false
                 return@launch
             }
@@ -683,6 +702,22 @@ fun DatabasePortal(
             val result = dbManager.executeQuery(activeDb, commandLine)
             isRunning = false
             if (result.error != null) {
+                // An active database that vanished (or was never created) should read as a
+                // plain, actionable note instead of the raw connector error.
+                val active = activeDb
+                if (active != null && result.error.contains("Unknown database", ignoreCase = true)) {
+                    val existing = runCatching { dbManager.listDatabases() }.getOrDefault(emptyList())
+                    if (active !in existing) {
+                        appendOutput(
+                            PortalEntry(
+                                commandLine,
+                                "database `$active` belum ada — buat dulu dengan `create $active`",
+                                isError = true
+                            )
+                        )
+                        return@launch
+                    }
+                }
                 // Near-miss typo hint: when the whole line is one word close to a
                 // built-in command, MariaDB fails because the word is not valid
                 // SQL - point at the likely command without changing the query.
