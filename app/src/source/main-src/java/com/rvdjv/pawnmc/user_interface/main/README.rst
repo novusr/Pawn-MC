@@ -19,7 +19,7 @@ Berkas
     Aktivitas tunggal. Menangani intent (file dari aplikasi lain, shortcut ke
     Xed), memilih antara ``MainScreen`` dan ``EditorScreen``, menjalankan
     kompilasi yang diminta editor, dan meneruskan ``diagnosticsRevision`` agar
-    komentar ``//// **{{COMPILER}}`` langsung muncul.
+    komentar ``//// Oops!`` langsung muncul.
 
 ``MainScreen.kt``
     Layout utama: header aksi, pemilih file, kartu status, ``OutputPanel`` (log

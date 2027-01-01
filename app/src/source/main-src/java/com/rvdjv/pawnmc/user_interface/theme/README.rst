@@ -15,7 +15,7 @@ Berkas
 
 ``Color.kt``
     Konstanta warna mentah, termasuk ``status_success`` / ``status_error`` dan
-    warna aksen yang dipakai chip status dan marker ``**{{COMPILER}}``.
+    warna aksen yang dipakai chip status dan marker ``Oops!``.
 
 ``Theme.kt``
     ``PawnMCTheme`` - memilih skema terang/gelap dari ``ContentConfig.n_app_theme``.

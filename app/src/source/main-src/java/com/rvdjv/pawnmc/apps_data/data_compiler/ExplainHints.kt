@@ -4,9 +4,9 @@ package com.rvdjv.pawnmc.apps_data.data_compiler
  * Text rules for the explainer hints the app writes into (and reads back from) a source
  * file.
  *
- * A hint is a trailing `//// **{{COMPILER}} <<kind>> ...` comment. The rules here are
- * pure JVM text checks (no Android / editor widget), so the injector, the bracket scan
- * and the unit tests all agree on one definition of:
+ * A hint is a trailing `//// Oops! <<kind>> ...` comment. The rules here are pure JVM
+ * text checks (no Android / editor widget), so the injector, the bracket scan and the
+ * unit tests all agree on one definition of:
  *
  *  - [hasHint]: the line already carries an explainer hint;
  *  - [stripHint]: the line without its hint;
@@ -17,13 +17,20 @@ package com.rvdjv.pawnmc.apps_data.data_compiler
 internal object ExplainHints {
 
     /** Prefix of every injected explanation, so a hint is recognisable at a glance. */
-    const val HINT_PREFIX: String = "**{{COMPILER}}"
+    const val HINT_PREFIX: String = "Oops!"
 
-    /** Where an injected hint starts on a line (also matches the old `[cause]` shapes). */
-    internal val HINT_START = Regex("""////\s*(?:\*\*\{\{COMPILER\}\}|<<[^<>]*>>|\[[^\]]*])""")
+    /**
+     * Where an injected hint starts on a line.
+     *
+     * The old `Oops!` prefix and the legacy `[cause]`-style shapes are still
+     * matched so a hint written by an earlier build stays recognisable.
+     */
+    internal val HINT_START =
+        Regex("""////\s*(?:Oops!|\*\*\{\{COMPILER\}\}|<<[^<>]*>>|\[[^\]]*])""")
 
     /** Trailing hint comment to strip, in its `//` / `////` forms. */
-    private val HINT_TAIL = Regex("""\s*////?\s*(?:\*\*\{\{COMPILER\}\}|<<[^<>]*>>|\[[^\]]*])\s*:?.*$""")
+    private val HINT_TAIL =
+        Regex("""\s*////?\s*(?:Oops!|\*\*\{\{COMPILER\}\}|<<[^<>]*>>|\[[^\]]*])\s*:?.*$""")
 
     /** True when [lineText] already carries an injected hint. */
     fun hasHint(lineText: String): Boolean = HINT_START.containsMatchIn(lineText)

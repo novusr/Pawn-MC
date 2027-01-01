@@ -346,7 +346,7 @@ object Explainer {
      * Characters that bracket a filled value in the plain explanation text.
      *
      * Compiler output is also copied and downloaded, so the bracket must survive the
-     * output panel's own `**{{COMPILER}}` split unchanged - a real `[` would be read as the
+     * output panel's own `Oops!` split unchanged - a real `[` would be read as the
      * start of a marker. `\u276E` / `\u276F` are not brackets for that regex, no Pawn
      * source types them, and they still read as angle brackets to a user.
      */

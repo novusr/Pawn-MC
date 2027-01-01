@@ -13,6 +13,13 @@ class ExplainHintsTest {
 
     @Test
     fun `a hint comment is recognised and stripped`() {
+        val line = "    new a = 1; //// Oops! <<error>> something"
+        assertTrue(ExplainHints.hasHint(line))
+        assertEquals("    new a = 1;", ExplainHints.stripHint(line))
+    }
+
+    @Test
+    fun `the old compiler prefix hint is still recognised`() {
         val line = "    new a = 1; //// **{{COMPILER}} <<error>> something"
         assertTrue(ExplainHints.hasHint(line))
         assertEquals("    new a = 1;", ExplainHints.stripHint(line))
@@ -22,7 +29,7 @@ class ExplainHintsTest {
     fun `a line with a user comment is commented`() {
         assertTrue(ExplainHints.hasComment("new a = 1; // note"))
         assertTrue(ExplainHints.hasComment("new a = 1; /* note */"))
-        assertTrue(ExplainHints.hasComment("//// **{{COMPILER}} <<error>> hint"))
+        assertTrue(ExplainHints.hasComment("//// Oops! <<error>> hint"))
     }
 
     @Test
@@ -35,9 +42,9 @@ class ExplainHintsTest {
     }
 
     @Test
-    fun `hint comment carries the compiler prefix`() {
+    fun `hint comment carries the Oops prefix`() {
         assertEquals(
-            "//// **{{COMPILER}} <<error>> missing bracket",
+            "//// Oops! <<error>> missing bracket",
             ExplainHints.hintComment("<<error>> missing bracket")
         )
     }

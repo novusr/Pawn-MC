@@ -99,6 +99,9 @@ object DiagnosticsStore {
                 val row = rows.optJSONObject(j) ?: continue
                 val line = row.optInt("line")
                 if (line <= 0) continue
+                // The old bracket-run records (`kind = cause2`) from an earlier build
+                // are ignored: there is only one hint style now.
+                if (row.optString("kind") == "cause2") continue
                 lines.add(
                     Entry(
                         line = line,
@@ -211,7 +214,7 @@ object DiagnosticsStore {
     }
 
     /**
-     * Appends extra explainer entries (the `cause2` bracket-run hints) to the record
+     * Appends extra explainer entries (the unclosed-bracket hints) to the record
      * of [sourceFile] without dropping the main `<<error>>`/`<<warning>>` entries already stored.
      * Duplicate entries (same line and kind) are skipped so a repeated pass never
      * doubles a hint.

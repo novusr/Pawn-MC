@@ -15,7 +15,7 @@ import kotlinx.coroutines.withContext
  * file, the damaged line and the localized explainer text; this reader walks that
  * JSON and:
  *
- *  1. Appends a trailing `//// **{{COMPILER}} <<error>> ...` highlight comment to every
+ *  1. Appends a trailing `//// Oops! <<error>> ...` highlight comment to every
  *     line the last compile flagged, when the line is still present in the editor
  *     buffer. A line that already carries a hint or any comment (a user's line or
  *     block comment) is skipped, never replaced or added to - that keeps repeated
@@ -79,13 +79,7 @@ internal object ExplainInjector {
             DiagnosticsStore.entriesFor(context, filePath)
         }
         if (stored.isEmpty()) return
-        // The colour-run (cause2) check reads the highlighter's bracket-depth colouring.
-        // With `_noSyntaxH` active no syntax colour is painted, so those entries must
-        // not print at all - the check is skipped while the highlighter is off.
-        val colorRunAllowed =
-            com.rvdjv.pawnmc.user_interface.editor.syntax.SyntaxHighlightState
-                .shouldRunColorIntegrityChecks(context)
-        val entries = if (colorRunAllowed) stored else stored.filter { it.kind != "cause2" }
+        val entries = stored
         if (entries.isEmpty()) return
         withContext(Dispatchers.Main) {
             // The buffer identity was snapshotted at request time; re-verify now that

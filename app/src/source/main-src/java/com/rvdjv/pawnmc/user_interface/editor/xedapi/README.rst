@@ -38,7 +38,7 @@ Berkas dan tugasnya
 
 ``ExplainInjector.kt``
     Pembaca ``compiler/injector_data.json``. Menambahkan komentar
-    ``//// **{{COMPILER}} <<error>> ...`` pada baris yang dilaporkan kompilasi,
+    ``//// Oops! <<error>> ...`` pada baris yang dilaporkan kompilasi,
     tidak pernah menimpa komentar yang sudah ada (komentar milik pengguna), dan
     menyediakan aksi Discard yang menghapus seluruh record file itu.
 
