@@ -659,7 +659,7 @@ class ContentConfig private constructor(context: Context) {
     ) {
         V3107(STR_V3107, STR_PAWN_3107, STR_VERSION_3107, "Stable", "a48e04d28e8cb77e0361ecb4dced2501", 4_096L, null),
         V31011(STR_V31011, STR_PAWN_31011, STR_VERSION_31011, "Newer", "9044b9ef65658c79851b4e2e249e5c75", 4_096L, null),
-        V31012(STR_V31012, STR_PAWN_31012, STR_VERSION_31012, "Custom", "d4e7a2b9c31f8650e248ab7d519c03f6", 4_096L, null);
+        V31012(STR_V31012, STR_PAWN_31012, STR_VERSION_31012, "Custom", "8ddbbabdcc69f9488eaff0078d065391", 4_096L, null);
 
         fun other(): CompilerVersion = if (this == V3107) V31011 else V3107
 
@@ -692,7 +692,7 @@ class ContentConfig private constructor(context: Context) {
 
             if (md5 != null) {
                 when {
-                    md5.equals("d4e7a2b9c31f8650e248ab7d519c03f6", ignoreCase = true) -> return V31012
+                    md5.equals("8ddbbabdcc69f9488eaff0078d065391", ignoreCase = true) -> return V31012
                     md5.equals("ce6bd3ae0fb9fba27bb8189adf0c0fab", ignoreCase = true) -> return V31011
                     md5.equals("f2d87592200cbfb3346a949ca5d1a2bd", ignoreCase = true) -> return V31011
                     md5.equals("f28ab0d8b1ccbcc448b26e3255f4abb8", ignoreCase = true) -> return V3107

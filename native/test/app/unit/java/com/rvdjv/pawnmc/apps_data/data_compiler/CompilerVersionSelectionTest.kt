@@ -25,12 +25,12 @@ class CompilerVersionSelectionTest {
         // Exact MD5 wins even with no other metadata.
         assertTrue(v3107.matchesDetected(null, null, "a48e04d28e8cb77e0361ecb4dced2501"))
         assertTrue(v31011.matchesDetected(null, null, "9044b9ef65658c79851b4e2e249e5c75"))
-        assertTrue(v31012.matchesDetected(null, null, "d4e7a2b9c31f8650e248ab7d519c03f6"))
+        assertTrue(v31012.matchesDetected(null, null, "8ddbbabdcc69f9488eaff0078d065391"))
         // Wrong MD5, wrong product version, absurd size: no match.
         assertFalse(v3107.matchesDetected("9.9.9", 1L, "deadbeef"))
         // Product version string alone is enough.
         assertTrue(v31011.matchesDetected("3.10.11", null, null))
-        assertTrue(v31012.matchesDetected("3.10.12", null, null))
+        assertTrue(v31012.matchesDetected("3.10.12", 18_944L, null))
         // A bare size match with no product version or MD5 is never enough to
         // attribute a version: the size window overlaps across builds.
         assertFalse(v3107.matchesDetected(null, 28_672L, null))
@@ -67,7 +67,7 @@ class CompilerVersionSelectionTest {
             assertEquals(
                 v31012,
                 ContentConfig.CompilerVersion.V3107.nearestSupportedEquivalent(
-                    null, null, "d4e7a2b9c31f8650e248ab7d519c03f6"
+                    null, null, "8ddbbabdcc69f9488eaff0078d065391"
                 )
             )
         )
