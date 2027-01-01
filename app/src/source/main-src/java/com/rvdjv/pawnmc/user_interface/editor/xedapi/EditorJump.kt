@@ -20,11 +20,22 @@ internal object EditorJump {
         return lineIndex.coerceIn(0, lineCount - 1)
     }
 
+    /**
+     * True when the widget is showing an empty placeholder buffer (one blank line):
+     * jumping there would only park the caret on the wrong document.
+     */
+    fun isEmptyPlaceholder(lineCount: Int, firstLineIsBlank: Boolean): Boolean =
+        lineCount <= 1 && firstLineIsBlank
+
     /** Moves the cursor to 1-based [line] (clamped) when the document has that line. */
     fun jumpToLine(editor: CodeEditor?, line: Int): Boolean {
         if (editor == null) return false
         val lineCount = runCatching { editor.text.lineCount }.getOrNull() ?: return false
         if (lineCount <= 0) return false
+        val firstLineBlank = runCatching {
+            lineCount == 1 && editor.text.getLine(0).toString().isBlank()
+        }.getOrDefault(true)
+        if (isEmptyPlaceholder(lineCount, firstLineBlank)) return false
         val target = clampLine((line - 1).coerceAtLeast(0), lineCount)
         return runCatching {
             // The buffer may have been swapped between the clamp and the call; the

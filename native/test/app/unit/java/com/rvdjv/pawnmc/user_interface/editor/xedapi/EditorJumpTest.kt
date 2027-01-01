@@ -1,6 +1,8 @@
 package com.rvdjv.pawnmc.user_interface.editor.xedapi
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -29,5 +31,12 @@ class EditorJumpTest {
     @Test
     fun `an empty document yields line zero`() {
         assertEquals(0, EditorJump.clampLine(5, 0))
+    }
+
+    @Test
+    fun `an empty placeholder buffer is skipped instead of jumped`() {
+        assertTrue(EditorJump.isEmptyPlaceholder(1, true))
+        assertFalse(EditorJump.isEmptyPlaceholder(1, false))
+        assertFalse(EditorJump.isEmptyPlaceholder(5, true))
     }
 }
