@@ -67,7 +67,6 @@ class ContentConfig private constructor(context: Context) {
             try {
                 n_debug_level = n_debug_level
                 n_optimization_level = n_optimization_level
-                n_ignore_case = n_ignore_case
                 n_explain_output = n_explain_output
                 n_star_minigame_enabled = n_star_minigame_enabled
                 n_mandatory_semicolons = n_mandatory_semicolons
@@ -106,7 +105,6 @@ class ContentConfig private constructor(context: Context) {
     private fun refreshPropertiesFromPreferencesInternal() {
         n_debug_level = n_debug_level
         n_optimization_level = n_optimization_level
-        n_ignore_case = n_ignore_case
         n_explain_output = n_explain_output
         n_star_minigame_enabled = n_star_minigame_enabled
         n_mandatory_semicolons = n_mandatory_semicolons
@@ -159,12 +157,6 @@ class ContentConfig private constructor(context: Context) {
         get() = OptimizationLevel.fromValue(prefs.getInt(KEY_OPTIMIZATION, OptimizationLevel.O0.value))
         set(value) {
             persisting { prefs.edit { putInt(KEY_OPTIMIZATION, value.value) } }
-        }
-
-    var n_ignore_case: Boolean
-        get() = prefs.getBoolean(KEY_IGNORE_CASE, false)
-        set(value) {
-            persisting { prefs.edit { putBoolean(KEY_IGNORE_CASE, value) } }
         }
 
     var n_explain_output: Boolean
@@ -293,22 +285,6 @@ class ContentConfig private constructor(context: Context) {
                 }
             }
         }
-
-    /**
-     * Folder that already went through the ignore-case conversion.
-     *
-     * The conversion leaves a `<folder>.backup` copy next to the working folder,
-     * so the backup folder is the marker that tells the app the conversion for
-     * this folder is already done and must not run again.
-     */
-    var n_case_insensitive_backup_dir: String?
-        get() = prefs.getString(KEY_CASE_BACKUP_DIR, null)
-        set(value) = prefs.edit { putString(KEY_CASE_BACKUP_DIR, value) }
-
-    /** Forgets the stored backup folder, e.g. when it was deleted manually. */
-    fun clearCaseInsensitiveBackupDir() {
-        prefs.edit { remove(KEY_CASE_BACKUP_DIR) }
-    }
 
     /**
      * Open documents of each remembered workspace, stored as
@@ -781,7 +757,6 @@ class ContentConfig private constructor(context: Context) {
         //
         internal const val KEY_DEBUG            = "debug_level"
         internal const val KEY_OPTIMIZATION      = "optimization_level"
-        internal const val KEY_IGNORE_CASE       = "ignore_case"
         internal const val KEY_EXPLAIN_OUTPUT    = "explain_output"
         internal const val KEY_STAR_MINIGAME_ENABLED = "star_minigame_enabled"
         private const val PREFS_NAME           = "content_config"
@@ -789,7 +764,6 @@ class ContentConfig private constructor(context: Context) {
         internal const val KEY_LAST_FILE        = "last_sel_file"
         internal const val KEY_LAST_FILE_URI    = "last_sel_file_uri"
         internal const val KEY_LAST_FILE_DISPLAY_NAME = "last_sel_file_display"
-        private const val KEY_CASE_BACKUP_DIR  = "case_insensitive_backup_dir"
 
         private const val KEY_EXPLAIN_AUTO = "explain_output_auto"
         internal const val KEY_SEMICOLONS       = "semicolons"

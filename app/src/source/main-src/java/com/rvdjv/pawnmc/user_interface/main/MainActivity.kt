@@ -242,14 +242,6 @@ class MainActivity : ComponentActivity() {
         // Documents/PawnMC/workspace itself.
         lifecycle.addObserver(workspaceRestoreObserver)
         enableEdgeToEdge()
-        // After the ignore-case filesystem conversion, re-point the editor tabs whose
-        // file was renamed (lowercased) so no tab points at a missing path.
-        viewModel.filesystemConversionListener = {
-            runCatching {
-                editorViewModel.workspace.repathRenamedDocuments()
-                editorViewModel.invalidateWorkspaceObservation()
-            }
-        }
         // PocketSAMP is embedded in this process on the modern flavor; its global crash
         // handler is installed before the runtime UI can be opened, and its console is
         // mirrored into this app's own log store. Idempotent, so calling it on every
@@ -389,11 +381,6 @@ class MainActivity : ComponentActivity() {
                 LaunchedEffect(viewModel.compileRequestId) {
                     if (!hasStoragePermission(this@MainActivity)) return@LaunchedEffect
                     val pendingPath = viewModel.consumePendingCompile() ?: return@LaunchedEffect
-                    var waited = 0
-                    while (viewModel.isPreparingFilesystem && waited < 100) {
-                        delay(200)
-                        waited++
-                    }
                     viewModel.compileFile(
                         path = pendingPath,
                         isStoragePermissionGranted = true,

@@ -218,9 +218,6 @@ object Runner {
             n_config.n_explain_auto = true
         }
 
-        // 'Ignore case' is strictly manual: it rewrites whole folders on disk,
-        // so it is never switched on automatically, not even as a one-shot
-        // assist after a 'cannot read from file' failure.
     }
 
     /** Fast-path check without taking the lock; safe to call from any thread. */
@@ -465,8 +462,6 @@ object Runner {
             n_config.n_explain_auto = false
         }
 
-        // ('Ignore case' has no automatic assist anymore — see
-        // bindAutomaticFailureToggles — so nothing to drop here.)
 
         val n_args = if (manualArguments) {
             compilerArgumentsForManual(sourceFile, options)

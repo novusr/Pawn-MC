@@ -12,8 +12,6 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import java.io.FileOutputStream
 import java.io.IOException
-import com.rvdjv.pawnmc.apps_data.data_compiler.CaseConversion
-import com.rvdjv.pawnmc.apps_data.data_compiler.FilesystemConversionGate
 import com.rvdjv.pawnmc.apps_data.data_compiler.Compiler
 import com.rvdjv.pawnmc.apps_data.data_compiler.AmxToArchive
 import com.rvdjv.pawnmc.apps_data.data_compiler.CompileBanter
@@ -158,14 +156,6 @@ class MainViewModel(
             "1a98722d2f1a42ed4220556e0943a979e2f562cc41d1b8ea28f0fc1cbda512ff"
         /** Settling beat after writing a starter template, before anything reads it back. */
         private const val TEMPLATE_SETTLE_MS = 120L
-        const val IGNORE_CASE_BUSY_NOTICE =
-            "Ignore case is enabled. Backing up this folder and converting every file name and #include reference to lowercase..."
-        const val IGNORE_CASE_DONE_NOTICE =
-            "Ignore case applied: a backup copy of the folder was created as \"%s\" and every other file name plus its #include references were lowercased."
-        const val IGNORE_CASE_SKIPPED_NOTICE =
-            "Ignore case already applied: the backup folder \"%s\" exists, so the conversion was skipped."
-        const val IGNORE_CASE_FAILED_NOTICE =
-            "Ignore case could not finish for this folder. The original files were left untouched."
         val TEMPORARY_FILE_CONTENT = """
             main() {
                 print("Hello, PawnMC!");
@@ -265,9 +255,6 @@ class MainViewModel(
     var n_editor_background_color by mutableStateOf(config.n_editor_background_color)
         private set
 
-    var n_ignore_case by mutableStateOf(config.n_ignore_case)
-        private set
-
     /**
      * Live mirror of "a Xed workspace is currently open".
      *
@@ -283,12 +270,6 @@ class MainViewModel(
     fun refreshWorkspaceAvailable(open: Boolean) {
         workspaceAvailable = open
     }
-
-    /**
-     * Host hook fired after the ignore-case filesystem conversion finished: the editor
-     * tab paths may have been renamed and need to be re-pointed.
-     */
-    var filesystemConversionListener: (() -> Unit)? = null
 
     var selectedFilePath by mutableStateOf<String?>(null)
         private set
@@ -316,14 +297,6 @@ class MainViewModel(
         private set
 
     var temporaryFileNotice by mutableStateOf<String?>(null)
-        private set
-
-    /** Notice shown while the ignore-case conversion rewrites the folder. */
-    var filesystemNotice by mutableStateOf<String?>(null)
-        private set
-
-    /** Compile stays disabled until the conversion has finished. */
-    var isPreparingFilesystem by mutableStateOf(false)
         private set
 
     var isCompiling by mutableStateOf(false)
@@ -416,7 +389,6 @@ class MainViewModel(
 
     private val configPreferenceListener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         when (key) {
-            ContentConfig.KEY_IGNORE_CASE -> n_ignore_case = config.n_ignore_case
             ContentConfig.KEY_COMPILER_VERSION, ContentConfig.KEY_FORCED_MODE -> refreshCompilerVersion()
         }
     }
@@ -763,7 +735,6 @@ class MainViewModel(
         // Same bookkeeping `selectFile` does, minus its extension re-check: this path has
         // already been validated by the caller.
         selectionError = null
-        filesystemNotice = null
         temporaryFileNotice =
             if (AppStorage.isPawnTemplateFile(path)) TEMPORARY_FILE_NOTICE else null
         lastExitCode = null
@@ -872,81 +843,17 @@ class MainViewModel(
         selectedFileDisplayName = null
         config.n_last_selected_file_display_name = null
 
-        if (!config.n_ignore_case) {
-            selectionError = null
-            temporaryFileNotice =
-                if (AppStorage.isPawnTemplateFile(path)) TEMPORARY_FILE_NOTICE else null
-            filesystemNotice = null
-            lastExitCode = null
-            selectedFilePath = path
-            config.n_last_selected_file_path = path
-            outputText = "Opened file: ${path}\n"
-            bindCompilerAutoDetection(path)
-            return
-        }
-
-        // "Ignore case" backs the folder up and lowercases it in the background,
-        // so the compile action stays disabled until the folder is consistent.
         selectionError = null
         temporaryFileNotice =
             if (AppStorage.isPawnTemplateFile(path)) TEMPORARY_FILE_NOTICE else null
         lastExitCode = null
         selectedFilePath = path
         config.n_last_selected_file_path = path
-        if (!isStartupLoad) {
-            outputText = "Selected file: ${path}\n"
-        }
-        isPreparingFilesystem = true
-        FilesystemConversionGate.begin()
-        filesystemNotice = IGNORE_CASE_BUSY_NOTICE
-
-        viewModelScope.launch {
-            val n_result = try {
-                withContext(Dispatchers.IO) {
-                    Compiler.convertFolderToLowerCase(
-                        selectedFilePath = path,
-                        rememberedBackupDir = config.n_case_insensitive_backup_dir
-                    )
-                }
-            } finally {
-                // The conversion gate opens again even on an abrupt failure, so a
-                // compile is never blocked forever.
-                FilesystemConversionGate.finish()
-            }
-
-            when (n_result.status) {
-                CaseConversion.ConversionStatus.CONVERTED -> {
-                    config.n_case_insensitive_backup_dir = n_result.backupDir.absolutePath
-                    filesystemNotice = IGNORE_CASE_DONE_NOTICE.format(n_result.backupDir.name)
-                    outputText +=
-                        "Ignore case: renamed ${n_result.renamedEntries} entries, " +
-                            "rewrote includes in ${n_result.rewrittenIncludes} file(s), " +
-                            "backup at ${n_result.backupDir.absolutePath}\n"
-                }
-                CaseConversion.ConversionStatus.ALREADY_CONVERTED -> {
-                    config.n_case_insensitive_backup_dir = n_result.backupDir.absolutePath
-                    filesystemNotice = IGNORE_CASE_SKIPPED_NOTICE.format(n_result.backupDir.name)
-                    outputText += "Ignore case: skipped, ${n_result.backupDir.name} already exists\n"
-                }
-                CaseConversion.ConversionStatus.NOT_NEEDED -> {
-                    filesystemNotice = null
-                    outputText += "Ignore case: nothing to convert in ${n_result.workingDir.name}\n"
-                }
-                CaseConversion.ConversionStatus.FAILED -> {
-                    config.clearCaseInsensitiveBackupDir()
-                    filesystemNotice = IGNORE_CASE_FAILED_NOTICE
-                    outputText += "Ignore case: conversion failed for ${n_result.workingDir.absolutePath}\n"
-                }
-            }
-
-            selectedFilePath = n_result.sourceFile
-            config.n_last_selected_file_path = n_result.sourceFile
-            isPreparingFilesystem = false
-            bindCompilerAutoDetection(n_result.sourceFile)
-            // The conversion may have renamed files the editor has open: let the host
-            // repoint those tabs to their new (lowercase) path.
-            runCatching { filesystemConversionListener?.invoke() }
-        }
+        lastExitCode = null
+        selectedFilePath = path
+        config.n_last_selected_file_path = path
+        outputText = if (isStartupLoad) "" else "Opened file: ${path}\n"
+        bindCompilerAutoDetection(path)
     }
 
     /**
@@ -990,7 +897,6 @@ class MainViewModel(
         }
         config.n_last_selected_file_path = path
         selectionError = null
-        filesystemNotice = null
         temporaryFileNotice =
             if (AppStorage.isPawnTemplateFile(path)) TEMPORARY_FILE_NOTICE else null
         lastExitCode = null
@@ -1160,10 +1066,6 @@ class MainViewModel(
         // up first. This never cancels the compilation: an existing source file keeps its
         // extension, only a path that does not exist gets the extension removed.
         val sourcePath = ContentConfig.resolveCompilePath(path)
-        if (isPreparingFilesystem || FilesystemConversionGate.isConverting) {
-            outputText = "Filesystem conversion in progress; wait before compiling.\n"
-            return
-        }
         if (!isStoragePermissionGranted) {
             onPermissionRequired()
             return
@@ -1176,19 +1078,6 @@ class MainViewModel(
         val n_detectedVersion = if (forcedCompilerMode) null else Compiler.detectCompilerVersionForFile(sourcePath)
         val n_version = config.repinCompilerModeFor(sourcePath, n_detectedVersion)
         if (!forcedCompilerMode) config.n_compiler_version = n_version
-
-        // The conversion already happened when the file was browsed, so compiling
-        // only has to make sure the folder is still consistent.
-        if (config.n_ignore_case) {
-            val n_needsConversion = Compiler.needsConversion(
-                workingDir = File(sourcePath).parentFile ?: File("."),
-                rememberedBackupDir = config.n_case_insensitive_backup_dir
-            )
-            if (n_needsConversion) {
-                selectFile(sourcePath)
-                return
-            }
-        }
 
         isCompiling = true
         compileJob?.cancel()
@@ -1208,31 +1097,9 @@ class MainViewModel(
             val n_selectedVersion = config.repinCompilerModeFor(sourcePath, n_detectedVersion)
             val n_options = config.buildOptions(n_selectedVersion)
 
-            val n_backupRefreshed = withContext(Dispatchers.IO) {
-                !config.n_ignore_case || Compiler.refreshBackupForCompile(
-                    File(sourcePath).parentFile ?: File(".")
-                )
-            }
-            if (!n_backupRefreshed) {
-                outputText = "Failed to refresh the .backup folder; compilation was not started.\n"
-                lastExitCode = -1
-                isCompiling = false
-                compileJob = null
-                stopSlowCompileWatchdog()
-                clearActiveCompileInfo()
-                return@launch
-            }
-
             val n_startTime = System.currentTimeMillis()
             var n_result = withContext(Dispatchers.IO) {
                 Compiler.compile(sourcePath, n_options, n_selectedVersion)
-            }
-            // The Filesystem option is a one-shot assist: once a compile ran with it on,
-            // force it off so later compiles do not keep repeating the conversion.
-            if (config.n_ignore_case) {
-                config.n_ignore_case = false
-                n_ignore_case = false
-                outputText += "Filesystem (Ignore case) option turned off after this compile.\n"
             }
             val n_duration = System.currentTimeMillis() - n_startTime
             // The diagnostics JSON is refreshed on every run, independent of the

@@ -89,28 +89,6 @@ object Compiler {
     fun discoverRelevantIncludePaths(sourceFile: String, knownPaths: List<String> = emptyList()): List<String> =
         Detection.discoverRelevantIncludePaths(sourceFile, knownPaths)
 
-    /** Lowercases every double-quoted static `#include` reference of a source. */
-    fun lowercaseIncludeReferences(content: String): String =
-        CaseConversion.lowercaseIncludeReferences(content)
-
-    /** Folder that receives the untouched copy of [workingDir]. */
-    fun backupDirFor(workingDir: File): File = CaseConversion.backupDirFor(workingDir)
-
-    /** Replaces the backup with a snapshot of the current working folder. */
-    fun refreshBackupForCompile(workingDir: File): Boolean =
-        CaseConversion.refreshBackupForCompile(workingDir)
-
-    /** True when [workingDir] still has to be converted. */
-    fun needsConversion(workingDir: File, rememberedBackupDir: String? = null): Boolean =
-        CaseConversion.needsConversion(workingDir, rememberedBackupDir)
-
-    /** Backs up the folder of the browsed file and lowercases it for a case sensitive filesystem. */
-    fun convertFolderToLowerCase(
-        selectedFilePath: String,
-        rememberedBackupDir: String? = null
-    ): CaseConversion.ConversionResult =
-        CaseConversion.convertFolderToLowerCase(selectedFilePath, rememberedBackupDir)
-
     /** Finds a file inside [dir] whose name matches [name] ignoring case. */
     fun findFileIgnoreCase(dir: File, name: String): File? =
         CaseConversion.findFileIgnoreCase(dir, name)

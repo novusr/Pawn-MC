@@ -1024,20 +1024,6 @@ fun SettingsScreen(
                     )
 
                     SwitchRow(
-                        modifier = Modifier.sectionOffset(sectionOffsets, SettingsTarget.Filesystem),
-                        title = localizer.get("settings.option.ignorecase", appLanguage, "Filesystem"),
-                        helpId = "settings.option.ignorecase",
-                        description = localizer.get("settings.option.ignorecase.desc", appLanguage, "Toggle manually to enable. This option is never activated automatically by the system. Attempts to fix the root cause of 'cannot read from file: ...' errors caused by differences between Android and Windows filesystem formats."),
-                        checked = viewModel.n_ignore_case,
-                        onCheckedChange = { viewModel.updateIgnoreCase(it) }
-                    )
-                    HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                        thickness = 1.2.dp,
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                    )
-
-                    SwitchRow(
                         modifier = Modifier.sectionOffset(sectionOffsets, SettingsTarget.Explanations),
                         title = localizer.get("settings.option.explain", appLanguage, "Explain Output"),
                         helpId = "settings.option.explain",
@@ -2596,7 +2582,6 @@ private val SettingsTarget.sectionKey: SettingsTarget
         SettingsTarget.General -> SettingsTarget.General
 
         SettingsTarget.CompilerOptions -> SettingsTarget.CompilerOptions
-        SettingsTarget.Filesystem,
         SettingsTarget.Explanations -> SettingsTarget.CompilerOptions
         SettingsTarget.IncludePaths -> SettingsTarget.IncludePaths
         SettingsTarget.EditorAppearance -> SettingsTarget.EditorAppearance

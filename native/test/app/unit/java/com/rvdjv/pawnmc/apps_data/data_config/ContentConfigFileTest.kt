@@ -155,14 +155,6 @@ class ContentConfigFileTest {
         assertFalse(ContentConfigFile.restore(context, restored))
         assertEquals("en", restored.all[ContentConfig.KEY_APP_LANGUAGE])
     }
-    @Test fun restore_distinguishesStoredFalseFromMissingKey() {
-        val context = contextWithFilesDir(temporaryFolder.newFolder("files"))
-        val json = "{\"schema\":1,\"ignore_case\":false}"
-        ContentConfigFile.materializeFile(context).writeText(json)
-        val restored = InMemoryPreferences().apply { all[ContentConfig.KEY_IGNORE_CASE] = true }
-        assertTrue(ContentConfigFile.restore(context, restored))
-        assertEquals(false, restored.all[ContentConfig.KEY_IGNORE_CASE])
-    }
     @Test fun file_prefersThePublicDocumentsRootWhenAllFilesAccessIsGranted() {
         // Documents/PawnMC/config is the primary mirror location: it is the only one
         // that survives an uninstall, so when the all-files permission is granted the
@@ -214,19 +206,6 @@ class ContentConfigFileTest {
             resetDocumentsOverride()
         }
     }
-    @Test fun restoreFile_appliesEditedDocumentsValuesWithoutClobberingTheFile() {
-        val documents = temporaryFolder.newFolder("editable-documents")
-        val external = temporaryFolder.newFolder("editable-external")
-        val context = TestContextWithPublicDocs(temporaryFolder.newFolder("editable-private"), documents, external)
-        val primary = File(File(documents, AppStorage.PUBLIC_DIR_NAME).let { File(it, "config") }, ContentConfigFile.FILE_NAME)
-        primary.parentFile?.mkdirs()
-        primary.writeText("{\"schema\":2,\"ignore_case\":true}")
-        val prefs = InMemoryPreferences().apply { all[ContentConfig.KEY_IGNORE_CASE] = false }
-
-        assertTrue(ContentConfigFile.restore(context, prefs))
-        assertEquals(true, prefs.all[ContentConfig.KEY_IGNORE_CASE])
-        assertFalse(ContentConfigFile.candidateFiles(context).filter { it != primary }.any { it.isFile })
-    }
 
     @Test fun exists_isFalseBeforeTheFirstMirror() {
         val context = contextWithFilesDir(temporaryFolder.newFolder("files"))
@@ -256,7 +235,6 @@ class ContentConfigFileTest {
         prefs.all[ContentConfig.KEY_FORCED_INCLUDE_PATH_AUTO] = false
         prefs.all[ContentConfig.KEY_DEBUG] = ContentConfig.DebugLevel.D2.value
         prefs.all[ContentConfig.KEY_OPTIMIZATION] = ContentConfig.OptimizationLevel.O0.value
-        prefs.all[ContentConfig.KEY_IGNORE_CASE] = true
         prefs.all[ContentConfig.KEY_EXPLAIN_OUTPUT] = true
         prefs.all[ContentConfig.KEY_STAR_MINIGAME_ENABLED] = true
         prefs.all[ContentConfig.KEY_SEMICOLONS] = false
@@ -273,7 +251,7 @@ class ContentConfigFileTest {
         val MIRRORED_KEYS = listOf(
             ContentConfig.KEY_FORCED_MODE, ContentConfig.KEY_FORCED_INCLUDE_PATH_AUTO,
             ContentConfig.KEY_DEBUG, ContentConfig.KEY_OPTIMIZATION,
-            ContentConfig.KEY_IGNORE_CASE, ContentConfig.KEY_EXPLAIN_OUTPUT,
+            ContentConfig.KEY_EXPLAIN_OUTPUT,
             ContentConfig.KEY_STAR_MINIGAME_ENABLED,
             ContentConfig.KEY_SEMICOLONS, ContentConfig.KEY_PARENTHESES,
             ContentConfig.KEY_CUSTOM_FLAGS, ContentConfig.KEY_INCLUDE_PATHS,

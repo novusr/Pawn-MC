@@ -239,32 +239,6 @@ class SuccessTest {
     }
 
     @Test
-    fun `case-insensitive workspace lowercases filenames and include statements`() {
-        val root = File(System.getProperty("java.io.tmpdir"), "pawnmc-ignore-case-${System.nanoTime()}")
-        val originalDir = File(root, "Gamemodes")
-        val includeFile = File(originalDir, "Aaa.inc")
-        val sourceFile = File(originalDir, "Main.PWN")
-
-        originalDir.mkdirs()
-        includeFile.writeText("stock foo() { return 1; }\n")
-        sourceFile.writeText("#include \"Aaa.inc\"\n#include \"Other.Inc\"\n")
-
-        try {
-            val result = Compiler.convertFolderToLowerCase(sourceFile.absolutePath)
-            val workingDir = result.workingDir
-
-            assertEquals(CaseConversion.ConversionStatus.CONVERTED, result.status)
-            assertTrue(File(workingDir, "Main.PWN").exists())
-            assertTrue(File(workingDir, "aaa.inc").exists())
-            assertTrue(File(workingDir, "Main.PWN").readText().contains("#include \"aaa.inc\""))
-            assertTrue(File(workingDir, "Main.PWN").readText().contains("#include \"other.inc\""))
-            assertTrue(Compiler.backupDirFor(workingDir).isDirectory)
-        } finally {
-            root.deleteRecursively()
-        }
-    }
-
-    @Test
     fun `selects the first existing include convention and never invents one`() {
         val root = File(System.getProperty("java.io.tmpdir"), "pawnmc-include-discovery-${System.nanoTime()}")
         val sourceFile = File(root, "gamemodes/main.pwn")

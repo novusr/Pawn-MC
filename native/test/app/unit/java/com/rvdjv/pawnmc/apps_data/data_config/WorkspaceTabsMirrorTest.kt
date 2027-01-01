@@ -112,7 +112,6 @@ class WorkspaceTabsMirrorTest {
                 "\"schema\":2," +
                 "\"debug_level\":0," +
                 "\"optimization_level\":0," +
-                "\"ignore_case\":false," +
                 "\"explain_output\":true," +
                 "\"semicolons\":true," +
                 "\"parentheses\":true," +

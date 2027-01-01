@@ -37,9 +37,6 @@ class SettingsViewModel(private val config: ContentConfig) : ViewModel() {
     var n_optimization_level by mutableStateOf(config.n_optimization_level)
         private set
 
-    var n_ignore_case by mutableStateOf(config.n_ignore_case)
-        private set
-
     var n_explain_output by mutableStateOf(config.n_explain_output)
         private set
 
@@ -129,11 +126,6 @@ class SettingsViewModel(private val config: ContentConfig) : ViewModel() {
     fun updateOptimizationLevel(level: ContentConfig.OptimizationLevel) {
         n_optimization_level = level
         config.n_optimization_level = level
-    }
-
-    fun updateIgnoreCase(enabled: Boolean) {
-        n_ignore_case = enabled
-        config.n_ignore_case = enabled
     }
 
     fun updateExplainOutput(enabled: Boolean) {

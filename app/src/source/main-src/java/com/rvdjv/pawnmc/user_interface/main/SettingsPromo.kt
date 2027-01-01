@@ -42,7 +42,6 @@ enum class SettingsTarget {
     Theme,
     CompilerVersion,
     CompilerOptions,
-    Filesystem,
     Explanations,
     IncludePaths,
     EditorAppearance,
@@ -111,14 +110,6 @@ internal fun SettingsPromoCard(
                 "Point the compiler at your project's include folder; pawno/include and gamemodes are found automatically."
             ),
             target = SettingsTarget.IncludePaths
-        ),
-        SettingsPromoEntry(
-            title = text("main.promo.ignorecase.title", "Filesystem"),
-            description = text(
-                "main.promo.ignorecase.desc",
-                "Optional, manual-only: backs a folder up and lowercases its names and #include references once, for projects written on Windows. Never switches on by itself."
-            ),
-            target = SettingsTarget.Filesystem
         ),
         SettingsPromoEntry(
             title = text("main.promo.explain.title", "Explain output"),

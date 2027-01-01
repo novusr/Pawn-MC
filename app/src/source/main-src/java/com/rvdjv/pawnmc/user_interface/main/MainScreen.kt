@@ -568,11 +568,6 @@ fun MainScreen(
             return@LaunchedEffect
         }
         viewModel.consumePendingCompile() ?: return@LaunchedEffect
-        var waited = 0
-        while (viewModel.isPreparingFilesystem && waited < 100) {
-            delay(200)
-            waited++
-        }
         viewModel.compileFile(
             path = pendingPath,
             isStoragePermissionGranted = true,
@@ -964,7 +959,7 @@ fun MainScreen(
                     CompileActionCard(
                         selectedFileName = viewModel.selectedFilePath?.let { File(it).name },
                         selectedFileSize = viewModel.selectedFilePath?.let { formatFileSize(File(it).length()) },
-                        isCompiling = viewModel.isCompiling || viewModel.isPreparingFilesystem,
+                        isCompiling = viewModel.isCompiling,
                         onChangeFileClick = { browseCompileFile() },
                         onCompileClick = {
                             viewModel.selectedFilePath?.let { path ->
@@ -1025,40 +1020,6 @@ fun MainScreen(
                             MainViewModel.TEMPORARY_FILE_NOTICE
                         ) ?: MainViewModel.TEMPORARY_FILE_NOTICE,
                         color = MaterialTheme.colorScheme.primary,
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-                }
-            }
-
-            viewModel.filesystemNotice?.let { notice ->
-                item {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(top = SpaceS, start = SpaceXS)
-                ) {
-                    Icon(
-                        imageVector = if (viewModel.isPreparingFilesystem) {
-                            Icons.Filled.Info
-                        } else {
-                            Icons.Filled.CheckCircle
-                        },
-                        contentDescription = null,
-                        tint = if (viewModel.isPreparingFilesystem) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(modifier = Modifier.width(SpaceXS + 2.dp))
-                    Text(
-                        text = notice,
-                        color = if (viewModel.isPreparingFilesystem) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
@@ -1239,10 +1200,7 @@ internal fun ScreenHeader(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier.weight(1f),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        Column(modifier = Modifier.weight(1f)) {
             val context = LocalContext.current
             val appIcon = remember(context) {
                 SvgAssetPainter(context, "icons/pawnmc-launcher.svg")
@@ -1250,10 +1208,10 @@ internal fun ScreenHeader(
             Image(
                 painter = appIcon,
                 contentDescription = "PawnMC",
-                modifier = Modifier.size(32.dp)
+                modifier = Modifier.size(24.dp)
             )
-            Spacer(modifier = Modifier.width(8.dp))
-            Column {
+            Spacer(modifier = Modifier.height(2.dp))
+            Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = localizer?.get("app.name", appLanguage, "PawnMC") ?: "PawnMC",
                     style = MaterialTheme.typography.titleLarge,

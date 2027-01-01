@@ -108,7 +108,6 @@ internal object ContentConfigFile {
             }
         }
 
-        validateBoolean(ContentConfig.KEY_IGNORE_CASE, false)
         validateBoolean(ContentConfig.KEY_EXPLAIN_OUTPUT, true)
         validateBoolean(ContentConfig.KEY_SEMICOLONS, true)
         validateBoolean(ContentConfig.KEY_PARENTHESES, true)
@@ -264,7 +263,6 @@ internal object ContentConfigFile {
                 .takeIf { it != Int.MIN_VALUE }
                 ?.let { editor.putInt(ContentConfig.KEY_OPTIMIZATION, it) }
 
-            root.optBoolean(ContentConfig.KEY_IGNORE_CASE, null)?.let { editor.putBoolean(ContentConfig.KEY_IGNORE_CASE, it) }
             root.optBoolean(ContentConfig.KEY_EXPLAIN_OUTPUT, null)?.let { editor.putBoolean(ContentConfig.KEY_EXPLAIN_OUTPUT, it) }
             root.optBoolean(ContentConfig.KEY_SEMICOLONS, null)?.let { editor.putBoolean(ContentConfig.KEY_SEMICOLONS, it) }
             root.optBoolean(ContentConfig.KEY_PARENTHESES, null)?.let { editor.putBoolean(ContentConfig.KEY_PARENTHESES, it) }
@@ -330,7 +328,6 @@ internal object ContentConfigFile {
             ContentConfig.KEY_OPTIMIZATION,
             prefs.getInt(ContentConfig.KEY_OPTIMIZATION, ContentConfig.OptimizationLevel.O0.value),
         )
-        root.put(ContentConfig.KEY_IGNORE_CASE, prefs.getBoolean(ContentConfig.KEY_IGNORE_CASE, false))
         root.put(ContentConfig.KEY_EXPLAIN_OUTPUT, prefs.getBoolean(ContentConfig.KEY_EXPLAIN_OUTPUT, true))
         root.put(ContentConfig.KEY_SEMICOLONS, prefs.getBoolean(ContentConfig.KEY_SEMICOLONS, true))
         root.put(ContentConfig.KEY_PARENTHESES, prefs.getBoolean(ContentConfig.KEY_PARENTHESES, true))
