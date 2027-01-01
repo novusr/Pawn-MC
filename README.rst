@@ -1,15 +1,15 @@
 PawnMC
 
 
-**New Updates** (Commit: `b6b3569a3837.. <https://github.com/novusr/Pawn-MC/commit/b6b3569a3837df378ca5deb824220ab990ea0cfa>`_)
+**New Updates** (Commit: `dc2c96a423f03.. <https://github.com/novusr/Pawn-MC/commit/dc2c96a423f030414ac819affdd0dff86c977920>`_)
 Unduhan release/link di bawah memerlukan login GitHub terlebih dahulu sebelum berkas bisa diunduh.
 Downloads of the release/link below require a GitHub login first before the file can be downloaded.
-link: `Android 7/8 <https://github.com/novusr/Pawn-MC/actions/runs/52989275380/artifacts/18339968617>`_
+link: `Android 7/8 <https://github.com/novusr/Pawn-MC/actions/runs/53083516063/artifacts/18378608621>`_
 
-**New Updates** (Commit: `b6b3569a3837.. <https://github.com/novusr/Pawn-MC/commit/b6b3569a3837df378ca5deb824220ab990ea0cfa>`_)
+**New Updates** (Commit: `dc2c96a423f03.. <https://github.com/novusr/Pawn-MC/commit/dc2c96a423f030414ac819affdd0dff86c977920>`_)
 Unduhan release/link di bawah memerlukan login GitHub terlebih dahulu sebelum berkas bisa diunduh.
 Downloads of the release/link below require a GitHub login first before the file can be downloaded.
-link: `Android 8-15 <https://github.com/novusr/Pawn-MC/actions/runs/52989275380/artifacts/18339358969>`_
+link: `Android 8-15 <https://github.com/novusr/Pawn-MC/actions/runs/53083516063/artifacts/18377779944>`_
 
 *PawnMC* brings easier access to Pawn development tools and features that were previously difficult to access on mobile devices.
 
