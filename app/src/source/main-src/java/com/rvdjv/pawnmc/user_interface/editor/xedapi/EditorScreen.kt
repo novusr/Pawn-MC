@@ -3116,7 +3116,13 @@ fun EditorScreen(
                     onClick = buttonInfoAction("xed.compile", "Compile active file") {
                         dismissAutoCompletion()
                         val target = activeFilePath.orEmpty()
-                        if (target.isBlank()) {
+                        if (com.rvdjv.pawnmc.apps_data.data_compiler.FilesystemConversionGate.isConverting) {
+                            Toast.makeText(
+                                context,
+                                "Filesystem conversion in progress; wait before compiling",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        } else if (target.isBlank()) {
                             Toast.makeText(context, "Open a file first", Toast.LENGTH_SHORT).show()
                         } else {
                             /*
@@ -3177,7 +3183,9 @@ fun EditorScreen(
                                 }
                             }
 
-                            if (!allSaved) {
+                            if (com.rvdjv.pawnmc.apps_data.data_compiler.FilesystemConversionGate.isConverting) {
+                                "Filesystem conversion in progress; wait before compiling"
+                            } else if (!allSaved) {
                                 "Compilation cancelled because a file could not be saved."
                             } else {
                                 // A Developer Portal `pawncc` compile never shows the Star

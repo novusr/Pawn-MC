@@ -13,6 +13,7 @@ import androidx.lifecycle.viewModelScope
 import java.io.FileOutputStream
 import java.io.IOException
 import com.rvdjv.pawnmc.apps_data.data_compiler.CaseConversion
+import com.rvdjv.pawnmc.apps_data.data_compiler.FilesystemConversionGate
 import com.rvdjv.pawnmc.apps_data.data_compiler.Compiler
 import com.rvdjv.pawnmc.apps_data.data_compiler.AmxToArchive
 import com.rvdjv.pawnmc.apps_data.data_compiler.CompileBanter
@@ -282,6 +283,12 @@ class MainViewModel(
     fun refreshWorkspaceAvailable(open: Boolean) {
         workspaceAvailable = open
     }
+
+    /**
+     * Host hook fired after the ignore-case filesystem conversion finished: the editor
+     * tab paths may have been renamed and need to be re-pointed.
+     */
+    var filesystemConversionListener: (() -> Unit)? = null
 
     var selectedFilePath by mutableStateOf<String?>(null)
         private set
@@ -890,14 +897,21 @@ class MainViewModel(
             outputText = "Selected file: ${path}\n"
         }
         isPreparingFilesystem = true
+        FilesystemConversionGate.begin()
         filesystemNotice = IGNORE_CASE_BUSY_NOTICE
 
         viewModelScope.launch {
-            val n_result = withContext(Dispatchers.IO) {
-                Compiler.convertFolderToLowerCase(
-                    selectedFilePath = path,
-                    rememberedBackupDir = config.n_case_insensitive_backup_dir
-                )
+            val n_result = try {
+                withContext(Dispatchers.IO) {
+                    Compiler.convertFolderToLowerCase(
+                        selectedFilePath = path,
+                        rememberedBackupDir = config.n_case_insensitive_backup_dir
+                    )
+                }
+            } finally {
+                // The conversion gate opens again even on an abrupt failure, so a
+                // compile is never blocked forever.
+                FilesystemConversionGate.finish()
             }
 
             when (n_result.status) {
@@ -929,6 +943,9 @@ class MainViewModel(
             config.n_last_selected_file_path = n_result.sourceFile
             isPreparingFilesystem = false
             bindCompilerAutoDetection(n_result.sourceFile)
+            // The conversion may have renamed files the editor has open: let the host
+            // repoint those tabs to their new (lowercase) path.
+            runCatching { filesystemConversionListener?.invoke() }
         }
     }
 
@@ -1143,8 +1160,8 @@ class MainViewModel(
         // up first. This never cancels the compilation: an existing source file keeps its
         // extension, only a path that does not exist gets the extension removed.
         val sourcePath = ContentConfig.resolveCompilePath(path)
-        if (isPreparingFilesystem) {
-            outputText = "Wait for the ignore-case conversion to finish before compiling.\n"
+        if (isPreparingFilesystem || FilesystemConversionGate.isConverting) {
+            outputText = "Filesystem conversion in progress; wait before compiling.\n"
             return
         }
         if (!isStoragePermissionGranted) {
