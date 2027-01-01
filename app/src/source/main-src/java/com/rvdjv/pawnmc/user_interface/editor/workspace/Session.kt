@@ -1363,6 +1363,8 @@ class WorkspaceSession(
         documentLoads[path] = viewModelScope.launch {
             try {
                 document.loadFromDisk()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
                 workspace.removeDocument(path)
                 statusMessage = "Failed to open ${document.name}: ${e.localizedMessage}"
@@ -1375,13 +1377,37 @@ class WorkspaceSession(
     /** Closes the workspaces whose folder no longer exists on disk. */
     fun closeMissingWorkspaces(): Int {
         val missing = workspaces.filter { !it.root.isDirectory }
+        val movedActive = mutableMapOf<String, Workspace>()
         missing.forEach { workspace ->
+            val activePath = workspace.activePath
+            val documents = workspace.documents.toList()
             stopWatchingWorkspace(workspace)
             workspaces.remove(workspace)
             scanning.remove(workspace)
+            documents.forEach { document ->
+                val file = document.file
+                if (!file.isFile) return@forEach
+                val path = file.absolutePath
+                documentLoads[path]?.cancel()
+                documentLoads.remove(path)
+                val parent = file.parentFile ?: return@forEach
+                val target = workspaces.firstOrNull { it.root.absolutePath == parent.absolutePath }
+                    ?: workspaces.firstOrNull { isWithinWorkspace(it.root, parent) }
+                    ?: newWorkspaceFor(parent, persist = false, rememberDayFolder = false)
+                    ?: return@forEach
+                // A missing workspace can disappear while its file still exists elsewhere.
+                // Move the existing OpenDocument object, not a fresh one, so unsaved buffer
+                // text survives the workspace root disappearing.
+                target.removeDocument(path)
+                target.addDocument(document)
+                if (activePath == path) {
+                    target.activate(path)
+                    movedActive[path] = target
+                }
+            }
         }
-        if (activeWorkspace != null && activeWorkspace !in workspaces) {
-            activeWorkspace = workspaces.lastOrNull()
+        if (activeWorkspace == null || activeWorkspace !in workspaces) {
+            activeWorkspace = movedActive.values.lastOrNull() ?: workspaces.lastOrNull()
         }
         if (missing.isNotEmpty()) notifyObservationChanged()
         persistWorkspaceFolders()

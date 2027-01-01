@@ -138,7 +138,17 @@ class EditorViewModel(
         // Never call methods on `config` or on any interface-typed field directly in
         // this init block without a null check - doing so risks an NPE during
         // construction, which crashes the first frame of composition.
-        if (filePath.isNotBlank() && !workspace.isWorkspaceOpen) loadFile()
+        val initialFile = file.takeIf { filePath.isNotBlank() && it.isFile }
+        val alreadyTabbed = initialFile?.let { file ->
+            workspace.openWorkspaces.any { it.documentFor(file) != null }
+        } == true
+        if (initialFile != null && !alreadyTabbed) {
+            // A remembered standalone path can outlive its workspace root. Register it
+            // as a real tab now so "No file open" cannot coexist with an editable buffer
+            // that has no tab to represent it.
+            workspace.openExternalFile(initialFile, displayName)
+            isLoading = false
+        } else if (filePath.isNotBlank() && !workspace.isWorkspaceOpen) loadFile()
         else isLoading = false
     }
 

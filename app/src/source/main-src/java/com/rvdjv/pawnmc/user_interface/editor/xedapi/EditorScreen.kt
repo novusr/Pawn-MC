@@ -99,6 +99,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -331,6 +332,8 @@ fun EditorScreen(
     var showCloseWorkspaceDialog by remember(sessionEpoch) { mutableStateOf(false) }
     /** Which workspaces the pending close-workspace dialog refers to. */
     var closeWorkspaceTargets by remember(sessionEpoch) { mutableStateOf<List<Workspace>>(emptyList()) }
+    var showWorkspaceSelectorDialog by remember(sessionEpoch) { mutableStateOf(false) }
+    var selectedWorkspacePath by remember(sessionEpoch) { mutableStateOf<String?>(null) }
     var showMenu by remember(sessionEpoch) { mutableStateOf(false) }
     var showNewFileDialog by remember(sessionEpoch) { mutableStateOf(false) }
     var newFileName by remember(sessionEpoch) { mutableStateOf("Server.pwn") }
@@ -1469,6 +1472,93 @@ fun EditorScreen(
         }
     }
 
+    fun requestCloseWorkspace(target: Workspace) {
+            syncActiveBufferFromEditor()
+            val dirty = workspace.dirtyDocumentsOf(target)
+            if (dirty.isNotEmpty()) {
+                closeWorkspaceTargets = listOf(target)
+                showCloseWorkspaceDialog = true
+            } else {
+                workspace.closeWorkspace(target)
+                isExplorerVisible = workspace.isWorkspaceOpen
+                clearEditorIfNoWorkspace()
+            }
+        }
+
+    fun requestCloseAllWorkspaces() {
+            syncActiveBufferFromEditor()
+            val dirty = workspace.allDirtyDocuments
+            if (dirty.isNotEmpty()) {
+                closeWorkspaceTargets = workspace.openWorkspaces.toList()
+                showCloseWorkspaceDialog = true
+            } else {
+                workspace.closeAllWorkspaces()
+                isExplorerVisible = false
+                clearEditorIfNoWorkspace()
+            }
+        }
+
+    if (showWorkspaceSelectorDialog) {
+            val openWorkspaces = workspace.openWorkspaces.toList()
+            AlertDialog(
+                onDismissRequest = {
+                    showWorkspaceSelectorDialog = false
+                    selectedWorkspacePath = null
+                },
+                title = {
+                    Column {
+                        Text("Close Workspace")
+                        com.rvdjv.pawnmc.user_interface.common.SectionRule()
+                    }
+                },
+                text = {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        openWorkspaces.forEach { target ->
+                            val selected = selectedWorkspacePath == target.root.absolutePath
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { selectedWorkspacePath = target.root.absolutePath }
+                                    .padding(vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                RadioButton(
+                                    selected = selected,
+                                    onClick = { selectedWorkspacePath = target.root.absolutePath }
+                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(target.name)
+                                    Text(
+                                        target.root.path,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(
+                        enabled = selectedWorkspacePath != null,
+                        onClick = buttonInfoAction("workspace.close_selected", "Close selected workspace") {
+                            val target = openWorkspaces.firstOrNull {
+                                it.root.absolutePath == selectedWorkspacePath
+                            }
+                            showWorkspaceSelectorDialog = false
+                            selectedWorkspacePath = null
+                            if (target != null) requestCloseWorkspace(target)
+                        }
+                    ) { Text("Close") }
+                },
+                dismissButton = {
+                    TextButton(onClick = buttonInfoAction("workspace.close_selector.cancel", "Cancel") {
+                        showWorkspaceSelectorDialog = false
+                        selectedWorkspacePath = null
+                    }) { Text("Cancel") }
+                }
+            )
+        }
+
     if (showCloseWorkspaceDialog) {
         val targets = closeWorkspaceTargets
         val totalDirty = targets.flatMap { it.documents.filter { it.isDirty } }.size
@@ -2125,22 +2215,13 @@ fun EditorScreen(
                                     leadingIcon = {
                                         Icon(Icons.Filled.FolderOpen, contentDescription = null, tint = XED_MENU_ICON_TINT)
                                     },
-                                    enabled = workspace.activeWorkspace != null,
+                                    enabled = workspace.openWorkspaces.isNotEmpty(),
                                     onClick = buttonInfoAction("workspace.close", "Close Workspace") {
                                         dismissAutoCompletion()
                                         showMenu = false
-                                        val closing = workspace.activeWorkspace
-                                        if (closing != null) {
-                                            val dirty = workspace.dirtyDocumentsOf(closing)
-                                            if (dirty.isNotEmpty()) {
-                                                closeWorkspaceTargets = listOf(closing)
-                                                showCloseWorkspaceDialog = true
-                                            } else {
-                                                workspace.closeWorkspace(closing)
-                                                isExplorerVisible = workspace.isWorkspaceOpen
-                                                clearEditorIfNoWorkspace()
-                                            }
-                                        }
+                                        selectedWorkspacePath = workspace.activeWorkspace?.root?.absolutePath
+                                            ?: workspace.openWorkspaces.firstOrNull()?.root?.absolutePath
+                                        showWorkspaceSelectorDialog = true
                                     }
                                 )
                                 DropdownMenuItem(
@@ -2152,15 +2233,7 @@ fun EditorScreen(
                                     onClick = buttonInfoAction("workspace.close_all", "Close All Workspaces") {
                                         dismissAutoCompletion()
                                         showMenu = false
-                                        val dirty = workspace.allDirtyDocuments
-                                        if (dirty.isNotEmpty()) {
-                                            closeWorkspaceTargets = workspace.openWorkspaces.toList()
-                                            showCloseWorkspaceDialog = true
-                                        } else {
-                                            workspace.closeAllWorkspaces()
-                                            isExplorerVisible = false
-                                            clearEditorIfNoWorkspace()
-                                        }
+                                        requestCloseAllWorkspaces()
                                     }
                                 )
                             }
@@ -3029,6 +3102,10 @@ fun EditorScreen(
                                 onClosePanel = {
                                     isPanelExpanded = false
                                     isExplorerVisible = false
+                                },
+                                onCloseWorkspace = { target ->
+                                    dismissAutoCompletion()
+                                    requestCloseWorkspace(target)
                                 },
                                 onOpenFolder = {
                                     dismissAutoCompletion()

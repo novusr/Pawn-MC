@@ -465,6 +465,28 @@ class EditorTest {
     }
 
     @Test
+    fun `close missing workspace keeps active file buffer as a tab`() {
+        val session = WorkspaceSession()
+        val gone = tempFolder.newFolder("gone")
+        val alive = tempFolder.newFolder("alive")
+        val server = File(alive, "Server.pwn")
+        server.writeText("main() { return 1; }\n")
+        val workspace = session.openWorkspace(gone)!!
+        session.openFile(server, workspace)
+        val document = workspace.activeDocument!!
+        document.updateContent("main() { return 2; }\n")
+        assertTrue(gone.deleteRecursively())
+
+        assertEquals(1, session.closeMissingWorkspaces())
+
+        assertTrue(session.isWorkspaceOpen)
+        assertEquals(server.absolutePath, session.activeDocument?.file?.absolutePath)
+        assertEquals("main() { return 2; }\n", session.activeDocument?.content)
+        assertTrue(session.activeDocument?.isDirty == true)
+        assertEquals(server.absolutePath, session.activeWorkspace?.documents?.firstOrNull()?.file?.absolutePath)
+    }
+
+    @Test
     fun `closing every workspace leaves an empty session`() {
         val session = WorkspaceSession()
         session.openWorkspace(tempFolder.newFolder("gamemodes"))
@@ -569,7 +591,7 @@ class EditorTest {
          */
         assertEquals(listOf("clear"), PortalCommandParser.suggestions("cel", "mode.pwn"))
         assertEquals(
-            listOf("switch 3.10.7", "switch 3.10.11"),
+            listOf("switch 3.10.7", "switch 3.10.11", "switch 3.10.12"),
             PortalCommandParser.suggestions("switch 3", "mode.pwn")
         )
     }

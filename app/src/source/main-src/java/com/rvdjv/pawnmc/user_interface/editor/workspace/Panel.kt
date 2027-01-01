@@ -122,6 +122,7 @@ fun WorkspacePanel(
     onOpenHit: (WorkspaceSearchHit) -> Unit,
     modifier: Modifier = Modifier,
     onClosePanel: () -> Unit = {},
+    onCloseWorkspace: (Workspace) -> Unit = {},
     onOpenFolder: () -> Unit = {},
     onHeaderDrag: (IntOffset) -> Unit = {},
     onCreateFileAt: (File) -> Unit = {},
@@ -218,7 +219,8 @@ fun WorkspacePanel(
                 session = session,
                 onCreateFileAt = onCreateFileAt,
                 onCreateFolderAt = onCreateFolderAt,
-                onBeforeAction = onBeforeAction
+                onBeforeAction = onBeforeAction,
+                onCloseWorkspace = onCloseWorkspace
             )
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
         }
@@ -642,7 +644,8 @@ private fun WorkspaceSwitcherRow(
     session: WorkspaceSession,
     onCreateFileAt: (File) -> Unit,
     onCreateFolderAt: (File) -> Unit,
-    onBeforeAction: () -> Unit
+    onBeforeAction: () -> Unit,
+    onCloseWorkspace: (Workspace) -> Unit
 ) {
     Row(
         modifier = Modifier
@@ -710,7 +713,7 @@ private fun WorkspaceSwitcherRow(
                 IconButton(
                     onClick = buttonInfoAction("workspace.close", "Close workspace ${workspace.name}") {
                         onBeforeAction()
-                        session.closeWorkspace(workspace)
+                        onCloseWorkspace(workspace)
                     },
                     modifier = Modifier.size(20.dp)
                 ) {
