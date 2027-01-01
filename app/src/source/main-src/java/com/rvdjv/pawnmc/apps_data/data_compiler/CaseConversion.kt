@@ -1,10 +1,12 @@
 package com.rvdjv.pawnmc.apps_data.data_compiler
 
+import android.os.Build
 import android.util.Log
 import com.rvdjv.pawnmc.apps_data.data_compiler.Names.CONVERTIBLE_EXTENSIONS
 import com.rvdjv.pawnmc.apps_data.data_compiler.Names.BACKUP_DIR_SUFFIX
 import java.io.File
 import java.io.IOException
+import java.nio.file.Files
 
 /**
  * "Ignore case" filesystem conversion of a project folder.
@@ -242,17 +244,30 @@ object CaseConversion {
 
         val n_parent = entry.parentFile ?: return false
         val n_temporary = File(n_parent, ".rename_${System.nanoTime()}_${entry.name.take(8)}")
-        if (!entry.renameTo(n_temporary)) {
+        if (!moveEntry(entry, n_temporary)) {
             throw IOException("Could not stage ${entry.absolutePath}")
         }
 
         val n_target = uniqueTarget(n_parent, n_lower)
-        if (!n_temporary.renameTo(n_target)) {
+        if (!moveEntry(n_temporary, n_target)) {
             // Put the original name back rather than losing the file.
-            n_temporary.renameTo(entry)
+            moveEntry(n_temporary, entry)
             throw IOException("Could not rename ${entry.absolutePath} to ${n_target.absolutePath}")
         }
         return true
+    }
+
+    /** Uses NIO move on Android 8+, where File.renameTo can reject case-only changes. */
+    private fun moveEntry(source: File, target: File): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            try {
+                Files.move(source.toPath(), target.toPath())
+                return true
+            } catch (e: Exception) {
+                Log.e("Compiler", "NIO move failed for ${source.absolutePath}", e)
+            }
+        }
+        return source.renameTo(target)
     }
 
     /** Appends ` (n)` before the extension until the name is free. */
