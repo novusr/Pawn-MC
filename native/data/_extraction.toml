@@ -416,11 +416,11 @@ ru = "Maksimalnaya optimizatsiya skorosti i razmera."
 es = "Optimizacion maxima para velocidad y tamano."
 
 [settings.option.optimization.v3107.notice]
-id = "Optimisasi agresif (-O2) hanya tersedia dengan Pawn 3.10.11."
-en = "Aggressive optimization (-O2) is available with Pawn 3.10.11."
-tl = "Ang aggressive optimization (-O2) ay available sa Pawn 3.10.11."
-ru = "Agressivnaya optimizatsiya (-O2) dostupna tolko s Pawn 3.10.11."
-es = "La optimizacion agresiva (-O2) esta disponible con Pawn 3.10.11."
+id = "Optimisasi agresif (-O2) tersedia dengan Pawn 3.10.11 dan 3.10.12."
+en = "Aggressive optimization (-O2) is available with Pawn 3.10.11 and 3.10.12."
+tl = "Ang aggressive optimization (-O2) ay available sa Pawn 3.10.11 at 3.10.12."
+ru = "Agressivnaya optimizatsiya (-O2) dostupna s Pawn 3.10.11 i 3.10.12."
+es = "La optimizacion agresiva (-O2) esta disponible con Pawn 3.10.11 y 3.10.12."
 
 [settings.option.ignorecase]
 id = "Abaikan Huruf Besar/Kecil"

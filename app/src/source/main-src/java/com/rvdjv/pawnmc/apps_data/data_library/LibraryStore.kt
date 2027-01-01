@@ -110,34 +110,6 @@ object LibraryStore {
             return false
         }
 
-        /** Extracts only one compiler library, leaving the other versions untouched. */
-        fun ensureExtractedVersion(
-            context: android.content.Context,
-            abi: String = deviceAbi(),
-            libraryName: String
-        ): Boolean {
-            val target = abiDirectory(context, abi)
-            val probe = openArchive(context, abi) ?: return false
-            val entries = try {
-                listArchive(probe)
-            } catch (error: Exception) {
-                Log.e(TAG, "Cannot read ${archiveAssetName(abi)} (corrupt archive?)", error)
-                return false
-            } finally {
-                runCatching { probe.close() }
-            }
-            val entry = entries.firstOrNull { it.name == "lib$libraryName.so" } ?: return false
-            val selected = listOf(entry)
-            if (isComplete(target, selected)) return true
-            return runCatching {
-                target.mkdirs()
-                openArchive(context, abi)?.use { unpack(it, target, selected) }
-                    ?: throw java.io.FileNotFoundException(archiveAssetName(abi))
-                isComplete(target, selected)
-            }.onFailure { error ->
-                Log.e(TAG, "Failed to extract lib$libraryName.so", error)
-            }.getOrDefault(false)
-        }
         val entries = try {
             listArchive(probe)
         } catch (error: Exception) {
@@ -172,6 +144,35 @@ object LibraryStore {
         }.getOrDefault(false).also { complete ->
             Log.i(TAG, "Extracted ${archiveAssetName(abi)} into ${target.absolutePath}: $complete")
         }
+    }
+
+    /** Extracts only one compiler library, leaving the other versions untouched. */
+    fun ensureExtractedVersion(
+        context: android.content.Context,
+        abi: String = deviceAbi(),
+        libraryName: String
+    ): Boolean {
+        val target = abiDirectory(context, abi)
+        val probe = openArchive(context, abi) ?: return false
+        val entries = try {
+            listArchive(probe)
+        } catch (error: Exception) {
+            Log.e(TAG, "Cannot read ${archiveAssetName(abi)} (corrupt archive?)", error)
+            return false
+        } finally {
+            runCatching { probe.close() }
+        }
+        val entry = entries.firstOrNull { it.name == "lib$libraryName.so" } ?: return false
+        val selected = listOf(entry)
+        if (isComplete(target, selected)) return true
+        return runCatching {
+            target.mkdirs()
+            openArchive(context, abi)?.use { unpack(it, target, selected) }
+                ?: throw java.io.FileNotFoundException(archiveAssetName(abi))
+            isComplete(target, selected)
+        }.onFailure { error ->
+            Log.e(TAG, "Failed to extract lib$libraryName.so", error)
+        }.getOrDefault(false)
     }
 
     /** True when every archived library has the expected size and ABI. */

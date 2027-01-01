@@ -847,10 +847,10 @@ class ContentConfig private constructor(context: Context) {
             if (customOptions.none { isWarning200Flag(it) }) { options.add("-w200") }
             if (customOptions.isNotEmpty()) {
                 options.addAll(
-                    if (compilerVersion == CompilerVersion.V3107) {
-                        customOptions.filterNot { isO2OptimizationFlag(it) }
-                    } else {
+                    if (supportsO2Optimization(compilerVersion)) {
                         customOptions
+                    } else {
+                        customOptions.filterNot { isO2OptimizationFlag(it) }
                     }
                 )
             }
@@ -889,21 +889,25 @@ class ContentConfig private constructor(context: Context) {
         internal fun isWarning200Flag(option: String): Boolean =
             option.matches(Regex("(?i)^-w=?200$"))
 
+        fun supportsO2Optimization(compilerVersion: CompilerVersion): Boolean =
+            compilerVersion == CompilerVersion.V31011 ||
+                compilerVersion == CompilerVersion.V31012
+
         fun optimizationLevelsFor(compilerVersion: CompilerVersion): List<OptimizationLevel> =
-            if (compilerVersion == CompilerVersion.V3107) {
-                OptimizationLevel.entries.filterNot { it == OptimizationLevel.O2 }
-            } else {
+            if (supportsO2Optimization(compilerVersion)) {
                 OptimizationLevel.entries
+            } else {
+                OptimizationLevel.entries.filterNot { it == OptimizationLevel.O2 }
             }
 
         fun effectiveOptimizationLevel(
             compilerVersion: CompilerVersion,
             requestedLevel: OptimizationLevel
         ): OptimizationLevel =
-            if (compilerVersion == CompilerVersion.V3107 && requestedLevel == OptimizationLevel.O2) {
-                OptimizationLevel.O1
-            } else {
+            if (supportsO2Optimization(compilerVersion)) {
                 requestedLevel
+            } else {
+                OptimizationLevel.O1
             }
 
         internal fun isO2OptimizationFlag(option: String): Boolean =

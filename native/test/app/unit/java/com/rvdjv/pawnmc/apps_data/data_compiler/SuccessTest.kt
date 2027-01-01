@@ -116,10 +116,20 @@ class SuccessTest {
         assertTrue(options.contains("-O=2"))
         assertTrue(options.contains("-v=0"))
         assertTrue(options.contains("-;+"))
+
+        val v31012Options = ContentConfig.buildOptionsFor(
+            optimizationLevel = ContentConfig.OptimizationLevel.O2,
+            mandatorySemicolons = true,
+            mandatoryParentheses = true,
+            customFlags = "-O2 -v=0",
+            compilerVersion = ContentConfig.CompilerVersion.V31012
+        )
+        assertTrue(v31012Options.contains("-O=2"))
+        assertTrue(v31012Options.contains("-O2"))
     }
 
     @Test
-    fun `optimization level two is restricted to pawn 3 10 11`() {
+    fun `optimization level two is restricted to pawn 3 10 11 and 3 10 12`() {
         val version3107Options = ContentConfig.buildOptionsFor(
             optimizationLevel = ContentConfig.OptimizationLevel.O2,
             customFlags = "-O2 -O=2 -v=0",
@@ -145,6 +155,17 @@ class SuccessTest {
             ContentConfig.OptimizationLevel.O2,
             ContentConfig.effectiveOptimizationLevel(
                 ContentConfig.CompilerVersion.V31011,
+                ContentConfig.OptimizationLevel.O2
+            )
+        )
+        assertTrue(
+            ContentConfig.optimizationLevelsFor(ContentConfig.CompilerVersion.V31012)
+                .contains(ContentConfig.OptimizationLevel.O2)
+        )
+        assertEquals(
+            ContentConfig.OptimizationLevel.O2,
+            ContentConfig.effectiveOptimizationLevel(
+                ContentConfig.CompilerVersion.V31012,
                 ContentConfig.OptimizationLevel.O2
             )
         )

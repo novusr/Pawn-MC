@@ -985,7 +985,7 @@ fun SettingsScreen(
                                 text = localizer.get(
                                     "settings.option.optimization.v3107.notice",
                                     appLanguage,
-                                    "Aggressive optimization (-O2) is available with Pawn 3.10.11."
+                                    "Aggressive optimization (-O2) is available with Pawn 3.10.11 and 3.10.12."
                                 ),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.tertiary
