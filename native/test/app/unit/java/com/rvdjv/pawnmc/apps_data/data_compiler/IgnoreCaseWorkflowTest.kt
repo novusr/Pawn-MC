@@ -61,7 +61,7 @@ class IgnoreCaseWorkflowTest {
     }
 
     @Test
-    fun `lowercases every static include reference including selected file`() {
+    fun `lowercases every static include reference of renamed entries`() {
         val root = createProject("pawnmc-ignore-case-include")
         try {
             val gamemodes = File(root, "Gamemodes")
@@ -73,8 +73,10 @@ class IgnoreCaseWorkflowTest {
             assertTrue(selectedText.contains("#include \"warung.pwn\""))
             assertTrue(selectedText.contains("#include \"library/ekosistem.inc\""))
 
+            // `Aaaa.inc` does not exist in the folder, so it was never renamed and the
+            // include keeps the spelling the user wrote.
             val otherText = File(gamemodes, "warung.pwn").readText()
-            assertTrue(otherText.contains("#include \"aaaa.inc\""))
+            assertTrue(otherText.contains("#include \"Aaaa.inc\""))
         } finally {
             root.deleteRecursively()
         }
