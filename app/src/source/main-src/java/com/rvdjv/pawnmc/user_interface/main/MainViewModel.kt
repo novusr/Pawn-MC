@@ -375,8 +375,6 @@ class MainViewModel(
     var lastExitCode by mutableStateOf<Int?>(null)
         private set
 
-    private var detectedCompilerVersionCache: ContentConfig.CompilerVersion? = null
-    private var detectedCompilerSourcePath: String? = null
     /**
      * The compiler version currently bound by the settings.
      *
@@ -929,16 +927,14 @@ class MainViewModel(
                     Compiler.discoverRelevantIncludePaths(sourcePath ?: "", n_currentPaths)
                 }
 
-                // Auto-detect only when automatic compiler selection is enabled, and only
-                // when the metadata on disk has not already produced exactly this result;
-                // detection hashes the whole compiler binary, so repeating it on every
-                // launch is pure duplicated IO.
+                // Auto-detect only when automatic compiler selection is enabled.
+                // Detection's session cache probes size/mtime and only reads/hashes
+                // the binary when its metadata has changed.
                 val n_detected: ContentConfig.CompilerVersion?
                 if (config.n_forced_compiler_mode) {
                     n_detected = null
                 } else {
-                    val n_cached = cachedDetection(config, sourcePath)
-                    n_detected = n_cached ?: Compiler.detectCompilerVersionForFile(sourcePath ?: "")
+                    n_detected = Compiler.detectCompilerVersionForFile(sourcePath ?: "")
                 }
 
                 DetectionResult(n_currentPaths, n_autoIncludePaths, n_detected)
@@ -963,8 +959,6 @@ class MainViewModel(
 
             if (n_detected != null) {
                 config.n_compiler_version = n_detected
-                detectedCompilerVersionCache = n_detected
-                detectedCompilerSourcePath = sourcePath
                 return@launch
             }
             if (sourcePath.isNullOrBlank()) return@launch
@@ -1035,20 +1029,6 @@ class MainViewModel(
     }
 
     /**
-     * The version the on-disk metadata produced for [sourcePath], or `null` when it has
-     * to be read again.
-     *
-     * The detection result is a pure function of the compiler metadata, and that metadata
-     * is stored in [config] by the detection itself, so a second run for the same source
-     * file in the same process cannot produce a different answer.
-     */
-    private fun cachedDetection(
-        config: ContentConfig,
-        sourcePath: String?
-    ): ContentConfig.CompilerVersion? =
-        detectedCompilerVersionCache.takeIf { it != null && detectedCompilerSourcePath == sourcePath }
-
-    /**
      * Settles the compiler mode for a launch that has no source file yet.
      *
      * Kept separate from [bindCompilerAutoDetection] so the include-path discovery,
@@ -1072,13 +1052,6 @@ class MainViewModel(
         }
 
         val forcedCompilerMode = config.n_forced_compiler_mode
-        // Detection is only consulted when forced mode is off, and it hashes the binary,
-        // so it runs once here and the result is handed to the config rather than being
-        // recomputed on the side.
-        val n_detectedVersion = if (forcedCompilerMode) null else Compiler.detectCompilerVersionForFile(sourcePath)
-        val n_version = config.repinCompilerModeFor(sourcePath, n_detectedVersion)
-        if (!forcedCompilerMode) config.n_compiler_version = n_version
-
         isCompiling = true
         compileJob?.cancel()
         compileJob = null
@@ -1092,9 +1065,14 @@ class MainViewModel(
         activeCompileVersion = config.n_compiler_version
         startSlowCompileWatchdog()
         compileJob = viewModelScope.launch {
+            val n_detectedVersion = withContext(Dispatchers.IO) {
+                if (forcedCompilerMode) null else Compiler.detectCompilerVersionForFile(sourcePath)
+            }
             // Forced mode pins the stored selection; Auto mode only adopts a nearby
             // compiler when one was detected, and otherwise keeps the stored version.
             val n_selectedVersion = config.repinCompilerModeFor(sourcePath, n_detectedVersion)
+            if (!forcedCompilerMode) config.n_compiler_version = n_selectedVersion
+            activeCompileVersion = config.n_compiler_version
             val n_options = config.buildOptions(n_selectedVersion)
 
             val n_startTime = System.currentTimeMillis()

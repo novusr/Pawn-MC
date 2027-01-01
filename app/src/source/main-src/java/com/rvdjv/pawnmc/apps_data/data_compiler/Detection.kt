@@ -6,6 +6,7 @@ import com.rvdjv.pawnmc.apps_data.data_compiler.Names.STR_PAWNO_DIR_NAME
 import com.rvdjv.pawnmc.apps_data.data_compiler.Names.STR_QAWNO_DIR_NAME
 import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Discovery of a native Pawn compiler next to the opened source.
@@ -13,6 +14,7 @@ import java.io.File
 object Detection {
 
     private val PRODUCT_VERSION_REGEX = """\b\d+\.\d+\.\d+\b""".toRegex()
+    private val compilerMetadataCache = ConcurrentHashMap<String, CachedCompilerMetadata>()
 
     data class NearbyCompilerMatch(
         val version: ContentConfig.CompilerVersion,
@@ -27,6 +29,12 @@ object Detection {
         val productVersion: String?,
         val sizeBytes: Long,
         val md5: String?
+    )
+
+    private data class CachedCompilerMetadata(
+        val sizeBytes: Long,
+        val lastModified: Long,
+        val metadata: CompilerMetadata
     )
 
     /** Nearby compiler version mapped to a supported PawnMC version, or null. */
@@ -145,12 +153,24 @@ object Detection {
 
     /** Reads product version, size and MD5 from a detected pawncc binary. */
     private fun readCompilerMetadata(file: File): CompilerMetadata {
-        val n_bytes = runCatching { file.readBytes() }.getOrElse { byteArrayOf() }
+        val n_cacheKey = file.absolutePath
+        val n_sizeBytes = file.length()
+        val n_lastModified = file.lastModified()
+        val n_cached = compilerMetadataCache[n_cacheKey]
+        if (n_cached != null &&
+            n_cached.sizeBytes == n_sizeBytes &&
+            n_cached.lastModified == n_lastModified
+        ) {
+            return n_cached.metadata
+        }
+
+        val n_bytes = runCatching { file.readBytes() }.getOrElse {
+            return CompilerMetadata(null, null, n_sizeBytes, null)
+        }
         val n_utf16Text = runCatching { String(n_bytes, Charsets.UTF_16LE) }.getOrElse { "" }
         val n_backupText = runCatching { String(n_bytes, Charsets.ISO_8859_1) }.getOrElse { "" }
         val n_productVersion = PRODUCT_VERSION_REGEX.find(n_utf16Text)?.value
             ?: PRODUCT_VERSION_REGEX.find(n_backupText)?.value
-        val n_sizeBytes = file.length()
         val n_md5 = try {
             val n_digest = java.security.MessageDigest.getInstance("MD5")
             val n_hash = n_digest.digest(n_bytes)
@@ -163,6 +183,8 @@ object Detection {
             ?: ContentConfig.CompilerVersion.entries.firstOrNull {
                 it.nearestSupportedEquivalent(n_productVersion, n_sizeBytes, n_md5) != null
             }?.nearestSupportedEquivalent(n_productVersion, n_sizeBytes, n_md5)
-        return CompilerMetadata(n_version, n_productVersion, n_sizeBytes, n_md5)
+        val n_metadata = CompilerMetadata(n_version, n_productVersion, n_sizeBytes, n_md5)
+        compilerMetadataCache[n_cacheKey] = CachedCompilerMetadata(n_sizeBytes, n_lastModified, n_metadata)
+        return n_metadata
     }
 }
