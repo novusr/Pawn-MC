@@ -89,7 +89,7 @@ object Compiler {
     fun discoverRelevantIncludePaths(sourceFile: String, knownPaths: List<String> = emptyList()): List<String> =
         Detection.discoverRelevantIncludePaths(sourceFile, knownPaths)
 
-    /** Lowercases every static `#include` reference of a source. */
+    /** Lowercases every double-quoted static `#include` reference of a source. */
     fun lowercaseIncludeReferences(content: String): String =
         CaseConversion.lowercaseIncludeReferences(content)
 

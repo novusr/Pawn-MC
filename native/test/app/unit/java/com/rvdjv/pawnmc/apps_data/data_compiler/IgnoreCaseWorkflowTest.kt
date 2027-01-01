@@ -92,8 +92,8 @@ class IgnoreCaseWorkflowTest {
         val rewritten = Compiler.lowercaseIncludeReferences(source)
 
         assertTrue(rewritten.contains("#include \"aaaa\""))
-        assertTrue(rewritten.contains("#include <bbb>"))
-        assertTrue(rewritten.contains("#include 'ccd'"))
+        assertTrue(rewritten.contains("#include <Bbb>"))
+        assertTrue(rewritten.contains("#include 'CcD'"))
         assertTrue(rewritten.contains("#include <system>"))
         assertEquals(rewritten, Compiler.lowercaseIncludeReferences(rewritten))
     }

@@ -4,6 +4,7 @@ import android.util.Log
 import com.rvdjv.pawnmc.apps_data.data_compiler.Names.CONVERTIBLE_EXTENSIONS
 import com.rvdjv.pawnmc.apps_data.data_compiler.Names.BACKUP_DIR_SUFFIX
 import java.io.File
+import java.io.IOException
 
 /**
  * "Ignore case" filesystem conversion of a project folder.
@@ -11,7 +12,7 @@ import java.io.File
 object CaseConversion {
 
     private val INCLUDE_DIRECTIVE_REGEX =
-        Regex("""(?im)^(?![ \t]*(?://|/\*|\*))[ \t]*#include[ \t]*(?:\"([^\"]+)\"|'([^']+)'|<([^>]+)>)""")
+        Regex("""(?im)^(?![ \t]*(?://|/\*|\*))[ \t]*#include[ \t]*\"([^\"]+)\"""")
 
     /** Outcome of the "Ignore case" filesystem conversion for one folder. */
     enum class ConversionStatus {
@@ -37,13 +38,11 @@ object CaseConversion {
         val rewrittenIncludes: Int = 0
     )
 
-    /** Lowercases static includes while leaving comments and other source text untouched. */
+    /** Lowercases double-quoted static includes while leaving comments and other source text untouched. */
     fun lowercaseIncludeReferences(content: String): String =
         content.lineSequence().joinToString("\n") { line ->
             val match = INCLUDE_DIRECTIVE_REGEX.matchEntire(line) ?: return@joinToString line
             val path = match.groupValues[1]
-                .ifBlank { match.groupValues[2] }
-                .ifBlank { match.groupValues[3] }
             if (path.isBlank()) return@joinToString line
             val prefix = line.substringBefore(path)
             val suffix = line.substringAfterLast(path)
@@ -161,6 +160,9 @@ object CaseConversion {
             )
         } catch (e: Exception) {
             Log.e("Compiler", "Ignore-case conversion failed for ${n_working.absolutePath}", e)
+            if (n_backup.isDirectory && !n_backup.deleteRecursively()) {
+                Log.e("Compiler", "Could not remove failed backup ${n_backup.absolutePath}")
+            }
             ConversionResult(
                 status = ConversionStatus.FAILED,
                 workingDir = n_working,
@@ -210,11 +212,19 @@ object CaseConversion {
         var n_renamed = 0
         n_files.forEach { file ->
             if (file.name.equals(keepName, ignoreCase = true)) return@forEach
-            if (renameToLowercase(file)) n_renamed++
+            if (file.name == file.name.lowercase()) return@forEach
+            if (!renameToLowercase(file)) {
+                throw IOException("Could not lowercase ${file.absolutePath}")
+            }
+            n_renamed++
         }
         n_dirs.forEach { dir ->
             if (dir.absolutePath == rootDir.absolutePath) return@forEach
-            if (renameToLowercase(dir)) n_renamed++
+            if (dir.name == dir.name.lowercase()) return@forEach
+            if (!renameToLowercase(dir)) {
+                throw IOException("Could not lowercase ${dir.absolutePath}")
+            }
+            n_renamed++
         }
         return n_renamed
     }
@@ -232,13 +242,15 @@ object CaseConversion {
 
         val n_parent = entry.parentFile ?: return false
         val n_temporary = File(n_parent, ".rename_${System.nanoTime()}_${entry.name.take(8)}")
-        if (!entry.renameTo(n_temporary)) return false
+        if (!entry.renameTo(n_temporary)) {
+            throw IOException("Could not stage ${entry.absolutePath}")
+        }
 
         val n_target = uniqueTarget(n_parent, n_lower)
         if (!n_temporary.renameTo(n_target)) {
             // Put the original name back rather than losing the file.
             n_temporary.renameTo(entry)
-            return false
+            throw IOException("Could not rename ${entry.absolutePath} to ${n_target.absolutePath}")
         }
         return true
     }

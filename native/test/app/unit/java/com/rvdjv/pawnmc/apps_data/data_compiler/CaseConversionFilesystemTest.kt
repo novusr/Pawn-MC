@@ -81,7 +81,7 @@ class CaseConversionFilesystemTest {
             assertFalse("upper-case include must be gone", content.contains("Warung.pwn\""))
             assertTrue(content.contains("#include \"warung.pwn\""))
             assertTrue(content.contains("#include \"library/ekosistem.inc\""))
-            assertTrue(content.contains("#include <sampaddons/util.inc>"))
+            assertTrue(content.contains("#include <SampAddons/Util.INC>"))
 
             val warung = File(gamemodes, "warung.pwn")
             val warungContent = warung.readText()
@@ -214,8 +214,8 @@ class CaseConversionFilesystemTest {
 
         val output = Compiler.lowercaseIncludeReferences(input)
         assertTrue(output.contains("#include \"warung.pwn\""))
-        assertTrue(output.contains("#include 'library/ekosistem.inc'"))
-        assertTrue(output.contains("#include <sampaddons/util.inc>"))
+        assertTrue(output.contains("#include 'Library/Ekosistem.inc'"))
+        assertTrue(output.contains("#include <SampAddons/Util.INC>"))
         // Comments are not include directives; the text stays untouched.
         assertTrue(output.contains("NotARealPath.PWN"))
     }
