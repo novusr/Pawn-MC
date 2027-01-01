@@ -235,6 +235,12 @@ fun EditorScreen(
     // Save-choice dialog: when a workspace folder is open the shared Save All /
     // Save As button asks which action is wanted before doing anything.
     var showSaveChoiceDialog by remember(sessionEpoch) { mutableStateOf(false) }
+    // Set when Save is pressed on a document whose file no longer exists at its path
+    // (renamed/removed outside the editor): the save is forced through Save As.
+    var pendingSaveAsForMissingFile by remember(sessionEpoch) { mutableStateOf(false) }
+    // Set when the open document's file changed on disk behind the editor's back; the
+    // user is asked to Save As or Reopen before the two texts overlap.
+    var externalChangePath by remember(sessionEpoch) { mutableStateOf<String?>(null) }
     val archiveFolderPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocumentTree()
     ) { treeUri ->
@@ -862,9 +868,24 @@ fun EditorScreen(
     }
 
     /** Saves the file shown in the editor, in whichever mode is active. */
-    val saveActiveFile: () -> Unit = {
+    val saveActiveFile: () -> Unit = saveActive@{
         syncActiveBufferFromEditor()
         val document = workspace.activeDocument
+        // When the file at the document's path no longer exists (renamed or removed
+        // outside the editor), Save is forced into Save As instead of silently
+        // recreating the old path.
+        val documentFileMissing = document != null && !document.file.isFile
+        val standaloneFileMissing = document == null && !viewModel.isTemporaryFile &&
+            viewModel.filePath.isNotBlank() && !File(viewModel.filePath).isFile
+        if (documentFileMissing || standaloneFileMissing) {
+            Toast.makeText(
+                context,
+                "The file no longer exists at its path; choose where to save it",
+                Toast.LENGTH_LONG
+            ).show()
+            pendingSaveAsForMissingFile = true
+            return@saveActive
+        }
         if (document != null) {
             scope.launch {
                 val saved = workspace.saveDocument(document)
@@ -1010,8 +1031,33 @@ fun EditorScreen(
         viewModel.saveAs(targetUri, content, displayName) { saved ->
             if (saved) {
                 Toast.makeText(context, "Saved as: $displayName", Toast.LENGTH_SHORT).show()
+                // Reopen the saved file under its new path so a plain Save keeps working
+                // there (the old path was renamed/removed outside the editor).
+                val newPath = viewModel.filePath
+                if (newPath.isNotBlank() && workspace.isWorkspaceOpen) {
+                    val newFile = File(newPath)
+                    val missingActive = workspace.activeDocument?.file
+                    if (missingActive != null && !missingActive.isFile) {
+                        workspace.closeDocument(missingActive)
+                    }
+                    workspace.openFile(newFile, displayName = displayName)
+                    viewModel.invalidateWorkspaceObservation()
+                    isExplorerVisible = true
+                }
             }
+            pendingSaveAsForMissingFile = false
         }
+    }
+
+    // A Save on a document whose file is gone is redirected to the system Save As picker.
+    LaunchedEffect(pendingSaveAsForMissingFile) {
+        if (!pendingSaveAsForMissingFile) return@LaunchedEffect
+        val suggested = (workspace.activeDocument?.name
+            ?: viewModel.visibleFileName.takeIf { it.isNotBlank() }
+            ?: "untitled.pwn")
+            .substringAfterLast('/')
+            .ifBlank { "untitled.pwn" }
+        saveAsLauncher.launch(suggested)
     }
 
     val hashFilePickerLauncher = rememberLauncherForActivityResult(
@@ -1030,6 +1076,60 @@ fun EditorScreen(
         } ?: uri.lastPathSegment
         hashResult = null
         hashError = null
+    }
+
+    // The open file changed on disk behind the editor's back (edited by another app).
+    // The two texts must not be mixed: ask to Save As or Reopen before typing continues.
+    externalChangePath?.let { conflictPath ->
+        val conflictName = File(conflictPath).name
+        AlertDialog(
+            onDismissRequest = { /* must choose */ },
+            title = {
+                Column {
+                    Text("File changed outside the editor")
+                    com.rvdjv.pawnmc.user_interface.common.SectionRule()
+                }
+            },
+            text = {
+                Text(
+                    "'$conflictName' was modified by another app while open here. " +
+                        "Choose Save As to keep your text under a new name, or Reopen to load the disk version."
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = buttonInfoAction("xed.external.reopen", "Reopen from disk") {
+                    val targetFile = File(conflictPath)
+                    runCatching {
+                        val document = workspace.activeDocument
+                        if (document != null && document.file.absolutePath == conflictPath) {
+                            document.updateContent(targetFile.readText())
+                            document.markSaved()
+                        } else if (viewModel.filePath == conflictPath) {
+                            viewModel.loadFile()
+                        }
+                        loadedBuffer.storeDiskBaseline(targetFile)
+                        loadedBuffer.content = targetFile.readText()
+                    }
+                    externalChangePath = null
+                    editorReloadToken++
+                    Toast.makeText(context, "Reloaded: $conflictName", Toast.LENGTH_SHORT).show()
+                }) { Text("Reopen") }
+            },
+            dismissButton = {
+                Row {
+                    TextButton(onClick = buttonInfoAction("xed.external.save_as", "Save As") {
+                        externalChangePath = null
+                        pendingSaveAsForMissingFile = true
+                    }) { Text("Save As") }
+                    TextButton(onClick = buttonInfoAction("xed.external.keep", "Keep editing") {
+                        // Keep the editor text as-is; refresh the baseline so the
+                        // question is not asked again for this change.
+                        loadedBuffer.storeDiskBaseline(File(conflictPath))
+                        externalChangePath = null
+                    }) { Text("Keep") }
+                }
+            }
+        )
     }
 
     if (showSaveChoiceDialog) {
@@ -2656,6 +2756,22 @@ fun EditorScreen(
                                         // reserved column-label width is re-measured.
                                         refreshColumnSuffixWidth()
                                         val document = workspace.activeDocument
+                                        // Before the edit is applied: did the file on
+                                        // disk change behind the editor's back (edited by
+                                        // another app)? Then the two texts must not mix -
+                                        // ask Save As / Reopen first.
+                                        val currentPath = document?.file ?: viewModel.filePath
+                                            .takeIf { it.isNotBlank() }?.let(::File)
+                                        val pathNow = currentPath?.absolutePath
+                                        if (pathNow != null && loadedBuffer.path == pathNow &&
+                                            loadedBuffer.content != null &&
+                                            text.toString() != loadedBuffer.content &&
+                                            externalChangePath == null &&
+                                            loadedBuffer.diskChangedExternally(currentPath)
+                                        ) {
+                                            externalChangePath = pathNow
+                                            return@subscribeEvent
+                                        }
                                         if (document != null) {
                                             workspace.updateContent(document.file, text.toString())
                                             // The widget already shows this text, so the
@@ -2756,6 +2872,13 @@ fun EditorScreen(
                                     } else {
                                         editor.setText(targetContent)
                                         loadedBuffer.store(document, targetPath, targetContent, editorReloadToken)
+                                        // Baseline for the outside-change detector: the buffer is
+                                        // now exactly what is (or was last) on disk.
+                                        runCatching {
+                                            loadedBuffer.storeDiskBaseline(
+                                                targetPath.takeIf { it.isNotBlank() }?.let(::File)
+                                            )
+                                        }
                                         // A pending debounce from the previous buffer must not
                                         // paint the old caret onto the freshly loaded document.
                                         cursorReadoutJob?.cancel()
@@ -4025,6 +4148,28 @@ private class LoadedBufferHolder {
     var path: String? = null
     var content: String? = null
     var token: Int = 0
+    /** Cheap disk fingerprint (length:lastModified) when the buffer was loaded/saved. */
+    var diskQuick: String? = null
+    /** SHA-256 of the file bytes when the buffer was loaded/saved. */
+    var diskHash: String? = null
+
+    /** Records the disk baseline for the buffer just loaded. */
+    fun storeDiskBaseline(file: File?) {
+        diskQuick = EditorDiskFingerprint.quick(file)
+        diskHash = EditorDiskFingerprint.hash(file)
+    }
+
+    /**
+     * True when the file on disk differs from the baseline recorded at load/save time:
+     * the document was changed outside the editor while it was open.
+     */
+    fun diskChangedExternally(file: File?): Boolean {
+        val currentQuick = EditorDiskFingerprint.quick(file) ?: return false
+        if (currentQuick != diskQuick) return true
+        val baseline = diskHash ?: return false
+        val current = EditorDiskFingerprint.hash(file) ?: return false
+        return current != baseline
+    }
 
     /**
      * Whether the widget has to receive a new buffer.
