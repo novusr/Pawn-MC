@@ -113,6 +113,7 @@ object LibraryStore {
         } catch (error: Exception) {
             // Report the corrupt bundle and keep the compiler unavailable until repaired.
             Log.e(TAG, "Cannot read ${archiveAssetName(abi)} (corrupt archive?)", error)
+            runCatching { com.rvdjv.pawnmc.apps_data.data_logging.HandledFaults.record(error) }
             return false
         } finally {
             runCatching { probe.close() }
@@ -136,6 +137,7 @@ object LibraryStore {
             isComplete(target, entries)
         }.onFailure { error ->
             Log.e(TAG, "Failed to extract ${archiveAssetName(abi)}", error)
+            runCatching { com.rvdjv.pawnmc.apps_data.data_logging.HandledFaults.record(error) }
         }.getOrDefault(false).also { complete ->
             Log.i(TAG, "Extracted ${archiveAssetName(abi)} into ${target.absolutePath}: $complete")
         }

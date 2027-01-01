@@ -38,6 +38,34 @@ class Handler private constructor(private val application: Application) : Thread
             }
         }
 
+        /**
+         * Reports a handled (caught) failure as a non-fatal row, without aborting.
+         *
+         * Uses the same [Report] shape as a fatal crash and writes it to the app-crash
+         * sink/database with `handled = true`, so the Crash Info page shows recovered
+         * faults beside fatal crashes. Wrapped so reporting never becomes a new crash.
+         */
+        fun reportNonFatal(thread: Thread?, throwable: Throwable, context: Context) {
+            runCatching {
+                val timestamp = System.currentTimeMillis()
+                val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+                val sw = StringWriter()
+                throwable.printStackTrace(PrintWriter(sw))
+                val report = Report(
+                    id = UUID.randomUUID().toString().substring(0, 8),
+                    timestamp = timestamp,
+                    formattedDate = dateFormat.format(Date(timestamp)),
+                    exceptionClass = throwable.javaClass.name,
+                    message = throwable.message,
+                    threadName = thread?.name ?: Thread.currentThread().name,
+                    deviceInfo = getDeviceInfo(context),
+                    stackTrace = sw.toString(),
+                    handled = true
+                )
+                Manager.appCrashSink?.invoke(report)
+            }
+        }
+
         fun getDeviceInfo(context: Context): String {
             val packageInfo = try {
                 context.packageManager.getPackageInfo(context.packageName, 0)

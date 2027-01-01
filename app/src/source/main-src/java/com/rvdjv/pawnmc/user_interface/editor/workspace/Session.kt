@@ -292,7 +292,9 @@ class OpenDocument(file: File, displayName: String? = null) {
                 }
             }
         }
-        throw lastError ?: PawnMcFault("Read failed without an exception")
+        val failure: Throwable = lastError ?: PawnMcFault("Read failed without an exception")
+        runCatching { com.rvdjv.pawnmc.apps_data.data_logging.HandledFaults.record(failure) }
+        throw failure
     }
 }
 
@@ -1470,6 +1472,11 @@ class WorkspaceSession(
             }
             true
         }.getOrElse {
+            // The fault is handled (the fallback write below runs), but it goes into
+            // the Crash Info store as a non-fatal row.
+            runCatching {
+                com.rvdjv.pawnmc.apps_data.data_logging.HandledFaults.record(it)
+            }
             runCatching { staged.delete() }
             false
         }

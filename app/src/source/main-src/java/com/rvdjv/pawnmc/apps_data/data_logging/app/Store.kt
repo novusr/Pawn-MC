@@ -25,7 +25,9 @@ object _app_crash_store {
         val message: String,
         val threadName: String,
         val deviceInfo: String,
-        val stackTrace: String
+        val stackTrace: String,
+        /** True for a caught/handled fault, false for an uncaught fatal crash. */
+        val handled: Boolean = false
     )
 
     // ------------------------------------------------------------------ schema
@@ -64,6 +66,12 @@ object _app_crash_store {
     /** Column: full stack trace text. */
     private const val C_STACK_TRACE = "stack_trace"
 
+    /** Column: 1 for a handled (caught) fault, 0 for an uncaught crash. */
+    private const val C_HANDLED = "handled"
+
+    /** Schema version; 2 adds the `handled` column. */
+    private const val DB_VERSION = 2
+
     /** Retention cap; older rows are pruned after every write. */
     private const val MAX_ROWS = 200
 
@@ -73,7 +81,7 @@ object _app_crash_store {
     // ------------------------------------------------------------------ helper
 
     private class Helper(context: Context, dir: File) :
-        SQLiteOpenHelper(context, File(dir, DB_NAME).absolutePath, null, 1) {
+        SQLiteOpenHelper(context, File(dir, DB_NAME).absolutePath, null, DB_VERSION) {
 
         override fun onCreate(db: SQLiteDatabase) {
             // CREATE TABLE built entirely from the column constants above: change a
@@ -86,7 +94,8 @@ object _app_crash_store {
                     "$C_MESSAGE TEXT NOT NULL, " +
                     "$C_THREAD TEXT NOT NULL, " +
                     "$C_DEVICE_INFO TEXT NOT NULL, " +
-                    "$C_STACK_TRACE TEXT NOT NULL)"
+                    "$C_STACK_TRACE TEXT NOT NULL, " +
+                    "$C_HANDLED INTEGER NOT NULL DEFAULT 0)"
             )
             db.execSQL("CREATE INDEX IF NOT EXISTS $IDX_TIME ON $TABLE ($C_TIMESTAMP DESC)")
         }
@@ -97,7 +106,14 @@ object _app_crash_store {
             setWriteAheadLoggingEnabled(true)
         }
 
-        override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+        override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+            if (oldVersion < 2) {
+                // Older builds had no `handled` column: add it without touching data.
+                runCatching {
+                    db.execSQL("ALTER TABLE $TABLE ADD COLUMN $C_HANDLED INTEGER NOT NULL DEFAULT 0")
+                }
+            }
+        }
     }
 
     /** Lazily opened handle; one per process, guarded against concurrent first use. */
@@ -142,6 +158,7 @@ object _app_crash_store {
         put(C_THREAD, threadName)
         put(C_DEVICE_INFO, deviceInfo)
         put(C_STACK_TRACE, stackTrace)
+        put(C_HANDLED, if (handled) 1 else 0)
     }
 
     private fun pruneOldRows(db: SQLiteDatabase) {
@@ -177,6 +194,10 @@ object _app_crash_store {
         message = getString(getColumnIndexOrThrow(C_MESSAGE)),
         threadName = getString(getColumnIndexOrThrow(C_THREAD)),
         deviceInfo = getString(getColumnIndexOrThrow(C_DEVICE_INFO)),
-        stackTrace = getString(getColumnIndexOrThrow(C_STACK_TRACE))
+        stackTrace = getString(getColumnIndexOrThrow(C_STACK_TRACE)),
+        handled = runCatching {
+            val index = getColumnIndex(C_HANDLED)
+            index >= 0 && getInt(index) != 0
+        }.getOrDefault(false)
     )
 }

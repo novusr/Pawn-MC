@@ -46,7 +46,8 @@ internal object NewerPocketSampHook : PocketSampGateway.PocketSampHook {
                     message = report.message ?: "No message provided",
                     threadName = report.threadName,
                     deviceInfo = report.deviceInfo,
-                    stackTrace = report.stackTrace
+                    stackTrace = report.stackTrace,
+                    handled = report.handled
                 )
             )
         }

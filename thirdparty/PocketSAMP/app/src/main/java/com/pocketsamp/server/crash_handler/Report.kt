@@ -8,5 +8,7 @@ data class Report(
     val message: String?,
     val threadName: String,
     val deviceInfo: String,
-    val stackTrace: String
+    val stackTrace: String,
+    /** True when the failure was handled (caught) instead of aborting the app. */
+    val handled: Boolean = false
 )

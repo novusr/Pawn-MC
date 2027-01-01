@@ -117,12 +117,24 @@ object SourceStaging {
     fun resolveRealFile(context: Context, uri: Uri): File? {
         resolveRealFile(uri)?.let { return it }
         if (uri.scheme == "file") {
-            val path = uri.path ?: return null
+            val path = uri.path ?: return reportUnresolved(uri)
             val file = File(path)
             if (runCatching { file.isFile && file.canRead() }.getOrDefault(false)) return file
         }
-        val name = documentDisplayName(context, uri)?.takeIf { it.isNotBlank() } ?: return null
-        return findByNameOnPrimaryStorage(name)
+        val name = documentDisplayName(context, uri)?.takeIf { it.isNotBlank() } ?: return reportUnresolved(uri)
+        return findByNameOnPrimaryStorage(name) ?: reportUnresolved(uri)
+    }
+
+    /** A picked document that has no real file is a handled fault worth a crash-log row. */
+    private fun reportUnresolved(uri: Uri): File? {
+        runCatching {
+            com.rvdjv.pawnmc.apps_data.data_logging.HandledFaults.record(
+                com.rvdjv.pawnmc.apps_data.data_logging.PawnMcFault(
+                    "Cannot open the selected document (${uri})"
+                )
+            )
+        }
+        return null
     }
 
     /**

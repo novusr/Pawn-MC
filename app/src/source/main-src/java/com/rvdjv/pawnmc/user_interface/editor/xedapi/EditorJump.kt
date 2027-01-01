@@ -43,6 +43,13 @@ internal object EditorJump {
             if (editor.text.lineCount <= target) return@runCatching false
             editor.jumpToLine(target)
             true
-        }.getOrDefault(false)
+        }.getOrElse {
+            // A failed jump is handled (the editor keeps working) but must still be
+            // visible in the Crash Info store as a non-fatal (handled) fault.
+            runCatching {
+                com.rvdjv.pawnmc.apps_data.data_logging.HandledFaults.record(it)
+            }
+            false
+        }
     }
 }
