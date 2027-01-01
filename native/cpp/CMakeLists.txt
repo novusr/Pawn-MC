@@ -169,7 +169,6 @@ set(PAWNC_31012_SOURCES
     ${PAWNC_31012_SOURCE_DIR}/compiler/scvars.c
     ${PAWNC_31012_SOURCE_DIR}/compiler/lstring.c
     ${PAWNC_31012_SOURCE_DIR}/compiler/memfile.c
-    ${PAWNC_31012_SOURCE_DIR}/compiler/hashtable/wrap_hashtable.c
     ${PAWNC_31012_SOURCE_DIR}/linux/binreloc.c
 )
 
