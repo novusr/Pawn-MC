@@ -473,9 +473,11 @@ class EditorTest {
         server.writeText("main() { return 1; }\n")
         session.openWorkspace(gone)
         val workspace = session.activeWorkspace!!
-        session.openFile(server, workspace)
-        val document = workspace.activeDocument!!
+        val document = OpenDocument(server)
+        document.markSaved("main() { return 1; }\n")
         document.updateContent("main() { return 2; }\n")
+        workspace.addDocument(document)
+        workspace.activate(server.absolutePath)
         assertTrue(gone.deleteRecursively())
 
         assertEquals(1, session.closeMissingWorkspaces())

@@ -1451,6 +1451,11 @@ internal fun CompileActionCard(
     localizer: AppLocalization? = null,
     appLanguage: ContentConfig.AppLanguage = ContentConfig.AppLanguage.EN
 ) {
+    val compileReadyGreen = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) {
+        Color(0xFF81C784)
+    } else {
+        Color(0xFF2E7D32)
+    }
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = CardShape,
@@ -1509,9 +1514,9 @@ internal fun CompileActionCard(
                     .height(ActionButtonHeight),
                 shape = PillShape,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = if (selectedFileName == null || !compilerReady) Color(0xFFFF9800) else Color(0xFF2E7D32),
+                    containerColor = if (selectedFileName == null || !compilerReady) Color(0xFFFF9800) else compileReadyGreen,
                     contentColor = if (selectedFileName == null) Color(0xFF1B1B1B) else MaterialTheme.colorScheme.onPrimary,
-                    disabledContainerColor = if (selectedFileName == null || !compilerReady) Color(0xFFFF9800) else Color(0xFF2E7D32).copy(alpha = 0.38f),
+                    disabledContainerColor = if (selectedFileName == null || !compilerReady) Color(0xFFFF9800) else compileReadyGreen.copy(alpha = 0.38f),
                     disabledContentColor = if (selectedFileName == null) Color(0xFF1B1B1B) else MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.38f)
                 )
             ) {

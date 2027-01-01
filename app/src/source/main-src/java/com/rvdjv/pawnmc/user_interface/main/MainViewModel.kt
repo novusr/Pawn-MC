@@ -302,6 +302,16 @@ class MainViewModel(
     var isCompiling by mutableStateOf(false)
         private set
 
+    /** Last accepted compile request; rejects a second tap for at least two seconds. */
+    private var lastCompileRequestAtMs: Long? = null
+    private val compileCooldownMs = 2_000L
+
+    private fun showCompileCooldownToast(message: String) {
+        context?.let { appContext ->
+            android.widget.Toast.makeText(appContext, message, android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
+
     /** Seconds a compile must run before the slow-compile banter fires. */
     private val slowCompileThresholdMs = 20_000L
 
@@ -1041,7 +1051,10 @@ class MainViewModel(
         // re-triggered editor effect, a double tap) must not overwrite `compileJob` and
         // leave two native compiles racing; the first one to finish would also clear
         // `isCompiling` while the other is still running.
-        if (isCompiling) return
+        if (isCompiling) {
+            showCompileCooldownToast("Compilation in progress, please wait")
+            return
+        }
         // A path typed with a script extension (`.pawn`, `.pwn`, `.p`, `.inc`) is cleaned
         // up first. This never cancels the compilation: an existing source file keeps its
         // extension, only a path that does not exist gets the extension removed.
@@ -1050,6 +1063,14 @@ class MainViewModel(
             onPermissionRequired()
             return
         }
+
+        val now = System.currentTimeMillis()
+        val lastRequest = lastCompileRequestAtMs
+        if (lastRequest != null && now - lastRequest < compileCooldownMs) {
+            showCompileCooldownToast("Compile cooldown: wait 2 seconds")
+            return
+        }
+        lastCompileRequestAtMs = now
 
         val forcedCompilerMode = config.n_forced_compiler_mode
         isCompiling = true
@@ -1129,6 +1150,7 @@ class MainViewModel(
                         diagnosticsRevision++
                     }
                 }
+
             }
 
             lastExitCode = n_result.first
