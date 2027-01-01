@@ -1,25 +1,18 @@
 compiler
-========
 
-English
--------
 
-``_compiler_store`` - one unified SQLite compile log for the whole app, one row
-per compile.
+``_compiler_store`` - riwayat kompilasi seluruh app: satu SQLite database
+``Documents/PawnMC/logs/_data_compiler.db``, satu baris per kompilasi. Maksimal
+500 baris; setiap tulis membuang baris lama. Menyimpan waktu, path dan nama
+sumber, exit code, durasi, versi compiler, dan output.
 
-The database lives in ``Documents/PawnMC/logs/_data_compiler.db`` (the public
-``PawnMC`` root) and keeps at most 500 rows: every write prunes anything older.
+Sisi berkas
 
-Sides of the file:
 
-- Schema constants - every table/column/index name is declared once as a
-  ``const val``; the ``CREATE TABLE`` statement, the ``ContentValues`` and the
-  cursor reads are all assembled from these variables, so nothing inlines a
-  literal column name and schema/read can never drift apart.
-- Helper - a ``SQLiteOpenHelper`` that builds the table from the constants and
-  enables WAL so a read never blocks a compile write.
-- Writes - ``record`` validates an entry, converts it to ``ContentValues``
-  referencing the same constants, and prunes rows past the cap.
-- Reads - ``totalEntries`` for the badge and ``recentEntries`` for any log
-  viewer, both wrapped in ``runCatching`` so a locked database degrades to
-  empty data instead of crashing.
+- Schema - nama database, tabel, kolom, dan index disimpan sebagai ``const val``;
+  ``CREATE TABLE``, insert, dan query memakai konstanta yang sama.
+- Helper - ``SQLiteOpenHelper`` yang membangun tabel dan mengaktifkan WAL.
+- Tulis - ``record`` memvalidasi entri, mengubahnya ke ``ContentValues``, dan
+  memangkas baris melewati batas.
+- Baca - ``recentEntries`` mengembalikan baris terbaru; dibungkus ``runCatching``
+  sehingga database terkunci menghasilkan daftar kosong, bukan crash.

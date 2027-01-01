@@ -2,7 +2,8 @@ WHAT'S NEW
 ==========
 
 Syntax highlighter switch and shorter compiler paths
----------------------------------------------------
+----------------------------------------------------
+
 * The editor options menu now has a **Disable syntax highlighter** switch (an
   ``X`` icon) right after *Hide floating buttons*. Its state comes from the
   ``Documents/PawnMC/_noSyntaxH`` marker: the marker's presence turns syntax
@@ -18,7 +19,8 @@ Syntax highlighter switch and shorter compiler paths
   the full path for jumping and log export.
 
 Unclosed-bracket explainer (cause2), explainer prefix, and console log streaming
----------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
+
 * The main console startup log is now printed as an ``o``-prefixed indented tree
   (``o [...]``, fields one level deeper, device fields two levels deep)
   and revealed one line per second while the main screen is visible. Leaving the
@@ -39,6 +41,7 @@ Unclosed-bracket explainer (cause2), explainer prefix, and console log streaming
 
 Star minigame setting and console tweaks
 ----------------------------------------
+
 * Settings now has a **Star Minigame** switch after the Compiler Options section.
   The Star minigame is off by default and only appears after a compile when the
   switch is turned on.
@@ -49,7 +52,8 @@ Star minigame setting and console tweaks
   remain inside it.
 
 __addressof handler, starter templates with default.inc
---------------------------------------------------------
+-------------------------------------------------------
+
 The starter experience and the compiler recovery got clearer:
 
 * The ``__addressof`` handler now applies only in **Auto** mode. When a compile
@@ -67,6 +71,7 @@ The starter experience and the compiler recovery got clearer:
 
 Editor clipboard and save fixes
 -------------------------------
+
 * Pasting on a Windows-hosted emulator no longer picks the wrong clipboard
   item: when the Windows clipboard holds several items, the last non-blank
   item (the one the user actually picked at the bottom) is pasted instead of
@@ -79,6 +84,7 @@ Editor clipboard and save fixes
 
 Section rules in more dialogs
 -----------------------------
+
 The thin ``SectionRule`` divider that already separated title and body in the
 Developer Portal docs and the Star minigame now also appears under the title in
 the save/save-as, new file, new folder, unsaved-changes, jump-to-line, hash
@@ -87,6 +93,7 @@ download-result dialogs.
 
 Task-finished sound and notification
 ------------------------------------
+
 Finishing a compile (main screen or editor) and the PocketSAMP server stopping
 now play a short chime and post a notification in the shade:
 
@@ -98,6 +105,7 @@ now play a short chime and post a notification in the shade:
 
 Startup console report
 ----------------------
+
 The console now starts with useful detail from the first open:
 
 * the compiler archive ``<abi>.zip`` in the APK with its size, SHA-256 and MD5,
@@ -107,7 +115,7 @@ The console now starts with useful detail from the first open:
   template folder with its files, and the library folder.
 
 Star compile minigame
-----------------------
+---------------------
 
 A small click-the-star minigame now appears when a compile starts. The panel
 can be dragged, expanded, hidden for the session, or closed; the session score
@@ -134,6 +142,7 @@ is saved when the panel closes.
 
 Demo templates get their own tabs, and their explainer back
 -----------------------------------------------------------
+
 The starter templates from the last update got some follow-up care:
 
 * ``error.pwn`` and ``warning.pwn`` now open as workspace tabs beside
@@ -150,12 +159,14 @@ The starter templates from the last update got some follow-up care:
   Both demo filenames are now covered by regression tests.
 
 A friendlier interface, download dialogs, and friendlier starter files
------------------------------------------------------------------------
+----------------------------------------------------------------------
+
 This update is mostly about the interface — the main screen, the editor, and the
 PocketSAMP rail all got small touches that add up to a much nicer everyday feel.
 
 Download your compile results
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
 The download button next to the compiler output now understands what actually
 happened:
 
@@ -171,6 +182,7 @@ happened:
 
 PocketSAMP rail icons
 ~~~~~~~~~~~~~~~~~~~~~
+
 The Help page button used to show a stray icon instead of the circled letter it
 should have. That is fixed — the rail is now a proper circled-letter set again.
 The sequence is no longer named after the plain alphabet either: it now reads as
@@ -179,6 +191,7 @@ keeps its letter A, and the hide/show button keeps its X).
 
 Status dot polish
 ~~~~~~~~~~~~~~~~~
+
 After the old "SUCCESS FAILED IDLE" text was removed from the status chip, the
 little colour dot sat far too close to the copy-output button. It now keeps a
 comfortable distance. While a compile is running the dot glows Sky Blue
@@ -186,6 +199,7 @@ comfortable distance. While a compile is running the dot glows Sky Blue
 
 Light section containers
 ~~~~~~~~~~~~~~~~~~~~~~~~
+
 The three big containers on the main screen — the selected-file card (the one
 with the Browse File / Compile buttons), the compiler output box, and the
 settings promo card — no longer paint themselves near-black from the dark theme.
@@ -194,6 +208,7 @@ without losing the dark-scheme typography.
 
 Save All or Save As — your call
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
 The editor's shared save button used to guess: with dirty workspace files it did
 "Save All", otherwise it silently became "Save As". When a workspace folder is
 open it now asks first, with a small two-button dialog (localized) — "Save All"
@@ -202,6 +217,7 @@ nothing changed: it simply offers Save As.
 
 normal.pwn, error.pwn, and warning.pwn
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
 The built-in starter template was renamed from `blank.pwn` to `normal.pwn`
 (existing installs migrate on first run). Two demo sources are now written next
 to it and are opened automatically when nothing else is in the workspace:
@@ -216,7 +232,7 @@ Both live in ``Download/.Pawn-MC/template/`` and are never overwritten once you
 edit them.
 
 Compiler: the opened file's cache copy is no longer treated as the project
--------------------------------------------------------------------------------
+--------------------------------------------------------------------------
 
 Opening `main.pwn` from somewhere like `Download/user_project/gamemodes/` used to
 break include auto-detection more often than it should. The file was sometimes
@@ -309,7 +325,7 @@ colour:
     #define color_grey (0xAFAFAFAA)   // 0xAFAFAFAA is painted grey
 
 PocketSAMP server start: detailed errors and MariaDB isolation
--------------------------------------------------------------
+--------------------------------------------------------------
 
 When the SA-MP server refuses to start, the console now shows *why* instead of
 just a generic message:

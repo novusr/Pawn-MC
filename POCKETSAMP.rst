@@ -87,19 +87,6 @@ Si todavía no existe ``server.cfg``, PocketSAMP lo creará con los valores pred
 * Max Players: ``20``
 * RCON Password: ``rcon234``
 
-**Russkiy**
-
-Zdes mozhno zapustit ili ostanovit server. Na glavnom ekrane dostupny dva adresa dlya podklyucheniya:
-
-* **Local:** Ispolzuyte etot adres dlya igry na tom zhe ustroystve.
-* **LAN:** Ispolzuyte etot adres, chtoby drugie igroki iz toy zhe seti Wi-Fi ili hotspot mogli podklyuchitsya k serveru.
-
-Nazhmite na lyuboy adres, chtoby skopirovat ego.
-
-Knopka **Start/Stop** nahoditsya v nizhney chasti ekrana i otvechaet za zapusk i ostanovku servera. Posle SIGKILL (137) ili segmentation fault (139) PocketSAMP vypolnyaet tolko odnu popytku avtomaticheskogo vosstanovleniya; pri povtornom sboye zapustite server vruchnuyu. Dlya exit 139 Console takzhe zapisyvaet svedeniya o binarnom fayle, plaginah i poslednih strokah ``server_log.txt``.
-
-Esli fayl ``server.cfg`` otsutstvuet, PocketSAMP sozdast ego s nastroykami runner po umolchaniyu pri pervom zapuske:
-
 * Hostname: ``PocketSAMP/PawnMC Runner``
 * Port: ``7777``
 * Max Players: ``20``
@@ -155,16 +142,6 @@ La sección Console muestra los mensajes generados por el servidor mientras est�
 Si ocurre algún problema, revisa primero esta sección. Los mensajes en rojo suelen señalar el origen del problema.
 
 Puedes limpiar la vista de Console sin eliminar los registros guardados en el dispositivo.
-
-**Russkiy**
-
-V razdele Console otobrazhayutsya soobscheniya servera vo vremya raboty, vklyuchaya:
-
-* Soobscheniya pri zapuske servera.
-* Informatsiyu ob uspeshno zagruzhennyh plaginah.
-* Oshibki, voznikayuschie pri zagruzke plaginov ili gamemode.
-
-Esli voznikla problema, snachala proverte Console. Krasnye soobscheniya obychno ukazyvayut na prichinu oshibki.
 
 Ochistka otobrazheniya Console ne udalyaet zhurnaly, sohranyonnye na ustroystve.
 
@@ -239,31 +216,10 @@ Hay dos formas de abrir archivos y carpetas en el editor:
 * **Edit:** Abre directamente el archivo seleccionado en Xed Editor.
 * **Open workspace:** Abre la carpeta seleccionada como un workspace en Xed Editor.
 
-**Russkiy**
-
-File Manager prednaznachen dlya upravleniya faylami i papkami servera.
-
-Papki mozhno raskryvat i svorachivat pryamo v spiske, prosmatrivaya vlozhennoe soderzhimoe bez perehoda na drugoy ekran.
-
-Chtoby sozdat fayl ili papku:
-
-1. Snachala vyberite papku naznacheniya.
-2. Sozdayte novyy fayl ili papku vnutri neyo.
-3. Esli papka ne vybrana, novyy element budet sozdan v tekuschey otkrytoy papke.
-
-Otkryt fayly i papki v redaktore mozhno dvumya sposobami:
-
-* **Edit:** Otkryvaet vybrannyy fayl neposredstvenno v Xed Editor.
-* **Open workspace:** Otkryvaet vybrannuyu papku kak workspace v Xed Editor.
-
 Database
 --------
 
 **Indonesia**
-
-PocketSAMP menjalankan MariaDB bersama server. Bagian **MySQL/Control Panel** pada Dashboard menampilkan alamat ``127.0.0.1:3306``, status database (``RUNNING`` saat aktif, ``OFFLINE`` saat berhenti), serta kredensial koneksi lokal: Host ``127.0.0.1``, User ``root``, Password kosong, dan daftar database yang ada (``none`` bila belum ada). Tombol **Upravlenie** membuka **Database Portal** — console administrasi MariaDB bergaya terminal. Portal dapat dibuka kapan saja setelah PocketSAMP dimasuki, meskipun MariaDB belum berjalan; perintah yang membutuhkan koneksi akan memberi pesan offline.
-
-Tampilan Database Portal:
 
 * Console card dengan latar utama dan scrollbar vertikal di kanan; ruang kosong pada scrollbar dapat diketuk atau diseret untuk menggulir transkrip.
 * Tampilan berbahasa Inggris saja (EN), sama seperti Console PocketSAMP.
@@ -307,10 +263,6 @@ Dokumentasi ``docs`` tidak memuat bagian Limits; keterbatasan impor/ekspor dijel
 
 **English (US)**
 
-PocketSAMP runs MariaDB alongside the server. The Dashboard's **MySQL/Control Panel** section shows the ``127.0.0.1:3306`` address, the database status (``RUNNING`` when active, ``OFFLINE`` when stopped), and the local connection credentials: Host ``127.0.0.1``, User ``root``, empty Password, and the existing database names (``none`` when none yet). The **Upravlenie** button opens the **Database Portal** — a terminal-style MariaDB administration console. The portal opens at any time after entering PocketSAMP, even while MariaDB is down; commands that need the connection show an offline message.
-
-Database Portal UI:
-
 * A console card on the main surface with a vertical scrollbar on the right; the empty track of the scrollbar can be tapped or dragged to move the transcript.
 * English-only (EN), matching the PocketSAMP Console.
 * The ``docs`` documentation opens automatically the first time the portal is shown, directly on the main surface (no separate box), with a rule line under every heading.
@@ -353,15 +305,11 @@ The ``docs`` page has no Limits section; import/export limits are described unde
 
 **Tagalog**
 
-PocketSAMP ay tumatakbo kasabay ang MariaDB. Sa **MySQL/Control Panel** ng Dashboard, may alamat ``127.0.0.1:3306``, status ng database (``RUNNING`` kapag aktibo, ``OFFLINE`` kapag tumigil), at kredensyal: Host ``127.0.0.1``, User ``root``, walang Password, at listahan ng database (``none`` kung wala pa). Bubukas ng **Upravlenie** ang **Database Portal** — terminal-style na MariaDB console. Bukas ito kalahati-anuman pagkatapos pumasok sa PocketSAMP kahit hindi pa tumatakbo ang MariaDB; may offline message ang mga command na kailangan ng koneksyon.
-
 Built-in commands (hindi case-sensitive, may suporta sa mga quoted na argument): ``help``, ``docs``, ``clear``, ``status``, ``use <name>``, ``tables``, ``create <name>``, ``drop <name>`` (may kumpirmasyon), ``import [name]`` (SAF ``OpenDocument``), ``export [schema|data|all]`` (``CreateDocument``), ``say "text"`` (Console feed, walang RCON, walang ``server_log.txt``), ``refresh``, ``download``, ``copy``.
 
 Ang ``docs`` ay awtomatikong bubukas sa unang bukas ng portal, nasa ibabaw mismo ng pangunahing background at may linya sa ilalim ng bawat heading. Ang console ay may vertical scrollbar sa kanan na puwedeng i-tap o i-drag. Lahat ng iba pang input ay SQL passthrough na direkta sa MariaDB; ang ``DROP``, ``TRUNCATE``, ``DELETE``, ``GRANT``, ``REVOKE``, ``KILL``, ``RESET`` ay walang sandbox o rollback. Hanggang 200 rows ang ipinapakita, at ang natitira ay ``... N rows omitted``. Halimbawa ng database: ``database_1``.
 
 **Español**
-
-PocketSAMP ejecuta MariaDB junto con el servidor. La sección **MySQL/Control Panel** del Dashboard muestra la dirección ``127.0.0.1:3306``, el estado de la base de datos (``RUNNING`` cuando está activa, ``OFFLINE`` cuando está detenida) y las credenciales locales: Host ``127.0.0.1``, User ``root``, Password vacía y la lista de bases de datos (``none`` si no hay ninguna). El botón **Upravlenie** abre el **Database Portal** — una consola de administración de MariaDB estilo terminal. El portal se abre en cualquier momento después de entrar a PocketSAMP, incluso si MariaDB no está corriendo; los comandos que requieren conexión muestran un mensaje offline.
 
 La interfaz del portal es solo en inglés (EN), igual que la Consola de PocketSAMP; la documentación ``docs`` aparece automáticamente al abrir el portal, directamente sobre el fondo principal y con una línea bajo cada encabezado; el scrollbar vertical de la derecha puede tocarse o arrastrarse para desplazar el texto; las sugerencias de comandos se muestran en una cuadrícula de 3 columnas sobre el campo de entrada.
 
@@ -369,30 +317,15 @@ Comandos integrados (sin distinguir mayúsculas; aceptan argumentos entre comill
 
 Todo lo que no sea un comando integrado se envía tal cual como SQL a MariaDB usando la base activa; ``DROP``, ``TRUNCATE``, ``DELETE``, ``GRANT``, ``REVOKE``, ``KILL`` y ``RESET`` aplican de inmediato, sin sandbox ni rollback. Se muestran hasta 200 filas y el resto como ``... N rows omitted``. Ejemplo con ``database_1``.
 
-**Russkiy**
-
-PocketSAMP zapuskaet MariaDB vmeste s serverom. Razdel **MySQL/Control Panel** na Dashboard pokazyvaet adres ``127.0.0.1:3306``, status bazy dannyh (``RUNNING`` kogda aktivna, ``OFFLINE`` kogda ostanovlena) i lokalnye uchyotnye dannye: Host ``127.0.0.1``, User ``root``, pustoj Password i spisok baz dannyh (``none``, esli ih eshchyo net). Knopka **Upravlenie** otkryvaet **Database Portal** — konsol administrirovaniya MariaDB v stile terminala. Portal otkryvaetsya v lyuboj moment posle vhoda v PocketSAMP, dazhe esli MariaDB ne zapushchena; komandy, kotorym nuzhno soedinenie, pokazyvayut offline-soobshchenie.
-
-Interfejs portala tolko na anglijskom (EN), kak i Console PocketSAMP; ``docs`` otkryvaetsya avtomaticheski pri pervom otkrytii portala pryamo na osnovnom fone, s liniej pod kazhdym zagolovkom; vertikalnaya polosa prokrutki sprava reagiruet na nakatie i peretaskivanie; podskazki komand raspolozheny setkoj v 3 stolbtsa nad polem vvoda.
-
-Vstroennye komandy (bez uchyota registra, argumenty v kavychkah): ``help``, ``docs``, ``clear``, ``status``, ``use <name>``, ``tables``, ``create <name>``, ``drop <name>`` (s podtverzhdeniem), ``import [name]`` (SAF ``OpenDocument``), ``export [schema|data|all]`` (``CreateDocument``), ``say "text"`` (feed Console, bez RCON i ``server_log.txt``), ``refresh``, ``download``, ``copy``.
-
-Vsyo ostalnoe peredayotsya kak SQL v MariaDB s aktivnoj bazoj; ``DROP``, ``TRUNCATE``, ``DELETE``, ``GRANT``, ``REVOKE``, ``KILL`` i ``RESET`` primenyayutsya srazu, bez pesochnitsy i avtomaticheskogo otkata. Pokazyvayutsya do 200 strok, ostalnye — ``... N rows omitted``. Primer s ``database_1``.
-
-Crash Logs
 ----------
 
 **Indonesia**
-
-Halaman Crash Logs menyimpan laporan ketika aplikasi berhenti secara tiba-tiba.
 
 Anda dapat membuka detail laporan untuk melihat informasi lebih lanjut, menyalin bagian yang diperlukan, lalu mengirimkannya kepada developer untuk membantu proses pemeriksaan masalah.
 
 Laporan lama juga dapat dihapus agar daftar tetap rapi.
 
 **English (US)**
-
-Crash Logs stores reports generated when the application stops unexpectedly.
 
 You can open a report to inspect its details, copy the relevant information, and send it to the developer to help investigate the issue.
 
@@ -408,19 +341,9 @@ Puwede ring burahin ang mga lumang report para manatiling maayos ang listahan.
 
 **Español**
 
-Crash Logs almacena los informes generados cuando la aplicación se cierra inesperadamente.
-
 Puedes abrir un informe para consultar sus detalles, copiar la información importante y enviarla al desarrollador para facilitar la investigación del problema.
 
 También puedes eliminar los informes antiguos para mantener la lista organizada.
-
-**Russkiy**
-
-V Crash Logs sohranyayutsya otchyoty, sozdannye pri neozhidannom zavershenii prilozheniya.
-
-Vy mozhete otkryt otchyot, izuchit podrobnosti, skopirovat vazhnuyu informatsiyu i otpravit eyo razrabotchiku dlya analiza problemy.
-
-Starye otchyoty takzhe mozhno udalit, chtoby spisok ostavalsya uporyadochennym.
 
 Configuration
 -------------
@@ -449,12 +372,6 @@ La sección Configuration es de solo lectura. Muestra los parámetros de ``serve
 
 Para cambiar un ajuste, abre ``server.cfg`` en **Xed Editor**. La página Configuration actualiza los valores al volver a ella.
 
-**Russkiy**
-
-Razdel Configuration dostupen tolko dlya chteniya. Zdes pokazany parametry ``server.cfg``, podderzhivaemye runner, dopustimye formaty znacheniy i tekuschie nastroyki. Esli fayla net, otobrazhayutsya standartnye znacheniya runner dlya spravki.
-
-Chtoby izmenit nastroyku, otkroyte ``server.cfg`` v **Xed Editor**. Pri vozvraschenii v Configuration znacheniya obnovyatsya.
-
 Troubleshooting
 ---------------
 
@@ -463,8 +380,6 @@ Troubleshooting
 Jika server mengalami masalah atau tidak berjalan sebagaimana mestinya, periksa pesan yang ditampilkan di Console terlebih dahulu.
 
 Pesan startup, kegagalan pemuatan plugin, dan error gamemode biasanya memberikan informasi yang diperlukan untuk mengetahui penyebab masalah.
-
-Jika aplikasi berhenti secara tiba-tiba, periksa Crash Logs untuk mendapatkan laporan yang dapat dibagikan kepada developer.
 
 Kamu bisa menyimpan shared library eksternal (``.so``) di File Manager PocketSAMP, tepat di sebelah folder Game Mode milikmu.
 
@@ -493,8 +408,6 @@ If the server encounters a problem or does not behave as expected, check the Con
 
 Startup output, plugin loading failures, and gamemode errors usually provide useful information for identifying the cause.
 
-If the application stops unexpectedly, check Crash Logs for a report that you can share with the developer.
-
 External shared libraries (``.so`` files) placed in your selected game mode folder — the same folder that contains ``samp03svr`` — are automatically loaded by the dynamic linker before the server starts. You do not need to load them manually; simply place the ``.so`` file alongside ``samp03svr`` in your PocketSAMP File Manager and PocketSAMP will make it available to ``LD_LIBRARY_PATH`` at launch.
 
 For example, if PocketSAMP's terminal displays an error saying that an external ``.so`` library is missing, such as ``libcurl.so``, you'll see something like this:
@@ -521,8 +434,6 @@ Suggested steps:
 Kung may problema ang server o hindi ito gumagana gaya ng inaasahan, tingnan muna ang mga mensahe sa Console.
 
 Karaniwang makikita sa startup output, plugin loading failures, at gamemode errors ang impormasyong kailangan para malaman ang sanhi ng problema.
-
-Kung biglang huminto ang application, tingnan ang Crash Logs at ipadala ang report sa developer kung kinakailangan.
 
 Puwede kang mag-save ng mga external shared library (``.so`` files) sa File Manager ng PocketSAMP, katabi mismo ng folder ng game mode mo.
 
@@ -551,8 +462,6 @@ Si el servidor presenta algún problema o no funciona como debería, revisa prim
 
 Los mensajes de inicio, los errores al cargar plugins y los problemas del gamemode suelen proporcionar información útil para identificar la causa.
 
-Si la aplicación se cierra inesperadamente, consulta Crash Logs para obtener un informe que puedas compartir con el desarrollador.
-
 Puedes guardar bibliotecas externas (``.so``) en el administrador de archivos de PocketSAMP, justo al lado de la carpeta de tu Game Mode.
 
 Por ejemplo, si la terminal de PocketSAMP muestra un error porque falta una biblioteca ``.so`` externa, como ``libcurl.so``, verás algo parecido a esto:
@@ -574,8 +483,6 @@ Pasos sugeridos:
 3. En los ajustes de bateria (Ajustes > Bateria > Optimizacion de bateria), elige **No optimizar** para PocketSAMP (o PawnMC).
 4. Para pruebas locales, conecta a ``127.0.0.1:7777``.
 
-**Russkiy**
-
 Vy mozhete razmestit vneshnie biblioteki (``.so``) v faylovom menedzhere PocketSAMP, ryadom s papkoy Game Mode.
 
 Naprimer, esli terminal PocketSAMP soobschaet ob otsutstvii biblioteki, naprimer ``libcurl.so``, vy mozhete uvidet sleduyuschuyu oshibku:
@@ -584,19 +491,6 @@ Naprimer, esli terminal PocketSAMP soobschaet ob otsutstvii biblioteki, naprimer
 
    ./samp03svr: error while loading shared libraries: libcurl.so.1: cannot open shared object file: No such file or directory
 
-Chtoby ustranit etu problemu, naydite podhodyaschuyu versiyu biblioteki, sovmestimuyu s vashey sistemoy. Ubedites, chto ona sootvetstvuet arhitekture i trebovaniyam programmy, a zatem pomestite eyo ryadom s ispolnyaemym faylom ``samp03svr`` cherez faylovyy menedzher PocketSAMP.
-
-**Server ostanovlen s kodom 137 ili 139 (Android Phantom Process Killer / battery optimization)**
-
-Esli Console preduprezhdaet, chto Android zavershil protsess servera s kodom 137 (SIGKILL) — ili 139, kotoryj v QEMU obychno imeet tu zhe prichinu — vinovaty **Android Phantom Process Killer** (ogranichenie Android 12+, ubivayushchee fonovye dochernie protsessy) i **battery optimization**, zamorazhivayushchaya prilozhenie. PocketSAMP delaet tolko odnu popytku avtovosstanovleniya, posle chego server ostayotsya ostanovlennym.
-
-Rekomenduemye shagi:
-
-1. Zakreplyte PocketSAMP v **Recents**, chtoby sistema ne zamorozila prilozhenie.
-2. V **Developer options** vklyuchite **"Disable child process restrictions"** — eto otklyuchaet Phantom Process Killer.
-3. V nastrojkah batarei (Settings > Battery > Battery optimization) vyberite **Don't optimize** dlya PocketSAMP (ili PawnMC).
-4. Dlya lokalnogo testirovaniya podklyuchaytes k ``127.0.0.1:7777``.
-
 Final Notes
 -----------
 
@@ -604,28 +498,14 @@ Final Notes
 
 PocketSAMP menyediakan beberapa halaman untuk mengelola server, file, database, dan konfigurasi dalam satu aplikasi. Jika Anda baru pertama kali menggunakannya, pelajari setiap bagian secara bertahap.
 
-Jika masih mengalami masalah, periksa pesan di Console terlebih dahulu. Untuk masalah yang menyebabkan aplikasi berhenti mendadak, gunakan laporan di Crash Logs.
-
 **English (US)**
 
 PocketSAMP brings server management, file management, database tools, and configuration into one application. If you are new to the app, take some time to explore each section.
-
-If you run into a problem, check the Console messages first. For unexpected application shutdowns, refer to the reports in Crash Logs.
 
 **Tagalog**
 
 Pinagsasama ng PocketSAMP ang server management, file management, database tools, at configuration sa iisang application. Kung bago ka pa lang dito, dahan-dahan mong kilalanin ang bawat section.
 
-Kapag may problema, tingnan muna ang Console. Kung biglang nagsara ang application, hanapin ang report sa Crash Logs.
-
 **Español**
 
 PocketSAMP reúne la administración del servidor, la gestión de archivos, las herramientas de base de datos y la configuración en una sola aplicación. Si acabas de empezar a utilizarla, explora cada sección poco a poco.
-
-Si encuentras algún problema, revisa primero los mensajes de Console. Si la aplicación se cierra inesperadamente, consulta los informes de Crash Logs.
-
-**Russkiy**
-
-PocketSAMP obedinyaet upravlenie serverom, faylami, bazami dannyh i konfiguratsiey v odnom prilozhenii. Esli vy tolko nachinaete polzovatsya prilozheniem, izuchayte kazhdyy razdel postepenno.
-
-Pri vozniknovenii problem snachala proverte soobscheniya v Console. Esli prilozhenie neozhidanno zavershilos, vospolzuytes otchyotami v Crash Logs.

@@ -1,24 +1,17 @@
 pocket
-======
 
-English
--------
 
-``_pocket_store`` - SQLite history for PocketSAMP's live server console,
-separate from compiler output.
+``_pocket_store`` - riwayat output console server PocketSAMP dalam
+``_data_console.db``, terpisah dari output compiler. Setiap baris
+diklasifikasikan ``error`` / ``warning`` / ``info``. Maksimal 2000 baris.
 
-Every console line is classified into ``error`` / ``warning`` / ``info`` and
-stored in ``_data_console.db``; at most 2000 lines are kept, with older rows
-pruned after each write.
+Sisi berkas
 
-Sides of the file:
 
-- Schema constants - a nested ``Schema`` object holds the database file, table,
-  column and index names as ``const val`` values; the ``CREATE TABLE``, the
-  insert and the queries all interpolate these variables.
-- Helper - the ``SQLiteOpenHelper`` that builds the table from the constants.
-- Writes - ``record`` classifies a line, converts it through
-  ``toContentValues`` (same constants) and prunes the table.
-- Reads - ``recentEntries`` returns the newest lines for any console viewer,
-  unwrapped through ``runCatching`` so a locked database degrades to an empty
-  list instead of crashing the UI.
+- Schema - nama database, tabel, kolom, dan index disimpan sebagai ``const val``;
+  ``CREATE TABLE``, insert, dan query memakai konstanta yang sama.
+- Helper - ``SQLiteOpenHelper`` yang membangun tabel dan mengaktifkan WAL.
+- Tulis - ``record`` memvalidasi entri, mengubahnya ke ``ContentValues``, dan
+  memangkas baris melewati batas.
+- Baca - ``recentEntries`` mengembalikan baris terbaru; dibungkus ``runCatching``
+  sehingga database terkunci menghasilkan daftar kosong, bukan crash.

@@ -1,28 +1,18 @@
 app
-===
 
-English
--------
 
-``_app_crash_store`` - crash-report store for PawnMC itself: one SQLite
-database holding every uncaught exception the app intercepted, one row per
-crash.
+``_app_crash_store`` - riwayat crash PawnMC sendiri: satu SQLite database
+``Documents/PawnMC/logs/_data_crash.db``, satu baris per exception tak
+tertangani. Maksimal 200 baris; setiap tulis membuang baris lama. PocketSAMP
+membacanya untuk halaman Crash Info.
 
-The database lives in ``Documents/PawnMC/logs/_data_crash.db`` (the same
-public root the compile log uses) so PocketSAMP - running inside the same
-process but with its own crash file format - can read it back for the Crash
-Info page without any private-storage barrier. At most 200 rows are kept; each
-write prunes anything older.
+Sisi berkas
 
-Sides of the file:
 
-- Schema constants - every table/column/index name is declared once as a
-  ``const val``; the ``CREATE TABLE``, the ``ContentValues`` and the cursor
-  reads are assembled from these variables.
-- Helper - the ``SQLiteOpenHelper`` that builds the table from the constants
-  and enables WAL so the Crash Info page can read while a fresh crash row is
-  still being written.
-- Writes - ``record`` validates an entry and prunes rows past the cap.
-- Reads - ``recentEntries`` returns the newest crash rows for PocketSAMP's
-  Crash Info page, wrapped in ``runCatching`` so an unreadable database
-  degrades to empty data instead of crashing the viewer.
+- Schema - nama database, tabel, kolom, dan index disimpan sebagai ``const val``;
+  ``CREATE TABLE``, insert, dan query memakai konstanta yang sama.
+- Helper - ``SQLiteOpenHelper`` yang membangun tabel dan mengaktifkan WAL.
+- Tulis - ``record`` memvalidasi entri, mengubahnya ke ``ContentValues``, dan
+  memangkas baris melewati batas.
+- Baca - ``recentEntries`` mengembalikan baris terbaru; dibungkus ``runCatching``
+  sehingga database terkunci menghasilkan daftar kosong, bukan crash.

@@ -27,10 +27,6 @@ Bubuksan ang editor na may aktibong file mula sa main screen o sa workspace pane
 
 El editor abre el archivo activo elegido en la pantalla principal o en el panel de workspace. La barra superior muestra el nombre del archivo y el botón de menú; debajo está el lienzo de código; la barra de estado inferior indica la posición del cursor y el estado de guardado.
 
-**Russkiy**
-
-Redaktor otkryvaetsya s aktivnym faylom, vybrannym na glavnom ekrane ili v paneli workspace. Vverhu — imya fayla i knopka menyu; nizhe — oblast koda; v samom nizu stroka sostoyaniya s pozitsiey kursora i sostoyaniem sohraneniya.
-
 Workspace
 ---------
 
@@ -61,13 +57,6 @@ Workspace
 * Se pueden abrir hasta tres workspaces a la vez; cada uno tiene su propio árbol de archivos y pestañas.
 * Las pestañas abiertas y el documento activo se recuerdan entre sesiones.
 * Las carpetas también se guardan en ``Documents/PawnMC/workspace/workspace.json``, así sobreviven a una reinstalación.
-
-**Russkiy**
-
-* Otkroyte papku kak workspace cherez punkt "Show Workspace Panel".
-* Odnovremenno mozhet byt otkryto do tryoh workspace; u kazhdogo svoyo derevo faylov i vkladki.
-* Otkrytye vkladki i aktivnyy dokument sohranyayutsya mezhdu zapuskami.
-* Papki takzhe hranyatsya v ``Documents/PawnMC/workspace/workspace.json`` i vosstanavlivayutsya dazhe posle pereustanovki.
 
 Fitur yang Jarang Diketahui
 ---------------------------
@@ -118,15 +107,6 @@ Fitur yang Jarang Diketahui
 * **Hash Generator**: calcula hashes de texto o archivo.
 * **Developer Portal**: terminal mínimo para compilar rápido.
 
-**Russkiy**
-
-* **Perehod k stroke / kolonke**: "Jump to Line..." prinimaet nomer stroki i, cherez "Show Column", nomer kolonki (numeratsiya s 1).
-* **Avtozakrytie skobok**: optsiya "Enable/Disable auto-close brackets" srazu pod "Jump to Line...". Vyklyuchena (po umolchaniyu) — zakryvayuschaya skobka nikogda ne vstavlyaetsya sama; vklyuchena — para vstavlyaetsya, a vvod zakryvayuschey pereskakivaet cherez uzhe stoyaschuyu.
-* **Quick Keys**: panel bystryh simvolov pod oblastyu koda.
-* **Poisk i zamena**: po vsem faylam otkrytoy papki.
-* **Hash Generator**: vychislyaet hesh teksta ili fayla.
-* **Developer Portal**: mini-terminal dlya bystroy kompilyatsii.
-
 Menyimpan dan Kompilasi
 -----------------------
 
@@ -145,7 +125,3 @@ Ang "Save" ay nagsusulat sa aktibong file; ang "Save All" sa lahat ng nabago. Ba
 **Español**
 
 "Save" escribe el archivo activo; "Save All" escribe todos los modificados. Antes de compilar se guarda todo — la compilación se cancela si algún archivo no se guarda. El temporal ``normal.pwn`` no se puede guardar: usa "Save As".
-
-**Russkiy**
-
-"Save" zapisyvaet aktivnyy fayl; "Save All" — vse izmenyonnye vo vseh otkrytyh workspace. Pered kompilyatsiey vsyo sohranyaetsya — pri oshibke sohraneniya kompilyatsiya otmenyaetsya. Vremennyy ``normal.pwn`` sohranit nelzya: ispolzuyte "Save As".

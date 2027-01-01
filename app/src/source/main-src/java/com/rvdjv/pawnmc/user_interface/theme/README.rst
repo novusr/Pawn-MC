@@ -1,27 +1,18 @@
 theme
-=====
 
-Definisi visual PawnMC: skema warna Material 3, tipografi, bentuk, dan beberapa
-pembungkus latar yang dipakai bersama.
 
-English
--------
-
-PawnMC's visual definitions: the Material 3 colour schemes, typography, shapes,
-and a few shared background wrappers.
+Definisi visual PawnMC: skema warna Material 3, tipografi, dan pembungkus tema.
 
 Berkas
-------
+
 
 ``Color.kt``
-    Konstanta warna mentah, termasuk ``status_success`` / ``status_error`` dan
-    warna aksen yang dipakai chip status dan marker ``Oops!``.
+    Konstanta warna mentah, termasuk warna status dan warna aksen chip serta
+    marker ``Oops!``.
 
 ``Theme.kt``
-    ``PawnMCTheme`` - memilih skema terang/gelap dari ``ContentConfig.n_app_theme``.
+    ``PawnMCTheme`` - memilih skema terang/gelap dari ``n_app_theme`` dan
+    ``DarkSectionContainer`` untuk kartu output.
 
 ``Type.kt``
     Skala tipografi.
-
-``DarkSectionContainer.kt``
-    Wadah latar gelap untuk kartu output dan sorotan pengaturan.

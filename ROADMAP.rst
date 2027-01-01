@@ -7,15 +7,14 @@ Overview
 PawnMC is a Pawn editor and compiler for Android. It ships two Pawn compilers
 (3.10.7 and 3.10.11) as native libraries, highlights syntax through the Sora
 editor engine, and explains compiler messages in the app language. An optional
-SA-MP + MariaDB runtime is included as a separate module so a local server can be
-run straight from the phone.
+SA-MP + MariaDB runtime ships as a separate module so a local server can run
+straight from the phone.
 
 Current status
 --------------
 
-- App version 1.5.4 (versionCode 6), latest tag ``v1.5.4``.
-- compileSdk and targetSdk 36, minSdk 24. The ``nougat`` flavor serves Android
-  7/8 with minSdk 26 and the ``.legacy`` package suffix.
+* Compile and target SDK 36, minimum SDK 24. The ``nougat`` flavor serves Android
+  7/8 with minimum SDK 26 and the ``.legacy`` package suffix.
 
 What works today
 ----------------
@@ -25,29 +24,29 @@ Editor and workspace
     and replace, and live file watching.
   * Autocompletion from the Pawn symbol tables, plus ``native`` and ``forward``
     symbols declared in the file being edited.
-  * Built-in developer portal: ``help``, ``docs``, ``pawncc``, ``switch``,
-    ``which``, ``deviceinfo``, ``version`` and the other non-shell commands.
+  * Built-in Developer Portal: ``help``, ``docs``, ``pawncc``, ``switch``,
+    ``which``, ``deviceinfo``, ``version``, ``nostar``, and the other non-shell
+    commands.
 
 Compiler
   * Two native compiler versions, ``pawncc`` detection next to the source file,
-    and automatic fallback between versions when the error count passes the
+    and one-shot fallback to the other version when the error count passes the
     threshold.
-  * "Ignore case" mode: folder backup, lowercased file names and ``#include``
-    references.
-  * Compiler message explanations read from ``native/data/_explainer.toml`` with an
-    override in ``Documents/PawnMC/config``.
+  * No Filesystem conversion before compile: folder renames and backup folders
+    were removed. ``CaseConversion.findFileIgnoreCase`` remains only as a
+    read-only lookup for the Inspector and editor tab recovery.
+  * Compiler message explanations read from ``native/data/_explainer.toml`` with
+    an override in ``Documents/PawnMC/config``.
   * One SQLite log database for every compile.
 
 Storage and updates
-  * User data lives in ``Documents/PawnMC``, with a one-time migration and a
-    JSON settings mirror that survives a reinstall.
-  * GitHub update check with separate packages for Android 7/8 and Android
-    8-15.
+  * User data lives in ``Documents/PawnMC``, with a one-time migration and a JSON
+    settings mirror that survives a reinstall.
+  * GitHub update check with separate packages for Android 7/8 and Android 8-15.
 
 Languages
   * Five interface languages: Indonesian, English, Spanish, Russian and Tagalog.
-    Tagalog is fully translated. A ``.toml`` asset that lacks a language falls
-    back to English.
+    A ``.toml`` asset that lacks a language falls back to English.
 
 SA-MP runtime (thirdparty/PocketSAMP)
   * The 32-bit SA-MP server runs through the QEMU i386 translator, with MariaDB
@@ -61,18 +60,16 @@ SA-MP runtime (thirdparty/PocketSAMP)
 Next
 ----
 
-- Add tests for the "Ignore case" conversion and the compiler version detection
-  so regressions surface before a release.
-- Extend language coverage of the localization assets
-  (``_explainer.toml``, ``_developer.toml``) so every message, not just the
-  interface, exists in all five languages.
-- Keep the SA-MP runtime behind a small interface so a QEMU or MariaDB package
+* Extend language coverage of the localization assets so every message, not just
+  the interface, exists in all five languages and follows the English guide.
+* Keep the SA-MP runtime behind a small interface so a QEMU or MariaDB package
   update never touches the UI code.
+* Add tests for compiler version detection and the Inspector lookup.
 
 Notes
 -----
 
 ``thirdparty/PocketSAMP`` is a third-party component under the
-``com.pocketsamp.server`` namespace. Its internal files use the ``third_``
-prefix and the ``configuration`` package uses ``Reader``/``Writer`` instead of
-repeating the folder name.
+``com.pocketsamp.server`` namespace. Its internal files use the ``third_`` prefix
+and the ``configuration`` package uses ``Reader``/``Writer`` instead of repeating
+the folder name.

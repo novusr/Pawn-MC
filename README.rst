@@ -1,5 +1,5 @@
 PawnMC
-======
+
 
 **New Updates** (Commit: `b6b3569a3837.. <https://github.com/novusr/Pawn-MC/commit/b6b3569a3837df378ca5deb824220ab990ea0cfa>`_)
 Unduhan release/link di bawah memerlukan login GitHub terlebih dahulu sebelum berkas bisa diunduh.
@@ -20,20 +20,20 @@ In addition to compilation, *PawnMC* also provides a built-in editor for opening
 *PawnMC* is designed to make various other development tools and features more accessible, allowing users to manage and develop their Pawn projects directly on Android devices.
 
 Indonesia | Tutorial
----------------------
+
 
 `YouTube #1 <https://www.youtube.com/watch?v=ym9E1QH1ABU>`_  `YouTube #2 <https://www.youtube.com/watch?v=sgG58JTytI4>`_  `YouTube #3 <https://www.youtube.com/watch?v=xSit9n80DoM>`_  `YouTube #4 <https://www.youtube.com/watch?v=B_TWmCZ8cvE>`_
 
 Indonesia | Subtitles (EN) | Tutorial
--------------------------------------
+
 
 `YouTube #1 <https://www.youtube.com/watch?v=ym9E1QH1ABU&hl=en&cc_lang_pref=en&cc_load_policy=1>`_  `YouTube #2 <https://www.youtube.com/watch?v=sgG58JTytI4&hl=en&cc_lang_pref=en&cc_load_policy=1>`_  `YouTube #3 <https://www.youtube.com/watch?v=xSit9n80DoM&hl=en&cc_lang_pref=en&cc_load_policy=1>`_  `YouTube #4 <https://www.youtube.com/watch?v=B_TWmCZ8cvE&hl=en&cc_lang_pref=en&cc_load_policy=1>`_
 
 Notes
-=====
+
 
 Indonesian | Notes
--------------------
+
 
 Selamat datang di repositori resmi PawnMC.
 
@@ -56,7 +56,7 @@ membuat proyek Pawn dengan lebih efisien.
 Discord Kami: https://discord.gg/2YqkmDvTch
 
 English | Notes
----------------
+
 
 Welcome to the official PawnMC repository.
 
@@ -77,74 +77,78 @@ your Pawn development workflow.
 Official Community: https://discord.gg/2YqkmDvTch
 
 Need help?
-----------
+
 
 If you need help, `create an Issue <https://github.com/novusr/Pawn-MC/issues/new/choose>`_
 in the PawnMC repository and fill in the available form so we can understand and address
 your request.
 
 Butuh bantuan?
---------------
+
 
 Jika membutuhkan bantuan, `buat Issue <https://github.com/novusr/Pawn-MC/issues/new/choose>`_
 di repositori PawnMC dan isi formulir yang tersedia agar kami dapat memahami serta
 menindaklanjuti kebutuhan Anda.
 
 Installation
-------------
+
 
 Download the latest `release <//github.com/novusr/Pawn-MC/releases/latest>`_ for your
 Android device and install the provided APK.
 
 Configuration
--------------
 
-This application allows you to optionally configure a number of compilation features, such
-as specific compiler versions, custom include paths, and build flags. These are fully
-adjustable directly within the app interface to ensure compatibility with different SA-MP
-or open.mp project structures.
 
-See: https://github.com/novusr/Pawn-MC/blob/main/HELPFUL.rst
+Settings covers these options; everything can be changed inside the app:
+
+* **Compiler version** - Pawn 3.10.7 or 3.10.11, in Forced or Auto mode.
+* **Compiler options** - debug level, optimization, mandatory semicolons and
+  parentheses, and custom flags.
+* **Include paths** - workspace include folders, with automatic detection of
+  ``pawno/include`` and ``gamemodes``.
+* **Explain output** - plain-language explanations for warnings and errors.
+* **Editor** - canvas colour and auto-close brackets.
+* **Theme and language** - light/dark theme, and five interface languages.
+* **No Filesystem step** - compilation does not rename files or rewrite includes;
+  ``CaseConversion.findFileIgnoreCase`` is only a read-only lookup.
+
+See ``HELPFUL.rst`` for the pawncc flag reference.
 
 Guides
-------
 
-* ``TEXTEDITOR.rst`` — the Xed Editor user guide (editing, workspace, hidden
-  features, saving and compiling).
-* ``DEVELOPERPORTAL.rst`` — the Developer Portal guide (the in-editor terminal
-  that runs ``pawncc`` and its helper commands).
-* ``POCKETSAMP.rst`` — the PocketSAMP server guide (dashboard, console, file
-  manager, database, crash logs, configuration, troubleshooting).
-* ``HELPFUL.rst`` — the pawncc flag reference.
-* ``WHATSNEW.rst`` — what changed in the recent updates.
+
+* ``TEXTEDITOR.rst`` - the Xed Editor user guide.
+* ``DEVELOPERPORTAL.rst`` - the Developer Portal guide.
+* ``POCKETSAMP.rst`` - the PocketSAMP server guide.
+* ``HELPFUL.rst`` - the pawncc flag reference.
+* ``ROADMAP.rst`` - what works today and what comes next.
+* ``WHATSNEW.rst`` - what changed in recent updates.
 
 Testing
--------
 
-Test sources are kept outside the Android modules under ``native/test/``. Gradle source sets
-point there so the existing tasks still work:
 
-* ``native/test/app/unit`` and ``native/test/app/instrumented``
+Test sources live outside the Android modules under ``native/test/``:
+
+* ``native/test/app/unit`` - host app unit tests
+* ``native/test/app/instrumented`` - host app instrumented tests
+
+See ``.github/READFIRST.rst`` for CI and the test layout.
 
 Repository layout
------------------
 
-Everything that is not the Android app itself lives in one place, so the repository root
-stays short:
 
-* ``app/src/source/main-src`` — the shared app code (Kotlin, resources, manifest)
-* ``app/src/source/nougat-src`` and ``app/src/source/newer-src`` — the per-flavor trees
-* ``native/cpp`` — the JNI compiler bridge (C++) and its ``CMakeLists.txt``
-* ``native/data`` — localisation data (``.toml``) shipped as app assets
-* ``native/test`` — unit and instrumented test sources
-* ``compilers`` — the Pawn compiler git submodules, deliberately kept at the root:
-  they are upstream checkouts with their own build layout, not PawnMC sources
+* ``app/src/source/main-src`` - shared app code (Kotlin, resources, manifest)
+* ``app/src/source/nougat-src`` and ``app/src/source/newer-src`` - per-flavor trees
+* ``native/cpp`` - the JNI compiler bridge (C++) and its ``CMakeLists.txt``
+* ``native/data`` - localization and knowledge-base data (``.toml``) shipped as assets
+* ``native/test`` - unit and instrumented test sources
+* ``assets`` - source SVG icons, including ``icons/pawnmc-launcher.svg``
+* ``compilers`` - upstream Pawn compiler git submodules
 
 Building
---------
 
-Use Gradle to build the project from source on your environment. Requires Git for cloning
-submodules.
+
+Requires Git for cloning submodules and JDK 17 for Gradle.
 
 .. code-block:: bash
 

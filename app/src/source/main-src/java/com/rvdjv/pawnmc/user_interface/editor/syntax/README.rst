@@ -1,41 +1,33 @@
 syntax
-======
 
-Highlighter dan pelengkap kode untuk Xed Editor. Tidak ada UI Compose di sini:
-semua kelas mengimplementasikan antarmuka ``Language`` / ``AnalyzeManager``
-milik Sora, dan warna diambil dari slot ``EditorColorScheme`` yang dipasang
+
+Highlighter dan pelengkap kode Xed Editor. Tidak ada Compose di sini: kelas
+mengimplementasikan antarmuka Sora dan memakai slot warna dari
 ``xedapi/EditorScheme.kt``.
 
-English
--------
-
-Highlighting and completion for Xed Editor. No Compose here: every class
-implements a Sora ``Language`` / ``AnalyzeManager`` interface, and colours come
-from the ``EditorColorScheme`` slots installed by ``xedapi/EditorScheme.kt``.
-
 Berkas
-------
+
 
 ``CodeLanguage.kt``
-    ``Language`` untuk file Pawn: analisis, autocomplete (registry + fungsi
-    lokal), indentasi, dan symbol pairs.
+    ``Language`` untuk file Pawn: analisis, autocomplete (registry + fungsi lokal),
+    indentasi, dan pasangan simbol.
 
 ``CodeAnalyzer.kt``
-    Lexer Pawn. Memetakan token ke ``SpanKind`` dengan aturan dua warna:
-    **hijau** untuk kata bahasa (keyword, tipe, fungsi seperti ``stock``,
-    ``forward``, ``public``, ``new``, ``bool``), dan **oranye** untuk simbol kode
-    (angka, string, operator, tanda baca ``( ) [ ] { }`` ``=`` ``;`` ``:``, serta
-    identifier di dalam ``()``/``[]`` atau setelah ``=``/``:``). Komentar tetap
-    abu netral.
+    Lexer Pawn. Memetakan token ke ``SpanKind``: **hijau** untuk kata bahasa
+    (keyword, tipe, ``stock``, ``forward``, ``public``, ``new``, ``bool``), dan
+    **oranye** untuk simbol kode (angka, string, operator, tanda baca, dan
+    identifier di dalam ``()``/``[]`` atau setelah ``=``/``:``). Komentar abu netral.
 
 ``CodeSymbols.kt``
-    Mendeteksi deklarasi ``stock`` / ``public`` / ``forward`` / ``native`` di
-    file yang sedang dibuka, agar namanya ikut muncul di autocomplete.
+    Mendeteksi deklarasi ``stock``/``public``/``forward``/``native`` di file yang
+    terbuka untuk autocomplete.
 
 ``CodeLanguages.kt``
-    Memilih bahasa berdasarkan ekstensi file (``.pwn``/``.p``/``.inc``/``.pawn``
-    -> Pawn, ``server.cfg`` -> config).
+    Memilih bahasa berdasarkan file: ``.pwn``/``.p``/``.inc``/``.pawn`` -> Pawn,
+    ``server.cfg`` -> config.
 
-``ServerConfigAnalyzer.kt`` + ``ServerConfigLanguage.kt``
-    Highlighter baris-per-baris untuk ``server.cfg`` memakai palet yang sama
-    (direktif amber, nilai persik, angka rose, ``=`` dan ``;`` oranye).
+``ServerConfigLanguage.kt`` / ``ServerConfigAnalyzer.kt``
+    Highlighter baris-per-baris untuk ``server.cfg`` dengan palet yang sama.
+
+``SyntaxHighlightState.kt``
+    Menyimpan status aktif/nonaktif pewarnaan dan memeriksa integritas warna.

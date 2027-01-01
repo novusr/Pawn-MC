@@ -1,38 +1,29 @@
 portal
-======
 
-Developer Portal - terminal Pawn di dalam Xed Editor. Pengguna mengetik perintah
-(``pawncc args`` dan sejenisnya), portal menjalankannya lewat ``Runner``, lalu
-menampilkan keluaran bergaya markdown. Tidak ada akses file langsung: semua
-kompilasi lewat ``Compiler``/``Runner``.
 
-English
--------
-
-The Developer Portal - a Pawn terminal inside Xed Editor. The user types commands
-(``pawncc args`` and friends), the portal runs them through ``Runner`` and renders
-the output as markdown. No direct file access: every compile goes through
-``Compiler``/``Runner``.
+Developer Portal - terminal Pawn di dalam Xed Editor. Perintah diketik pengguna,
+dijalankan lewat ``Runner``, dan keluarannya ditampilkan sebagai markdown.
+Kompilasi selalu lewat ``Compiler``/``Runner``; tidak ada akses file langsung.
 
 Berkas
-------
+
 
 ``PortalMain.kt``
-    Composable utama portal: input perintah, riwayat, status kompilasi, dan
-    tombol salin / unduh log (header ``[...]`` sama seperti Antarmuka
-    utama dan Panel Workspace) di kanan tombol full-screen.
+    Composable utama portal: input perintah, riwayat, status kompilasi, tombol
+    salin/unduh log, kartu mengambang yang bisa digeser dan diperluas.
 
 ``PortalCommandParser.kt``
-    Memecah baris perintah menjadi verb, argumen, dan opsi.
+    Memecah baris menjadi perintah, argumen, dan opsi; mengenali perintah bawaan,
+    saran perintah, dan salah ketik yang mirip.
 
 ``PortalDocs.kt``
-    Dokumentasi perintah yang ditampilkan di panel bantuan.
+    Dokumentasi lengkap perintah yang ditampilkan oleh ``docs``.
 
 ``PortalText.kt``
-    Semua teks portal dalam lima bahasa (ID/EN/TL/ES/RU).
+    Teks portal dalam lima bahasa dari ``_developer.toml``.
 
 ``MarkdownOutput.kt``
-    Renderer markdown ringan untuk keluaran kompiler dan dokumentasi.
+    Renderer markdown ringan (judul, bullet, kode, teks).
 
 ``CommandSuggestionGrid.kt``
-    Grid saran perintah yang muncul saat input kosong.
+    Grid saran perintah saat input kosong.

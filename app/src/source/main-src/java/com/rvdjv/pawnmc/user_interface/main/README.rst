@@ -1,39 +1,33 @@
 main
-====
 
-Layar utama PawnMC dan host seluruh aktivitas. Ini satu-satunya folder yang
-menggabungkan tiga area utama: pemilihan file + kompilasi, pintu masuk ke
-pengaturan, dan pintu masuk ke Xed Editor.
 
-English
--------
-
-PawnMC's main screen and the activity host. This is the only folder that joins the
-three main areas: file selection + compilation, the door into Settings, and the
-door into Xed Editor.
+Layar utama PawnMC dan host aktivitas. Folder ini menggabungkan pemilihan file
+dan kompilasi, pintu masuk ke pengaturan, dan pintu masuk ke Xed Editor.
 
 Berkas
-------
+
 
 ``MainActivity.kt``
-    Aktivitas tunggal. Menangani intent (file dari aplikasi lain, shortcut ke
-    Xed), memilih antara ``MainScreen`` dan ``EditorScreen``, menjalankan
-    kompilasi yang diminta editor, dan meneruskan ``diagnosticsRevision`` agar
-    komentar ``//// Oops!`` langsung muncul.
+    Aktivitas tunggal: intent dari aplikasi lain, shortcut ke Xed, pemilihan
+    ``MainScreen`` atau ``EditorScreen``, kompilasi yang diminta editor, dan
+    penerusan ``diagnosticsRevision``.
 
 ``MainScreen.kt``
-    Layout utama: header aksi, pemilih file, kartu status, ``OutputPanel`` (log
-    kompilasi beserta scrollbar-nya), dan kartu sorotan pengaturan.
+    Layout utama: header (icon SVG dari ``assets/icons/pawnmc-launcher.svg``,
+    ``app.name``, tagline berputar), pemilih file, kartu status, ``OutputPanel``,
+    dan sorotan pengaturan. Teks header dimulai dari kiri.
 
 ``MainViewModel.kt``
-    Pemilik state kompilasi: file terpilih, jalannya compile, ``outputText``,
-    ``lastExitCode``, dan ``diagnosticsRevision``.
+    State kompilasi: file terpilih, jalannya compile, ``outputText``,
+    ``lastExitCode``, ``diagnosticsRevision``, streaming console, dan deteksi
+    compiler. Tidak ada langkah Filesystem sebelum compile.
 
-``MainNotification.kt``
-    Notifikasi sesi yang menampilkan proses kompilasi berjalan.
+``SettingsPromo.kt``
+    ``SettingsPromoCard`` - kartu daftar pengaturan di bawah layar utama; setiap
+    baris membuka Settings di bagian terkait lewat ``SettingsTarget``.
 
-``SettingsTarget.kt``
-    Enum tujuan deep-link ke bagian pengaturan.
+``MainNotification.kt`` / ``StartupScramble.kt`` / ``StoragePermission.kt``
+    Notifikasi sesi kompilasi, animasi console saat startup, dan izin penyimpanan.
 
-Kartu sorotan pengaturan (``SettingsPromoCard``) tinggal di ``MainScreen.kt`` dan
-membuka pengaturan tepat di bagian terkait lewat ``onOpenSettingsTarget``.
+``MainScreenPreviews.kt``
+    Pratinjau Compose untuk layar utama.

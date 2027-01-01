@@ -1,39 +1,25 @@
 data_syntax
-===========
 
-Data bahasa Pawn yang dipakai highlighter dan autocomplete. Tidak ada logika
-tampilan; semuanya berupa tabel dan pencarian.
 
-English
--------
-
-The Pawn language data behind highlighting and autocomplete. No display logic:
-tables and lookups only.
+Data bahasa Pawn untuk highlighter dan autocomplete. Hanya tabel dan pencarian.
 
 Berkas
-------
+
 
 ``Registry.kt``
-    ``PawnRegistry``: apakah sebuah kata adalah keyword, tipe, konstanta,
-    fungsi, atau direktif; daftar operator dengan panjang terpanjang dulu; dan
-    ``getCompletions(prefix, language)``.
+    ``PawnRegistry``: jenis sebuah kata (keyword, tipe, konstanta, fungsi,
+    direktif), daftar operator terpanjang dulu, dan ``getCompletions(prefix, language)``.
 
-``InternDat.kt``
-    Membaca blok internal dari ``_internal.toml`` (kategori ``stock``,
-    ``native``, ``forward``, ``public``) dan mengisinya ke ``Registry``.
-
-``Index.kt``
-    Indeks nama untuk pencarian cepat pada data internal.
+``InternDat.kt`` / ``Index.kt``
+    Membaca ``_internal.toml`` (``stock``, ``native``, ``forward``, ``public``) dan
+    menyimpan indeks nama untuk pencarian cepat.
 
 ``ServerConfig.kt``
-    Daftar direktif ``server.cfg`` (``lanmode``, ``rcon_password``, dst.) dan
-    aturan mana yang dianggap direktif.
+    Daftar direktif ``server.cfg`` (``lanmode``, ``rcon_password``, ...) beserta
+    deskripsi, petunjuk nilai, dan penyelesaiannya.
 
 Catatan warna
--------------
 
-Paket ini tidak menyimpan warna. Slot yang dipakai highlighter adalah
-``KEYWORD``, ``IDENTIFIER_NAME``, ``LITERAL``, ``STRING``, ``NUMBER``,
-``FUNCTION_NAME``, ``OPERATOR``, ``BRACKET``, ``ANNOTATION``, ``COMMENT`` dan
-``COMMENT_KEYWORD`` - semuanya diisi palet hangat di
+
+Paket ini tidak menyimpan warna. Slot warna diisi oleh
 ``user_interface/editor/xedapi/EditorScheme.kt``.

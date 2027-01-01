@@ -1,31 +1,31 @@
 data_logging
-============
 
-History storage and log export. Every write runs on ``Dispatchers.IO`` and the
-entry count is capped so the log folders cannot grow without bound.
 
-English
--------
+Penyimpanan riwayat dan ekspor log. Setiap tulis berjalan di ``Dispatchers.IO``
+dan jumlah entri dibatasi.
 
-History storage and log export. Every write runs on ``Dispatchers.IO`` and the
-entry count is capped so the log folders cannot grow without bound.
+Isi folder
 
-Files
------
 
-``compiler/Store.kt``
-    ``_compiler_store`` - compile history: timestamp, source path, exit code,
-    duration, compiler version, and raw output.
+``app/``
+    ``_app_crash_store`` - crash PawnMC sendiri; maksimal 200 baris.
 
-``pocket/Store.kt``
-    PocketSAMP server output history.
+``compiler/``
+    ``_compiler_store`` - riwayat kompilasi; maksimal 500 baris.
 
-``app/Store.kt``
-    ``_app_crash_store`` - app crash reports (uncaught exceptions), stored in
-    ``_data_crash.db`` inside ``Documents/PawnMC/logs`` and loaded back
-    by PocketSAMP's Crash Info page.
+``pocket/``
+    ``_pocket_store`` - output console PocketSAMP; maksimal 2000 baris.
+
+Berkas lain
+
 
 ``LogExport.kt``
-    ``_log_export`` - log header (date, app version, device, compile info)
-    plus ``.log`` file writing and clipboard copy with safe truncation for
-    long logs.
+    ``_log_export`` - header log (tanggal, versi app, perangkat, info kompilasi),
+    penulisan ``.log``, dan salin ke clipboard dengan pemotongan aman.
+
+``ConsoleLogFormatter.kt`` / ``HandledFaults.kt`` / ``PawnMcFault.kt``
+    Format baris console, pencatatan fault yang ditangani aplikasi, dan tipe
+    fault bersama.
+
+``LegacyDbFiles.kt``
+    Memindahkan berkas database versi lama ke lokasi baru.

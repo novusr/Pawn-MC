@@ -1,56 +1,48 @@
 apps_data
-=========
 
-Layer aplikasi yang tidak punya tampilan: konfigurasi, penyimpanan, kompiler, dan
-integrasi ke layanan luar. Semua kelas di sini dipanggil oleh ``user_interface``,
-tidak ada satu pun yang menggambar UI.
 
-English
--------
-
-Presentation-free application layer: configuration, storage, the native compiler
-pipeline and the integrations to outside services. Everything here is called by
-``user_interface``; nothing in this folder draws UI.
+Lapisan aplikasi tanpa tampilan: konfigurasi, penyimpanan, pipeline compiler, dan
+integrasi layanan luar. Semua kelas di sini dipanggil oleh ``user_interface``.
 
 Isi folder
-----------
+
 
 ``data_compiler/``
-    Pipeline kompilasi Pawn - ``Runner`` (memuat library native, menyusun argumen),
-    ``NativeBridge`` (satu permukaan JNI), ``Compiler`` (fasad), ``Detection``
-    (deteksi versi kompiler), ``CaseConversion`` (mode ignore case),
-    ``Explainer`` + ``Explanations`` (pesan ``Oops!``), dan ``DiagnosticsStore``
-    (``compiler/injector_data.json`` yang dibaca Xed), tanpa kolom state:
-    satu kali discard menghapus seluruh record file itu.
+    Kompilasi Pawn: fasad, runner, JNI, deteksi compiler, penjelasan pesan, dan
+    penyimpanan diagnosa.
 
 ``data_config/``
-    ``ContentConfig`` (semua preferensi, cermin JSON di ``config/``),
-    ``AppStorage`` (lokasi ``Documents/PawnMC`` dan cadangan privat),
-    ``AppLocalization`` (``_extraction.toml``), ``PathStore``, ``TomlRuntimeData``,
-    ``SystemNotification``.
+    Preferensi, lokasi penyimpanan, lokalisasi, parser TOML, total bintang, dan
+    notifikasi sistem.
 
 ``data_library/``
-    ``LibraryStore`` - mengekstrak dan memverifikasi ``library/<abi>/``.
+    ``LibraryStore`` - ekstrak dan verifikasi library native per ABI;
+    ``StartupReport`` - catatan keadaan aplikasi saat startup.
 
 ``data_logging/``
-    Riwayat kompilasi (``compiler/Store.kt``), riwayat PocketSAMP
-    (``pocket/Store.kt``), dan ekspor log (``LogExport.kt``).
+    Riwayat kompilasi, console PocketSAMP, dan crash aplikasi dalam database dan
+    ekspor ``.log``. Lihat subfolder ``app/``, ``compiler/``, ``pocket/``.
 
 ``data_runtime/``
-    ``PocketSampGateway`` - satu-satunya jalan menuju server PocketSAMP.
+    ``PocketSampGateway`` - satu-satunya jalan dari PawnMC menuju PocketSAMP.
 
 ``data_syntax/``
-    Data bahasa Pawn: ``Registry`` (kata kunci, fungsi, konstanta),
-    ``InternDat``/``Index`` (``_internal.toml``), ``ServerConfig`` (direktif
-    ``server.cfg``).
+    Tabel bahasa Pawn dan ``server.cfg`` untuk highlighter dan autocomplete.
 
 ``data_update/``
-    ``UpdateManager`` - cek rilis GitHub, unduh, dan serahkan ke installer sistem.
+    ``UpdateManager`` - cek rilis GitHub, unduh APK, serahkan ke installer sistem.
 
-Catatan pemeliharaan
---------------------
+Database log
 
-* Folder ini tidak boleh memakai kelas Compose. Jika sebuah helper perlu
-  ``@Composable``, tempatnya di ``user_interface``.
-* Semua akses disk berjalan di ``Dispatchers.IO``; pemanggil dari UI bertanggung
-  jawab memindahkan thread.
+
+* ``_app_crash_store`` - koleksi database
+* ``_compiler_store`` - koleksi database
+* ``_pocket_store`` - koleksi database
+* lihat sub-folder ``data_logging/{app,compiler,pocket}`` untuk detail
+
+Catatan
+
+
+* Tidak ada kelas Compose di folder ini.
+* Akses disk berjalan di ``Dispatchers.IO``.
+* Ekstraksi library dan parsing TOML tidak pernah menyentuh UI.
