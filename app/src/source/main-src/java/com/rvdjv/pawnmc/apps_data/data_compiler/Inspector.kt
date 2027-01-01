@@ -39,9 +39,22 @@ object Inspector {
     /** Extensions tried next to the name the compiler printed (`xxx` -> `xxx.pwn`, ...). */
     private val CANDIDATE_EXTENSIONS = listOf("pwn", "inc", "p", "pawn")
 
+    /**
+     * Matches the quoted file name after `cannot read from file:` (or the unquoted tail
+     * when no quotes are present). The name must be captured completely - a lazy
+     * capture with an optional closing quote previously returned only the first letter
+     * (`Another` -> `A`).
+     */
     private val FILE_100_REGEX = Regex(
-        """(?i)fatal\s+error\s+100\s*:\s*cannot\s+read\s+from\s+file\s*:\s*"?([^"\r\n]+?)"?"""
+        """(?i)fatal\s+error\s+100\s*:\s*cannot\s+read\s+from\s+file\s*:\s*(?:"([^"\r\n]+)"|([^\r\n]+))"""
     )
+
+    /** The file name a [FILE_100_REGEX] match captured (quoted group first, then bare tail). */
+    internal fun capturedFileName(match: MatchResult): String? {
+        val quoted = match.groupValues[1].trim()
+        if (quoted.isNotEmpty()) return quoted
+        return match.groupValues[2].trim().trim('"').ifBlank { null }
+    }
 
     private val PLACEHOLDER_REGEX = Regex("""%(?:ld|d|s)\b""")
 
@@ -78,7 +91,7 @@ object Inspector {
             config: ContentConfig?
         ): List<String> {
             val names = rawText.lineSequence()
-                .mapNotNull { FILE_100_REGEX.find(it)?.groupValues?.get(1)?.trim() }
+                .mapNotNull { FILE_100_REGEX.find(it)?.let { m -> capturedFileName(m) } }
                 .filter { it.isNotBlank() }
                 .distinct()
                 .toList()
