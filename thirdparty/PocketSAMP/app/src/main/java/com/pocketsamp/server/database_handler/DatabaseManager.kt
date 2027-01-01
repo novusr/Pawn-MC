@@ -321,6 +321,40 @@ class DatabaseManager internal constructor(
         tables
     }
 
+    suspend fun tableRowCount(database: String, table: String): Long = withContext(Dispatchers.IO) {
+        try {
+            getConnection(database).use { conn ->
+                conn.createStatement().use { stmt ->
+                    stmt.executeQuery("SELECT COUNT(*) FROM " + SqlExporter.quoteIdentifier(table)).use { rs ->
+                        if (rs.next()) rs.getLong(1) else 0L
+                    }
+                }
+            }
+        } catch (e: Throwable) {
+            Log.w(TAG, "Could not count rows of $database.$table: ${e.message}")
+            0L
+        }
+    }
+
+    suspend fun databaseSizeBytes(database: String): Long = withContext(Dispatchers.IO) {
+        try {
+            getConnection().use { conn ->
+                conn.createStatement().use { stmt ->
+                    stmt.executeQuery(
+                        "SELECT COALESCE(SUM(data_length + index_length),0) " +
+                            "FROM information_schema.tables WHERE table_schema = " +
+                            "'${database.replace("'", "''")}'"
+                    ).use { rs ->
+                        if (rs.next()) rs.getLong(1) else 0L
+                    }
+                }
+            }
+        } catch (e: Throwable) {
+            Log.w(TAG, "Could not read size of $database: ${e.message}")
+            0L
+        }
+    }
+
     /**
      * Runs one SQL statement. SELECT-like statements page through up to
      * [SELECT_ROW_LIMIT] rows, count how many rows were omitted, and record

@@ -85,6 +85,8 @@ fun _Dashboard(
     // running / the info has not been read yet - shown as "unknown", never as
     // "none", so "not checked" never reads as "checked and empty".
     var dbTableCount by remember { mutableStateOf<Int?>(null) }
+    var dbRowCount by remember { mutableStateOf<Long?>(null) }
+    var dbSizeBytes by remember { mutableStateOf<Long?>(null) }
     val lifecycleOwner = context as? LifecycleOwner
     val dbManager = remember { DatabaseManager() }
 
@@ -92,6 +94,8 @@ fun _Dashboard(
         if (!isDbRunning) {
             dbNames = emptyList()
             dbTableCount = null
+            dbRowCount = null
+            dbSizeBytes = null
             return@LaunchedEffect
         }
         val databases = runCatching { dbManager.listDatabases() }.getOrDefault(emptyList())
@@ -105,6 +109,20 @@ fun _Dashboard(
                 total
             }.getOrNull()
         }
+        dbRowCount = if (databases.isEmpty()) {
+            0L
+        } else {
+            runCatching {
+                databases.sumOf { name ->
+                    dbManager.listTables(name).sumOf { table ->
+                        dbManager.tableRowCount(name, table)
+                    }
+                }
+            }.getOrNull()
+        }
+        dbSizeBytes = runCatching {
+            databases.sumOf { name -> dbManager.databaseSizeBytes(name) }
+        }.getOrNull()
     }
 
     if (lifecycleOwner != null) {
@@ -235,7 +253,13 @@ fun _Dashboard(
                         color = ServerThemeColors.textSecondary
                     )
                     Text(
-                        text = "Database: ${if (!isDbRunning) "unknown" else if (dbNames.isEmpty()) "none" else dbNames.joinToString(", ")} · Tables: ${dbTableCount?.toString() ?: "unknown"}",
+                        text = buildString {
+                            append("Database: ")
+                            append(if (!isDbRunning) "unknown" else if (dbNames.isEmpty()) "none" else dbNames.joinToString(", "))
+                            append(" · Tables: ${dbTableCount?.toString() ?: "unknown"}")
+                            append(" · Rows: ${dbRowCount?.toString() ?: "unknown"}")
+                            append(" · Size: ${dbSizeBytes?.let(::formatDatabaseSize) ?: "unknown"}")
+                        },
                         style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                         color = ServerThemeColors.textSecondary
                     )
@@ -325,6 +349,15 @@ fun _Dashboard(
             }
         }
     }
+}
+
+private fun formatDatabaseSize(bytes: Long): String {
+    if (bytes < 1_024L) return "$bytes B"
+    val kb = bytes / 1_024.0
+    if (kb < 1_024.0) return "${"%.1f".format(kb)} KB"
+    val mb = kb / 1_024.0
+    if (mb < 1_024.0) return "${"%.1f".format(mb)} MB"
+    return "${"%.1f".format(mb / 1_024.0)} GB"
 }
 
 @Composable

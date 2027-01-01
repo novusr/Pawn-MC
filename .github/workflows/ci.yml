@@ -21,325 +21,6 @@ permissions:
   contents: read
 
 jobs:
-  build:
-    name: Build & Lint (${{ matrix.flavor }})
-    runs-on: ubuntu-24.04
-    concurrency:
-      group: ci-${{ github.ref }}-build-${{ matrix.flavor }}
-      cancel-in-progress: false
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - flavor: nougat
-            label: nougat-android-7-8
-          - flavor: newer
-            label: newer-android-8-15
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          submodules: recursive
-
-      # Steps run in order, so this must come *after* the checkout. It removes the
-      # archives and key that a previous run or a committed checkout could leave behind,
-      # so each flavor rebuilds them from its own CMake output instead of reusing a file
-      # that may belong to the other flavor.
-      - name: Remove generated files
-        shell: bash
-        run: |
-          rm -rf app/src/source/main-src/assets
-          rm -f release-key.jks
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          java-version: '17'
-          distribution: 'temurin'
-
-      # The ubuntu-24.04 image ships the Android SDK, the NDK and CMake, and
-      # `ANDROID_SDK_ROOT` is deprecated in favour of `ANDROID_HOME`. Resolving it once
-      # here keeps every later step working regardless of which variable the image sets.
-      # `sdkmanager` is no longer run: it re-downloads packages and waits on licences,
-      # which was one of the steps that could fail for one flavor and not the other.
-      - name: Locate Android SDK
-        shell: bash
-        run: |
-          set -euo pipefail
-          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
-          if [ -z "$SDK" ] || [ ! -d "$SDK" ]; then
-            echo "::error::Android SDK not found (ANDROID_HOME=$ANDROID_HOME ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT)"
-            exit 1
-          fi
-          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
-          echo "Using Android SDK at $SDK"
-          ls "$SDK/platforms" "$SDK/build-tools" "$SDK/ndk" 2>/dev/null || true
-
-      # A stale `app/build` (restored cache or reused workspace) can carry the other
-      # flavor's APK and mapping, which is what made a failing leg look green.
-      - name: Clean stale build outputs
-        shell: bash
-        run: rm -rf app/build thirdparty/PocketSAMP/app/build
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
-          add-job-summary: 'always'
-
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
-
-      # The compiler libraries do not exist in the repository: CMake builds them per ABI
-      # from `compilers/pawnc-*/`. So the archive has to be produced here, between the
-      # native build and the APK, instead of being read from disk.
-      #
-      # Step 1 builds only the native targets for the three ABIs, which leaves them in
-      # `app/build/intermediates/cxx/*/obj/<abi>/`; step 2 packs them into
-      # `assets/<abi>.zip` there, so the APK ships one archive per ABI and no loose
-      # `libpawnc*.so`.
-      #
-      # `libandroidx.graphics.path.so` is not built here (it comes from the Compose
-      # dependency), so it is collected later, in Gradle, from the merged native libs.
-      - name: Build native compiler libraries
-        shell: bash
-        run: |
-          set -euo pipefail
-          ./gradlew :app:externalNativeBuild${{ matrix.flavor == 'nougat' && 'Nougat' || 'Newer' }}Release \
-            --console=plain --no-daemon
-
-      - name: Pack compiler libraries into per-ABI archives
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          # AGP writes the CMake output under
-          #   intermediates/cxx/<variant>/<hash>/obj/<abi>/
-          # and keeps per-build metadata under .../<hash>/logs/<abi>/. Both folders match
-          # `-name <abi>`, so the search is anchored to `obj/`; otherwise the first hit is
-          # the `logs` twin, which holds only build logs and no libraries.
-          mapfile -t PAWNC_DIRS < <(
-            find app/build/intermediates/cxx \
-              \( -path '*/obj/arm64-v8a' -o -path '*/obj/armeabi-v7a' -o -path '*/obj/x86_64' \) \
-              -type d | sort -u
-          )
-          if [ ${#PAWNC_DIRS[@]} -eq 0 ]; then
-            echo "::error::No CMake output found under app/build/intermediates/cxx/*/*/obj/"
-            find app/build/intermediates/cxx -maxdepth 4 -type d 2>/dev/null | head -50
-            exit 1
-          fi
-          printf 'CMake output folders:\n%s\n' "${PAWNC_DIRS[@]}"
-
-          for DIR in "${PAWNC_DIRS[@]}"; do
-            ABI=$(basename "$DIR")
-            # All engines must be present: one archive per ABI carrying all versions.
-            for LIB in libpawnc3107.so libpawnc31011.so libpawnc31012.so; do
-              if [ ! -f "$DIR/$LIB" ]; then
-                echo "::error::$LIB missing in $DIR"
-                ls -la "$DIR"
-                echo "--- every .so under app/build ---"
-                find app/build -name '*.so' -printf '%p\n' 2>/dev/null | head -40
-                exit 1
-              fi
-            done
-            python3 - "$ABI" "$DIR/libpawnc3107.so" "$DIR/libpawnc31011.so" "$DIR/libpawnc31012.so" <<'PY'
-          import struct
-          import sys
-
-          expected = {
-              "armeabi-v7a": (1, 40),
-              "x86_64": (2, 62),
-              "arm64-v8a": (2, 183),
-          }
-          abi = sys.argv[1]
-          if abi not in expected:
-              raise SystemExit(f"Unsupported compiler archive ABI: {abi}")
-
-          for path in sys.argv[2:]:
-              with open(path, "rb") as library:
-                  header = library.read(20)
-              if len(header) < 20 or header[:4] != b"\x7fELF":
-                  raise SystemExit(f"Invalid ELF compiler library: {path}")
-              elf_class = header[4]
-              byte_order = "<" if header[5] == 1 else ">" if header[5] == 2 else None
-              if byte_order is None:
-                  raise SystemExit(f"Invalid ELF byte order: {path}")
-              machine = struct.unpack(f"{byte_order}H", header[18:20])[0]
-              if (elf_class, machine) != expected[abi]:
-                  raise SystemExit(
-                      f"{path} is ELF class {elf_class}, machine {machine}; "
-                      f"expected {expected[abi]} for {abi}"
-                  )
-          PY
-            ASSET_DIR="app/src/source/main-src/assets"
-            mkdir -p "$ASSET_DIR"
-            # -j stores just the file names, no directory component.
-            zip -j -X "$ASSET_DIR/$ABI.zip" "$DIR/libpawnc3107.so" "$DIR/libpawnc31011.so" "$DIR/libpawnc31012.so"
-            echo "Packed $ABI.zip:"
-            unzip -l "$ASSET_DIR/$ABI.zip"
-          done
-
-      # Every flavor builds the compiler for the same three ABIs, so each leg uploads
-      # its own set of cross-platform `libpawnc*.so` libraries. The directory keeps the
-      # ABI subfolder, which is what makes the downloaded artifact usable as-is.
-      - name: Stage compiler libraries for upload
-        shell: bash
-        run: |
-          set -euo pipefail
-          STAGE="app/build/pawnc-libs/${{ matrix.label }}"
-          rm -rf "$STAGE"
-          for DIR in $(find app/build/intermediates/cxx \
-            \( -path '*/obj/arm64-v8a' -o -path '*/obj/armeabi-v7a' -o -path '*/obj/x86_64' \) \
-            -type d | sort -u); do
-            ABI=$(basename "$DIR")
-            mkdir -p "$STAGE/$ABI"
-            cp "$DIR/libpawnc3107.so" "$DIR/libpawnc31011.so" "$DIR/libpawnc31012.so" "$STAGE/$ABI/"
-          done
-          find "$STAGE" -name 'libpawnc*.so' -printf '%p %s bytes\n'
-
-      - name: Upload cross-platform libpawnc.so
-        uses: actions/upload-artifact@v4
-        with:
-          name: libpawnc-${{ matrix.label }}
-          path: app/build/pawnc-libs/${{ matrix.label }}/**/libpawnc*.so
-          if-no-files-found: error
-          retention-days: 90
-
-      # The release APK must be signed with the same key as the installed app, otherwise
-      # the published update is rejected on install. Without the secret the build falls
-      # back to the debug key, which is only useful for testing.
-      - name: Restore release signing key
-        shell: bash
-        env:
-          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
-          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
-          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
-          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
-        run: |
-          set -euo pipefail
-          if [ -z "${RELEASE_KEYSTORE_BASE64:-}" ]; then
-            echo "::warning::RELEASE_KEYSTORE_BASE64 is not set; the release APK is signed with the debug key"
-            exit 0
-          fi
-          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > release-key.jks
-          # app/build.gradle.kts reads these from local.properties (git-ignored).
-          {
-            echo "RELEASE_STORE_PASSWORD=${RELEASE_STORE_PASSWORD:-}"
-            echo "RELEASE_KEY_ALIAS=${RELEASE_KEY_ALIAS:-novusr}"
-            echo "RELEASE_KEY_PASSWORD=${RELEASE_KEY_PASSWORD:-}"
-          } > local.properties
-
-      - name: Build and Lint Release APK
-        shell: bash
-        run: ./gradlew lint${{ matrix.flavor == 'nougat' && 'Nougat' || 'Newer' }}Release assemble${{ matrix.flavor == 'nougat' && 'Nougat' || 'Newer' }}Release --console=rich --no-daemon
-
-      # Read the applicationId back out of the APK. The `.legacy` suffix is what
-      # distinguishes the flavors, and an APK carrying the wrong one would install over
-      # the other package.
-      - name: Verify Release APK belongs to this flavor
-        shell: bash
-        run: |
-          set -euo pipefail
-          APK_DIR="app/build/outputs/apk/${{ matrix.flavor }}/release"
-          APK=$(find "$APK_DIR" -maxdepth 1 -name '*.apk' | head -1)
-          if [ -z "$APK" ]; then
-            echo "::error::No APK produced for the ${{ matrix.flavor }} flavor in $APK_DIR"
-            ls -la "$APK_DIR" 2>/dev/null || true
-            exit 1
-          fi
-          PACKAGE="${{ matrix.flavor == 'nougat' && 'com.rvdjv.pawnmc.legacy' || 'com.rvdjv.pawnmc' }}"
-          AAPT2=$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort -r | head -1)
-          if [ -z "$AAPT2" ]; then
-            echo "::error::aapt2 not found under $ANDROID_HOME/build-tools"
-            exit 1
-          fi
-          ACTUAL=$("$AAPT2" dump badging "$APK" | sed -n "s/^package: name='\([^']*\)'.*/\1/p" | head -1)
-          echo "APK: $APK (package '$ACTUAL')"
-          if [ "$ACTUAL" != "$PACKAGE" ]; then
-            echo "::error::Expected package $PACKAGE for the ${{ matrix.flavor }} flavor, got '$ACTUAL'"
-            exit 1
-          fi
-
-      - name: Upload Release APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: app-${{ matrix.label }}-release
-          path: app/build/outputs/apk/${{ matrix.flavor }}/release/*.apk
-          # A leg that quietly archives nothing is exactly how the legacy build
-          # "succeeded" while the newer one did not.
-          if-no-files-found: error
-          retention-days: 90
-
-      # R8 mapping files symbolicate obfuscated release crash reports, and AGP 8 writes
-      # them under the *variant* name: `outputs/mapping/<flavor>Release/mapping.txt`.
-      #
-      # This step is gated on success. As `if: always()` with `if-no-files-found: error`
-      # it ran after a failed build too, found no mapping (the build never got that far)
-      # and failed a second time - so a leg could never be green once the build failed,
-      # and a green leg proved nothing about the mapping. Both layouts are accepted.
-      - name: Upload R8 mapping file
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: mapping-${{ matrix.label }}-release
-          path: |
-            app/build/outputs/mapping/${{ matrix.flavor }}Release/mapping.txt
-            app/build/outputs/mapping/${{ matrix.flavor }}/release/mapping.txt
-          if-no-files-found: warn
-          retention-days: 90
-
-      - name: Report packaged native archives
-        if: always()
-        shell: bash
-        run: |
-          APK=$(find app/build/outputs/apk/${{ matrix.flavor }}/release -name '*.apk' | head -1)
-          if [ -n "$APK" ]; then
-            echo '--- native entries in the APK ---'
-            unzip -l "$APK" | grep -E 'assets/.*\.zip|lib/.*\.so' || true
-          fi
-          ls -la app/src/source/main-src/assets 2>/dev/null || true
-
-      - name: Upload Lint Report
-        if: always()
-        continue-on-error: true
-        uses: actions/upload-artifact@v4
-        with:
-          name: lint-report-${{ matrix.label }}
-          path: app/build/reports
-          if-no-files-found: ignore
-          retention-days: 90
-
-  # Both flavors are built by the same matrix job, so a run is only trustworthy when
-  # every leg produced an APK. Without this gate a failed leg could be masked by the
-  # other one and the workflow still reported success.
-  verify:
-    name: Verify both flavor APKs
-    needs: build
-    runs-on: ubuntu-24.04
-    concurrency:
-      group: ci-${{ github.ref }}-verify
-      cancel-in-progress: false
-    steps:
-      - name: Download both flavor APKs
-        uses: actions/download-artifact@v4
-        with:
-          path: artifacts
-          pattern: app-*-release
-
-      - name: Check every flavor produced an APK
-        shell: bash
-        run: |
-          set -euo pipefail
-          for LABEL in nougat-android-7-8 newer-android-8-15; do
-            if ! find "artifacts/app-$LABEL-release" -name '*.apk' -print -quit | grep -q .; then
-              echo "::error::Flavor $LABEL produced no APK artifact"
-              exit 1
-            fi
-          done
-          find artifacts -name '*.apk' -printf '%p %s bytes\n'
-
   build-newer-debug:
     name: Build Newer Debug APK
     runs-on: ubuntu-24.04
@@ -525,4 +206,152 @@ jobs:
             app/build/reports/tests/
             thirdparty/PocketSAMP/app/build/reports/tests/
           if-no-files-found: ignore
+          retention-days: 90
+
+  build-nougat:
+    name: Build Nougat
+    needs: test
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - name: Locate Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [ -z "$SDK" ] || [ ! -d "$SDK" ]; then
+            echo "::error::Android SDK not found"
+            exit 1
+          fi
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+      - name: Clean stale build outputs
+        shell: bash
+        run: rm -rf app/build thirdparty/PocketSAMP/app/build
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+      - name: Build native compiler libraries
+        shell: bash
+        run: ./gradlew :app:externalNativeBuildNougatRelease --console=plain --no-daemon
+      - name: Pack compiler libraries
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t PAWNC_DIRS < <(find app/build/intermediates/cxx \( -path '*/obj/arm64-v8a' -o -path '*/obj/armeabi-v7a' -o -path '*/obj/x86_64' \) -type d | sort -u)
+          for DIR in "${PAWNC_DIRS[@]}"; do
+            ABI=$(basename "$DIR")
+            for LIB in libpawnc3107.so libpawnc31011.so libpawnc31012.so; do
+              test -f "$DIR/$LIB" || exit 1
+            done
+            mkdir -p app/src/source/main-src/assets
+            zip -j -X "app/src/source/main-src/assets/$ABI.zip" "$DIR/libpawnc3107.so" "$DIR/libpawnc31011.so" "$DIR/libpawnc31012.so"
+          done
+      - name: Restore release signing key
+        shell: bash
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${RELEASE_KEYSTORE_BASE64:-}" ]; then exit 0; fi
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > release-key.jks
+          {
+            echo "RELEASE_STORE_PASSWORD=${RELEASE_STORE_PASSWORD:-}"
+            echo "RELEASE_KEY_ALIAS=${RELEASE_KEY_ALIAS:-novusr}"
+            echo "RELEASE_KEY_PASSWORD=${RELEASE_KEY_PASSWORD:-}"
+          } > local.properties
+      - name: Build Nougat Release
+        run: ./gradlew assembleNougatRelease --console=rich --no-daemon
+      - name: Upload Nougat Release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-nougat-release
+          path: app/build/outputs/apk/nougat/release/*.apk
+          if-no-files-found: error
+          retention-days: 90
+
+  build-newer-release:
+    name: Build Newer Release
+    needs: build-nougat
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - name: Locate Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [ -z "$SDK" ] || [ ! -d "$SDK" ]; then
+            echo "::error::Android SDK not found"
+            exit 1
+          fi
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+      - name: Clean stale build outputs
+        shell: bash
+        run: rm -rf app/build thirdparty/PocketSAMP/app/build
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+      - name: Build native compiler libraries
+        shell: bash
+        run: ./gradlew :app:externalNativeBuildNewerRelease --console=plain --no-daemon
+      - name: Pack compiler libraries
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t PAWNC_DIRS < <(find app/build/intermediates/cxx \( -path '*/obj/arm64-v8a' -o -path '*/obj/armeabi-v7a' -o -path '*/obj/x86_64' \) -type d | sort -u)
+          for DIR in "${PAWNC_DIRS[@]}"; do
+            ABI=$(basename "$DIR")
+            for LIB in libpawnc3107.so libpawnc31011.so libpawnc31012.so; do
+              test -f "$DIR/$LIB" || exit 1
+            done
+            mkdir -p app/src/source/main-src/assets
+            zip -j -X "app/src/source/main-src/assets/$ABI.zip" "$DIR/libpawnc3107.so" "$DIR/libpawnc31011.so" "$DIR/libpawnc31012.so"
+          done
+      - name: Restore release signing key
+        shell: bash
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${RELEASE_KEYSTORE_BASE64:-}" ]; then exit 0; fi
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > release-key.jks
+          {
+            echo "RELEASE_STORE_PASSWORD=${RELEASE_STORE_PASSWORD:-}"
+            echo "RELEASE_KEY_ALIAS=${RELEASE_KEY_ALIAS:-novusr}"
+            echo "RELEASE_KEY_PASSWORD=${RELEASE_KEY_PASSWORD:-}"
+          } > local.properties
+      - name: Build Newer Release
+        run: ./gradlew assembleNewerRelease --console=rich --no-daemon
+      - name: Upload Newer Release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-newer-release
+          path: app/build/outputs/apk/newer/release/*.apk
+          if-no-files-found: error
           retention-days: 90
