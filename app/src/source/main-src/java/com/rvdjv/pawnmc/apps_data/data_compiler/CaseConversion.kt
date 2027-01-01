@@ -50,37 +50,69 @@ object CaseConversion {
             "$prefix${path.lowercase()}$suffix"
         }
 
+    /**
+     * Rewrites only the include paths that point at entries actually renamed
+     * ([renames]: old name -> lowercase new name). Includes that reference files outside
+     * the converted folder stay exactly as the user wrote them.
+     */
+    fun lowercaseRenamedIncludeReferences(content: String, renames: Map<String, String>): String =
+        content.lineSequence().joinToString("\n") { line ->
+            val match = INCLUDE_DIRECTIVE_REGEX.matchEntire(line) ?: return@joinToString line
+            val path = match.groupValues[1]
+                .ifBlank { match.groupValues[2] }
+                .ifBlank { match.groupValues[3] }
+            if (path.isBlank()) return@joinToString line
+            val newPath = path.split('/', '\\').joinToString(
+                if (path.contains('\\')) "\\" else "/"
+            ) { segment ->
+                val renamed = renames.entries.firstOrNull {
+                    it.key.equals(segment, ignoreCase = true) && it.key != it.value
+                }
+                renamed?.value ?: segment
+            }
+            if (newPath == path) return@joinToString line
+            val prefix = line.substringBefore(path)
+            val suffix = line.substringAfterLast(path)
+            "$prefix$newPath$suffix"
+        }
+
     /** Folder that receives the untouched copy of [workingDir]. */
     fun backupDirFor(workingDir: File): File {
         val n_parent = workingDir.parentFile ?: return workingDir
         return File(n_parent, "${workingDir.name}$BACKUP_DIR_SUFFIX")
     }
 
-    /** Replaces the backup with a snapshot of the current working folder. */
+    /**
+     * Makes sure the backup of [workingDir] exists, without ever replacing it.
+     *
+     * The backup is the untouched copy taken once, before the lowercase rename; a backup
+     * already on disk is the original snapshot and is kept as it is (the old behaviour
+     * overwrote it with the already-lowercased folder on every compile, turning the
+     * backup into a duplicate of the renamed tree). Only a missing backup is created.
+     */
     fun refreshBackupForCompile(workingDir: File): Boolean {
         if (!workingDir.isDirectory) return false
         val backup = backupDirFor(workingDir)
+        if (backup.isDirectory) return true
         val parent = backup.parentFile ?: return false
         val suffix = System.nanoTime().toString()
         val staging = File(parent, ".${backup.name}.staging-$suffix")
-        val previous = File(parent, ".${backup.name}.previous-$suffix")
 
         return try {
             copyDirectoryRecursively(workingDir, staging)
-            if (backup.exists() && !backup.renameTo(previous)) {
+            if (backup.exists()) {
+                // Another snapshot appeared meanwhile: keep it, drop ours.
                 staging.deleteRecursively()
-                return false
+                return true
             }
             if (!staging.renameTo(backup)) {
-                previous.renameTo(backup)
                 staging.deleteRecursively()
                 return false
             }
-            previous.deleteRecursively()
             true
         } catch (e: Exception) {
             staging.deleteRecursively()
-            Log.e("Compiler", "Could not refresh backup for ${workingDir.absolutePath}", e)
+            Log.e("Compiler", "Could not create backup for ${workingDir.absolutePath}", e)
             false
         }
     }
@@ -142,7 +174,7 @@ object CaseConversion {
             copyDirectoryRecursively(n_working, n_backup)
 
             val n_renamed = lowercaseEntryNames(n_working, n_sourceInWorking.name)
-            val n_rewritten = rewriteIncludesInProject(n_working)
+            val n_rewritten = rewriteIncludesInProject(n_working, n_renamed.renames)
 
             ConversionResult(
                 status = ConversionStatus.CONVERTED,
@@ -150,7 +182,7 @@ object CaseConversion {
                 backupDir = n_backup,
                 sourceFile = findFileIgnoreCase(n_working, n_sourceInWorking.name)?.absolutePath
                     ?: File(n_working, n_sourceInWorking.name).absolutePath,
-                renamedEntries = n_renamed,
+                renamedEntries = n_renamed.count,
                 rewrittenIncludes = n_rewritten
             )
         } catch (e: Exception) {
@@ -192,8 +224,13 @@ object CaseConversion {
      * Renames every entry of [rootDir] to lowercase, except the file called
      * [keepName], which is the file the user selected and must stay resolvable by
      * the exact name that is shown in the UI.
+     *
+     * Returns the renamed-entry count and the old-name -> lowercase-name map used by
+     * the include rewrite (only includes pointing at a renamed entry get rewritten).
      */
-    private fun lowercaseEntryNames(rootDir: File, keepName: String): Int {
+    private data class RenameSummary(val count: Int, val renames: Map<String, String>)
+
+    private fun lowercaseEntryNames(rootDir: File, keepName: String): RenameSummary {
         // Files first, then folders from the deepest level up, so a folder is only
         // renamed once its contents have been moved out of the way.
         val n_files = rootDir.walkTopDown().filter { it.isFile }.toList()
@@ -202,15 +239,24 @@ object CaseConversion {
             .toList()
 
         var n_renamed = 0
+        val renames = linkedMapOf<String, String>()
         n_files.forEach { file ->
             if (file.name.equals(keepName, ignoreCase = true)) return@forEach
-            if (renameToLowercase(file)) n_renamed++
+            val oldName = file.name
+            if (renameToLowercase(file)) {
+                n_renamed++
+                renames[oldName] = oldName.lowercase()
+            }
         }
         n_dirs.forEach { dir ->
             if (dir.absolutePath == rootDir.absolutePath) return@forEach
-            if (renameToLowercase(dir)) n_renamed++
+            val oldName = dir.name
+            if (renameToLowercase(dir)) {
+                n_renamed++
+                renames[oldName] = oldName.lowercase()
+            }
         }
-        return n_renamed
+        return RenameSummary(n_renamed, renames)
     }
 
     /**
@@ -253,14 +299,14 @@ object CaseConversion {
         return n_candidate
     }
 
-    /** Lowercases the include references of every Pawn source inside [rootDir]. */
-    private fun rewriteIncludesInProject(rootDir: File): Int {
+    /** Lowercases the include references of every Pawn source inside [rootDir], only for renamed entries. */
+    private fun rewriteIncludesInProject(rootDir: File, renames: Map<String, String>): Int {
         var n_rewrittenFiles = 0
         rootDir.walkTopDown().filter { it.isFile }.forEach { file ->
             if (!isConvertibleSource(file)) return@forEach
 
             val n_content = file.readText()
-            val n_rewritten = lowercaseIncludeReferences(n_content)
+            val n_rewritten = lowercaseRenamedIncludeReferences(n_content, renames)
             if (n_rewritten != n_content) {
                 file.writeText(n_rewritten)
                 n_rewrittenFiles++

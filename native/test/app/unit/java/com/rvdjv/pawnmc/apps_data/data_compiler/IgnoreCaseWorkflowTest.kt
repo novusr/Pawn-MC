@@ -150,17 +150,18 @@ class IgnoreCaseWorkflowTest {
     }
 
     @Test
-    fun `refreshes an existing backup with the current folder contents`() {
+    fun `keeps the original backup instead of replacing it on compile`() {
         val root = createProject("pawnmc-ignore-case-refresh")
         try {
             val gamemodes = File(root, "Gamemodes")
             val backup = Compiler.backupDirFor(gamemodes)
             Compiler.convertFolderToLowerCase(File(gamemodes, "Stock.pwn").absolutePath)
+            val originalBackupExists = File(backup, "Gamemodes").isDirectory
             File(gamemodes, "new-file.pwn").writeText("main() { return 1; }\n")
 
             assertTrue(Compiler.refreshBackupForCompile(gamemodes))
-            assertTrue(File(backup, "new-file.pwn").isFile)
-            assertEquals("main() { return 1; }\n", File(backup, "new-file.pwn").readText())
+            assertFalse(File(backup, "new-file.pwn").isFile)
+            assertTrue(originalBackupExists)
         } finally {
             root.deleteRecursively()
         }

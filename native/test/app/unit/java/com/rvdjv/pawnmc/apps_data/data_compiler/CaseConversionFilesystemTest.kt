@@ -161,7 +161,7 @@ class CaseConversionFilesystemTest {
     }
 
     @Test
-    fun `refreshBackupForCompile keeps the snapshot current`() {
+    fun `refreshBackupForCompile keeps the original backup untouched`() {
         val root = createProject("pawnmc-fs-refresh")
         try {
             val gamemodes = File(root, "Gamemodes")
@@ -169,17 +169,16 @@ class CaseConversionFilesystemTest {
 
             Compiler.convertFolderToLowerCase(source.absolutePath)
             val backup = Compiler.backupDirFor(gamemodes)
+            val originalBackupHasStockUpper = File(backup, "Gamemodes").isDirectory ||
+                File(backup, "Gamemodes/Stock.pwn").isFile
 
-            // A file added after the conversion must appear in the refreshed snapshot.
+            // A file added after the conversion must not replace the original snapshot.
             val added = File(gamemodes, "newmode.pwn")
             added.writeText("main() { return 9; }\n")
             assertTrue(Compiler.refreshBackupForCompile(gamemodes))
-            assertTrue(File(backup, "newmode.pwn").isFile)
-
-            // A file removed after the conversion must disappear from the snapshot.
-            added.delete()
-            assertTrue(Compiler.refreshBackupForCompile(gamemodes))
-            assertFalse(File(backup, "newmode.pwn").exists())
+            assertFalse(File(backup, "newmode.pwn").isFile)
+            assertEquals(originalBackupHasStockUpper, File(backup, "Gamemodes").isDirectory ||
+                File(backup, "Gamemodes/Stock.pwn").isFile)
         } finally {
             root.deleteRecursively()
         }
