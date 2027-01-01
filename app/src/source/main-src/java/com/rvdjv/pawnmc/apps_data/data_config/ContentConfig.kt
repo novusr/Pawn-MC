@@ -658,7 +658,8 @@ class ContentConfig private constructor(context: Context) {
         val alternativeEquivalent: CompilerVersion? = null
     ) {
         V3107(STR_V3107, STR_PAWN_3107, STR_VERSION_3107, "Stable", "a48e04d28e8cb77e0361ecb4dced2501", 4_096L, null),
-        V31011(STR_V31011, STR_PAWN_31011, STR_VERSION_31011, "Newer", "9044b9ef65658c79851b4e2e249e5c75", 4_096L, null);
+        V31011(STR_V31011, STR_PAWN_31011, STR_VERSION_31011, "Newer", "9044b9ef65658c79851b4e2e249e5c75", 4_096L, null),
+        V31012(STR_V31012, STR_PAWN_31012, STR_VERSION_31012, "Custom", "d4e7a2b9c31f8650e248ab7d519c03f6", 4_096L, null);
 
         fun other(): CompilerVersion = if (this == V3107) V31011 else V3107
 
@@ -683,6 +684,7 @@ class ContentConfig private constructor(context: Context) {
             if (productVersion != null) {
                 val versionText = productVersion.trim()
                 when {
+                    versionText.startsWith("3.10.12", ignoreCase = true) -> return V31012
                     versionText.startsWith("3.10.10", ignoreCase = true) || versionText.startsWith("3.10.9", ignoreCase = true) -> return V31011
                     versionText.startsWith("3.10.8", ignoreCase = true) -> return V3107
                 }
@@ -690,6 +692,7 @@ class ContentConfig private constructor(context: Context) {
 
             if (md5 != null) {
                 when {
+                    md5.equals("d4e7a2b9c31f8650e248ab7d519c03f6", ignoreCase = true) -> return V31012
                     md5.equals("ce6bd3ae0fb9fba27bb8189adf0c0fab", ignoreCase = true) -> return V31011
                     md5.equals("f2d87592200cbfb3346a949ca5d1a2bd", ignoreCase = true) -> return V31011
                     md5.equals("f28ab0d8b1ccbcc448b26e3255f4abb8", ignoreCase = true) -> return V3107
@@ -709,6 +712,7 @@ class ContentConfig private constructor(context: Context) {
             val expected = when (this) {
                 V3107 -> 28_672L
                 V31011 -> 18_944L
+                V31012 -> 18_944L
             }
             return kotlin.math.abs(expected - sizeBytes) <= sizeToleranceBytes ||
                 kotlin.math.abs(expected - sizeBytes) <= expected * 0.20
@@ -726,6 +730,7 @@ class ContentConfig private constructor(context: Context) {
                 if (trimmed.isEmpty()) return V3107
                 entries.find { it.value.equals(trimmed, ignoreCase = true) }?.let { return it }
                 return when {
+                    trimmed.startsWith("3.10.12") -> V31012
                     trimmed.startsWith("3.10.11") || trimmed.startsWith("3.10.10") || trimmed.startsWith("3.10.9") -> V31011
                     else -> V3107
                 }
@@ -734,17 +739,20 @@ class ContentConfig private constructor(context: Context) {
     }
 
     companion object {
-        /** Version strings for the two bundled Pawn compilers. */
+        /** Version strings for the bundled Pawn compilers. */
         const val STR_V3107 = "3.10.7"
         const val STR_V31011 = "3.10.11"
+        const val STR_V31012 = "3.10.12"
 
         /** Human readable labels shown in Settings. */
         const val STR_VERSION_3107 = "Pawn 3.10.7"
         const val STR_VERSION_31011 = "Pawn 3.10.11"
+        const val STR_VERSION_31012 = "Pawn 3.10.12"
 
         /** Names of the native libraries built from the compiler submodules. */
         const val STR_PAWN_3107 = "pawnc3107"
         const val STR_PAWN_31011 = "pawnc31011"
+        const val STR_PAWN_31012 = "pawnc31012"
 
         /**
          * Compiler version environment identifier injected behind the scenes:

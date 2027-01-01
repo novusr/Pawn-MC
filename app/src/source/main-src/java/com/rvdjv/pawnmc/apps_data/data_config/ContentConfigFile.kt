@@ -126,12 +126,14 @@ internal object ContentConfigFile {
             }
         }
 
-        // 5. compiler_version: "3.10.7" | "3.10.11" | null
+        // 5. compiler_version: "3.10.7" | "3.10.11" | "3.10.12" | null
         if (root.has(ContentConfig.KEY_COMPILER_VERSION)) {
             val value = root.opt(ContentConfig.KEY_COMPILER_VERSION)
             if (value != null && value != JSONObject.NULL) {
                 val str = value as? String
-                if (str == null || (str != ContentConfig.STR_V3107 && str != ContentConfig.STR_V31011)) {
+                if (str == null || (str != ContentConfig.STR_V3107 &&
+                        str != ContentConfig.STR_V31011 &&
+                        str != ContentConfig.STR_V31012)) {
                     root.put(ContentConfig.KEY_COMPILER_VERSION, JSONObject.NULL)
                     corrected = true
                 }

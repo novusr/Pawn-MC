@@ -91,7 +91,7 @@ internal fun SettingsPromoCard(
             title = text("main.promo.compiler.title", "Compiler version"),
             description = text(
                 "main.promo.compiler.desc",
-                "Build with Pawn 3.10.7 or 3.10.11, and choose whether a pawncc next to your script wins over the bundled one."
+                "Build with Pawn 3.10.7, 3.10.11 or 3.10.12, and choose whether a pawncc next to your script wins over the bundled one."
             ),
             target = SettingsTarget.CompilerVersion
         ),

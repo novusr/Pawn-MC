@@ -107,7 +107,7 @@ internal object PortalCommandParser {
             return listOf("pawncc \"$activeSourceName\" -d=3")
         }
         if (trimmed.startsWith("switch ", ignoreCase = true)) {
-            return listOf("3.10.7", "3.10.11")
+            return listOf("3.10.7", "3.10.11", "3.10.12")
                 .filter { it.startsWith(trimmed.substringAfter(' ').trim(), ignoreCase = true) }
                 .map { "switch $it" }
         }

@@ -15,6 +15,7 @@ import java.io.File
  * ```
  * Documents/PawnMC/library/<abi>/libpawnc3107.so    (pc_compile{}, wrappers)
  * Documents/PawnMC/library/<abi>/libpawnc31011.so   (pc_compile{}, wrappers)
+ * Documents/PawnMC/library/<abi>/libpawnc31012.so   (pc_compile{}, wrappers)
  * ```
  *
  * Each version archive therefore holds a *dependent* library with no `JNI_OnLoad`

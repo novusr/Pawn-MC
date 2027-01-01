@@ -31,7 +31,7 @@ This console runs the bundled **native pawncc** plus a set of built-in commands.
 - `help` prints the command list.
 - `docs` displays this documentation.
 - `pawncc <file> [flags...]` compiles the explicitly named file. Bare `pawncc` only prints usage.
-- `switch [3.10.7|3.10.11]` selects the compiler version used by Settings, the main screen, and this portal; without an argument, it toggles the current version. Switching also turns Forced mode on, so automatic detection cannot pull the next compile back to another version.
+- `switch [3.10.7|3.10.11|3.10.12]` selects the compiler version used by Settings, the main screen, and this portal; without an argument, it toggles the current version. Switching also turns Forced mode on, so automatic detection cannot pull the next compile back to another version.
 - `clear` removes console history; the spelling `celar` is also accepted.
 - `disnotify` toggles button-info toasts. The `Documents/PawnMC/._DISABLE_BUTTON_INFO` marker silences them until the command removes it.
 - `nostar <enable|disable|status>` controls the `Documents/PawnMC/._nostar` marker for the Star minigame shown when a compilation starts. `enable` creates the marker so the minigame stays hidden on the next compile, `disable` removes it so the minigame can appear again, `status` checks the state without touching storage.
@@ -66,7 +66,7 @@ Console ini menjalankan **pawncc native** dan sekumpulan perintah bawaan. Input 
 - `help` menampilkan daftar perintah.
 - `docs` menampilkan dokumentasi ini.
 - `pawncc <file> [flag...]` mengompilasi file yang disebut secara eksplisit. Perintah `pawncc` tanpa argumen hanya menampilkan cara pakai.
-- `switch [3.10.7|3.10.11]` memilih versi compiler yang dipakai Settings, layar utama, dan portal ini; tanpa argumen, versi saat ini diganti. Switch juga menyalakan mode Forced agar deteksi otomatis tidak menarik kompilasi berikutnya ke versi lain.
+- `switch [3.10.7|3.10.11|3.10.12]` memilih versi compiler yang dipakai Settings, layar utama, dan portal ini; tanpa argumen, versi saat ini diganti. Switch juga menyalakan mode Forced agar deteksi otomatis tidak menarik kompilasi berikutnya ke versi lain.
 - `clear` menghapus riwayat console; ejaan `celar` juga diterima.
 - `disnotify` mengaktifkan atau menonaktifkan toast info tombol. Marker `Documents/PawnMC/._DISABLE_BUTTON_INFO` membisukannya sampai perintah menghapus file tersebut.
 - `nostar <enable|disable|status>` mengontrol marker `Documents/PawnMC/._nostar` untuk minigame Star yang muncul saat kompilasi dimulai. `enable` membuat marker agar minigame tidak tampil pada kompilasi berikutnya, `disable` menghapus marker supaya minigame bisa muncul lagi, `status` memeriksa status tanpa mengubah penyimpanan.
@@ -101,7 +101,7 @@ Pinapatakbo ng console na ito ang **native pawncc** kasama ang mga built-in na c
 - `help` ipinapakita ang listahan ng command.
 - `docs` ipinapakita ang dokumentasyong ito.
 - `pawncc <file> [flags...]` kinokompile ang file na tahasang pinangalanan. Kung walang argumento, usage lang ang ipinapakita ng `pawncc`.
-- `switch [3.10.7|3.10.11]` pumipili ng bersyon ng compiler na ginagamit ng Settings, main screen, at portal na ito; kung walang argumento, pinapalitan ang kasalukuyang bersyon. Kapag nag-switch, nakabukas din ang Forced mode para hindi hilahin ng auto-detection sa ibang bersyon ang susunod na compile.
+- `switch [3.10.7|3.10.11|3.10.12]` pumipili ng bersyon ng compiler na ginagamit ng Settings, main screen, at portal na ito; kung walang argumento, pinapalitan ang kasalukuyang bersyon. Kapag nag-switch, nakabukas din ang Forced mode para hindi hilahin ng auto-detection sa ibang bersyon ang susunod na compile.
 - `clear` binubura ang history ng console; tinatanggap din ang baybay na `celar`.
 - `disnotify` ini-toggle ang mga button info toast. Kapag may `Documents/PawnMC/._DISABLE_BUTTON_INFO`, tahimik ang mga ito hanggang alisin ng command ang marker.
 - `nostar <enable|disable|status>` kontrolin ang `Documents/PawnMC/._nostar` marker para sa Star minigame na lumalabas kapag nagsimula ang kompilasyon. `enable` gumagawa ng marker para hindi na lumabas ang minigame sa susunod na kompilasyon, `disable` inaalis ang marker para muling lumabas ang minigame, `status` chinecheck ang estado nang hindi hinahawakan ang storage.
@@ -136,7 +136,7 @@ Esta consola ejecuta el **pawncc nativo** incluido y un conjunto de comandos int
 - `help` muestra la lista de comandos.
 - `docs` muestra esta documentacion.
 - `pawncc <archivo> [flags...]` compila el archivo indicado explicitamente. `pawncc` sin argumentos solo muestra el modo de uso.
-- `switch [3.10.7|3.10.11]` elige la version del compiler que usan Settings, la pantalla principal y este portal; sin argumento, alterna la version actual. Al cambiar tambien se activa el modo Forced, para que la deteccion automatica no empuje la siguiente compilacion a otra version.
+- `switch [3.10.7|3.10.11|3.10.12]` elige la version del compiler que usan Settings, la pantalla principal y este portal; sin argumento, alterna la version actual. Al cambiar tambien se activa el modo Forced, para que la deteccion automatica no empuje la siguiente compilacion a otra version.
 - `clear` borra el historial de la consola; tambien se acepta la grafia `celar`.
 - `disnotify` activa o desactiva los toasts de informacion de botones. El marcador `Documents/PawnMC/._DISABLE_BUTTON_INFO` los silencia hasta que el comando lo elimine.
 - `ls` lista los archivos y carpetas del workspace activo.
@@ -170,7 +170,7 @@ Eta konsol zapuskaet vstroennyj **native pawncc** i nabor vstroennykh komand. Vv
 - `help` pechataet spisok komand.
 - `docs` pokazyvaet etu dokumentatsiyu.
 - `pawncc <file> [flags...]` kompiliruet yavno ukazannyj fajl. Bez argumentov `pawncc` tolko pechataet spravku.
-- `switch [3.10.7|3.10.11]` vybiraet versiyu kompilyatora dlya Settings, glavnogo ekrana i etogo portala; bez argumenta pereklyucha tekushchuyu versiyu. Pereklyuchenie takzhe vklyuchaet rezhim Forced, chtoby avtoopredelenie ne peretyanulo sleduyushchuyu kompilyaciyu na druguyu versiyu.
+- `switch [3.10.7|3.10.11|3.10.12]` vybiraet versiyu kompilyatora dlya Settings, glavnogo ekrana i etogo portala; bez argumenta pereklyucha tekushchuyu versiyu. Pereklyuchenie takzhe vklyuchaet rezhim Forced, chtoby avtoopredelenie ne peretyanulo sleduyushchuyu kompilyaciyu na druguyu versiyu.
 - `clear` ochishchaet istoriyu konsoli; takzhe prinimaetsya napisanie `celar`.
 - `disnotify` vklyuchaet ili otklyuchaet toast-informatsiyu knopok. Marker `Documents/PawnMC/._DISABLE_BUTTON_INFO` uspokaivaet ih, poka komanda ne udalit etot marker.
 - `nostar <enable|disable|status>` upravlyaet markerom `Documents/PawnMC/._nostar` dlya minigry Star, kotoraya poyavlyaetsya pri starte kompilyacii. `enable` sozdaet marker, chtoby minigra ne poyavlyalas pri sleduyushchey kompilyacii, `disable` udalyaet marker, chtoby minigra mogla poyavitsya snova, `status` proveryaet sostoyanie bez izmeneniya hranilishcha.

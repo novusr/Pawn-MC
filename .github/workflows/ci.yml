@@ -134,8 +134,8 @@ jobs:
 
           for DIR in "${PAWNC_DIRS[@]}"; do
             ABI=$(basename "$DIR")
-            # Both engines must be present: one archive per ABI carrying both versions.
-            for LIB in libpawnc3107.so libpawnc31011.so; do
+            # All engines must be present: one archive per ABI carrying all versions.
+            for LIB in libpawnc3107.so libpawnc31011.so libpawnc31012.so; do
               if [ ! -f "$DIR/$LIB" ]; then
                 echo "::error::$LIB missing in $DIR"
                 ls -la "$DIR"
@@ -144,7 +144,7 @@ jobs:
                 exit 1
               fi
             done
-            python3 - "$ABI" "$DIR/libpawnc3107.so" "$DIR/libpawnc31011.so" <<'PY'
+            python3 - "$ABI" "$DIR/libpawnc3107.so" "$DIR/libpawnc31011.so" "$DIR/libpawnc31012.so" <<'PY'
           import struct
           import sys
 
@@ -175,8 +175,8 @@ jobs:
           PY
             ASSET_DIR="app/src/source/main-src/assets"
             mkdir -p "$ASSET_DIR"
-            # -j stores just the two file names, no directory component.
-            zip -j -X "$ASSET_DIR/$ABI.zip" "$DIR/libpawnc3107.so" "$DIR/libpawnc31011.so"
+            # -j stores just the file names, no directory component.
+            zip -j -X "$ASSET_DIR/$ABI.zip" "$DIR/libpawnc3107.so" "$DIR/libpawnc31011.so" "$DIR/libpawnc31012.so"
             echo "Packed $ABI.zip:"
             unzip -l "$ASSET_DIR/$ABI.zip"
           done
@@ -195,7 +195,7 @@ jobs:
             -type d | sort -u); do
             ABI=$(basename "$DIR")
             mkdir -p "$STAGE/$ABI"
-            cp "$DIR/libpawnc3107.so" "$DIR/libpawnc31011.so" "$STAGE/$ABI/"
+            cp "$DIR/libpawnc3107.so" "$DIR/libpawnc31011.so" "$DIR/libpawnc31012.so" "$STAGE/$ABI/"
           done
           find "$STAGE" -name 'libpawnc*.so' -printf '%p %s bytes\n'
 
@@ -421,7 +421,7 @@ jobs:
 
           for DIR in "${PAWNC_DIRS[@]}"; do
             ABI=$(basename "$DIR")
-            for LIB in libpawnc3107.so libpawnc31011.so; do
+            for LIB in libpawnc3107.so libpawnc31011.so libpawnc31012.so; do
               if [ ! -f "$DIR/$LIB" ]; then
                 echo "::error::$LIB missing in $DIR"
                 ls -la "$DIR"
@@ -430,7 +430,7 @@ jobs:
             done
             ASSET_DIR="app/src/source/main-src/assets"
             mkdir -p "$ASSET_DIR"
-            zip -j -X "$ASSET_DIR/$ABI.zip" "$DIR/libpawnc3107.so" "$DIR/libpawnc31011.so"
+            zip -j -X "$ASSET_DIR/$ABI.zip" "$DIR/libpawnc3107.so" "$DIR/libpawnc31011.so" "$DIR/libpawnc31012.so"
             echo "Packed $ABI.zip:"
             unzip -l "$ASSET_DIR/$ABI.zip"
           done

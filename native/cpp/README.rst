@@ -2,7 +2,8 @@ C++ Native Compiler Bridge
 
 
 Everything in ``native/cpp/`` is PawnMC code. The Pawn compiler itself is built
-from the ``compilers/pawnc-3.10.7`` and ``compilers/pawnc-3.10.11`` submodules;
+from the ``compilers/pawnc-3.10.7``, ``compilers/pawnc-3.10.11`` and
+``compilers/pawnc-3.10.12`` submodules;
 this folder supplies the ``pc_*`` back ends and the JNI surface the Kotlin layer
 talks to. The Linux/POSIX build uses the ``.cc`` extension.
 
@@ -13,6 +14,7 @@ Library          Submodule          Loaded from Kotlin as
 ===============  =================  ====================================
 ``pawnc3107``    ``pawnc-3.10.7``   ``System.loadLibrary('pawnc3107')``
 ``pawnc31011``   ``pawnc-3.10.11``  ``System.loadLibrary('pawnc31011')``
+``pawnc31012``   ``pawnc-3.10.12``  ``System.loadLibrary('pawnc31012')``
 ===============  =================  ====================================
 
 Both are built from the same bridge sources, so a fix applies to both compiler

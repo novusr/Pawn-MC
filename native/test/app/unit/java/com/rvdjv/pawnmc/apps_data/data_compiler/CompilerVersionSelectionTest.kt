@@ -20,14 +20,17 @@ class CompilerVersionSelectionTest {
     fun `matchesDetected honours md5 product version and size`() {
         val v3107 = ContentConfig.CompilerVersion.V3107
         val v31011 = ContentConfig.CompilerVersion.V31011
+        val v31012 = ContentConfig.CompilerVersion.V31012
 
         // Exact MD5 wins even with no other metadata.
         assertTrue(v3107.matchesDetected(null, null, "a48e04d28e8cb77e0361ecb4dced2501"))
         assertTrue(v31011.matchesDetected(null, null, "9044b9ef65658c79851b4e2e249e5c75"))
+        assertTrue(v31012.matchesDetected(null, null, "d4e7a2b9c31f8650e248ab7d519c03f6"))
         // Wrong MD5, wrong product version, absurd size: no match.
         assertFalse(v3107.matchesDetected("9.9.9", 1L, "deadbeef"))
         // Product version string alone is enough.
         assertTrue(v31011.matchesDetected("3.10.11", null, null))
+        assertTrue(v31012.matchesDetected("3.10.12", null, null))
         // A bare size match with no product version or MD5 is never enough to
         // attribute a version: the size window overlaps across builds.
         assertFalse(v3107.matchesDetected(null, 28_672L, null))
@@ -45,6 +48,10 @@ class CompilerVersionSelectionTest {
             ContentConfig.CompilerVersion.V3107,
             ContentConfig.CompilerVersion.V31011.nearestSupportedEquivalent("3.10.8", null, null)
         )
+        assertEquals(
+            v31012,
+            ContentConfig.CompilerVersion.V3107.nearestSupportedEquivalent("3.10.12", null, null)
+        )
         // Known third-party pawncc MD5s.
         assertEquals(
             ContentConfig.CompilerVersion.V31011,
@@ -56,6 +63,12 @@ class CompilerVersionSelectionTest {
             ContentConfig.CompilerVersion.V3107,
             ContentConfig.CompilerVersion.V31011.nearestSupportedEquivalent(
                 null, null, "f28ab0d8b1ccbcc448b26e3255f4abb8"
+            )
+            assertEquals(
+                v31012,
+                ContentConfig.CompilerVersion.V3107.nearestSupportedEquivalent(
+                    null, null, "d4e7a2b9c31f8650e248ab7d519c03f6"
+                )
             )
         )
         // Nothing to go on: null.
@@ -214,6 +227,10 @@ class CompilerVersionSelectionTest {
         assertEquals(
             ContentConfig.CompilerVersion.V31011,
             ContentConfig.CompilerVersion.fromValue(" 3.10.11 ")
+        )
+        assertEquals(
+            ContentConfig.CompilerVersion.V31012,
+            ContentConfig.CompilerVersion.fromValue(" 3.10.12 ")
         )
         assertEquals(
             ContentConfig.CompilerVersion.V3107,

@@ -20,6 +20,7 @@ import java.util.zip.ZipInputStream
  * ```
  * Documents/PawnMC/library/arm64-v8a/libpawnc3107.so
  * Documents/PawnMC/library/arm64-v8a/libpawnc31011.so
+ * Documents/PawnMC/library/arm64-v8a/libpawnc31012.so
  * ```
  *
  * The ZIP asset and extracted folder are keyed by the first ABI Android reports that
@@ -120,9 +121,10 @@ object LibraryStore {
         }
 
         if (entries.none { it.name == "libpawnc3107.so" } ||
-            entries.none { it.name == "libpawnc31011.so" }
+            entries.none { it.name == "libpawnc31011.so" } ||
+            entries.none { it.name == "libpawnc31012.so" }
         ) {
-            Log.e(TAG, "${archiveAssetName(abi)} does not contain both compiler libraries.")
+            Log.e(TAG, "${archiveAssetName(abi)} does not contain all compiler libraries.")
             return false
         }
         if (isComplete(target, entries)) {

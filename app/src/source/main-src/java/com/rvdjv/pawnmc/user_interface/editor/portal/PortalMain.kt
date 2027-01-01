@@ -693,6 +693,7 @@ private fun switchCommand(
         null -> selectedVersion.other()
         "7" -> ContentConfig.CompilerVersion.V3107
         "11" -> ContentConfig.CompilerVersion.V31011
+        "12" -> ContentConfig.CompilerVersion.V31012
         else -> null
     }
     if (tokens.size > 2 || requested == null) return PortalCommandResult(text("terminal.error.switch"))

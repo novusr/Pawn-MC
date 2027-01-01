@@ -83,7 +83,7 @@ jobs:
           from pathlib import Path
           from zipfile import ZIP_DEFLATED, ZipFile
 
-          libraries = ("libpawnc3107.so", "libpawnc31011.so")
+          libraries = ("libpawnc3107.so", "libpawnc31011.so", "libpawnc31012.so")
           native_root = Path("app/build/intermediates/cxx")
           candidates = [
               folder for folder in native_root.rglob("x86_64")

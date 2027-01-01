@@ -9,9 +9,11 @@ project("pawnc" C CXX)
 # PawnMC's own native sources, so this file reaches them one level further up.
 set(PAWNC_3107_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../compilers/pawnc-3.10.7/source")
 set(PAWNC_31011_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../compilers/pawnc-3.10.11/source")
+set(PAWNC_31012_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../compilers/pawnc-3.10.12/source")
 
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${PAWNC_3107_SOURCE_DIR}/compiler/CMakeLists.txt")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${PAWNC_31011_SOURCE_DIR}/compiler/CMakeLists.txt")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${PAWNC_31012_SOURCE_DIR}/compiler/CMakeLists.txt")
 
 # ---------------------------------------------------------------------------------
 # Compiler version header
@@ -57,6 +59,20 @@ if(EXISTS "${PAWNC_31011_SOURCE_DIR}/compiler/version.h.in")
 else()
     message(STATUS "pawnc-3.10.11 submodule missing version.h.in; using the bundled version.h")
     set(PAWN_VERSION_HEADER_31011 "${PAWN_VERSION_HEADER_DIR}")
+endif()
+
+# Version 3.10.12 (machijine/compiler master, custom build label)
+set(VERSION_BUILD 12)
+set(VERSION_STR "${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_BUILD}")
+if(EXISTS "${PAWNC_31012_SOURCE_DIR}/compiler/version.h.in")
+    configure_file(
+        "${PAWNC_31012_SOURCE_DIR}/compiler/version.h.in"
+        "${CMAKE_CURRENT_BINARY_DIR}/pawnc31012/version.h"
+    )
+    set(PAWN_VERSION_HEADER_31012 "${CMAKE_CURRENT_BINARY_DIR}/pawnc31012")
+else()
+    message(STATUS "pawnc-3.10.12 submodule missing version.h.in; using the bundled version.h")
+    set(PAWN_VERSION_HEADER_31012 "${PAWN_VERSION_HEADER_DIR}")
 endif()
 
 # Common definition
@@ -136,6 +152,25 @@ set(PAWNC_31011_SOURCES
     ${PAWNC_31011_SOURCE_DIR}/compiler/memfile.c
     ${PAWNC_31011_SOURCE_DIR}/compiler/hashtable/wrap_hashtable.c
     ${PAWNC_31011_SOURCE_DIR}/linux/binreloc.c
+)
+
+set(PAWNC_31012_SOURCES
+    ${PAWNC_31012_SOURCE_DIR}/compiler/sc1.c
+    ${PAWNC_31012_SOURCE_DIR}/compiler/sc2.c
+    ${PAWNC_31012_SOURCE_DIR}/compiler/sc3.c
+    ${PAWNC_31012_SOURCE_DIR}/compiler/sc4.c
+    ${PAWNC_31012_SOURCE_DIR}/compiler/sc5.c
+    ${PAWNC_31012_SOURCE_DIR}/compiler/sc6.c
+    ${PAWNC_31012_SOURCE_DIR}/compiler/sc7.c
+    ${PAWNC_31012_SOURCE_DIR}/compiler/sci18n.c
+    ${PAWNC_31012_SOURCE_DIR}/compiler/sclist.c
+    ${PAWNC_31012_SOURCE_DIR}/compiler/scmemfil.c
+    ${PAWNC_31012_SOURCE_DIR}/compiler/scstate.c
+    ${PAWNC_31012_SOURCE_DIR}/compiler/scvars.c
+    ${PAWNC_31012_SOURCE_DIR}/compiler/lstring.c
+    ${PAWNC_31012_SOURCE_DIR}/compiler/memfile.c
+    ${PAWNC_31012_SOURCE_DIR}/compiler/hashtable/wrap_hashtable.c
+    ${PAWNC_31012_SOURCE_DIR}/linux/binreloc.c
 )
 
 # PawnMC bridge sources, split by responsibility:
@@ -224,7 +259,7 @@ target_compile_options(pawnc3107 PRIVATE
 )
 
 # Only the three engine entry points are exported (they carry an explicit visibility
-# attribute in Engine.cc); everything else stays internal, so two versions can never
+# attribute in Engine.cc); everything else stays internal, so versions can never
 # bind to each other's compiler internals.
 set_target_properties(pawnc3107 PROPERTIES
     C_VISIBILITY_PRESET hidden
@@ -265,3 +300,40 @@ set_target_properties(pawnc31011 PROPERTIES
 )
 
 target_link_libraries(pawnc31011 android log)
+
+# pawnc 31012 (machijine/compiler master)
+add_library(pawnc31012 SHARED
+    ${PAWNC_31012_SOURCES}
+    ${MC_ENGINE_SOURCES}
+    ${CMAKE_CURRENT_SOURCE_DIR}/Engine.cc
+)
+
+target_include_directories(pawnc31012 PRIVATE
+    ${PAWN_VERSION_HEADER_31012}
+    ${PAWNC_31012_SOURCE_DIR}/compiler
+    ${PAWNC_31012_SOURCE_DIR}/linux
+    ${PAWNC_31012_SOURCE_DIR}/amx
+)
+
+target_compile_definitions(pawnc31012 PRIVATE
+    ${COMMON_DEFINITIONS}
+    sNAMEMAX=63
+    VERSION_MAJOR=3
+    VERSION_MINOR=10
+    VERSION_BUILD=12
+    VERSION_INT=778
+    VERSION_STR=\"3.10.12\"
+)
+
+target_compile_options(pawnc31012 PRIVATE
+    $<$<COMPILE_LANGUAGE:C>:${COMMON_C_FLAGS}>
+    $<$<COMPILE_LANGUAGE:CXX>:-std=c++17 -fPIC -Oz -ffunction-sections -fdata-sections>
+)
+
+set_target_properties(pawnc31012 PROPERTIES
+    C_VISIBILITY_PRESET hidden
+    CXX_VISIBILITY_PRESET hidden
+    LINK_FLAGS "-Wl,--exclude-libs,ALL -Wl,--gc-sections"
+)
+
+target_link_libraries(pawnc31012 android log)

@@ -190,12 +190,12 @@ android {
         //
         // APK layout, and why (`libm.so` is the one deliberate exception):
         //
-        //   assets/<abi>.zip                libpawnc3107.so + libpawnc31011.so
+        //   assets/<abi>.zip                libpawnc3107.so + libpawnc31011.so + libpawnc31012.so
         //                                   (+ libandroidx.graphics.path.so)
         //   lib/<abi>/libm.so               JNI bridge only
         //
         // The engine libraries must NOT be in `lib/`. CMake declares `pawnc3107` and
-        // `pawnc31011` as SHARED targets, so AGP otherwise packages them into
+        // `pawnc31011` / `pawnc31012` as SHARED targets, so AGP otherwise packages them into
         // `lib/<abi>/` in addition to the archive — that is the duplicate this exclusion
         // removes. The archive still gets them: CI zips them from
         // `intermediates/cxx/*/obj/<abi>/`, which these filters do not touch.
@@ -207,7 +207,8 @@ android {
         jniLibs {
             excludes += listOf(
                 "**/lib/*/libpawnc3107.so",
-                "**/lib/*/libpawnc31011.so"
+                "**/lib/*/libpawnc31011.so",
+                "**/lib/*/libpawnc31012.so"
             )
         }
         //
@@ -293,6 +294,7 @@ dependencies {
 //   assets/<abi>.zip
 //       libpawnc3107.so      Pawn compiler 3.10.7 engine
 //       libpawnc31011.so     Pawn compiler 3.10.11 engine
+//       libpawnc31012.so     Pawn compiler 3.10.12 custom engine
 //
 // `libandroidx.graphics.path.so` cannot be packed there: it comes from the Compose
 // dependency, not from CMake, so it is only known after AGP has merged native libs.
