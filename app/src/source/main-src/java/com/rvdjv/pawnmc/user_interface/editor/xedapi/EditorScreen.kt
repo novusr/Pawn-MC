@@ -600,6 +600,18 @@ fun EditorScreen(
         Compiler.isLibraryReady(portalConfig.n_compiler_version)
     }
     var pawnConsoleVersion by remember { mutableStateOf(portalConfig.n_compiler_version) }
+    var editorCompileRequestAtMs by remember { mutableStateOf<Long?>(null) }
+    fun editorCompileCooldownActive(now: Long = System.currentTimeMillis()): Boolean =
+        editorCompileRequestAtMs?.let { now - it < 2_000L } == true
+    fun editorCompileRequestAccepted(): Boolean {
+        val now = System.currentTimeMillis()
+        if (editorCompileCooldownActive(now)) {
+            Toast.makeText(context, "Compile cooldown: wait 2 seconds", Toast.LENGTH_SHORT).show()
+            return false
+        }
+        editorCompileRequestAtMs = now
+        return true
+    }
     LaunchedEffect(isPawnTerminalVisible) {
         if (isPawnTerminalVisible) pawnConsoleVersion = portalConfig.n_compiler_version
     }
@@ -3316,13 +3328,13 @@ fun EditorScreen(
                  * always where the thumb already is.
                  */
                 FloatingCompileButton(
-                    enabled = !activeFilePath.isNullOrBlank() && activeCompilerReady,
+                    enabled = (activeCompilerReady || activeFilePath.isNullOrBlank()) && !isCompiling,
                     onClick = buttonInfoAction("xed.compile", "Compile active file") {
                         dismissAutoCompletion()
                         val target = activeFilePath.orEmpty()
                         if (target.isBlank()) {
                             Toast.makeText(context, "Open a file first", Toast.LENGTH_SHORT).show()
-                        } else {
+                        } else if (editorCompileRequestAccepted()) {
                             /*
                              * Unsaved buffers are written first so the compiler
                              * sees exactly what is on screen.

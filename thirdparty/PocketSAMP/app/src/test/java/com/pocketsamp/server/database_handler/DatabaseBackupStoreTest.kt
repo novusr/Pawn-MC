@@ -45,10 +45,12 @@ class DatabaseBackupStoreTest {
         val root = File(System.getProperty("java.io.tmpdir"), "pocketsamp-replace-${System.nanoTime()}")
         try {
             val source = File(root, "new.sql").apply { parentFile.mkdirs(); writeText("new content") }
-            DatabaseBackupStore.backupFile(root).apply { parentFile.mkdirs(); writeText("old content") }
+            val backup = DatabaseBackupStore.backupFile(root)!!
+            backup.parentFile?.mkdirs()
+            backup.writeText("old content")
 
             assertTrue(DatabaseBackupStore.replaceBackupFrom(root, source))
-            assertEquals("new content", DatabaseBackupStore.backupFile(root).readText())
+            assertEquals("new content", DatabaseBackupStore.backupFile(root)!!.readText())
         } finally {
             root.deleteRecursively()
         }

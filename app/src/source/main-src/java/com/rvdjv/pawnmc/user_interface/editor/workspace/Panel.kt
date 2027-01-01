@@ -690,7 +690,7 @@ private fun WorkspaceSwitcherRow(
                     modifier = Modifier.size(16.dp)
                 )
                 Text(
-                    text = workspace.name,
+                    text = workspaceTabName(workspace.name, session.openWorkspaces.size),
                     style = MaterialTheme.typography.labelMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -723,6 +723,7 @@ private fun WorkspaceSwitcherRow(
                         modifier = Modifier.size(12.dp)
                     )
                 }
+
             }
         }
 
@@ -738,6 +739,13 @@ private fun WorkspaceSwitcherRow(
         }
     }
 }
+
+private fun workspaceTabName(name: String, workspaceCount: Int): String =
+    if (workspaceCount >= 3 && name.length > 10) {
+        name.take(10) + "***"
+    } else {
+        name
+    }
 
 @Composable
 private fun SectionHeader(

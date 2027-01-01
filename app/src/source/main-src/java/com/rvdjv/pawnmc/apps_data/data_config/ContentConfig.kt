@@ -48,7 +48,7 @@ class ContentConfig private constructor(context: Context) {
      */
     private val suppressMirror = ThreadLocal.withInitial { false }
 
-    private fun suppressMirrorOnCurrentThread(): Boolean = suppressMirror.get()
+    private fun suppressMirrorOnCurrentThread(): Boolean = suppressMirror.get() == true
 
     init {
         restoreFromFile()

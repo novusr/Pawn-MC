@@ -4,6 +4,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import android.util.Log
 import com.rvdjv.pawnmc.apps_data.data_config.AppStorage
 import java.io.File
 
@@ -47,9 +48,15 @@ internal object PortalStore {
         synchronized(this) {
             helper?.let { return it }
             return runCatching {
-                val root = File(AppStorage.dataRoot(context.applicationContext), "portal")
+                val root = File(AppStorage.privateRoot(context.applicationContext), "portal")
                 root.mkdirs()
-                Helper(context.applicationContext, File(root, DB_NAME))
+                val privateFile = File(root, DB_NAME)
+                val legacyFile = File(AppStorage.dataRoot(context.applicationContext), "portal/$DB_NAME")
+                if (legacyFile.isFile && !privateFile.isFile && legacyFile.absolutePath != privateFile.absolutePath) {
+                    runCatching { legacyFile.copyTo(privateFile, overwrite = false) }
+                        .onFailure { Log.e("PortalStore", "Could not migrate legacy portal database", it) }
+                }
+                Helper(context.applicationContext, privateFile)
             }.getOrNull().also { helper = it }
         }
     }
@@ -77,7 +84,8 @@ internal object PortalStore {
                     }
                 }.asReversed()
             }
-        }.getOrDefault(emptyList())
+        }.onFailure { Log.e("PortalStore", "Could not load portal database", it) }
+            .getOrDefault(emptyList())
     }
 
     fun record(context: Context, entry: PortalEntry) {
@@ -98,13 +106,13 @@ internal object PortalStore {
                         "SELECT $C_ID FROM $TABLE ORDER BY $C_ID DESC LIMIT $MAX_ROWS)"
                 )
             }
-        }
+        }.onFailure { Log.e("PortalStore", "Could not record portal entry", it) }
     }
 
     fun clear(context: Context) {
         val dbHelper = helperFor(context) ?: return
         runCatching {
             dbHelper.writableDatabase.use { db -> db.delete(TABLE, null, null) }
-        }
+        }.onFailure { Log.e("PortalStore", "Could not clear portal database", it) }
     }
 }

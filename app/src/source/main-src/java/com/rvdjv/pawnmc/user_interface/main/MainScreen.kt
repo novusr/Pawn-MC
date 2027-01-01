@@ -967,9 +967,17 @@ fun MainScreen(
                         compilerReady = compilerReady,
                         onChangeFileClick = { browseCompileFile() },
                         onCompileClick = {
-                            viewModel.selectedFilePath?.let { path ->
+                            val selectedPath = viewModel.selectedFilePath
+                            if (selectedPath.isNullOrBlank()) {
+                                Toast.makeText(
+                                    context,
+                                    localizer?.get("main.file.browse_first", appLanguage, "Select a file with Browse File first")
+                                        ?: "Select a file with Browse File first",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            } else {
                                 viewModel.compileFile(
-                                    path = path,
+                                    path = selectedPath,
                                     isStoragePermissionGranted = isStoragePermissionGranted,
                                     onPermissionRequired = { showPermissionDialog = true }
                                 )
@@ -1508,7 +1516,7 @@ internal fun CompileActionCard(
 
             Button(
                 onClick = buttonInfoAction("main.compile", "Compile", onCompileClick),
-                enabled = selectedFileName != null && !isCompiling,
+                enabled = !isCompiling && (selectedFileName == null || compilerReady),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(ActionButtonHeight),

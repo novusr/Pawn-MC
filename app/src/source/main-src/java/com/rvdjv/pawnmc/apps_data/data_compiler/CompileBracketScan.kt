@@ -40,12 +40,12 @@ object CompileBracketScan {
         openedFiles: List<File> = OpenedEditors.files(),
         language: ContentConfig.AppLanguage
     ): Hit? {
-        val config = context?.let { ContentConfig.getInstanceOrNull() }
+        val currentContext = context ?: return null
+        val config = ContentConfig.getInstanceOrNull()
         val explainOn = config?.let { it.n_explain_output || it.n_explain_auto } ?: false
         if (!explainOn) return null
-        if (context != null &&
-            !com.rvdjv.pawnmc.user_interface.editor.syntax.SyntaxHighlightState
-                .shouldRunColorIntegrityChecks(context)
+        if (!com.rvdjv.pawnmc.user_interface.editor.syntax.SyntaxHighlightState
+                .shouldRunColorIntegrityChecks(currentContext)
         ) return null
 
         val valid = openedFiles
