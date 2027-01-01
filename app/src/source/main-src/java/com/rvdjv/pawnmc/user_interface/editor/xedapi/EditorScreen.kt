@@ -1473,34 +1473,34 @@ fun EditorScreen(
     }
 
     fun requestCloseWorkspace(target: Workspace) {
-            syncActiveBufferFromEditor()
-            val dirty = workspace.dirtyDocumentsOf(target)
-            if (dirty.isNotEmpty()) {
-                closeWorkspaceTargets = listOf(target)
-                showCloseWorkspaceDialog = true
-            } else {
-                workspace.closeWorkspace(target)
-                isExplorerVisible = workspace.isWorkspaceOpen
-                clearEditorIfNoWorkspace()
-            }
+        syncActiveBufferFromEditor()
+        val dirty = workspace.dirtyDocumentsOf(target)
+        if (dirty.isNotEmpty()) {
+            closeWorkspaceTargets = listOf(target)
+            showCloseWorkspaceDialog = true
+        } else {
+            workspace.closeWorkspace(target)
+            isExplorerVisible = workspace.isWorkspaceOpen
+            clearEditorIfNoWorkspace()
         }
+    }
 
     fun requestCloseAllWorkspaces() {
-            syncActiveBufferFromEditor()
-            val dirty = workspace.allDirtyDocuments
-            if (dirty.isNotEmpty()) {
-                closeWorkspaceTargets = workspace.openWorkspaces.toList()
-                showCloseWorkspaceDialog = true
-            } else {
-                workspace.closeAllWorkspaces()
-                isExplorerVisible = false
-                clearEditorIfNoWorkspace()
-            }
+        syncActiveBufferFromEditor()
+        val dirty = workspace.allDirtyDocuments
+        if (dirty.isNotEmpty()) {
+            closeWorkspaceTargets = workspace.openWorkspaces.toList()
+            showCloseWorkspaceDialog = true
+        } else {
+            workspace.closeAllWorkspaces()
+            isExplorerVisible = false
+            clearEditorIfNoWorkspace()
         }
+    }
 
     if (showWorkspaceSelectorDialog) {
-            val openWorkspaces = workspace.openWorkspaces.toList()
-            AlertDialog(
+        val openWorkspaces = workspace.openWorkspaces.toList()
+        AlertDialog(
                 onDismissRequest = {
                     showWorkspaceSelectorDialog = false
                     selectedWorkspacePath = null
@@ -1533,6 +1533,7 @@ fun EditorScreen(
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
+                                }
                             }
                         }
                     }
@@ -1557,7 +1558,7 @@ fun EditorScreen(
                     }) { Text("Cancel") }
                 }
             )
-        }
+    }
 
     if (showCloseWorkspaceDialog) {
         val targets = closeWorkspaceTargets
