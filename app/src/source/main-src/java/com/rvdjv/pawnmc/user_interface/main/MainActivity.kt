@@ -223,10 +223,6 @@ class MainActivity : ComponentActivity() {
             // Android/data tree over once so an upgrade never strands the user's
             // scripts, logs or settings in the location an uninstall wipes.
             AppStorage.migrateLegacyDataRoot(applicationContext)
-            // Unpack `lib/<abi>/<abi>.zip` into `library/<abi>/`. Idempotent: a folder
-            // that already holds every library is left untouched, so this only costs a
-            // directory listing after the first launch.
-            LibraryStore.ensureExtracted(applicationContext)
             // `default.inc` sits beside the starter templates (`normal.pwn`, `error.pwn`,
             // `warning.pwn`) so they can call `print()` / `printf()` without an include.
             AppStorage.ensureDefaultInclude()
@@ -498,6 +494,25 @@ class MainActivity : ComponentActivity() {
                     )
                 }
                 }
+            }
+        }
+        scheduleCompilerLibraryWarmup()
+    }
+
+    /** Extracts compiler libraries after the first dashboard frame, in version order. */
+    private fun scheduleCompilerLibraryWarmup() {
+        startupScope.launch {
+            delay(750L)
+            ContentConfig.CompilerVersion.entries.forEach { version ->
+                if (!Compiler.isLibraryReady(version)) {
+                    LibraryStore.ensureExtractedVersion(
+                        applicationContext,
+                        LibraryStore.deviceAbi(),
+                        version.libraryName
+                    )
+                }
+                Compiler.refreshLibraryReadiness()
+                delay(150L)
             }
         }
     }

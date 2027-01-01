@@ -71,9 +71,9 @@ object Runner {
      * `LibraryStore` skips the archive when every file has the expected size and ABI,
      * so a stale compiler from another architecture is repaired without reinstalling.
      */
-    private fun extractLibraries(): Boolean {
+    private fun extractLibraries(version: ContentConfig.CompilerVersion): Boolean {
         val n_host = HOST ?: return false
-        return LibraryStore.ensureExtracted(n_host, LibraryStore.deviceAbi())
+        return LibraryStore.ensureExtractedVersion(n_host, LibraryStore.deviceAbi(), version.libraryName)
     }
 
     /** Consecutive failed compiles of this session; a success resets it. */
@@ -224,6 +224,12 @@ object Runner {
     private fun isInitializedFor(version: ContentConfig.CompilerVersion): Boolean {
         val n_host = HOST ?: return false
         return IS_INITIALIZED && INITIALIZED_VER == version && NativeBridge.isActive(n_host, version.libraryName)
+    }
+
+    /** True when [version] has a valid ELF at the user-visible library path. */
+    fun isLibraryReady(version: ContentConfig.CompilerVersion): Boolean {
+        val n_host = HOST ?: return false
+        return NativeBridge.isReady(n_host, version.libraryName)
     }
 
     /**
@@ -441,7 +447,7 @@ object Runner {
         // repair attempt before the compile reports failure.
         // `LibraryStore` re-unpacks when a compiler library is missing or has the wrong ABI.
         var n_initialized = ensureInitializedLocked(version)
-        if (!n_initialized && extractLibraries()) {
+        if (!n_initialized && extractLibraries(version)) {
             n_initialized = ensureInitializedLocked(version)
         }
         if (!n_initialized) {

@@ -1,12 +1,19 @@
 ﻿package com.rvdjv.pawnmc.apps_data.data_compiler
 
 import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
 import java.io.File
 
 /**
  * Facade of the compiler layer, forwarding to the focused helpers.
  */
 object Compiler {
+
+    /** Bumped after each lazy library extraction/readiness check. */
+    var libraryReadinessRevision by mutableIntStateOf(0)
+        private set
 
     /** True when auto-detection and alternative switching are disabled by the user. */
     fun isForcedModeEnabled(): Boolean = Runner.isForcedModeEnabled()
@@ -62,6 +69,15 @@ object Compiler {
      * unpacked. Called once from the app entry point.
      */
     fun attachHost(context: android.content.Context?) = Runner.attachHost(context)
+
+    /** True when [version] is already extracted and has the expected ELF ABI. */
+    fun isLibraryReady(version: ContentConfig.CompilerVersion): Boolean =
+        Runner.isLibraryReady(version)
+
+    /** Publishes a library readiness change to Compose surfaces. */
+    fun refreshLibraryReadiness() {
+        libraryReadinessRevision++
+    }
 
     /** `Documents/PawnMC/library/<abi>`, the folder the compile reads its `.so` from. */
     fun libraryDirectory(): File? = Runner.libraryDirectory()

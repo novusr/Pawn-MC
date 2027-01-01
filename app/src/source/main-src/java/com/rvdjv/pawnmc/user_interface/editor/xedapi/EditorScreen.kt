@@ -596,6 +596,9 @@ fun EditorScreen(
     // plus Forced mode through `Compiler.bindForcedContentVersion`, so the next
     // portal `pawncc` run and the Settings screen both read the switched version.
     val portalConfig = remember(context) { ContentConfig.getInstanceOrNull() ?: ContentConfig.getInstance(context) }
+    val activeCompilerReady = remember(Compiler.libraryReadinessRevision, portalConfig.n_compiler_version) {
+        Compiler.isLibraryReady(portalConfig.n_compiler_version)
+    }
     var pawnConsoleVersion by remember { mutableStateOf(portalConfig.n_compiler_version) }
     LaunchedEffect(isPawnTerminalVisible) {
         if (isPawnTerminalVisible) pawnConsoleVersion = portalConfig.n_compiler_version
@@ -3313,7 +3316,7 @@ fun EditorScreen(
                  * always where the thumb already is.
                  */
                 FloatingCompileButton(
-                    enabled = !activeFilePath.isNullOrBlank(),
+                    enabled = !activeFilePath.isNullOrBlank() && activeCompilerReady,
                     onClick = buttonInfoAction("xed.compile", "Compile active file") {
                         dismissAutoCompletion()
                         val target = activeFilePath.orEmpty()

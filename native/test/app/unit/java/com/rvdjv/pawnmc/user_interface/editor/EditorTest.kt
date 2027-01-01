@@ -471,7 +471,8 @@ class EditorTest {
         val alive = tempFolder.newFolder("alive")
         val server = File(alive, "Server.pwn")
         server.writeText("main() { return 1; }\n")
-        val workspace = session.openWorkspace(gone)!!
+        session.openWorkspace(gone)
+        val workspace = session.activeWorkspace!!
         session.openFile(server, workspace)
         val document = workspace.activeDocument!!
         document.updateContent("main() { return 2; }\n")

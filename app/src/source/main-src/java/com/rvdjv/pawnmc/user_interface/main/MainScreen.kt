@@ -145,6 +145,7 @@ import java.io.File
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.text.DecimalFormat
+import com.rvdjv.pawnmc.apps_data.data_compiler.Compiler
 
 private const val VERSION_MARKER_TAG = "PawnMC-Version"
 
@@ -242,6 +243,9 @@ fun MainScreen(
     // per process; the main screen also warms it up in the background.
     val localizer = remember(context) { AppLocalization.shared(context) }
     val appLanguage = viewModel.n_app_language
+    val compilerReady = remember(Compiler.libraryReadinessRevision, viewModel.n_compiler_version) {
+        Compiler.isLibraryReady(viewModel.n_compiler_version)
+    }
 
     // state dialog
     var showFileBrowser by remember { mutableStateOf(false) }
@@ -960,6 +964,7 @@ fun MainScreen(
                         selectedFileName = viewModel.selectedFilePath?.let { File(it).name },
                         selectedFileSize = viewModel.selectedFilePath?.let { formatFileSize(File(it).length()) },
                         isCompiling = viewModel.isCompiling,
+                        compilerReady = compilerReady,
                         onChangeFileClick = { browseCompileFile() },
                         onCompileClick = {
                             viewModel.selectedFilePath?.let { path ->
@@ -1439,6 +1444,7 @@ internal fun CompileActionCard(
     selectedFileName: String?,
     selectedFileSize: String?,
     isCompiling: Boolean,
+    compilerReady: Boolean = true,
     onChangeFileClick: () -> Unit,
     onCompileClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -1503,9 +1509,9 @@ internal fun CompileActionCard(
                     .height(ActionButtonHeight),
                 shape = PillShape,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = if (selectedFileName == null) Color(0xFFFF9800) else MaterialTheme.colorScheme.primary,
+                    containerColor = if (selectedFileName == null || !compilerReady) Color(0xFFFF9800) else Color(0xFF2E7D32),
                     contentColor = if (selectedFileName == null) Color(0xFF1B1B1B) else MaterialTheme.colorScheme.onPrimary,
-                    disabledContainerColor = if (selectedFileName == null) Color(0xFFFF9800) else MaterialTheme.colorScheme.primary.copy(alpha = 0.38f),
+                    disabledContainerColor = if (selectedFileName == null || !compilerReady) Color(0xFFFF9800) else Color(0xFF2E7D32).copy(alpha = 0.38f),
                     disabledContentColor = if (selectedFileName == null) Color(0xFF1B1B1B) else MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.38f)
                 )
             ) {

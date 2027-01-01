@@ -85,7 +85,7 @@ import kotlinx.coroutines.launch
 import java.io.File
 import kotlin.math.roundToInt
 
-private data class PortalEntry(
+internal data class PortalEntry(
     val command: String,
     val output: String,
     val markdown: Boolean = false,
@@ -113,7 +113,11 @@ internal fun DeveloperPortal(
     val density = LocalDensity.current
     val keyboard = LocalSoftwareKeyboardController.current
     val scrollState = rememberScrollState()
-    val entries = remember { mutableStateListOf<PortalEntry>() }
+    val entries = remember {
+        mutableStateListOf<PortalEntry>().apply {
+            addAll(PortalStore.load(context, limit = 24))
+        }
+    }
     var input by remember { mutableStateOf("") }
     var isRunning by remember { mutableStateOf(false) }
     var inputImmersive by remember { mutableStateOf(true) }
@@ -540,10 +544,15 @@ private suspend fun runCommandAndUpdateTranscript(
     try {
         val result = executeCommand(
             commandLine, context, language, activeSource, workspaceRoot, selectedVersion,
-            onVersionChange, onCompile, clearTranscript = { entries.clear() }
+            onVersionChange,
+            onCompile,
+            clearTranscript = {
+                entries.clear()
+                PortalStore.clear(context)
+            }
         )
         if (result.record) {
-            entries += PortalEntry(
+            val entry = PortalEntry(
                 commandLine,
                 result.output,
                 result.markdown,
@@ -551,6 +560,8 @@ private suspend fun runCommandAndUpdateTranscript(
                 sourcePath = result.sourcePath,
                 durationLabel = result.durationLabel
             )
+            entries += entry
+            PortalStore.record(context, entry)
             trimTranscript(entries)
         }
     } finally {
