@@ -114,7 +114,7 @@ object SystemNotification {
         )
 
         val notification: Notification = NotificationCompat.Builder(target, TASK_DONE_CHANNEL_ID)
-            .setSmallIcon(com.rvdjv.pawnmc.R.drawable.ic_launcher_foreground)
+            .setSmallIcon(com.rvdjv.pawnmc.R.drawable.ic_launcher_notification)
             .setContentTitle(title)
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(bigText))
@@ -179,7 +179,7 @@ object SystemNotification {
             // adaptive `mipmap/ic_launcher` (a white-on-grey square) renders as
             // the grey box the user reported. `ic_launcher_foreground` is the
             // vector mask the launcher itself composes.
-            .setSmallIcon(com.rvdjv.pawnmc.R.drawable.ic_launcher_foreground)
+            .setSmallIcon(com.rvdjv.pawnmc.R.drawable.ic_launcher_notification)
             .setContentTitle("Restart to apply the compiler switch")
             .setContentText("$fromVersion became $toVersion automatically. Restart PawnMC to load it.")
             .setStyle(
