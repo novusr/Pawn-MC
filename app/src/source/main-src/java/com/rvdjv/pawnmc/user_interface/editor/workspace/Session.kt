@@ -139,6 +139,15 @@ class Workspace(
         onDocumentsChanged()
     }
 
+    /** Points the document at [newFile] after a rename and follows the active tab. */
+    fun repathDocument(document: OpenDocument, newFile: File) {
+        val oldPath = document.file.absolutePath
+        if (oldPath == newFile.absolutePath) return
+        document.repathTo(newFile)
+        if (activePath == oldPath) activePath = newFile.absolutePath
+        onDocumentsChanged()
+    }
+
     fun removeDocument(path: String) {
         val index = documents.indexOfFirst { it.file.absolutePath == path }
         if (index >= 0) documents.removeAt(index)
@@ -206,7 +215,16 @@ class Workspace(
  * its path tail (a provider-reported name): the tab then reads like the document the
  * user tapped.
  */
-class OpenDocument(val file: File, displayName: String? = null) {
+class OpenDocument(file: File, displayName: String? = null) {
+    /** Current path of the document; changes when the filesystem conversion renames it. */
+    var file by mutableStateOf(file)
+        private set
+
+    /** Points this document at the renamed file (a case-only rename by the conversion). */
+    fun repathTo(newFile: File) {
+        if (newFile.absolutePath != file.absolutePath) file = newFile
+    }
+
     var content by mutableStateOf("")
         private set
 
@@ -771,7 +789,46 @@ class WorkspaceSession(
     var onWorkspaceObservationInvalidated: () -> Unit = {}
 
     private fun notifyObservationChanged() {
+        publishOpenedEditors()
         onWorkspaceObservationInvalidated()
+    }
+
+    /**
+     * Re-points opened documents whose path no longer exists after the ignore-case
+     * filesystem conversion renamed them (to a lowercase name). Returns how many tabs
+     * were redirected.
+     */
+    fun repathRenamedDocuments(): Int {
+        var changed = 0
+        for (workspace in workspaces) {
+            workspace.documents.toList().forEach { document ->
+                if (document.file.isFile) return@forEach
+                val renamed = com.rvdjv.pawnmc.apps_data.data_compiler.CaseConversion
+                    .findFileIgnoreCase(workspace.root, document.file.name) ?: return@forEach
+                if (renamed.isFile && renamed.absolutePath != document.file.absolutePath) {
+                    workspace.repathDocument(document, renamed)
+                    changed++
+                }
+            }
+        }
+        if (changed > 0) {
+            persistOpenTabs()
+            notifyObservationChanged()
+        }
+        return changed
+    }
+
+    /** Publishes the currently open workspace tabs to the process-wide registry. */
+    private fun publishOpenedEditors() {
+        val files = workspaces.flatMap { ws -> ws.documents.map { it.file } }
+        com.rvdjv.pawnmc.apps_data.data_compiler.OpenedEditors.publish(files)
+    }
+
+    /** Also called for the standalone file: adds it to the open-editor snapshot. */
+    fun publishOpenedEditors(standalone: File?) {
+        val files = workspaces.flatMap { ws -> ws.documents.map { it.file } } +
+            listOfNotNull(standalone)
+        com.rvdjv.pawnmc.apps_data.data_compiler.OpenedEditors.publish(files)
     }
 
     /** Brings [workspace] to the front; the editor follows its active file. */

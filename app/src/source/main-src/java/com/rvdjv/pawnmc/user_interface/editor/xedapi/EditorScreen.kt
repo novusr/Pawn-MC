@@ -215,9 +215,7 @@ fun EditorScreen(
      * no temporary overlay, no stale floating-control positions and no open
      * dialogs inherited from the previous interface.
      */
-    sessionKey: Int = 0,
-    /** 1-based line the editor should scroll to when opened by the post-compile bracket scan. */
-    autoJumpLine: Int? = null
+    sessionKey: Int = 0
 ) {
     val context = LocalContext.current
     // Clean layout state for the session: every piece of UI that should not leak
@@ -457,16 +455,6 @@ fun EditorScreen(
             }
             ExplainInjector.inject(editor, path, context, isStillTarget)
         }
-    }
-
-    // Post-compile bracket scan opens the file automatically and jumps to the run line.
-    // The buffer may still be the empty one-line placeholder when the delayed jump
-    // fires, so the index is clamped to the document and the widget call is guarded.
-    LaunchedEffect(autoJumpLine) {
-        val line = autoJumpLine ?: return@LaunchedEffect
-        editorRef?.postDelayed({
-            EditorJump.jumpToLine(editorRef, line)
-        }, 450)
     }
 
     // A finished compile that produced errors/warnings wrote the JSON: pull it now.
@@ -890,11 +878,11 @@ fun EditorScreen(
                     val written = workspace.lastSavedPath ?: document.file.absolutePath
                     Toast.makeText(context, "Saved: $written", Toast.LENGTH_LONG).show()
                 }
-                // A save resets the explainer record: whatever the last compile
-                // stored is gone, so the next compile writes a fresh JSON and
-                // fresh hints instead of printing from a stale one.
+                // The hint comments in the saved file stay: they are part of the file now
+                // (the bracket-scan hint must survive a save). Only the explainer record
+                // is reset here, so the next compile writes a fresh JSON and does not
+                // print stale hints over the ones already saved.
                 val path = workspace.lastSavedPath ?: document.file.absolutePath
-                ExplainInjector.saveWithoutHints(path)
                 runCatching { DiagnosticsStore.clear(context, path) }
                     .onFailure { android.util.Log.e("Xed", "Failed to clear diagnostics", it) }
             }
@@ -910,7 +898,6 @@ fun EditorScreen(
             // Same reset for the single-file mode.
             scope.launch {
                 val path = viewModel.filePath.takeIf { it.isNotBlank() } ?: return@launch
-                ExplainInjector.saveWithoutHints(path)
                 runCatching { DiagnosticsStore.clear(context, path) }
                     .onFailure { android.util.Log.e("Xed", "Failed to clear diagnostics", it) }
             }

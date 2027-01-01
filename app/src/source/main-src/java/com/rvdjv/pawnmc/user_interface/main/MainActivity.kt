@@ -241,6 +241,14 @@ class MainActivity : ComponentActivity() {
         // Documents/PawnMC/workspace itself.
         lifecycle.addObserver(workspaceRestoreObserver)
         enableEdgeToEdge()
+        // After the ignore-case filesystem conversion, re-point the editor tabs whose
+        // file was renamed (lowercased) so no tab points at a missing path.
+        viewModel.filesystemConversionListener = {
+            runCatching {
+                editorViewModel.workspace.repathRenamedDocuments()
+                editorViewModel.invalidateWorkspaceObservation()
+            }
+        }
         // PocketSAMP is embedded in this process on the modern flavor; its global crash
         // handler is installed before the runtime UI can be opened, and its console is
         // mirrored into this app's own log store. Idempotent, so calling it on every
@@ -265,8 +273,6 @@ class MainActivity : ComponentActivity() {
                 // same way the PocketSAMP shortcut skips the main screen; the main
                 // screen is only drawn once the external open is known to have failed.
                 var isEditorOpen by remember { mutableStateOf(launchedForXed) }
-                // 1-based line the editor should jump to when opened by the bracket scan.
-                var autoJumpLine by remember { mutableStateOf<Int?>(null) }
                 // Null until the PocketSAMP shortcut finishes; null means "not a shortcut".
                 // While it is false nothing is composed, which is what removes the main screen
                 // flash between the tap and the editor. An external document resolves the same
@@ -394,35 +400,6 @@ class MainActivity : ComponentActivity() {
                     )
                 }
 
-                // Post-compile bracket scan found an unclosed-bracket run: open the file
-                // in the editor, jump to the run line, and tell the user with two toasts.
-                LaunchedEffect(viewModel.pendingAutoOpenLine) {
-                    val request = viewModel.pendingAutoOpenLine ?: return@LaunchedEffect
-                    viewModel.consumePendingAutoOpen() ?: return@LaunchedEffect
-                    val file = File(request.path)
-                    if (!file.isFile) return@LaunchedEffect
-                    openExternalDocumentInEditor(request.path, file.name, true)
-                    viewModel.syncEditorSelection(request.path)
-                    autoJumpLine = request.line
-                    isEditorOpen = true
-                    val localizer = AppLocalization.shared(this@MainActivity)
-                    val language = config.n_app_language
-                    android.widget.Toast.makeText(
-                        this@MainActivity,
-                        "Opened: ${file.name}",
-                        android.widget.Toast.LENGTH_SHORT
-                    ).show()
-                    android.widget.Toast.makeText(
-                        this@MainActivity,
-                        localizer.get(
-                            "explainer.bracket.run.opened",
-                            language,
-                            "Possible unclosed bracket found; the hint was added to the opened file."
-                        ),
-                        android.widget.Toast.LENGTH_LONG
-                    ).show()
-                }
-
                 Box(modifier = Modifier.fillMaxSize()) {
                     // Every compile the app starts - the main screen button, a pending
                     // request, or the editor hand-off - flips viewModel.isCompiling; the
@@ -476,7 +453,6 @@ class MainActivity : ComponentActivity() {
                             viewModel = editorViewModel,
                             onNavigateBack = {
                                 isEditorOpen = false
-                                autoJumpLine = null
                                 if (returnToPocketSamp) {
                                     returnToPocketSamp = false
                                     navigateBackToPocketSamp()
@@ -522,8 +498,7 @@ class MainActivity : ComponentActivity() {
                                 viewModel.recordAmxCompilation(source, options, exitCode)
                             },
                             onDiagnosticsChanged = { viewModel.notifyDiagnosticsChanged() },
-                            onReturnToStarterTemplate = { viewModel.ensureAndOpenStarterTemplate() },
-                            autoJumpLine = autoJumpLine
+                            onReturnToStarterTemplate = { viewModel.ensureAndOpenStarterTemplate() }
                         )
                     }
                     // Star minigame floats above whichever screen started the compile;

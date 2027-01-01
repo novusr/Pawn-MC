@@ -350,23 +350,11 @@ class MainViewModel(
     /**
      * Bumped after every compile that wrote located errors/warnings to the diagnostics
      * JSON. Xed observes it and re-applies the hints on the open file immediately, so the
-     * `//// **{{COMPILER}} <<error>> ...` comment appears while the user is still looking at the broken line.
+     * `//// Oops! <<error>> ...` comment appears while the user is still looking at the broken line.
      */
     var diagnosticsRevision by mutableIntStateOf(0)
         private set
 
-    /** File auto-opened in the editor after the post-compile bracket scan, with the run line. */
-    data class AutoOpenRequest(val path: String, val line: Int)
-    var pendingAutoOpenLine by mutableStateOf<AutoOpenRequest?>(null)
-        private set
-
-    /** Consumes the pending auto-open request (called by the host activity once handled). */
-    fun consumePendingAutoOpen(): AutoOpenRequest? {
-        val request = pendingAutoOpenLine
-        pendingAutoOpenLine = null
-        return request
-    }
-        
     var outputText by mutableStateOf(initialOutputDeviceInfo(context, config))
         private set
 
@@ -1224,7 +1212,7 @@ class MainViewModel(
             }
             val n_duration = System.currentTimeMillis() - n_startTime
             // The diagnostics JSON is refreshed on every run, independent of the
-            // "Explain output" toggle: the hints it holds drive the `**{{COMPILER}}` comments
+            // "Explain output" toggle: the hints it holds drive the `Oops!` comments
             // in Xed, and the toggle only decides whether the explanation lines are
             // also printed here in the console.
             val compilerOutput = if (config.n_explain_output || config.n_explain_auto) {
@@ -1257,20 +1245,18 @@ class MainViewModel(
             }
             outputText += "\nCompilation time: ${n_elapsedLabel}\n"
 
-            // Post-compile bracket scan: when Explain Output is on, workspace sources
-            // not checked yet are scanned for an unclosed-bracket colour run and get
-            // a `cause2` hint + auto-open in the editor.
+            // Post-compile bracket scan: when Explain Output is on, the opened editors
+            // are scanned (one file per compile) for an unclosed-bracket colour run and
+            // get a hint; the file is never forced open in the editor.
             runCatching {
                 val scanContext = context
-                val files = workspaceSourceFiles()
-                if (scanContext != null && files.isNotEmpty()) {
+                if (scanContext != null) {
                     val hit = withContext(Dispatchers.IO) {
-                        com.rvdjv.pawnmc.apps_data.data_compiler.PostCompileBracketScan.run(
-                            scanContext, files, config.n_app_language
+                        com.rvdjv.pawnmc.apps_data.data_compiler.CompileBracketScan.run(
+                            scanContext, language = config.n_app_language
                         )
                     }
                     if (hit != null) {
-                        pendingAutoOpenLine = AutoOpenRequest(hit.path, hit.openLine)
                         diagnosticsRevision++
                     }
                 }
@@ -1323,18 +1309,6 @@ class MainViewModel(
     }
 
     /** Source files inside the workspace panel folders (.pwn, .pawn, .p). */
-    private fun workspaceSourceFiles(): List<File> {
-        val extensions = setOf("pwn", "pawn", "p")
-        return config.n_workspace_folders
-            .map { File(it) }
-            .filter { it.isDirectory }
-            .flatMap { folder ->
-                folder.walkTopDown().maxDepth(4)
-                    .filter { it.isFile && it.extension.lowercase() in extensions }
-                    .toList()
-            }
-            .distinctBy { it.absolutePath }
-    }
 
     private fun clearActiveCompileInfo() {
         activeCompileStartedAt = null

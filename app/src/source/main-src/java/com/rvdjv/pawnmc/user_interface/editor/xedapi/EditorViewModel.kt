@@ -91,6 +91,9 @@ class EditorViewModel(
     fun invalidateWorkspaceObservation() {
         workspaceListRevision++
         workspaceDocumentsRevision++
+        // Keep the process-wide open-editor snapshot in sync: workspace tabs plus the
+        // standalone file. The CompileBracketScan candidate is picked from it.
+        workspace.publishOpenedEditors(filePath.takeIf { it.isNotBlank() }?.let(::File))
     }
 
     private var latestEditorContent: String = ""
