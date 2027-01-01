@@ -13,10 +13,10 @@ object ServerConfig {
 
     /** Extensions of the files this language serves, without the dot.
      *
-     * `.log` shares the plain key/value style of a server configuration, so the
-     * same highlighter keeps plain text readable instead of applying Pawn rules.
+     * Only `server.cfg`-style configuration files: the config directives must not be
+     * applied to other plain text formats such as `.log`, `.sql` or `.html`.
      */
-    val EXTENSIONS: Set<String> = setOf("cfg", "log")
+    val EXTENSIONS: Set<String> = setOf("cfg")
 
     /** Accepted value, used only to decorate the completion text. */
     private val VALUE_HINTS: Map<String, String> = mapOf(
