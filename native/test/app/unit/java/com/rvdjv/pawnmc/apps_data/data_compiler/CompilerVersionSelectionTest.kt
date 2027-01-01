@@ -39,6 +39,8 @@ class CompilerVersionSelectionTest {
 
     @Test
     fun `nearestSupportedEquivalent maps near versions and unknown md5s`() {
+        val v31012 = ContentConfig.CompilerVersion.V31012
+
         // 3.10.9 / 3.10.10 map forward to 3.10.11; 3.10.8 maps back to 3.10.7.
         assertEquals(
             ContentConfig.CompilerVersion.V31011,
@@ -64,11 +66,11 @@ class CompilerVersionSelectionTest {
             ContentConfig.CompilerVersion.V31011.nearestSupportedEquivalent(
                 null, null, "f28ab0d8b1ccbcc448b26e3255f4abb8"
             )
-            assertEquals(
-                v31012,
-                ContentConfig.CompilerVersion.V3107.nearestSupportedEquivalent(
-                    null, null, "8ddbbabdcc69f9488eaff0078d065391"
-                )
+        )
+        assertEquals(
+            v31012,
+            ContentConfig.CompilerVersion.V3107.nearestSupportedEquivalent(
+                null, null, "8ddbbabdcc69f9488eaff0078d065391"
             )
         )
         // Nothing to go on: null.
