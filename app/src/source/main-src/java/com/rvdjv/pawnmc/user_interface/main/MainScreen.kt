@@ -36,6 +36,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
@@ -118,6 +119,7 @@ import com.rvdjv.pawnmc.apps_data.data_runtime.PocketSampGateway
 import com.rvdjv.pawnmc.BuildConfig
 
 import com.rvdjv.pawnmc.user_interface._Icons
+import com.rvdjv.pawnmc.user_interface.common.SvgAssetPainter
 import com.rvdjv.pawnmc.user_interface.filebrowser.FileBrowserDialog
 import com.rvdjv.pawnmc.user_interface.filebrowser.FileBrowserMode
 import com.rvdjv.pawnmc.user_interface.editor.workspace.SourceStaging
@@ -1237,30 +1239,41 @@ internal fun ScreenHeader(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = localizer?.get("app.name", appLanguage, "PawnMC") ?: "PawnMC",
-                style = MaterialTheme.typography.titleLarge,
-                color = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) {
-                    Color(0xFF81C784)
-                } else {
-                    Color(0xFF2E7D32)
-                },
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+        Row(
+            modifier = Modifier.weight(1f),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            val context = LocalContext.current
+            val appIcon = remember(context) {
+                SvgAssetPainter(context, "icons/pawnmc-launcher.svg")
+            }
+            Image(
+                painter = appIcon,
+                contentDescription = "PawnMC",
+                modifier = Modifier.size(32.dp)
             )
+            Spacer(modifier = Modifier.width(8.dp))
+            Column {
+                Text(
+                    text = localizer?.get("app.name", appLanguage, "PawnMC") ?: "PawnMC",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) {
+                        Color(0xFF81C784)
+                    } else {
+                        Color(0xFF2E7D32)
+                    },
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
 
-            Text(
-                // Picked once per process launch with a stable seed, then
-                // re-resolved whenever the language changes: without the language
-                // key the `remember { }` froze the Indonesian phrase across a
-                // switch to English until the next full app restart.
-                text = remember(appLanguage) { randomTagline(localizer, appLanguage) },
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+                Text(
+                    text = remember(appLanguage) { randomTagline(localizer, appLanguage) },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
 
         Row(verticalAlignment = Alignment.CenterVertically) {

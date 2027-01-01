@@ -55,6 +55,7 @@ android {
             res.srcDir("src/source/main-src/res")
             // CI generates the per-ABI compiler archives here before the APK build.
             assets.srcDir("src/source/main-src/assets")
+            assets.srcDir(rootProject.file("assets"))
             // `native/data/_extraction.toml` is the single source of localisation data
             // and ships as an asset, so nothing else in the app duplicates it.
             assets.srcDir(rootProject.file("native/data"))
@@ -264,6 +265,7 @@ dependencies {
     // or by the embedded runtime.
     implementation(libs.androidx.material.icons.core)
     implementation(libs.androidx.material.icons.extended)
+    implementation("com.caverock:androidsvg:1.4")
     implementation(libs.sora.editor)
 
     // PocketSAMP is compiled into the modern flavor only. The Nougat flavor provides its
