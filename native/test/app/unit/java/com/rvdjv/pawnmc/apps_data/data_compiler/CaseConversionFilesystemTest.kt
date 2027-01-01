@@ -169,16 +169,17 @@ class CaseConversionFilesystemTest {
 
             Compiler.convertFolderToLowerCase(source.absolutePath)
             val backup = Compiler.backupDirFor(gamemodes)
-            val originalBackupHasStockUpper = File(backup, "Gamemodes").isDirectory ||
-                File(backup, "Gamemodes/Stock.pwn").isFile
+            // The original snapshot keeps the pre-rename casing.
+            assertTrue(File(backup, "Stock.pwn").isFile)
+            assertTrue(File(backup, "Warung.pwn").isFile)
 
             // A file added after the conversion must not replace the original snapshot.
             val added = File(gamemodes, "newmode.pwn")
             added.writeText("main() { return 9; }\n")
             assertTrue(Compiler.refreshBackupForCompile(gamemodes))
             assertFalse(File(backup, "newmode.pwn").isFile)
-            assertEquals(originalBackupHasStockUpper, File(backup, "Gamemodes").isDirectory ||
-                File(backup, "Gamemodes/Stock.pwn").isFile)
+            assertTrue(File(backup, "Stock.pwn").isFile)
+            assertTrue(File(backup, "Warung.pwn").isFile)
         } finally {
             root.deleteRecursively()
         }

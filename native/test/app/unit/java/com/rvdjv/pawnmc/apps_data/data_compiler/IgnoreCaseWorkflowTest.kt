@@ -156,7 +156,8 @@ class IgnoreCaseWorkflowTest {
             val gamemodes = File(root, "Gamemodes")
             val backup = Compiler.backupDirFor(gamemodes)
             Compiler.convertFolderToLowerCase(File(gamemodes, "Stock.pwn").absolutePath)
-            val originalBackupExists = File(backup, "Gamemodes").isDirectory
+            val originalBackupExists = File(backup, "Stock.pwn").isFile &&
+                File(backup, "Warung.pwn").isFile
             File(gamemodes, "new-file.pwn").writeText("main() { return 1; }\n")
 
             assertTrue(Compiler.refreshBackupForCompile(gamemodes))
