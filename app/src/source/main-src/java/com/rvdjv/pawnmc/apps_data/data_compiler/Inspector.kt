@@ -56,6 +56,24 @@ object Inspector {
         return match.groupValues[2].trim().trim('"').ifBlank { null }
     }
 
+    /**
+     * Candidate file names to look up for the name the compiler printed.
+     *
+     * The printed name is tried as-is first; when that is not found and the name ends
+     * with a dot, the dot is removed first and the Pawn extensions are appended again
+     * (`name.pwn` -> `name.pwn`, `name.inc`, `name.p`, `name.pawn`; `name.pwn.` ->
+     * `name.pwn.`, `name.pwn`, `name.inc`, `name.p`, `name.pawn`).
+     */
+    internal fun candidateNames(name: String): List<String> {
+        val clean = name.replace('\\', '/').substringAfterLast('/')
+        val trimmed = clean.trimEnd('.')
+        val extension = trimmed.substringAfterLast('.', "").lowercase()
+        val base = if (extension in CANDIDATE_EXTENSIONS) trimmed.substringBeforeLast('.') else trimmed
+        return (listOf(clean, trimmed) + CANDIDATE_EXTENSIONS.map { "$base.$it" })
+            .filter { it.isNotBlank() }
+            .distinct()
+    }
+
     private val PLACEHOLDER_REGEX = Regex("""%(?:ld|d|s)\b""")
 
     /** True when the explainer is switched on in settings (same gate as hint injection). */
@@ -110,7 +128,7 @@ object Inspector {
             searchDirs: List<File>,
             language: ContentConfig.AppLanguage
         ): List<String> {
-            val candidates = candidateNames(name)
+            val candidates = Inspector.candidateNames(name)
             var exact: File? = null
             var caseDiffers: File? = null
             var extensionDiffers: File? = null
@@ -146,14 +164,6 @@ object Inspector {
             lines += "@path: ${found?.absolutePath ?: "not found"}"
             lines += "@suggestion: ${suggestion(name, exact, caseDiffers, extensionDiffers, language)}"
             return lines
-        }
-
-        /** `xxx` -> `xxx`, `xxx.pwn`, `xxx.inc`, `xxx.p`, `xxx.pawn` (deduplicated). */
-        private fun candidateNames(name: String): List<String> {
-            val clean = name.replace('\\', '/').substringAfterLast('/')
-            val extension = clean.substringAfterLast('.', "").lowercase()
-            val base = if (extension in CANDIDATE_EXTENSIONS) clean.substringBeforeLast('.') else clean
-            return (listOf(clean) + CANDIDATE_EXTENSIONS.map { "$base.$it" }).distinct()
         }
 
         /**
