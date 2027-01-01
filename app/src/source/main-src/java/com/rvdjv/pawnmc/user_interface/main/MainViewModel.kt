@@ -1227,6 +1227,13 @@ class MainViewModel(
             var n_result = withContext(Dispatchers.IO) {
                 Compiler.compile(sourcePath, n_options, n_selectedVersion)
             }
+            // The Filesystem option is a one-shot assist: once a compile ran with it on,
+            // force it off so later compiles do not keep repeating the conversion.
+            if (config.n_ignore_case) {
+                config.n_ignore_case = false
+                n_ignore_case = false
+                outputText += "Filesystem (Ignore case) option turned off after this compile.\n"
+            }
             val n_duration = System.currentTimeMillis() - n_startTime
             // The diagnostics JSON is refreshed on every run, independent of the
             // "Explain output" toggle: the hints it holds drive the `Oops!` comments
