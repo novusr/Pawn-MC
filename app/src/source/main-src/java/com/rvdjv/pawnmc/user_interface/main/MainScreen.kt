@@ -1528,9 +1528,9 @@ internal fun CompileActionCard(
                     .height(ActionButtonHeight),
                 shape = PillShape,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = if (selectedFileName == null || !compilerReady) Color(0xFFFF9800) else compileReadyGreen,
+                    containerColor = if (selectedFileName == null || !compilerReady) Color(0xFFFFF070) else compileReadyGreen,
                     contentColor = if (selectedFileName == null) Color(0xFF1B1B1B) else MaterialTheme.colorScheme.onPrimary,
-                    disabledContainerColor = if (selectedFileName == null || !compilerReady) Color(0xFFFF9800) else compileReadyGreen.copy(alpha = 0.38f),
+                    disabledContainerColor = if (selectedFileName == null || !compilerReady) Color(0xFFFFF070) else compileReadyGreen.copy(alpha = 0.38f),
                     disabledContentColor = if (selectedFileName == null) Color(0xFF1B1B1B) else MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.38f)
                 )
             ) {
