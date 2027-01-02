@@ -12,7 +12,7 @@ import io.github.rosemoe.sora.lang.completion.CompletionHelper
 import io.github.rosemoe.sora.lang.completion.CompletionItemKind
 import io.github.rosemoe.sora.lang.completion.CompletionPublisher
 import io.github.rosemoe.sora.lang.completion.SimpleCompletionItem
-import com.rvdjv.pawnmc.user_interface.editor.xedapi.CompletionBulletIcon
+import com.rvdjv.pawnmc.user_interface.editor.xedapi.EmptyCompletionIcon
 import io.github.rosemoe.sora.lang.format.Formatter
 import io.github.rosemoe.sora.lang.smartEnter.NewlineHandler
 import io.github.rosemoe.sora.text.CharPosition
@@ -148,23 +148,10 @@ class CodeLanguage(
                 item.name
             )
             completion.kind(itemKind)
-            // Custom bullet: sora's auto drawer names each kind with its first letter
-            // (an `F` for every function) and tints per kind. Our icon uses the
-            // Roman-numeral rank (I / II / III) and the fixed orange-red two-tone.
-            completion.icon = completionBulletIcon(itemKind)
+            completion.icon = EmptyCompletionIcon
             publisher.addItem(completion)
         }
     }
-
-    /**
-     * Bullet icon for one completion row.
-     *
-     * Roman-numeral rank: `I` functions, `II` callbacks, `III` everything else
-     * (three strokes is the cap). The colour is fixed, not per kind: orange left
-     * half, red right half.
-     */
-    private fun completionBulletIcon(_kind: CompletionItemKind): android.graphics.drawable.Drawable =
-        CompletionBulletIcon("", 0, 0)
 
     override fun getIndentAdvance(content: ContentReference, line: Int, column: Int): Int {
         if (line !in 0 until content.getLineCount()) return 0

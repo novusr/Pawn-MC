@@ -69,6 +69,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -225,7 +226,7 @@ fun SettingsScreen(
         formatLocalized(t(key, fallback), args)
 
     // Section offsets, filled during layout; the deep link runs afterwards.
-    val sectionOffsets = remember { mutableMapOf<SettingsTarget, Int>() }
+    val sectionOffsets = remember { mutableStateMapOf<SettingsTarget, Int>() }
 
     // Custom flags are debounced in the view model while typing; commit any pending value
     // when the screen leaves composition or the app is paused so it is never lost.

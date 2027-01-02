@@ -10,6 +10,7 @@ import io.github.rosemoe.sora.lang.completion.CompletionHelper
 import io.github.rosemoe.sora.lang.completion.CompletionItemKind
 import io.github.rosemoe.sora.lang.completion.CompletionPublisher
 import io.github.rosemoe.sora.lang.completion.SimpleCompletionItem
+import com.rvdjv.pawnmc.user_interface.editor.xedapi.EmptyCompletionIcon
 import io.github.rosemoe.sora.lang.format.Formatter
 import io.github.rosemoe.sora.lang.smartEnter.NewlineHandler
 import io.github.rosemoe.sora.text.CharPosition
@@ -99,6 +100,7 @@ class ServerConfigLanguage(
             val insertion = if (inValue) directive else usage
             val completion = SimpleCompletionItem(directive, "$usage - $description", prefix.length, insertion)
             completion.kind(CompletionItemKind.Property)
+            completion.icon = EmptyCompletionIcon
             publisher.addItem(completion)
         }
     }
