@@ -113,9 +113,11 @@ class SettingsViewModel(private val config: ContentConfig) : ViewModel() {
         includePathExtensionNotice = normalized
     }
 
-    fun updateCompilerVersion(version: ContentConfig.CompilerVersion) {
+    fun updateCompilerVersion(version: ContentConfig.CompilerVersion): Boolean {
+        if (!Compiler.isLibraryReady(version)) return false
         n_compiler_version = version
         config.n_compiler_version = version
+        return true
     }
 
     fun updateDebugLevel(level: ContentConfig.DebugLevel) {

@@ -3328,12 +3328,18 @@ fun EditorScreen(
                  * always where the thumb already is.
                  */
                 FloatingCompileButton(
-                    enabled = (activeCompilerReady || activeFilePath.isNullOrBlank()) && !isCompiling,
+                    enabled = !isCompiling,
                     onClick = buttonInfoAction("xed.compile", "Compile active file") {
                         dismissAutoCompletion()
                         val target = activeFilePath.orEmpty()
                         if (target.isBlank()) {
                             Toast.makeText(context, "Open a file first", Toast.LENGTH_SHORT).show()
+                        } else if (!activeCompilerReady) {
+                            Toast.makeText(
+                                context,
+                                "Compiler library lib${portalConfig.n_compiler_version.libraryName}.so is loading; wait a moment",
+                                Toast.LENGTH_SHORT
+                            ).show()
                         } else if (editorCompileRequestAccepted()) {
                             /*
                              * Unsaved buffers are written first so the compiler

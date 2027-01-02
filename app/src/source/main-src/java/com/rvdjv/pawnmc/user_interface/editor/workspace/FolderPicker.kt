@@ -203,7 +203,7 @@ internal fun primaryStorageRoot(): File =
 /** True when the editor can show [path]: a plain text-like extension we support. */
 internal fun isEditorOpenableExtension(path: String): Boolean =
     path.substringAfterLast('.', "").lowercase() in
-        setOf("pawn", "pwn", "p", "inc", "txt", "log", "cfg", "conf", "ini", "html", "htm", "json", "md", "xml", "yml", "yaml", "sql")
+        setOf("pawn", "pwn", "p", "inc", "txt", "log", "cfg", "conf", "ini", "html", "htm", "json", "md", "xml", "yml", "yaml", "sql", "env", "example")
 
 /** Name the provider reports for [uri], falling back to its last path segment. */
 fun documentDisplayName(context: Context, uri: Uri): String? = runCatching {

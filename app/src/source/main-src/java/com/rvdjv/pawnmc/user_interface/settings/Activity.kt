@@ -7,8 +7,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import com.rvdjv.pawnmc.apps_data.data_config.ContentConfig
 import com.rvdjv.pawnmc.apps_data.data_compiler.Explanations
+import com.rvdjv.pawnmc.apps_data.data_compiler.Compiler
 import com.rvdjv.pawnmc.apps_data.data_config.AppLocalization
 import com.rvdjv.pawnmc.apps_data.data_update.UpdateManager
 import com.rvdjv.pawnmc.user_interface.main.SettingsTarget
@@ -52,13 +56,16 @@ class SettingsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         ContentConfig.getInstance(applicationContext)
+        Compiler.attachHost(applicationContext)
         // A compiler switch queued by the previous process is bound (and verified)
         // here, before anything reads the config - see [bindPendingCompilerSwitch].
         bindPendingCompilerSwitch()
         // Settings can be the launcher entry point, so make sure the explanation
         // table is loaded here too and not only from MainActivity.
-        Explanations.load(applicationContext)
-        UpdateManager(applicationContext).ensureVersionFileWritten()
+        lifecycleScope.launch(Dispatchers.IO) {
+            Explanations.load(applicationContext)
+            UpdateManager(applicationContext).ensureVersionFileWritten()
+        }
         enableEdgeToEdge()
         setContent {
             PawnMCTheme(darkTheme = resolveDarkTheme(viewModel.n_app_theme)) {

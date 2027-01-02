@@ -163,14 +163,8 @@ class CodeLanguage(
      * (three strokes is the cap). The colour is fixed, not per kind: orange left
      * half, red right half.
      */
-    private fun completionBulletIcon(kind: CompletionItemKind): android.graphics.drawable.Drawable {
-        val strokes = when (kind) {
-            CompletionItemKind.Function -> "I"
-            CompletionItemKind.Interface -> "II"
-            else -> "III"
-        }
-        return CompletionBulletIcon(strokes, BULLET_ORANGE, BULLET_RED)
-    }
+    private fun completionBulletIcon(_kind: CompletionItemKind): android.graphics.drawable.Drawable =
+        CompletionBulletIcon("", 0, 0)
 
     override fun getIndentAdvance(content: ContentReference, line: Int, column: Int): Int {
         if (line !in 0 until content.getLineCount()) return 0

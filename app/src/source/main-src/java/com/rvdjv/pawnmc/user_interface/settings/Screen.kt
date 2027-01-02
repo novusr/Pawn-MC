@@ -1874,7 +1874,14 @@ fun SettingsScreen(
                             helpId = "settings.compiler.version.option.${version.value.filter(Char::isDigit)}",
                             selected = viewModel.n_compiler_version == version,
                             onClick = {
-                                viewModel.updateCompilerVersion(version)
+                                if (!viewModel.updateCompilerVersion(version)) {
+                                    Toast.makeText(
+                                        context,
+                                        "Compiler library lib${version.libraryName}.so is missing",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                    return@RadioButtonRow
+                                }
                                 showVersionDialog = false
                                 // Picking the version that is already loaded changes
                                 // nothing, so the restart prompt would only be noise.

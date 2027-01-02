@@ -708,6 +708,9 @@ private fun switchCommand(
         else -> null
     }
     if (tokens.size > 2 || requested == null) return PortalCommandResult(text("terminal.error.switch"))
+    if (!Compiler.isLibraryReady(requested)) {
+        return PortalCommandResult("Compiler library lib${requested.libraryName}.so is missing")
+    }
     onVersionChange(requested)
     // A portal `switch` pins the compiler too: the host binds the stored version
     // and turns Forced mode on, so the next compile from Settings, the main

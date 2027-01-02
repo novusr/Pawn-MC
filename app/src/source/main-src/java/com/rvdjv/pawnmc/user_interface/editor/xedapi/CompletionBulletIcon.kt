@@ -48,6 +48,7 @@ internal class CompletionBulletIcon(
     private val strokeRect = RectF()
 
     override fun draw(canvas: Canvas) {
+        if (strokes.isEmpty()) return
         val rect = bounds.takeIf { !it.isEmpty } ?: copyBounds().also { bounds.set(it) }
         val size = min(rect.width(), rect.height()).toFloat()
         if (size <= 0f) return

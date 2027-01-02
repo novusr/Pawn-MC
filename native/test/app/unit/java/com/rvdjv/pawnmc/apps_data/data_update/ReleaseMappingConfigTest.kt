@@ -53,9 +53,8 @@ class ReleaseMappingConfigTest {
         assertTrue(
             "AGP 8 writes mapping.txt under `mapping/<flavor>Release/`; CI must upload that " +
                 "exact path, otherwise every release archives no mapping at all",
-            workflow.contains(
-                "app/build/outputs/mapping/\${{ matrix.flavor }}Release/mapping.txt"
-            )
+            workflow.contains("app/build/outputs/mapping/nougatRelease/mapping.txt") &&
+                workflow.contains("app/build/outputs/mapping/newerRelease/mapping.txt")
         )
         assertTrue(
             "a mapping is only written when the build ran and R8 succeeded; the upload must not " +
@@ -68,13 +67,15 @@ class ReleaseMappingConfigTest {
     @Test
     fun `the mapping archive name matches the artifact of the same flavor`() {
         val workflow = workflowFile("ci.yml")
-        val apkArtifact = "app-\${{ matrix.label }}-release"
-        val mappingArtifact = "mapping-\${{ matrix.label }}-release"
+        val apkArtifact = "app-nougat-release"
+        val mappingArtifact = "mapping-nougat-release"
 
         assertTrue(
             "the APK and its mapping must be archived under matching labels so a crash can " +
                 "be traced to the exact build",
-            workflow.contains(apkArtifact) && workflow.contains(mappingArtifact)
+            workflow.contains(apkArtifact) && workflow.contains(mappingArtifact) &&
+                workflow.contains("app-newer-release") &&
+                workflow.contains("mapping-newer-release")
         )
     }
 
@@ -94,13 +95,11 @@ class ReleaseMappingConfigTest {
             workflow.contains("rm -rf app/build")
         )
         assertTrue(
-            "concurrency must be per flavor: a shared ref group cancels the other matrix leg",
-            workflow.contains("ci-\${{ github.ref }}-build-\${{ matrix.flavor }}")
+            "the newer-debug job must have a stable per-ref concurrency key",
+            workflow.contains("ci-\${{ github.ref }}-build-newer-debug")
         )
         assertFalse(
-            "`matrix.*` is not defined at workflow level, so a workflow-level concurrency " +
-                "group resolves to an empty suffix and cancels every run on the branch; the " +
-                "key belongs on the job",
+            "workflow-level concurrency is not used",
             workflow.startsWith("name: CI Build") &&
                 Regex("(?m)^concurrency:").containsMatchIn(workflow.split("\njobs:").first())
         )

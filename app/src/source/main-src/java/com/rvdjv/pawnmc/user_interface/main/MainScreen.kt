@@ -975,6 +975,12 @@ fun MainScreen(
                                         ?: "Select a file with Browse File first",
                                     Toast.LENGTH_SHORT
                                 ).show()
+                            } else if (!compilerReady) {
+                                Toast.makeText(
+                                    context,
+                                    "Compiler library lib${viewModel.n_compiler_version.libraryName}.so is loading; wait a moment",
+                                    Toast.LENGTH_SHORT
+                                ).show()
                             } else {
                                 viewModel.compileFile(
                                     path = selectedPath,
@@ -1516,7 +1522,7 @@ internal fun CompileActionCard(
 
             Button(
                 onClick = buttonInfoAction("main.compile", "Compile", onCompileClick),
-                enabled = !isCompiling && (selectedFileName == null || compilerReady),
+                enabled = !isCompiling,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(ActionButtonHeight),

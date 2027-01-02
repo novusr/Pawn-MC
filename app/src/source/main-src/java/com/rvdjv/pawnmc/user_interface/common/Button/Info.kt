@@ -59,6 +59,11 @@ private class ButtonInfoController(
     private val localizer: AppLocalization,
     private val language: ContentConfig.AppLanguage
 ) {
+    companion object {
+        @Volatile
+        private var currentToast: Toast? = null
+    }
+
     fun onClick(id: String, label: String, action: () -> Unit) {
         // Run the real action first: the toast is commentary, never a gate.
         action()
@@ -67,6 +72,7 @@ private class ButtonInfoController(
         // the caller-supplied label as default, so the toast reads the same word
         // the interface shows on the button itself.
         val title = localizer.get("button.info.title.$id", language, label)
-        Toast.makeText(context, title, Toast.LENGTH_SHORT).show()
+        currentToast?.cancel()
+        currentToast = Toast.makeText(context, title, Toast.LENGTH_SHORT).also { it.show() }
     }
 }
